@@ -56,6 +56,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - name: Dependency advisories (SEC-25, supply chain)
+        run: pnpm audit --audit-level=high
       - run: pnpm check
       - run: pnpm build
       - name: Scan the frontend bundle for secrets (SEC-10, SEC-14) — active once host-shell emits dist/

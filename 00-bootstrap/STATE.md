@@ -20,7 +20,6 @@
 
 ## Next
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
-1. OpenSpec change `scaffold-monorepo` (ready to apply): workspace + `pnpm check` + dependency-cruiser + size-limit.
 2. domain: SelectionService (uniform/cycle/balanced) + property tests.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -30,6 +29,9 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-04: scaffold-monorepo shipped — 13 @classplay/* packages, `pnpm check` (typecheck+lint+boundaries+test+size), CI audit,
+  tools `pnpm repo:map|new|impact`; skeleton tests auto-skipped until implemented. Gates after scaffold now exist.
+  Risks: license allow-list + bundle scan land with host-shell; JS tools not linted (tasks.md accepted LOWs).
 - 2026-11-04: brand ChapyVoca — owner logo + mascot background-cut, icons (48-multiple, maskable, apple), og-image, WebP exports,
   BRAND.md, ADR-0012, change brand-chapyvoca (head/manifest/robots drafts), phone-remote rebranded.
 - 2026-11-04: final review v11 — 11 audit gaps fixed, ADR-0011, 70-UX-MOBILE (UX/MOB), DEVICE-MATRIX D01–D12, phone-remote prototype

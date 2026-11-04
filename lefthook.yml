@@ -12,10 +12,10 @@ pre-commit:
       glob: "**/*.md"
       run: pnpm docs:check
     secrets:
-      run: command -v gitleaks >/dev/null 2>&1 && gitleaks protect --staged --redact --no-banner || echo "gitleaks not installed - CI will scan"
+      run: sh 00-bootstrap/30-tools/secrets-scan.sh
     check:
-      glob: "{packages,games,apps}/**/*.{ts,tsx}"
-      run: test -f turbo.json && pnpm check || echo "workspace not scaffolded yet"
+      glob: "05-source/**/*.{ts,tsx}"
+      run: pnpm check
 
 commit-msg:
   commands:

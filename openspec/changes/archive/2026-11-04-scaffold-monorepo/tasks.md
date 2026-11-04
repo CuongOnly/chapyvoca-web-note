@@ -10,7 +10,7 @@
 - 00-bootstrap/STATE.md (<= 3 lines), 07-deployment/20-ci-cd/CI-CD.md (job rename)
 - .gitattributes (eol=lf: fresh Windows clones got CRLF), .github/workflows/ci.yml (job `agents` named as in spec; Node 24 per ADR-0005; scan-bundle gated until host-shell builds dist/), .gitignore (`.turbo/`), .size-limit.json, versions.json (+size-limit pins)
 - 06-testing/60-repo-gates/*.test.ts + 06-testing/40-fixtures/hostile/{layering,lint}/** (cp-test: gate tests need fixtures at layer paths)
-- 00-bootstrap/30-tools/commit-msg-check.sh, 00-bootstrap/30-tools/docs-index.mjs, lefthook.yml (Windows fixes found while bootstrapping)
+- 00-bootstrap/30-tools/commit-msg-check.sh, 00-bootstrap/30-tools/secrets-scan.sh, 00-bootstrap/30-tools/docs-index.mjs, lefthook.yml (Windows fixes; pre-commit `check` glob pointed at old folders), 09-docs/INDEX.md (generated)
 
 ## 1. Workspace
 - [x] 1.1 Add pnpm-workspace.yaml, turbo.json, tsconfig.base.json; keep existing package.json scripts
@@ -37,6 +37,12 @@
 - [x] design · 2026-11-03 · configs drafted in draft/, versions pinned, skeleton tree created (01-design/10-architecture/STRUCTURE.md)
 - [x] test · 2026-11-04 · 06-testing/60-repo-gates: 6 tests (5 red: no depcruise/eslint config, no `check` script, no CI job `agents`) + hostile fixtures
 - [x] build · 2026-11-04 · 13 packages, check = typecheck+lint+boundaries+test+size green; repo:map/new/impact work; draft/ kept (delete was blocked) — remove at ship
-- [ ] verify
-- [ ] review
+- [x] verify · 2026-11-04 · check/spec/agents/docs/conformance green; violation fails check; fresh clone + frozen install green (after eol=lf fix)
+- [x] review · 2026-11-04 · security-reviewer: 1 HIGH fixed (CI `pnpm audit --audit-level=high`; happy-dom 21.0.3→21.0.4 CVE), 2 LOW fixed (repo-map refuses .env*/secrets; vitest skips skeleton only without suites); self-review fixed lefthook gates that never blocked (`|| echo`, stale glob)
+
+## Accepted LOW findings (follow-ups)
+- LOW | .github/workflows/ci.yml | SEC-25 | license allow-list check not yet in CI → add with the first runtime dependency (host-shell)
+- LOW | .github/workflows/ci.yml | SEC-10/14 | bundle scan gated on dist/index.html; `security:scan-bundle` script lands with host-shell (scan-bundle.mjs is its skeleton)
+- LOW | eslint.config.js | SEC-24 | *.mjs/*.cjs tools not linted → add a non-type-checked JS block later
+- LOW | pnpm audit | — | minimatch <11.0.1 (moderate, dev-only via eslint) → bump when eslint ships the fix
 - [ ] ship

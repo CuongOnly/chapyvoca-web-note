@@ -22,9 +22,9 @@ GENERATED FILE in tool folders. Edit `.rulesync/` only, then run `pnpm agents:sy
 5. Touch only files listed under "Files" in `tasks.md`. Need another file? Stop, add it to `tasks.md`, say why.
 6. Where code goes and what to reuse: `01-design/10-architecture/STRUCTURE.md` §3 ("need X → use Y"). Similar code a third time → extract it.
 
-## Gates available NOW (until change `scaffold-monorepo` is shipped)
-Only `pnpm agents:check`, `pnpm spec:validate`, `pnpm docs:check`, `pnpm media:check` and `pnpm devices:prototype` exist. Commands below marked (after scaffold)
-do not exist yet: never claim they passed. `scaffold-monorepo` is the first change to build; it creates them.
+## Gates available NOW (scaffold-monorepo shipped 2026-11-04)
+Exist: `pnpm check` (typecheck+lint+boundaries+test+size), `pnpm test`, `pnpm test:conformance`, `pnpm repo:map`, `pnpm new`, `pnpm impact`, `pnpm agents:check`, `pnpm spec:validate`, `pnpm docs:check`, `pnpm media:check`, `pnpm devices:prototype`.
+Not yet (never claim they passed): `pnpm dev`, `pnpm perf:smoke`, `pnpm test:db`, `pnpm security:scan-bundle` — each arrives with its change.
 
 ## Source of truth when documents disagree
 contracts + tests > `openspec/specs/` > `01-design/10-architecture/decisions/` (ADR) > design/process docs (01-design, 00-bootstrap/20-workflow) > `00-bootstrap/STATE.md` > chat history (never authoritative).
@@ -99,5 +99,5 @@ node-postgres (`pg`) + per-action `db.ts` files over `05-source/backend/server/s
 - Never run installers piped from the network (`curl | sh`, `irm | iex`). Propose the command and wait.
 
 ## Commands
-(after scaffold) `pnpm dev` · `pnpm check` · `pnpm test` · `pnpm test:conformance` · `pnpm perf:smoke` · `pnpm repo:map` · `pnpm new` · `pnpm impact`
+`pnpm dev` (host-shell) · `pnpm check` · `pnpm test` · `pnpm test:conformance` · `pnpm perf:smoke` · `pnpm repo:map` · `pnpm new` · `pnpm impact`
 `pnpm spec:list` · `pnpm spec:validate` · `pnpm agents:sync` · `pnpm agents:check`

@@ -5,13 +5,18 @@ import { join } from "node:path";
 import { defineConfig } from "vitest/config";
 
 const SKELETON = /^\s*\*\s*STATUS: skeleton/m;
+const HAS_SUITE = /\b(?:describe|it|test)\(/;
 
-/** Test files that still carry the skeleton marker (no suite yet); they start running once a change removes it. */
+/** Test files that carry the skeleton marker AND contain no suite yet; anything with describe/it/test always runs. */
 function skeletonTests(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter((e) => e.isFile() && /\.test\.tsx?$/.test(e.name))
     .map((e) => join(e.parentPath, e.name).replaceAll("\\", "/"))
-    .filter((f) => !f.includes("node_modules") && SKELETON.test(readFileSync(f, "utf8")));
+    .filter((f) => !f.includes("node_modules"))
+    .filter((f) => {
+      const text = readFileSync(f, "utf8");
+      return SKELETON.test(text) && !HAS_SUITE.test(text);
+    });
 }
 
 const skipped = skeletonTests("05-source");

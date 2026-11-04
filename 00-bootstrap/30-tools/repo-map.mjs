@@ -9,19 +9,21 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 
-const SKIP_DIRS = new Set(["node_modules", "dist", ".turbo", "coverage"]);
+const SKIP_DIRS = new Set(["node_modules", "dist", ".turbo", "coverage", "secrets"]);
+const SECRET_PATH = /(^|[\\/])(\.env[^\\/]*|secrets)([\\/]|$)/;
 const CODE = /\.(ts|tsx|mjs|js|cjs|sql)$/;
 const MAX_SIG = 160;
 
 /** All code files under `root`, sorted, skipping build output. */
 function listFiles(root) {
+  if (SECRET_PATH.test(root)) return []; // agent rule: never read .env* or secrets/
   if (statSync(root).isFile()) return [root];
   const out = [];
   for (const name of readdirSync(root).sort()) {
     const p = join(root, name);
     if (statSync(p).isDirectory()) {
       if (!SKIP_DIRS.has(name)) out.push(...listFiles(p));
-    } else if (CODE.test(name)) out.push(p);
+    } else if (CODE.test(name) && !SECRET_PATH.test(p)) out.push(p);
   }
   return out;
 }
