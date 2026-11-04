@@ -1,0 +1,7 @@
+-- @file 05-source/database/60-grants/grants.sql
+-- @purpose EXECUTE api.* + SELECT report.* to app; maint.* to maint; context helpers to app
+-- @sql-object grants
+-- @source openspec/changes/db-data-layer/draft/0004_maint_grants.sql
+-- @standards SQL-03, SEC-22
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

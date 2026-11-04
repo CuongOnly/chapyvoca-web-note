@@ -1,0 +1,46 @@
+{
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/permissions-schema.json",
+  // Same guard rails for every agent. Secrets and credentials (S1) are never readable.
+  "permission": {
+    "bash": {
+      "git status": "allow",
+      "git diff *": "allow",
+      "pnpm check": "allow",
+      "pnpm test *": "allow",
+      "pnpm spec:*": "allow",
+      "pnpm agents:check": "allow",
+      "npx openspec *": "allow",
+      "curl *": "deny",
+      "wget *": "deny",
+      "rm -rf *": "deny",
+      "git push *": "ask",
+      "*": "ask"
+    },
+    "read": {
+      ".env": "deny",
+      ".env.*": "deny",
+      ".env.local": "deny",
+      ".env.production": "deny",
+      ".env.development": "deny",
+      ".env.test": "deny",
+      ".env.staging": "deny",
+      "secrets/**": "deny",
+      "data/real/**": "deny"
+    },
+    "edit": {
+      ".env": "deny",
+      ".env.*": "deny",
+      ".env.local": "deny",
+      ".env.production": "deny",
+      ".env.development": "deny",
+      ".env.test": "deny",
+      ".env.staging": "deny",
+      "secrets/**": "deny",
+      "05-source/shared/contracts/**": "ask",
+      ".github/**": "ask"
+    }
+  },
+  "codexcli": {
+    "approval_policy": "on-request"
+  }
+}

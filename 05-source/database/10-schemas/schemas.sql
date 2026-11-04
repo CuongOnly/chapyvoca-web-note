@@ -1,0 +1,7 @@
+-- @file 05-source/database/10-schemas/schemas.sql
+-- @purpose Schemas app, api, report, maint; revoke PUBLIC
+-- @sql-object schemas
+-- @source openspec/changes/db-data-layer/draft/0001_core.sql
+-- @standards SQL-03, SEC-22
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

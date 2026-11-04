@@ -1,0 +1,7 @@
+-- @file 05-source/database/40-functions/api/undo-event.sql
+-- @purpose Write function for action `undo-event` (SECURITY DEFINER, assert_teacher, ≤40 lines)
+-- @sql-object api.undo_event
+-- @source openspec/changes/db-data-layer/draft/0002_api.sql
+-- @standards SQL-01..09, SQL-12
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

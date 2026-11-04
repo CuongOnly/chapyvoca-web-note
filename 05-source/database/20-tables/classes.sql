@@ -1,0 +1,7 @@
+-- @file 05-source/database/20-tables/classes.sql
+-- @purpose Table app.classes (+ its indexes and constraints)
+-- @sql-object app.classes
+-- @source openspec/changes/db-data-layer/draft/0001_core.sql
+-- @standards SQL-03, SQL-06, SQL-11, SQL-14
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

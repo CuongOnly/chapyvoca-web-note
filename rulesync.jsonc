@@ -1,0 +1,12 @@
+{
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/config-schema.json",
+  // One source (.rulesync/) -> Claude Code, Codex, Antigravity. Never edit generated files; run `pnpm agents:sync`.
+  "targets": ["claudecode", "codexcli", "antigravity-ide"],
+  "features": ["rules", "subagents", "skills", "permissions"],
+  "outputRoots": ["."],
+  "delete": true,
+  "verbose": false,
+  "silent": false,
+  "global": false,
+  "gitignoreTargetsOnly": true
+}

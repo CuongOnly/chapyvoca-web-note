@@ -1,0 +1,24 @@
+default_permissions = "rulesync"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+
+[permissions.rulesync]
+extends = ":workspace"
+
+[permissions.rulesync.filesystem]
+":minimal" = "read"
+glob_scan_max_depth = 8
+
+[permissions.rulesync.filesystem.":workspace_roots"]
+".env" = "deny"
+".env.*" = "deny"
+".env.local" = "deny"
+".env.production" = "deny"
+".env.development" = "deny"
+".env.test" = "deny"
+".env.staging" = "deny"
+"secrets/**" = "deny"
+"data/real/**" = "deny"
+"05-source/shared/contracts/**" = "read"
+".github/**" = "read"
+".git/**" = "write"

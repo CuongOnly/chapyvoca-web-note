@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "jsx": "react-jsx" },
+  "include": ["05-source/**/src", "05-source/**/test", "06-testing/**/*.ts", "00-bootstrap/30-tools/**/*.ts", "vitest.config.ts"]
+}

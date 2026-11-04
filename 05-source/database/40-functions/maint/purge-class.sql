@@ -1,0 +1,7 @@
+-- @file 05-source/database/40-functions/maint/purge-class.sql
+-- @purpose Maintenance routine maint.purge_class (classplay_maint only)
+-- @sql-object maint.purge_class
+-- @source openspec/changes/db-data-layer/draft/0004_maint_grants.sql
+-- @standards SQL-01..09, SQL-12
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

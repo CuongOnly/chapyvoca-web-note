@@ -1,0 +1,8 @@
+{
+  "$comment": "Budgets for 00-bootstrap/30-tools/media/build-media.mjs check. Change only with a PR that updates 01-design/20-ui-ux/AUDIO.md §6.",
+  "sfx":   { "spriteKb": 150, "maxCueSeconds": 3 },
+  "music": { "lufs": -20, "channels": 2, "opusBitrate": "64k", "aacBitrate": "96k", "kbPerMinute": 560 },
+  "voice": { "lufs": -16, "channels": 1, "opusBitrate": "32k", "aacBitrate": "64k", "kbPerMinute": 300 },
+  "video": { "av1KbPerSecond": 40, "maxSeconds": 60 },
+  "packKb": 8192
+}

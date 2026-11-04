@@ -1,0 +1,7 @@
+-- @file 05-source/database/50-views/report/active-events.sql
+-- @purpose Events minus those cancelled by override.applied (base for other views)
+-- @sql-object report.active_events
+-- @source openspec/changes/db-data-layer/draft/0003_report.sql
+-- @standards SQL-10, SQL-14
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

@@ -1,0 +1,32 @@
+schema: spec-driven
+
+# Constraints every OpenSpec artifact must respect (agents cannot infer these from code).
+context: |
+  ClassPlay: offline-first classroom game PWA for Vietnamese teachers.
+  Data classes (01-design/40-security/SECURITY-PRIVACY.md §1): S1 accounts/credentials = high security; S2 class roster (name, age, class, scores) = internal, may show on Stage.
+  Read AGENTS.md first. Contracts in 05-source/shared/contracts are frozen (change = ADR + version bump).
+  Outcomes are decided in 05-source/shared/domain with injected Rng/Clock, logged as events, then animated.
+  Scoring is positive-only. User-facing strings are i18n keys (vi default). Artifacts are written in English.
+
+rules:
+  proposal:
+    - Keep under 400 words. State "Out of scope" explicitly.
+    - Name the packages touched and whether 05-source/shared/contracts changes (if yes, link the ADR).
+  design:
+    - Sections in order - Interfaces (signatures only), Reuse check (need -> existing module path, or why new), Rejected approaches (copy relevant 00-bootstrap/LESSONS.md lines), Budgets.
+    - Follow 01-design/10-architecture/STRUCTURE.md; similar code appearing a third time must be extracted in this change.
+    - State budgets affected (size-limit, frame time, assets) per 01-design/50-performance/PERFORMANCE.md.
+  tasks:
+    - Start tasks.md with a "Files" list (exact paths or globs). Agents may only edit those.
+    - End tasks.md with a "Phase log" (plan, design, test, build, verify, review, ship) updated after each step.
+    - Each task group ends with a runnable check (a pnpm command), not a description.
+    - Max 2 hours per task; a change with more than 12 tasks must be split.
+
+operations:
+  apply:
+    guidance:
+      - Before each task re-read only tasks.md and the spec delta; do not re-read archived changes or git history.
+      - Run `pnpm check` after each task group; stop on the first red result and report the last 30 lines.
+  archive:
+    guidance:
+      - After archiving, add at most 3 lines to 00-bootstrap/STATE.md and move any failed approach to 00-bootstrap/LESSONS.md.

@@ -1,0 +1,7 @@
+-- @file 05-source/database/00-roles/roles.sql
+-- @purpose Cluster roles: owner (no BYPASSRLS), migrator, app, maint
+-- @sql-object roles
+-- @source openspec/changes/db-data-layer/draft/0000_roles.sql
+-- @standards SQL-03, SEC-22
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

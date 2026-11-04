@@ -1,0 +1,26 @@
+{
+  "name": "classplay",
+  "private": true,
+  "packageManager": "pnpm@10.18.0",
+  "scripts": {
+    "agents:sync": "node 00-bootstrap/30-tools/normalize-skills.mjs && rulesync generate",
+    "agents:check": "rulesync generate --check",
+    "agents:skills": "bash 00-bootstrap/30-tools/install-skills.sh && pnpm agents:sync",
+    "spec:list": "openspec list",
+    "spec:validate": "openspec validate --all --strict --no-interactive",
+    "spec:refresh-skills": "bash 00-bootstrap/30-tools/refresh-openspec-skills.sh",
+    "prepare": "lefthook install",
+    "media:zzfx": "node 00-bootstrap/30-tools/media/zzfx-to-wav.mjs",
+    "media:build": "node 00-bootstrap/30-tools/media/build-media.mjs all",
+    "media:check": "node 00-bootstrap/30-tools/media/build-media.mjs check",
+    "docs:index": "node 00-bootstrap/30-tools/docs-index.mjs",
+    "docs:check": "node 00-bootstrap/30-tools/docs-index.mjs --check",
+    "devices:prototype": "node 06-testing/50-devices/prototype-matrix.cjs"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "1.14.3",
+    "lefthook": "2.2.2",
+    "rulesync": "38.0.0",
+    "zzfx": "1.4.0"
+  }
+}

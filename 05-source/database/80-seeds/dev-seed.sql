@@ -1,0 +1,7 @@
+-- @file 05-source/database/80-seeds/dev-seed.sql
+-- @purpose Synthetic dev data: 2 schools, 2 teachers, 1 class each, fake names only
+-- @sql-object seed
+-- @source -
+-- @standards SQL-14
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

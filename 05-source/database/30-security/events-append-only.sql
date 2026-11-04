@@ -1,0 +1,7 @@
+-- @file 05-source/database/30-security/events-append-only.sql
+-- @purpose Trigger blocking UPDATE/DELETE/TRUNCATE on app.events (purge excepted)
+-- @sql-object app.events_guard
+-- @source openspec/changes/db-data-layer/draft/0001_core.sql
+-- @standards SQL-03, SQL-06, SQL-11, SQL-14
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

@@ -1,0 +1,7 @@
+-- @file 05-source/database/50-views/report/classes.sql
+-- @purpose Read view for action `get-classes`
+-- @sql-object report.classes
+-- @source openspec/changes/db-data-layer/draft/0003_report.sql
+-- @standards SQL-10, SQL-14
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

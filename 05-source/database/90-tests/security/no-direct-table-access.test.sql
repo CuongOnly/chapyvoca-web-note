@@ -1,0 +1,7 @@
+-- @file 05-source/database/90-tests/security/no-direct-table-access.test.sql
+-- @purpose Checks for no-direct-table-access (spec data-layer / accounts)
+-- @sql-object tests
+-- @source openspec/changes/db-data-layer/draft/test_core.sql
+-- @standards CC-13, TS-03 (synthetic data only)
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

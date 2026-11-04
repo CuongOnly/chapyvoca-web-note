@@ -1,0 +1,23 @@
+# Local gates (fast). CI repeats them — hooks can be skipped with --no-verify, CI cannot.
+pre-commit:
+  parallel: true
+  commands:
+    agents-drift:
+      glob: "{.rulesync/**,AGENTS.md,CLAUDE.md,.claude/**,.agents/**,.codex/**,.antigravity/**,rulesync.jsonc}"
+      run: pnpm agents:check
+    specs:
+      glob: "openspec/**"
+      run: pnpm spec:validate
+    docs-index:
+      glob: "**/*.md"
+      run: pnpm docs:check
+    secrets:
+      run: command -v gitleaks >/dev/null 2>&1 && gitleaks protect --staged --redact --no-banner || echo "gitleaks not installed - CI will scan"
+    check:
+      glob: "{packages,games,apps}/**/*.{ts,tsx}"
+      run: test -f turbo.json && pnpm check || echo "workspace not scaffolded yet"
+
+commit-msg:
+  commands:
+    conventional:
+      run: sh 00-bootstrap/30-tools/commit-msg-check.sh {1}

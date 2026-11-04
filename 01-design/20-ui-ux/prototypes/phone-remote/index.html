@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>ChapyVoca Remote</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#FFF8EC">
+<!--
+  ChapyVoca — teacher phone remote prototype (brand: BRAND.md, ADR-0012) (UX-01…07, MOB-01…12). Zero dependencies, system fonts, no network calls.
+  One required action per turn: ▶ = call / correct, ◀ = not yet, no input for 10 s = "participated".
+  Clicker keys: PageDown/ArrowRight/Space = ▶ · PageUp/ArrowLeft = ◀ · B or "." = quiet. Synthetic names only.
+-->
+<style>
+/* Layout: phone-first single column — header · called card · volunteer tiles · thumb-zone action bar; landscape/fold switch to 2 columns */
+:root{
+  --bg:#FFF8EC; --surface:#FFFFFF; --ink:#3A2418; --muted:#6B5444; --line:rgba(58,36,24,.14);
+  --primary:#A85A24; --on-primary:#FFFFFF; --good:#2B727B; --soft:#F5E9D6; --focus:#2B727B; --warn:#8A5A12;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --tap: 3rem;            /* 48px at 16px base (MOB-04) */
+  --tap-primary: 3.5rem;  /* 56px in-class primary */
+  --radius: 1rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1C1512; --surface:#271E19; --ink:#FFF1DE; --muted:#CDB9A3; --line:rgba(255,241,222,.16);
+  --primary:#E39A5B; --on-primary:#1C1512; --good:#6FC3C9; --soft:#33271F; --focus:#6FC3C9; --warn:#F2C26B; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#1C1512; --surface:#271E19; --ink:#FFF1DE; --muted:#CDB9A3; --line:rgba(255,241,222,.16);
+  --primary:#E39A5B; --on-primary:#1C1512; --good:#6FC3C9; --soft:#33271F; --focus:#6FC3C9; --warn:#F2C26B; color-scheme:dark }
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.4 var(--font);-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+.app{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  max-width:46rem;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:.5rem;
+  padding-block:.5rem;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.brand{width:2.5rem;height:2.5rem;flex:0 0 auto;border-radius:50%}
+.class{flex:1 1 8rem;min-width:0}
+.tools{display:flex;gap:.5rem;flex:0 0 auto;margin-left:auto}
+.class b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.class small{color:var(--muted);display:flex;align-items:center;gap:.35rem}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--good);flex:0 0 auto}
+.toggle{min-height:var(--tap);min-width:var(--tap);padding:0 .75rem;border-radius:.75rem;background:var(--soft);font-weight:600;font-size:.9rem;
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem}
+.toggle[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+main{display:grid;gap:.75rem;align-content:start;padding-block:.25rem .75rem;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;min-width:0}
+.q{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+.prompt{font-size:1.15rem;font-weight:700;margin:.35rem 0 .75rem;overflow-wrap:anywhere}
+.called{display:flex;align-items:center;gap:.75rem;min-height:4rem}
+.avatar{flex:0 0 auto;width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.25rem;
+  background:var(--soft);border:2px solid var(--ink)}
+.who{min-width:0}
+.who b{display:block;font-size:1.6rem;line-height:1.15;overflow-wrap:anywhere}
+.who span{color:var(--muted);font-size:.95rem}
+.timer{height:.375rem;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:.75rem}
+.timer i{display:block;height:100%;width:100%;background:var(--primary);transform-origin:left;transform:scaleX(0)}
+.result{margin-top:.6rem;font-weight:700;min-height:1.4em}
+.result.good{color:var(--good)} .result.soft{color:var(--warn)}
+
+h2{font-size:.95rem;margin:.25rem 0 .5rem;color:var(--muted);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.tile{min-height:var(--tap-primary);border-radius:.85rem;background:var(--surface);border:1px solid var(--line);padding:.4rem .75rem;
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;text-align:left;font-weight:600;min-width:0}
+.tile span{min-width:0;overflow-wrap:anywhere}
+.tile small{flex:0 0 auto;color:var(--muted);font-weight:500;font-size:.8rem}
+.tile:active,.act:active,.toggle:active{transform:scale(.97)}
+.hint{color:var(--muted);font-size:.85rem;margin:.25rem 0 0}
+
+.bar{position:sticky;bottom:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:1fr 2fr;gap:.5rem;
+  padding-top:.5rem;padding-bottom:max(.75rem,env(safe-area-inset-bottom,0px))}
+.act{min-height:4rem;border-radius:var(--radius);font-weight:800;font-size:1.1rem;display:flex;align-items:center;justify-content:center;gap:.4rem;
+  padding:0 .5rem;transition:transform 100ms cubic-bezier(.23,1,.32,1)}
+.back{background:var(--soft)}
+.next{background:var(--primary);color:var(--on-primary)}
+.end{width:100%;min-height:var(--tap);background:transparent;border:1px solid var(--line);border-radius:.85rem;font-weight:600;color:var(--muted)}
+
+dialog{border:0;border-radius:1.25rem 1.25rem 0 0;padding:1rem max(16px,env(safe-area-inset-left,0px)) max(1rem,env(safe-area-inset-bottom,0px));
+  width:100%;max-width:46rem;margin:auto auto 0;background:var(--surface);color:var(--ink);max-height:85dvh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.recap{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.4rem;max-height:50dvh;overflow:auto}
+.recap li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .25rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chip{border-radius:99px;padding:.15rem .6rem;font-size:.85rem;font-weight:600;background:var(--soft)}
+.tagbtn{min-height:var(--tap);padding:0 .75rem;border-radius:.75rem;background:var(--soft);font-size:.9rem;font-weight:600}
+.tagbtn[aria-pressed="true"]{background:var(--good);color:var(--surface)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+.row .act{flex:1 1 8rem}
+
+/* Wide screens: fold open, tablets → 3 tile columns */
+@media (min-width:36rem){ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+/* Landscape phones: short height → two columns, action bar beside content (MOB-02) */
+@media (orientation:landscape) and (max-height:31rem){
+  .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:1rem;max-width:none;
+    height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  header{position:static}
+  header{grid-column:1/-1}
+  main{grid-column:1;overflow:auto;overscroll-behavior:contain;padding-bottom:max(.75rem,env(safe-area-inset-bottom,0px))}
+  .bar{grid-column:2;grid-row:2;position:static;align-content:end;grid-template-columns:1fr 1.4fr}
+  .act{min-height:3.5rem}
+}
+@media (prefers-reduced-motion:reduce){ .timer i{transition:none!important} *{animation:none!important} }
+</style>
+
+<div class="app" id="app">
+  <header>
+    <img class="brand" width="40" height="40" alt="Chapy, linh vật ChapyVoca" src="data:image/png;base64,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">
+    <div class="class"><b>Lớp 2A · Toán</b><small><span class="dot" aria-hidden="true"></span><span id="link">ChapyVoca · đã nối màn chiếu</span></small></div>
+    <div class="tools"><button class="toggle" id="quiet" aria-pressed="false">Yên tĩnh</button>
+    <button class="toggle" id="mute" aria-pressed="false">Tắt tiếng</button></div>
+  </header>
+
+  <main>
+    <section class="card" aria-live="polite">
+      <div class="q"><span id="qnum">Câu 1/10</span><span id="awake">Màn hình luôn sáng: bật</span></div>
+      <div class="prompt" id="prompt">7 + 5 = ?</div>
+      <div class="called">
+        <div class="avatar" id="av" aria-hidden="true">?</div>
+        <div class="who"><b id="name">Chưa gọi ai</b><span id="state">Bấm ▶ để quay tên</span></div>
+      </div>
+      <div class="timer" aria-hidden="true"><i id="timer"></i></div>
+      <div class="result" id="result"></div>
+    </section>
+
+    <section aria-labelledby="vt">
+      <h2 id="vt">Bạn giơ tay (ít được gọi nhất trước) — chạm 1 lần</h2>
+      <div class="tiles" id="tiles"></div>
+      <p class="hint" style="margin-bottom:.75rem">Bút trình chiếu: ▶ gọi / đúng · ◀ chưa đúng · B yên tĩnh. Không bấm 10 giây = đã tham gia.</p>
+    </section>
+    <button class="end" id="end">Kết thúc tiết · tổng kết 30 giây</button>
+  </main>
+
+  <nav class="bar" aria-label="Điều khiển tiết học">
+    <button class="act back" id="back">◀ Chưa đúng</button>
+    <button class="act next" id="next">▶ Quay tên</button>
+  </nav>
+</div>
+
+<dialog id="recap" aria-labelledby="rt">
+  <h2 id="rt" style="font-size:1.1rem;color:var(--ink)">Tổng kết tiết (tùy chọn)</h2>
+  <p class="hint" id="rsum"></p>
+  <ul class="recap" id="rlist"></ul>
+  <div class="row"><button class="act back" id="skip">Bỏ qua</button><button class="act next" id="save">Lưu</button></div>
+</dialog>
+
+<script>
+'use strict';
+/* Synthetic roster (never real students). */
+const NAMES=["An","Bình","Chi","Dũng","Giang","Hà","Hiếu","Hương","Khang","Khánh","Lan","Linh","Long","Mai","Minh","My","Nam","Nga","Ngọc","Nhi","Phong","Phúc","Quân","Quyên","Sơn","Tâm","Thảo","Trang","Tú","Vy"];
+const S=NAMES.map((n,i)=>({id:i,name:n,calls:0}));
+const QS=["7 + 5 = ?","Từ nào viết đúng: quả xoài / quả soài?","Hình nào có 3 cạnh?","9 − 4 = ?","Số liền sau của 39 là?"];
+const st={q:0,cur:null,phase:"idle",timer:0,events:[],judged:new Map(),quiet:false,mute:false};
+const $=id=>document.getElementById(id);
+
+/* Fair pick for the demo: fewest calls, unbiased crypto tie-break (production: domain ALG-01/02/03). */
+function pick(pool){const min=Math.min(...pool.map(s=>s.calls));const c=pool.filter(s=>s.calls===min);
+  const u=new Uint32Array(1);let x,lim=Math.floor(2**32/c.length)*c.length;do{crypto.getRandomValues(u);x=u[0]}while(x>=lim);return c[x%c.length];}
+function log(type,extra){st.events.push({type,at:Date.now(),...extra});}
+
+function render(){
+  $("qnum").textContent=`Câu ${st.q+1}/10`; $("prompt").textContent=QS[st.q%QS.length];
+  const c=st.cur; $("name").textContent=c?c.name:"Chưa gọi ai"; $("av").textContent=c?c.name[0]:"?";
+  $("state").textContent=st.phase==="answering"?"Đang trả lời… ▶ đúng · ◀ chưa đúng":st.phase==="idle"?"Bấm ▶ để quay tên":"Bấm ▶ để gọi bạn tiếp theo";
+  $("next").textContent=st.phase==="answering"?"▶ Đúng":"▶ Quay tên"; $("back").disabled=st.phase!=="answering";
+  $("back").style.opacity=st.phase==="answering"?1:.5;
+  const tiles=[...S].sort((a,b)=>a.calls-b.calls||a.id-b.id).slice(0,6);
+  $("tiles").replaceChildren(...tiles.map(s=>{const b=document.createElement("button");b.className="tile";b.type="button";
+    const n=document.createElement("span");n.textContent=s.name;const k=document.createElement("small");k.textContent=`${s.calls} lần`;
+    b.append(n,k);b.addEventListener("click",()=>call(s,true));return b;}));
+}
+function startTimer(){clearTimeout(st.timer);const t=$("timer");t.style.transition="none";t.style.transform="scaleX(0)";
+  requestAnimationFrame(()=>{t.style.transition="transform 10s linear";t.style.transform="scaleX(1)";});
+  st.timer=setTimeout(()=>judge("participated"),10000);}  /* UX-02: default after 10 s */
+function call(s,volunteer){if(st.phase==="answering")judge("participated");
+  st.cur=s;s.calls++;st.phase="answering";log(volunteer?"hand.raised":"draw.made",{studentId:s.id});
+  $("result").textContent="";$("result").className="result";render();startTimer();}
+function judge(v){if(st.phase!=="answering")return;clearTimeout(st.timer);const t=$("timer");t.style.transition="none";t.style.transform="scaleX(0)";
+  st.judged.set(st.cur.id,v);log("answer.judged",{studentId:st.cur.id,verdict:v});
+  const r=$("result");r.textContent=v==="correct"?"✓ Đúng rồi! +1 sao cho tổ":v==="incorrect"?"Gần rồi! Cùng xem lại nhé":"Đã ghi: có tham gia";
+  r.className="result "+(v==="correct"?"good":"soft");st.phase="done";if(v!=="incorrect")st.q++;render();}
+function next(){if(st.phase==="answering")return judge("correct");call(pick(S),false);}
+function back(){if(st.phase==="answering")judge("incorrect");}
+
+$("next").addEventListener("click",next);$("back").addEventListener("click",back);
+for(const id of ["quiet","mute"])$(id).addEventListener("click",e=>{st[id]=!st[id];e.currentTarget.setAttribute("aria-pressed",String(st[id]));});
+/* UX-03: presentation clicker keys */
+addEventListener("keydown",e=>{if(e.repeat||e.target.closest?.("dialog"))return;
+  if(["PageDown","ArrowRight"," "].includes(e.key)){e.preventDefault();next();}
+  else if(["PageUp","ArrowLeft"].includes(e.key)){e.preventDefault();back();}
+  else if(e.key==="b"||e.key==="B"||e.key==="."){$("quiet").click();}});
+/* UX-04: optional 30-second recap */
+$("end").addEventListener("click",()=>{if(st.phase==="answering")judge("participated");
+  const called=S.filter(s=>st.judged.has(s.id));$("rsum").textContent=`${called.length}/${S.length} bạn đã tham gia. Chạm nhãn nếu muốn ghi nhận thêm, hoặc Bỏ qua.`;
+  $("rlist").replaceChildren(...called.map(s=>{const li=document.createElement("li");const v=st.judged.get(s.id);
+    const n=document.createElement("b");n.textContent=s.name;const c=document.createElement("span");c.className="chip";
+    c.textContent=v==="correct"?"✓ Đúng":v==="incorrect"?"Gần đúng":"Tham gia";
+    const t=document.createElement("button");t.className="tagbtn";t.type="button";t.textContent="Ý hay";t.setAttribute("aria-pressed","false");
+    t.addEventListener("click",()=>t.setAttribute("aria-pressed",String(t.getAttribute("aria-pressed")!=="true")));
+    li.append(n,c,t);return li;}));$("recap").showModal();});
+$("skip").addEventListener("click",()=>$("recap").close());$("save").addEventListener("click",()=>$("recap").close());
+/* MOB-09: keep the screen awake while the lesson runs */
+let lock=null;async function wake(){try{lock=await navigator.wakeLock?.request("screen");$("awake").textContent=lock?"Màn hình luôn sáng: bật":"Màn hình luôn sáng: không hỗ trợ";}catch{$("awake").textContent="Màn hình luôn sáng: chạm để bật";}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake();});
+document.addEventListener("pointerdown",()=>{if(!lock)wake();},{once:true});wake();
+render();
+</script>
+
+</html>

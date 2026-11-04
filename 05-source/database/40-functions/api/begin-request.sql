@@ -1,0 +1,7 @@
+-- @file 05-source/database/40-functions/api/begin-request.sql
+-- @purpose Set app.school_id / app.user_id for this transaction
+-- @sql-object api.begin_request
+-- @source openspec/changes/db-data-layer/draft/0002_api.sql
+-- @standards SQL-01..09, SQL-12
+-- @change openspec/changes/db-data-layer
+-- STATUS: skeleton — copy the definition from the source when the change is built.

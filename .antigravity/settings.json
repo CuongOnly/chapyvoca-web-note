@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "command(git diff)",
+      "command(git status)",
+      "command(npx openspec)",
+      "command(pnpm agents:check)",
+      "command(pnpm check)",
+      "command(pnpm test)",
+      "command(regex:^pnpm$ ^spec:.*$)"
+    ],
+    "ask": [
+      "command",
+      "command(git push)",
+      "write_file(.github)",
+      "write_file(05-source/shared/contracts)"
+    ],
+    "deny": [
+      "command(curl)",
+      "command(rm -rf)",
+      "command(wget)",
+      "read_file(.env)",
+      "read_file(.env.development)",
+      "read_file(.env.local)",
+      "read_file(.env.production)",
+      "read_file(.env.staging)",
+      "read_file(.env.test)",
+      "read_file(data/real)",
+      "read_file(secrets)",
+      "write_file(.env)",
+      "write_file(.env.development)",
+      "write_file(.env.local)",
+      "write_file(.env.production)",
+      "write_file(.env.staging)",
+      "write_file(.env.test)",
+      "write_file(secrets)"
+    ]
+  }
+}
