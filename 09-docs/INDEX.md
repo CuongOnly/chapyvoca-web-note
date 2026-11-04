@@ -103,6 +103,8 @@
 ## 06-testing
 - [TESTING — Chiến lược](../06-testing/10-strategy/TESTING.md)
 - [hostile](../06-testing/40-fixtures/hostile/README.md)
+- [Hostile fixture: layering](../06-testing/40-fixtures/hostile/layering/README.md)
+- [Hostile fixture: lint](../06-testing/40-fixtures/hostile/lint/README.md)
 - [synthetic](../06-testing/40-fixtures/synthetic/README.md)
 - [DEVICE-MATRIX — Điện thoại và máy tính bảng phải qua (MOB-01…12)](../06-testing/50-devices/DEVICE-MATRIX.md)
 - [06-testing — Kiểm thử](../06-testing/README.md)

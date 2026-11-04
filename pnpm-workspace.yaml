@@ -1,0 +1,9 @@
+packages:
+  - 05-source/shared/*
+  - 05-source/frontend/*
+  - 05-source/frontend/games/*
+  - 05-source/backend/*
+  - "!05-source/frontend/games"
+  - "!05-source/frontend/media-src"
+onlyBuiltDependencies:
+  - esbuild

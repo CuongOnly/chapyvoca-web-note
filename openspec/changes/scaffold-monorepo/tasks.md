@@ -8,6 +8,8 @@
 - 00-bootstrap/30-tools/{new.mjs,repo-map.mjs,impact.mjs}
 - 05-source/shared/contracts/src/game-plugin.ts (move only, no edits)
 - 00-bootstrap/STATE.md (<= 3 lines)
+- 06-testing/60-repo-gates/*.test.ts + 06-testing/40-fixtures/hostile/{layering,lint}/** (cp-test: gate tests need fixtures at layer paths)
+- 00-bootstrap/30-tools/commit-msg-check.sh, 00-bootstrap/30-tools/docs-index.mjs, lefthook.yml (Windows fixes found while bootstrapping)
 
 ## 1. Workspace
 - [ ] 1.1 Add pnpm-workspace.yaml, turbo.json, tsconfig.base.json; keep existing package.json scripts
@@ -32,7 +34,7 @@
 ## Phase log
 - [x] plan · 2026-11-03 · proposal written
 - [x] design · 2026-11-03 · configs drafted in draft/, versions pinned, skeleton tree created (01-design/10-architecture/STRUCTURE.md)
-- [ ] test
+- [x] test · 2026-11-04 · 06-testing/60-repo-gates: 6 tests (5 red: no depcruise/eslint config, no `check` script, no CI job `agents`) + hostile fixtures
 - [ ] build
 - [ ] verify
 - [ ] review
