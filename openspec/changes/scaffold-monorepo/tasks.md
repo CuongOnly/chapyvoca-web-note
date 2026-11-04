@@ -8,7 +8,7 @@
 - 00-bootstrap/30-tools/{new.mjs,repo-map.mjs,impact.mjs}
 - 05-source/shared/contracts/src/game-plugin.ts (move only, no edits)
 - 00-bootstrap/STATE.md (<= 3 lines), 07-deployment/20-ci-cd/CI-CD.md (job rename)
-- .github/workflows/ci.yml (job `agents` named as in spec; Node 24 per ADR-0005; scan-bundle gated until host-shell builds dist/), .gitignore (`.turbo/`), .size-limit.json, versions.json (+size-limit pins)
+- .gitattributes (eol=lf: fresh Windows clones got CRLF), .github/workflows/ci.yml (job `agents` named as in spec; Node 24 per ADR-0005; scan-bundle gated until host-shell builds dist/), .gitignore (`.turbo/`), .size-limit.json, versions.json (+size-limit pins)
 - 06-testing/60-repo-gates/*.test.ts + 06-testing/40-fixtures/hostile/{layering,lint}/** (cp-test: gate tests need fixtures at layer paths)
 - 00-bootstrap/30-tools/commit-msg-check.sh, 00-bootstrap/30-tools/docs-index.mjs, lefthook.yml (Windows fixes found while bootstrapping)
 

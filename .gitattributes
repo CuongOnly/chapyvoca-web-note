@@ -1,3 +1,8 @@
+# Same line endings on every OS (Windows checkouts too).
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.ico binary
 # Source media (masters) in Git LFS: run `git lfs install` once per machine.
 05-source/frontend/media-src/**/*.wav  filter=lfs diff=lfs merge=lfs -text
 05-source/frontend/media-src/**/*.flac filter=lfs diff=lfs merge=lfs -text

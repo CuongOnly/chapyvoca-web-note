@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROOT } from "./run-tool";
 
-const ci = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
+const ci = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8").replaceAll("\r\n", "\n");
 
 /** Text of one top-level job block in ci.yml (2-space indented key under `jobs:`). */
 function job(name: string): string {
