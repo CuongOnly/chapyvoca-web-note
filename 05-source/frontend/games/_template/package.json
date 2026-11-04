@@ -1,0 +1,17 @@
+{
+  "name": "@classplay/game-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@classplay/contracts": "workspace:*",
+    "@classplay/engine-kit": "workspace:*",
+    "@classplay/ui": "workspace:*"
+  }
+}

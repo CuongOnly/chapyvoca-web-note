@@ -24,8 +24,8 @@ describe("One command verifies the repository", () => {
   });
 
   it("Clean workspace passes (check runs every gate)", () => {
-    const pkg: { scripts: Record<string, string> } = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8"));
-    const check = pkg.scripts["check"] ?? "";
+    const text = readFileSync(resolve(ROOT, "package.json"), "utf8");
+    const check = /"check":\s*"([^"]*)"/.exec(text)?.[1] ?? "";
     for (const step of ["typecheck", "lint", "boundaries", "test", "size"]) expect(check).toContain(step);
   });
 });

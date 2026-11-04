@@ -10,7 +10,7 @@ const FIXTURE = resolve(ROOT, "06-testing/40-fixtures/hostile/lint");
 async function ruleIds(): Promise<string[]> {
   const eslint = new ESLint({ cwd: FIXTURE, overrideConfigFile: resolve(ROOT, "eslint.config.js"), ignore: false });
   const [result] = await eslint.lintFiles(["05-source/shared/domain/src/banned.ts"]);
-  return (result?.messages ?? []).map((m) => `${m.ruleId ?? "fatal"}:${m.line}`);
+  return (result?.messages ?? []).map((m) => `${m.ruleId ?? "fatal"}:${String(m.line)}`);
 }
 
 describe("One command verifies the repository", () => {

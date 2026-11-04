@@ -11,7 +11,7 @@ const ci = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
 function job(name: string): string {
   const start = ci.indexOf(`\n  ${name}:\n`);
   if (start < 0) return "";
-  const next = ci.slice(start + 1).search(/\n  [a-z][\w-]*:\n/);
+  const next = ci.slice(start + 1).search(/\n {2}[a-z][\w-]*:\n/);
   return next < 0 ? ci.slice(start) : ci.slice(start, start + 1 + next);
 }
 

@@ -8,3 +8,4 @@ data/real/
 .DS_Store
 # Generated agent configs ARE committed (CI checks them against .rulesync/).
 05-source/frontend/app-classroom/public/media/
+.turbo/

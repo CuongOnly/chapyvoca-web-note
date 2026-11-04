@@ -1,0 +1,30 @@
+[
+  {
+    "name": "shell (console + stage)",
+    "path": "05-source/frontend/app-classroom/src/main.tsx",
+    "limit": "250 KB",
+    "gzip": true
+  },
+  {
+    "name": "game magic-wheel (without engine)",
+    "path": "05-source/frontend/games/magic-wheel/src/index.ts",
+    "limit": "150 KB",
+    "gzip": true,
+    "ignore": [
+      "@classplay/contracts",
+      "@classplay/engine-kit",
+      "@classplay/ui"
+    ]
+  },
+  {
+    "name": "game _template (without engine)",
+    "path": "05-source/frontend/games/_template/src/index.ts",
+    "limit": "150 KB",
+    "gzip": true,
+    "ignore": [
+      "@classplay/contracts",
+      "@classplay/engine-kit",
+      "@classplay/ui"
+    ]
+  }
+]

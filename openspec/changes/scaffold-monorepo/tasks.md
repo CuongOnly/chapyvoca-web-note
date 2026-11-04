@@ -7,35 +7,36 @@
 - 05-source/**/package.json, 05-source/**/tsconfig.json (one per package/app/game)
 - 00-bootstrap/30-tools/{new.mjs,repo-map.mjs,impact.mjs}
 - 05-source/shared/contracts/src/game-plugin.ts (move only, no edits)
-- 00-bootstrap/STATE.md (<= 3 lines)
+- 00-bootstrap/STATE.md (<= 3 lines), 07-deployment/20-ci-cd/CI-CD.md (job rename)
+- .github/workflows/ci.yml (job `agents` named as in spec; Node 24 per ADR-0005; scan-bundle gated until host-shell builds dist/), .gitignore (`.turbo/`), .size-limit.json, versions.json (+size-limit pins)
 - 06-testing/60-repo-gates/*.test.ts + 06-testing/40-fixtures/hostile/{layering,lint}/** (cp-test: gate tests need fixtures at layer paths)
 - 00-bootstrap/30-tools/commit-msg-check.sh, 00-bootstrap/30-tools/docs-index.mjs, lefthook.yml (Windows fixes found while bootstrapping)
 
 ## 1. Workspace
-- [ ] 1.1 Add pnpm-workspace.yaml, turbo.json, tsconfig.base.json; keep existing package.json scripts
-- [ ] 1.2 Create the six package shells with `src/index.ts` exporting nothing yet (contracts re-exports game-plugin.ts)
-- [ ] 1.3 Check: `pnpm install && pnpm -r exec tsc --noEmit`
+- [x] 1.1 Add pnpm-workspace.yaml, turbo.json, tsconfig.base.json; keep existing package.json scripts
+- [x] 1.2 Create the six package shells with `src/index.ts` exporting nothing yet (contracts re-exports game-plugin.ts)
+- [x] 1.3 Check: `pnpm install && pnpm -r exec tsc --noEmit`
 
 ## 2. Guard rails
-- [ ] 2.1 ESLint flat config with the banned-API rules from design.md
-- [ ] 2.2 dependency-cruiser rules matching AGENTS.md "Layering"; add one failing fixture import test
-- [ ] 2.3 size-limit config with shell and per-game budgets
-- [ ] 2.4 Check: `pnpm check` passes and a deliberate `05-source/frontend/games/x -> 05-source/shared/domain` import fails it
+- [x] 2.1 ESLint flat config with the banned-API rules from design.md
+- [x] 2.2 dependency-cruiser rules matching AGENTS.md "Layering"; add one failing fixture import test
+- [x] 2.3 size-limit config with shell and per-game budgets
+- [x] 2.4 Check: `pnpm check` passes and a deliberate `05-source/frontend/games/x -> 05-source/shared/domain` import fails it
 
 ## 2b. Agent tools
-- [ ] 2b.1 `00-bootstrap/30-tools/repo-map.mjs`: print @purpose + exported signatures per file (ts-morph or TS compiler API)
-- [ ] 2b.2 `00-bootstrap/30-tools/new.mjs`: copy `_template` folders and rename ids; `api-fn` writes SQL + test + wrapper stubs
-- [ ] 2b.3 Check: `pnpm repo:map 05-source/shared/domain` lists every skeleton file; `pnpm new game demo-x` creates a game that passes conformance
+- [x] 2b.1 `00-bootstrap/30-tools/repo-map.mjs`: print @purpose + exported signatures per file (ts-morph or TS compiler API)
+- [x] 2b.2 `00-bootstrap/30-tools/new.mjs`: copy `_template` folders and rename ids; `api-fn` writes SQL + test + wrapper stubs
+- [x] 2b.3 Check: `pnpm repo:map 05-source/shared/domain` lists every skeleton file; `pnpm new game demo-x` creates a game that passes conformance
 
 ## 3. CI
-- [ ] 3.1 Confirm `.github/workflows/ci.yml` "build" job now runs (turbo.json exists) and passes
-- [ ] 3.2 Check: `pnpm spec:validate && pnpm agents:check`
+- [ ] 3.1 (needs a GitHub remote; job renamed `agents`, Node 24) Confirm `.github/workflows/ci.yml` "build" job now runs (turbo.json exists) and passes
+- [x] 3.2 Check: `pnpm spec:validate && pnpm agents:check`
 
 ## Phase log
 - [x] plan · 2026-11-03 · proposal written
 - [x] design · 2026-11-03 · configs drafted in draft/, versions pinned, skeleton tree created (01-design/10-architecture/STRUCTURE.md)
 - [x] test · 2026-11-04 · 06-testing/60-repo-gates: 6 tests (5 red: no depcruise/eslint config, no `check` script, no CI job `agents`) + hostile fixtures
-- [ ] build
+- [x] build · 2026-11-04 · 13 packages, check = typecheck+lint+boundaries+test+size green; repo:map/new/impact work; draft/ kept (delete was blocked) — remove at ship
 - [ ] verify
 - [ ] review
 - [ ] ship

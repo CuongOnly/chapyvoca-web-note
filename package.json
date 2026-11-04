@@ -15,11 +15,23 @@
     "media:check": "node 00-bootstrap/30-tools/media/build-media.mjs check",
     "docs:index": "node 00-bootstrap/30-tools/docs-index.mjs",
     "docs:check": "node 00-bootstrap/30-tools/docs-index.mjs --check",
-    "devices:prototype": "node 06-testing/50-devices/prototype-matrix.cjs"
+    "devices:prototype": "node 06-testing/50-devices/prototype-matrix.cjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm size",
+    "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "boundaries": "depcruise --config .dependency-cruiser.cjs 05-source",
+    "test": "vitest run",
+    "test:conformance": "vitest run --passWithNoTests 05-source/frontend/games",
+    "size": "size-limit",
+    "repo:map": "node 00-bootstrap/30-tools/repo-map.mjs",
+    "new": "node 00-bootstrap/30-tools/new.mjs",
+    "impact": "node 00-bootstrap/30-tools/impact.mjs",
+    "build": "turbo run build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@fission-ai/openspec": "1.14.3",
+    "@size-limit/preset-small-lib": "11.2.0",
     "@types/node": "26.6.5",
     "dependency-cruiser": "18.7.0",
     "eslint": "10.13.0",
@@ -30,10 +42,12 @@
     "happy-dom": "21.0.3",
     "lefthook": "2.2.2",
     "rulesync": "38.0.0",
+    "size-limit": "11.2.0",
     "turbo": "2.11.9",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.0",
     "vitest": "4.1.12",
     "zzfx": "1.4.0"
-  }
+  },
+  "type": "module"
 }

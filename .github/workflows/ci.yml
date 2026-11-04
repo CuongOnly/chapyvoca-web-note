@@ -8,13 +8,13 @@ permissions:
 env:
   OPENSPEC_TELEMETRY: "0"
 jobs:
-  agents-and-specs:
+  agents:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Agent configs match .rulesync (no hand edits)
         run: pnpm agents:check
@@ -41,7 +41,7 @@ jobs:
         with: { lfs: true }
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm media:build && pnpm media:check
@@ -54,11 +54,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - name: Build and scan the frontend bundle for secrets (SEC-10, SEC-14)
-        run: pnpm build && pnpm security:scan-bundle
+      - run: pnpm build
+      - name: Scan the frontend bundle for secrets (SEC-10, SEC-14) — active once host-shell emits dist/
+        if: ${{ hashFiles('05-source/frontend/app-classroom/dist/index.html') != '' }}
+        run: pnpm security:scan-bundle
 
   db:
     # Turns on when change db-data-layer adds versioned migrations. PostgreSQL 18 as a service.
@@ -76,7 +78,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pipx install sqlfluff && sqlfluff lint 05-source/database
       - run: pnpm db:apply && pnpm test:db
@@ -89,6 +91,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:devices

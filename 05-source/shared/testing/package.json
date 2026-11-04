@@ -1,0 +1,20 @@
+{
+  "name": "@classplay/testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@classplay/contracts": "workspace:*",
+    "@classplay/schemas": "workspace:*",
+    "@classplay/domain": "workspace:*",
+    "@classplay/storage": "workspace:*",
+    "@classplay/engine-kit": "workspace:*",
+    "@classplay/ui": "workspace:*"
+  }
+}

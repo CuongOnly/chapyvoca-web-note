@@ -1,0 +1,19 @@
+{
+  "name": "@classplay/classroom",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@classplay/contracts": "workspace:*",
+    "@classplay/schemas": "workspace:*",
+    "@classplay/domain": "workspace:*",
+    "@classplay/content": "workspace:*",
+    "@classplay/storage": "workspace:*",
+    "@classplay/engine-kit": "workspace:*",
+    "@classplay/ui": "workspace:*",
+    "@classplay/api-client": "workspace:*"
+  }
+}
