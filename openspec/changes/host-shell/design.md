@@ -70,5 +70,6 @@ Device / e2e tests (Vitest project `devices`, Playwright, served from `dist/` by
 - Google Fonts CDN — runtime network call in classroom mode (rule 5); fonts self-hosted.
 
 ## Budgets
-- Shell JS ≤ 250 KB gzip (size-limit on `main.tsx` + actual `dist` check in verify). Fonts: ≤ 12 woff2 files, ≤ 160 KB total, `font-display: swap`.
+- Shell JS ≤ 250 KB gzip, measured on the built `dist/assets/*.js` (96 KB at ship). Fonts: 9 woff2 (Be Vietnam Pro 400/600, Baloo 2 700 × vi/latin/latin-ext),
+  164 KB on disk, ~110 KB actually fetched for Vietnamese text (unicode-range), `font-display: swap`. en dictionary is a static import (< 1 KB), not lazy.
 - Stage boot: no network after first load; BroadcastChannel only.

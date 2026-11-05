@@ -64,6 +64,8 @@ jobs:
       - run: pnpm build
       - name: Scan the frontend bundle for secrets (SEC-10, SEC-14) — active once host-shell emits dist/
         if: ${{ hashFiles('05-source/frontend/app-classroom/dist/index.html') != '' }}
+        env:
+          SCAN_SECRET_VARS: DATABASE_URL,BETTER_AUTH_SECRET
         run: pnpm security:scan-bundle
 
   db:

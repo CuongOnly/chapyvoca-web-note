@@ -1,7 +1,7 @@
 [
   {
-    "name": "shell (console + stage)",
-    "path": "05-source/frontend/app-classroom/src/main.tsx",
+    "name": "shell (console + stage) — built JS",
+    "path": "05-source/frontend/app-classroom/dist/assets/*.js",
     "limit": "250 KB",
     "gzip": true
   },

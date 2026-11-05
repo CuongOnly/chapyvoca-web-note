@@ -58,7 +58,7 @@ export default tseslint.config(
     rules: { "no-magic-numbers": ["error", { ignore: [0, 1, -1], ignoreArrayIndexes: true, enforceConst: true }] },
   },
   { // Tests and repo tooling read files by computed path inside the repo; not user input.
-    files: ["06-testing/**/*.ts", "05-source/**/test/**/*.ts", "vitest.config.ts"],
+    files: ["06-testing/**/*.ts", "05-source/**/test/**/*.ts", "vitest.config.ts", "05-source/**/vite.config.ts"],
     rules: { "security/detect-non-literal-fs-filename": "off", "security/detect-object-injection": "off" }, // synthetic data only
   },
 );

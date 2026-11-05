@@ -1,6 +1,6 @@
 // @purpose Spec host-shell "Console opens a Stage that follows it" + i18n "Teacher switches to English" across two windows.
 // @standards SEC-12, UX-03, CC-13
-import { chromium, type Browser } from "@playwright/test";
+import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { serveDist, type DistServer } from "../50-devices/serve-dist";
 
@@ -14,6 +14,23 @@ afterAll(async () => {
   await browser.close();
   await server.close();
 });
+
+/** Resolves once IndexedDB really holds quiet=true (a teacher never reloads within milliseconds). */
+async function waitForSavedQuiet(page: Page): Promise<void> {
+  await page.waitForFunction(() => new Promise<boolean>((done) => {
+    const open = indexedDB.open("classplay-prefs");
+    open.onsuccess = () => {
+      const get = open.result.transaction("prefs").objectStore("prefs").get("quiet");
+      get.onsuccess = () => {
+        const row: unknown = get.result;
+        done(typeof row === "object" && row !== null && "value" in row && row.value === true);
+        open.result.close();
+      };
+      get.onerror = () => { done(false); };
+    };
+    open.onerror = () => { done(false); };
+  }));
+}
 
 describe("Console opens a Stage that follows it", () => {
   it("Open the Stage and switch language", async () => {
@@ -41,9 +58,10 @@ describe("Console opens a Stage that follows it", () => {
     await page.getByTestId("locale-en").click();
     await page.getByTestId("theme-select").selectOption("g6-9");
     await page.getByTestId("quiet-toggle").click();
+    await waitForSavedQuiet(page);
     await page.reload();
     await page.getByTestId("console-ready").waitFor();
-    const attrs = await page.evaluate(() => ({ ...document.documentElement.dataset, lang: document.documentElement.lang, ls: localStorage.length }));
+    const attrs = await page.evaluate(() => ({ ...Object.fromEntries(Object.entries(document.documentElement.dataset)), lang: document.documentElement.lang, ls: localStorage.length }));
     expect(attrs).toMatchObject({ lang: "en", theme: "g6-9", motion: "reduced", ls: 0 });
     await context.close();
   });

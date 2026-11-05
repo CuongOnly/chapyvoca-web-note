@@ -1,0 +1,17 @@
+/**
+ * @file 05-source/frontend/storage/src/preferences/preferences.ts
+ * @purpose Port for small UI preferences (locale, theme, scheme, quiet); never S1 (SEC-12)
+ * @exports PreferenceKey, PreferenceStore
+ * @reuses -
+ * @standards SEC-12, CC-04
+ * @change openspec/changes/host-shell
+ */
+
+/** Allowed preference keys (closed list: nothing sensitive can be stored by accident). */
+export type PreferenceKey = "locale" | "gradeBand" | "scheme" | "quiet";
+
+/** Key/value store for UI preferences. Values come back as unknown: callers validate them. */
+export interface PreferenceStore {
+  get(key: PreferenceKey): Promise<unknown>;
+  set(key: PreferenceKey, value: string | boolean): Promise<void>;
+}

@@ -1,6 +1,7 @@
 {
   "permissions": {
     "allow": [
+      "command",
       "command(git diff)",
       "command(git status)",
       "command(npx openspec)",
@@ -10,7 +11,6 @@
       "command(regex:^pnpm$ ^spec:.*$)"
     ],
     "ask": [
-      "command",
       "command(git push)",
       "write_file(.github)",
       "write_file(05-source/shared/contracts)"

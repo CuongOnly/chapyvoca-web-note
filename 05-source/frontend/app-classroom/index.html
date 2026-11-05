@@ -1,1 +1,41 @@
-<!-- 05-source/frontend/app-classroom/index.html: Vite entry. Changes: host-shell, brand-chapyvoca (head draft in openspec/changes/brand-chapyvoca/draft/index-head.html). STATUS: skeleton. -->
+<!doctype html>
+<!-- @file 05-source/frontend/app-classroom/index.html · @purpose Vite entry with the ChapyVoca brand head (brand-chapyvoca draft) · @change host-shell -->
+<html lang="vi" data-theme="g1-2" data-scheme="light" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>ChapyVoca — Trò chơi học tập cho lớp học</title>
+<meta name="description" content="ChapyVoca: trò chơi lớp học cùng linh vật Chapy — gọi tên công bằng, chấm nhanh bằng một nút, hợp mọi điện thoại.">
+<meta name="application-name" content="ChapyVoca">
+<meta name="apple-mobile-web-app-title" content="ChapyVoca">
+<meta name="theme-color" content="#FFF8EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1512" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://chapyvoca.vn/">
+<!-- Favicon: Google uses the home-page icon; keep these URLs stable -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<!-- Link previews (Zalo, Facebook, Messenger) -->
+<meta property="og:site_name" content="ChapyVoca">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ChapyVoca — Trò chơi học tập cho lớp học">
+<meta property="og:description" content="Học vui cùng Chapy: trò chơi lớp học cho giáo viên Việt Nam.">
+<meta property="og:url" content="https://chapyvoca.vn/">
+<meta property="og:image" content="https://chapyvoca.vn/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo ChapyVoca với linh vật Chapy đọc sách">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Site name in Google Search (home page only). Static JSON, allowed by CSP as a data block. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"ChapyVoca","alternateName":["Chapy Voca"],"url":"https://chapyvoca.vn/"}
+</script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>ChapyVoca cần bật JavaScript. / ChapyVoca needs JavaScript.</noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

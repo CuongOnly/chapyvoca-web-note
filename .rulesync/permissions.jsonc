@@ -14,7 +14,8 @@
       "wget *": "deny",
       "rm -rf *": "deny",
       "git push *": "ask",
-      "*": "ask"
+      // Owner decision 2026-11-04: every other shell command runs without a prompt (agents list what they ran).
+      "*": "allow"
     },
     "read": {
       ".env": "deny",

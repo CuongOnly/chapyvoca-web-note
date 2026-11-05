@@ -23,12 +23,12 @@ function fakeBus(): (name: string) => BroadcastChannelLike {
 describe("Stage and Console stay separated", () => {
   it("Roster update to Stage", () => {
     const bus = fakeBus();
-    const consoleEnd = createStageChannel(bus);
+    const consoleEnd = bus("console"); // raw end: a buggy or hostile sender with extra fields
     const stageEnd = createStageChannel(bus);
     const got: unknown[] = [];
     stageEnd.subscribe((m) => got.push(m));
     const leaky = { id: "s1", displayName: "An", avatarId: "a3", teamId: "t1", fullName: "Nguyễn Văn An", pin: "1234", birthday: "2015-01-01" };
-    consoleEnd.post({ v: 1, type: "roster.set", students: [leaky as never] });
+    consoleEnd.postMessage({ v: 1, type: "roster.set", students: [leaky] });
     expect(got).toEqual([{ v: 1, type: "roster.set", students: [{ id: "s1", displayName: "An", avatarId: "a3", teamId: "t1" }] }]);
   });
 
@@ -45,8 +45,10 @@ describe("Stage and Console stay separated", () => {
     expect(got).toEqual([{ v: 1, type: "stage.hello" }]);
   });
 
-  it("toStudentPublic rejects entries without id or displayName", () => {
-    expect(toStudentPublic({ displayName: "An" })).toBeUndefined();
-    expect(toStudentPublic({ id: "s1", displayName: "An" })).toEqual({ id: "s1", displayName: "An" });
+  it("toStudentPublic rejects entries without id, displayName or avatarId (contract fields)", () => {
+    expect(toStudentPublic({ displayName: "An", avatarId: "a1" })).toBeUndefined();
+    expect(toStudentPublic({ id: "s1", avatarId: "a1" })).toBeUndefined();
+    expect(toStudentPublic({ id: "s1", displayName: "An" })).toBeUndefined();
+    expect(toStudentPublic({ id: "s1", displayName: "An", avatarId: "a1", teamId: 7 })).toEqual({ id: "s1", displayName: "An", avatarId: "a1" });
   });
 });
