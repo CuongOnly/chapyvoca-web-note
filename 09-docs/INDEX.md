@@ -104,6 +104,7 @@
 ## 06-testing
 - [TESTING — Chiến lược](../06-testing/10-strategy/TESTING.md)
 - [hostile](../06-testing/40-fixtures/hostile/README.md)
+- [Hostile fixture: i18n](../06-testing/40-fixtures/hostile/i18n/README.md)
 - [Hostile fixture: layering](../06-testing/40-fixtures/hostile/layering/README.md)
 - [Hostile fixture: lint](../06-testing/40-fixtures/hostile/lint/README.md)
 - [synthetic](../06-testing/40-fixtures/synthetic/README.md)

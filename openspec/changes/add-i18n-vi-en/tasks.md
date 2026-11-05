@@ -23,7 +23,7 @@
 ## Phase log
 - [x] plan · 2026-11-04 · proposal + spec `i18n` (option 1: own localizer); owner approved + asked for admin translation manager → split out (ADR-0013)
 - [x] design · 2026-11-04 · 6 engine-kit i18n modules, check/extract tools, shell+game dictionaries; locale persisted via injected port (SEC-12)
-- [ ] test
+- [x] test · 2026-11-04 · 7 engine-kit i18n test files (unit, dom, property) + i18n-check gate test with hostile fixtures; all red (modules missing)
 - [ ] build
 - [ ] verify
 - [ ] review
