@@ -178,6 +178,7 @@
 - [Why](../openspec/changes/game-magic-wheel/proposal.md)
 - [ADDED Requirements](../openspec/changes/game-magic-wheel/specs/game-magic-wheel/spec.md)
 - [Files](../openspec/changes/game-magic-wheel/tasks.md)
+- [Interfaces](../openspec/changes/host-shell/design.md)
 - [Why](../openspec/changes/host-shell/proposal.md)
 - [ADDED Requirements](../openspec/changes/host-shell/specs/host-shell/spec.md)
 - [Files](../openspec/changes/host-shell/tasks.md)
