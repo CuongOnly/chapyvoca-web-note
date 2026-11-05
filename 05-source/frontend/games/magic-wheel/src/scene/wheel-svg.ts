@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/games/magic-wheel/src/scene/wheel-svg.ts
  * @purpose Dựng SVG tĩnh của vòng quay: các ô màu theo token + tên (textContent, không innerHTML), vành đèn, kim; không quyết định gì
- * @exports SVG_NS, buildDisc, buildRim, buildPointer
+ * @exports SVG_NS, buildDisc, buildRim, buildPointer, buildGlow
  * @reuses logic/wheel-math (sliceAngle)
  * @standards SEC-24 (chữ qua textContent), rule 7 (chữ Việt trong SVG text), rule 8 (màu kèm chữ), PERFORMANCE §4 (đĩa là SVG tĩnh, quay bằng transform của lớp HTML)
  * @change openspec/changes/game-magic-wheel
@@ -38,13 +38,25 @@ function colorOf(i: number, n: number): string {
 /** Cắt tên dài để vừa ô (tên đầy đủ vẫn hiện ở thẻ kết quả). */
 const shortName = (s: string): string => (s.length > LABEL_MAX ? `${s.slice(0, LABEL_MAX - 1)}…` : s);
 
+/** Hình quạt của ô i (n = 1 → cả hình tròn). */
+function wedge(i: number, n: number, cls: string): SVGElement {
+  const a = sliceAngle(n);
+  if (n === 1) return el("circle", { r: R, class: cls });
+  return el("path", { d: `M0 0 L${polar(R, i * a)} A${String(R)} ${String(R)} 0 ${String(a > 180 ? 1 : 0)} 1 ${polar(R, (i + 1) * a)} Z`, class: cls });
+}
+
+/** Lớp sáng của ô thắng (nằm NGOÀI đĩa: nhấp nháy opacity không vẽ lại đĩa). */
+export function buildGlow(index: number, n: number): SVGSVGElement {
+  const svg = el("svg", { viewBox: `${String(-R)} ${String(-R)} ${String(2 * R)} ${String(2 * R)}`, class: "mw-glow__svg", "aria-hidden": "true" });
+  svg.append(wedge(index, n, "mw-glow__wedge"));
+  return svg;
+}
+
 /** Một ô: hình quạt + nhãn chạy theo bán kính. */
 function slice(i: number, n: number, label: string): SVGGElement {
   const a = sliceAngle(n);
   const g = el("g", { class: `mw-slice mw-slice--${colorOf(i, n)}`, "data-slice": i });
-  const shape = n === 1
-    ? el("circle", { r: R, class: "mw-slice__fill" })
-    : el("path", { d: `M0 0 L${polar(R, i * a)} A${String(R)} ${String(R)} 0 ${String(a > 180 ? 1 : 0)} 1 ${polar(R, (i + 1) * a)} Z`, class: "mw-slice__fill" });
+  const shape = wedge(i, n, "mw-slice__fill");
   const size = n <= 6 ? 46 : n <= 9 ? 38 : 32;
   const text = el("text", { class: "mw-slice__label", x: R * LABEL_R, y: 0, "font-size": size, "text-anchor": "end", "dominant-baseline": "central", transform: `rotate(${String(i * a + a / 2 - 90)})` });
   text.textContent = shortName(label);
@@ -65,7 +77,8 @@ export function buildRim(): SVGSVGElement {
   svg.append(el("circle", { r: 488, class: "mw-rim__ring" }));
   for (let k = 0; k < BULBS; k += 1) {
     const [x, y] = polar(488, (k * 360) / BULBS).split(" ");
-    svg.append(el("circle", { cx: x ?? 0, cy: y ?? 0, r: 9, class: `mw-rim__bulb mw-rim__bulb--${k % 2 === 0 ? "a" : "b"}` }));
+    const side = k % 2 === 0 ? "a" : "b";
+    svg.append(el("circle", { cx: x ?? 0, cy: y ?? 0, r: 9, class: "mw-rim__bulb" }), el("circle", { cx: x ?? 0, cy: y ?? 0, r: 9, class: `mw-rim__lit mw-rim__lit--${side}` }));
   }
   return svg;
 }

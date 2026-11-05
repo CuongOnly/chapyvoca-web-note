@@ -20,7 +20,11 @@
   position: absolute; inset: 6% -2% -6% 4%; border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--color-on-surface) 26%, transparent), transparent);
 }
-.mw-disc { position: absolute; inset: 2.4%; border-radius: 50%; will-change: transform; }
+.mw-disc, .mw-glow { position: absolute; inset: 2.4%; border-radius: 50%; }
+.mw-glow { pointer-events: none; }
+.mw-glow[hidden] { display: none; }
+.mw-glow__svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.mw-glow__wedge { fill: color-mix(in srgb, var(--color-surface-raised) 28%, transparent); stroke: var(--color-decor); stroke-width: 16; stroke-linejoin: round; }
 .mw-disc__svg, .mw-rim { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
 .mw-disc__svg { overflow: visible; }
 .mw-slice__fill { stroke: var(--color-surface-raised); stroke-width: 6; }
@@ -30,11 +34,11 @@
 .mw-slice--success .mw-slice__fill { fill: var(--color-success); }
 .mw-slice--focus .mw-slice__fill { fill: var(--color-focus); }
 .mw-slice--warn .mw-slice__fill { fill: var(--color-warn); }
-.mw-slice.is-winner .mw-slice__fill { stroke: var(--color-decor); stroke-width: 16; stroke-linejoin: round; }
 
 .mw-rim { pointer-events: none; }
 .mw-rim__ring { fill: none; stroke: var(--color-decor); stroke-width: 22; }
 .mw-rim__bulb { fill: var(--color-surface-raised); stroke: color-mix(in srgb, var(--color-on-surface) 30%, transparent); stroke-width: 2; }
+.mw-rim__lit { fill: var(--color-decor); opacity: 0; }
 
 .mw-hub {
   position: absolute; inset: 39%; border-radius: 50%; display: grid; place-items: center;
@@ -73,10 +77,10 @@
 
 /* ── Chuyển động bậc 0 (CSS) — chỉ khi được phép ───────── */
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion="full"] .mw[data-reduced="false"][data-state="spinning"] .mw-rim__bulb--a { animation: mw-bulb 1s steps(1) infinite; }
-  [data-motion="full"] .mw[data-reduced="false"][data-state="spinning"] .mw-rim__bulb--b { animation: mw-bulb 1s steps(1) .5s infinite; }
-  [data-motion="full"] .mw[data-reduced="false"][data-state="done"] .is-winner .mw-slice__fill { animation: mw-glow .8s ease-in-out 3 alternate; }
+  /* đèn vành: lớp đèn sáng riêng, chỉ đổi opacity (không vẽ lại vành) */
+  [data-motion="full"] .mw[data-reduced="false"][data-state="spinning"] .mw-rim__lit--a { animation: mw-bulb 1s steps(1) infinite; }
+  [data-motion="full"] .mw[data-reduced="false"][data-state="spinning"] .mw-rim__lit--b { animation: mw-bulb 1s steps(1) .5s infinite; }
+  .mw[data-paused] * { animation-play-state: paused !important; }
   .mw-spin:not(:disabled):active { transform: scale(.94, .9); }
 }
-@keyframes mw-bulb { 50% { fill: var(--color-decor); } }
-@keyframes mw-glow { to { stroke: var(--color-surface-raised); } }
+@keyframes mw-bulb { 50% { opacity: 1; } }

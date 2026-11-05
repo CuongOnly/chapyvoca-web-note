@@ -8,7 +8,7 @@
   {
     "name": "game magic-wheel (without engine)",
     "path": "05-source/frontend/games/magic-wheel/src/index.ts",
-    "limit": "150 KB",
+    "limit": "45 KB",
     "gzip": true,
     "ignore": [
       "@classplay/contracts",

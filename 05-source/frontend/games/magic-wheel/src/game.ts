@@ -49,6 +49,13 @@ function decide(ctx: GameContext): { readonly slices: readonly StudentPublic[]; 
   return student ? { slices, index, student } : null;
 }
 
+/** Đọc reducedMotion (getter sống: quiet ∥ OS) và ghi lên root để CSS theo kịp. */
+function syncReduced(ctx: GameContext, root: HTMLElement): boolean {
+  const reduced = ctx.theme.reducedMotion;
+  root.setAttribute("data-reduced", String(reduced));
+  return reduced;
+}
+
 /** Nút Quay + phím (Space/Enter/PageDown/→ từ bút trình chiếu); mọi listener thuộc scope. */
 function bindControls(scope: Scope, button: HTMLButtonElement, spin: () => void): void {
   scope.on(button, "click", spin);
@@ -63,9 +70,9 @@ export function createWheelGame(ctx: GameContext): GameInstance {
   const motion = createChoreo(view, scope);
   const confetti = createConfetti(view.canvas, scope, { rng: ctx.rng, quality: ctx.quality });
   let busy = false;
-  const finish = (s: StudentPublic, index: number, reduced: boolean): void => {
+  const finish = (s: StudentPublic, win: { readonly index: number; readonly n: number; readonly rotation: number }, reduced: boolean): void => {
     busy = false;
-    view.finish(index, resultOf(ctx, s));
+    view.finish(win, resultOf(ctx, s));
     if (!reduced) { motion.reveal(); confetti.burst(...CONFETTI_AT); }
   };
   const spin = (): void => {
@@ -76,21 +83,19 @@ export function createWheelGame(ctx: GameContext): GameInstance {
     if (ctx.students.length > MAX_SLICES) view.setSlices(slices.map((s) => s.displayName));
     busy = true;
     view.beginSpin();
-    const reduced = ctx.theme.reducedMotion;
+    const reduced = syncReduced(ctx, view.root);
     const to = landingRotation(motion.rotation(), index, slices.length, { turns: MIN_TURNS + ctx.rng.int(EXTRA_TURNS), jitter: ctx.rng.next() });
-    if (reduced) { motion.place(to); finish(student, index, true); return; }
-    motion.spin({ to, overshoot: settleOvershoot(slices.length), durationS: spinSeconds(ctx.theme), n: slices.length }, () => { finish(student, index, false); });
+    const win = { index, n: slices.length, rotation: to };
+    if (reduced) { motion.place(to); finish(student, win, true); return; }
+    motion.spin({ to, overshoot: settleOvershoot(slices.length), durationS: spinSeconds(ctx.theme), n: slices.length }, () => { finish(student, win, false); });
   };
   bindControls(scope, view.spin, spin);
+  const idleIfAllowed = (): void => { if (!busy && !syncReduced(ctx, view.root) && ctx.quality.tier !== "low") motion.idle(); else motion.stopIdle(); };
+  scope.add(ctx.quality.onChange(idleIfAllowed));
   return {
-    start() {
-      view.root.dataset["reduced"] = String(ctx.theme.reducedMotion);
-      if (!ctx.theme.reducedMotion) motion.idle();
-      ctx.emit({ type: "game.ready" });
-      return Promise.resolve();
-    },
-    pause: () => { motion.pause(); },
-    resume: () => { motion.resume(); },
+    start() { idleIfAllowed(); ctx.emit({ type: "game.ready" }); return Promise.resolve(); },
+    pause: () => { view.root.dataset["paused"] = ""; motion.pause(); confetti.setPaused(true); },
+    resume: () => { delete view.root.dataset["paused"]; motion.resume(); confetti.setPaused(false); },
     destroy: () => { scope.dispose(); },
   };
 }

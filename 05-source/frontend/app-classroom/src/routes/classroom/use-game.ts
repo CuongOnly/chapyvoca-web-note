@@ -31,9 +31,12 @@ const newId = (): string => crypto.randomUUID();
 const seed32 = (): number => crypto.getRandomValues(new Uint32Array(1)).at(0) ?? 1;
 const osReduced = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Localizer luôn theo ngôn ngữ hiện tại của shell (không cần gắn lại game); từ điển game đè lên từ điển app. */
+/** Chỉ nhận khoá "game.*" từ từ điển của game (SEC-24: dữ liệu ở biên). */
+const gameOnly = (d: Readonly<Record<string, string>>): Record<string, string> => Object.fromEntries(Object.entries(d).filter(([k]) => k.startsWith("game.")));
+
+/** Localizer luôn theo ngôn ngữ hiện tại của shell (không cần gắn lại game); từ điển game chỉ thêm khoá game.*. */
 function liveLocalizer(shell: ShellRef, game: GameMessages): Localizer {
-  const catalog = { vi: mergeDictionaries(vi, game.vi), en: mergeDictionaries(en, game.en) };
+  const catalog = { vi: mergeDictionaries(gameOnly(game.vi), vi), en: mergeDictionaries(gameOnly(game.en), en) }; // app ghi sau cùng: game không đè được chữ của shell
   const localizers = { vi: createLocalizer("vi", { catalog }), en: createLocalizer("en", { catalog }) };
   return {
     get locale() { return shell.current.locale; },

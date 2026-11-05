@@ -7,7 +7,7 @@
  * @change openspec/changes/game-magic-wheel
  */
 import type { Localizer } from "@classplay/contracts";
-import { buildDisc, buildPointer, buildRim } from "./wheel-svg";
+import { buildDisc, buildGlow, buildPointer, buildRim } from "./wheel-svg";
 
 /** Thông tin hiện trên thẻ kết quả. */
 export interface ResultInfo { readonly name: string; readonly team?: { readonly name: string; readonly colorToken: string } }
@@ -18,6 +18,7 @@ export interface WheelView {
   readonly disc: HTMLElement;
   readonly pointer: HTMLElement;
   readonly hub: HTMLElement;
+  readonly glow: HTMLElement;
   readonly card: HTMLElement;
   readonly spin: HTMLButtonElement;
   readonly canvas: HTMLCanvasElement;
@@ -29,8 +30,8 @@ export interface WheelView {
   markSlice(index: number | null): void;
   /** Bắt đầu lượt: ẩn kết quả cũ, bỏ đánh dấu, trạng thái "đang quay". */
   beginSpin(): void;
-  /** Kết thúc lượt: đánh dấu ô, hiện thẻ tên, trạng thái "xong". */
-  finish(index: number, r: ResultInfo): void;
+  /** Kết thúc lượt: đánh dấu ô + lớp sáng (xoay đúng góc đĩa), hiện thẻ tên, trạng thái "xong". */
+  finish(win: { readonly index: number; readonly n: number; readonly rotation: number }, r: ResultInfo): void;
 }
 
 /** Tạo phần tử HTML có class. */
@@ -85,9 +86,11 @@ export function createWheelView(container: HTMLElement, t: Localizer["t"], label
   disc.append(buildDisc(labels));
   const pointer = div("mw-pointer");
   pointer.append(buildPointer());
+  const glow = div("mw-glow");
+  glow.hidden = true;
   const hub = div("mw-hub", { "aria-hidden": "true" });
   hub.textContent = "?";
-  stage.append(div("mw-shadow"), disc, buildRim(), hub, pointer);
+  stage.append(div("mw-shadow"), disc, glow, buildRim(), hub, pointer);
   const { side, card, spin } = buildSide(t, labels.length === 0);
   const canvas = document.createElement("canvas");
   canvas.className = "mw-confetti";
@@ -95,19 +98,22 @@ export function createWheelView(container: HTMLElement, t: Localizer["t"], label
   root.append(stage, side, canvas);
   container.append(root);
   return {
-    root, disc, pointer, hub, card, spin, canvas,
+    root, disc, pointer, hub, glow, card, spin, canvas,
     setSlices(next) { disc.replaceChildren(buildDisc(next)); },
     setState(state) { root.dataset["state"] = state; spin.textContent = t(state === "done" ? "game.magicWheel.again" : "game.magicWheel.spin"); },
     showResult(r) { fillCard(card, r, t); card.hidden = false; hub.textContent = r.name.at(0)?.toLocaleUpperCase() ?? "?"; },
     hideResult() { card.hidden = true; },
     markSlice(index) {
-      for (const g of disc.querySelectorAll(".mw-slice")) {
-        const win = index !== null && g.getAttribute("data-slice") === String(index);
-        g.classList.toggle("is-winner", win);
-        if (win) g.parentNode?.append(g); // vẽ sau cùng: viền ô thắng không bị ô kề che
-      }
+      for (const g of disc.querySelectorAll(".mw-slice")) g.classList.toggle("is-winner", index !== null && g.getAttribute("data-slice") === String(index));
     },
-    beginSpin() { this.hideResult(); this.markSlice(null); this.setState("spinning"); },
-    finish(index, r) { this.setState("done"); this.markSlice(index); this.showResult(r); },
+    beginSpin() { this.hideResult(); this.markSlice(null); glow.hidden = true; this.setState("spinning"); },
+    finish(win, r) {
+      this.setState("done");
+      this.markSlice(win.index);
+      glow.replaceChildren(buildGlow(win.index, win.n));
+      glow.style.transform = `rotate(${String(win.rotation)}deg)`;
+      glow.hidden = false;
+      this.showResult(r);
+    },
   };
 }

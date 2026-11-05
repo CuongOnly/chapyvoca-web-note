@@ -59,6 +59,12 @@ describe("Full motion spin", () => {
       expect(card?.hasAttribute("hidden")).toBe(false);
       expect(card?.textContent).toContain("Bạn 4");
       expect(container.querySelector(".mw-slice.is-winner")?.getAttribute("data-slice")).toBe("4");
+      const pointer = container.querySelector(".mw-pointer");
+      if (!pointer) throw new Error("no pointer");
+      expect(gsap.getTweensOf(pointer).length).toBeLessThanOrEqual(1); // một tween kim dùng lại, không tạo mới mỗi vạch
+      game.pause();
+      expect(container.querySelector(".mw")?.hasAttribute("data-paused")).toBe(true);
+      game.resume();
     } finally {
       gsap.globalTimeline.timeScale(1);
       game.destroy();

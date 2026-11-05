@@ -28,3 +28,6 @@ export function pickSlices<T>(all: readonly T[], chosen: number, max: number, rn
 
 ## Budgets
 - Game chunk ≤ 45 KB gzip incl. GSAP core (~25 KB). No assets. ≤ 3 flashes/s (rim lights 2 Hz).
+
+## License check (SEC-25, SECURITY-PRIVACY §3 "check by hand")
+- 2026-11-05: gsap 3.15.0 — GSAP Standard "no charge" license (https://gsap.com/standard-license), accepted by ADR-0002. Free for commercial use; forbids building a competing no-code animation tool, which ChapyVoca is not. Exact pin, integrity hash in lockfile, zero transitive dependencies. No license-checker allowlist exists in the repo yet; when one lands, add gsap as a named exception.
