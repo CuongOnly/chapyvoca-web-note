@@ -20,6 +20,9 @@ export const hlcSchema = z.strictObject({
   counter: z.number().int().min(0).max(65_535),
 });
 
+/** contracts.Verdict. */
+const verdictSchema = z.enum(["correct", "partial", "incorrect", "skipped", "timeout"]);
+
 const envelope = { deviceId: idTextSchema, seq: z.number().int().min(0), hlc: hlcSchema, sessionId: idTextSchema };
 const student = z.strictObject({ studentId: studentIdSchema });
 
@@ -35,11 +38,12 @@ export const eventSchema = z.discriminatedUnion("type", [
     studentId: studentIdSchema, mode: z.enum(["uniform", "cycle", "balanced"]), probabilityPpm: z.number().int().min(0).max(1_000_000),
   })),
   event("question.shown", z.strictObject({ questionId: questionIdSchema })),
-  event("answer.judged", z.strictObject({ questionId: questionIdSchema, studentId: studentIdSchema, verdict: z.enum(["correct", "incorrect", "skipped"]) })),
+  event("answer.judged", z.strictObject({ questionId: questionIdSchema, studentId: studentIdSchema, verdict: verdictSchema })),
   event("points.awarded", z.strictObject({
-    teamId: teamIdSchema, studentId: studentIdSchema.exactOptional(),
+    questionId: questionIdSchema, teamId: teamIdSchema, studentId: studentIdSchema.exactOptional(),
     points: z.number().int().min(0).max(1000), // rule 6: positive-only
-    role: z.enum(["answer", "volunteer", "team", "bonus"]),
+    role: z.enum(["primary", "assist", "rebound", "volunteer"]), // contracts AwardInput roles + F18 volunteer
+    verdict: verdictSchema,
   })),
   event("override.applied", z.strictObject({
     target: z.strictObject({ deviceId: idTextSchema, seq: z.number().int().min(0) }), reason: cleanText(80),
@@ -56,3 +60,5 @@ export const eventSchema = z.discriminatedUnion("type", [
 export type ClassEvent = z.output<typeof eventSchema>;
 /** Event type names. */
 export type EventType = ClassEvent["type"];
+/** Payload shape of one event type. */
+export type PayloadOf<T extends EventType> = Extract<ClassEvent, { readonly type: T }>["payload"];

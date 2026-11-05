@@ -33,5 +33,16 @@
     "import": "{ createLocalizer, createLocaleStore, formatNumber, formatDate, formatList, applyDocumentLocale }",
     "limit": "2 KB",
     "gzip": true
+  },
+  {
+    "name": "domain core (selection + events + scoring)",
+    "path": "05-source/shared/domain/src/index.ts",
+    "import": "{ createSelectionService, createEventLog, createSeededRng, expandSeed, foldEvents, totalsFold, checkAward }",
+    "ignore": [
+      "zod",
+      "@classplay/schemas"
+    ],
+    "limit": "6 KB",
+    "gzip": true
   }
 ]

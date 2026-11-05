@@ -10,7 +10,7 @@ export function ppmToProbability(ppm: number): number;           // for UI/contr
 export type Seed = readonly [number, number, number, number];    // 128 bits, logged in game.started
 export function expandSeed(seed32: number): Seed;                // SplitMix32
 export function createSeededRng(seed: Seed): Rng & { nextU32(): number };   // xoshiro128**; next() = u32 / 2³²
-export function boundedInt(nextU32: () => number, n: number): number;       // Lemire multiply + rejection; 1 ≤ n ≤ 2²⁰ (RangeError otherwise)
+export function boundedInt(nextU32: () => number, n: number): number;       // Lemire multiply + rejection; 1 ≤ n ≤ 2³² (exact 64-bit product via 16-bit halves)
 
 // selection/* — ALG-01, 04, 05; GAME-DESIGN-RULES §4
 export interface Candidate { readonly id: StudentId; readonly calls: number; readonly turnsSince: number | null }  // c_i, h_i (null = never)
@@ -57,7 +57,7 @@ Schema fix (`schemas/src/event.schema.ts`): `points.awarded` = {questionId, team
 
 ## Rejected approaches
 - Float weights (`Math.random() * Σw`) — drift + modulo bias; integers ×10⁶ (ALG-01).
-- `x % n` — biased toward low indices (ALG-02). 64-bit BigInt Lemire — unnecessary: n ≤ 2²⁰ keeps x·n < 2⁵³ exact in doubles.
+- `x % n` — biased toward low indices (ALG-02). BigInt Lemire — unnecessary: 16-bit split keeps every partial product exact; n ≤ 2²⁰ was too small for balanced Σw (n·10⁶).
 - Persisted mutable counters for totals — totals are a fold over events (spec scoring).
 
 ## Budgets

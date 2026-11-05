@@ -1,10 +1,21 @@
 /**
  * @file 05-source/shared/domain/src/clock/clock.ts
- * @purpose Clock port + monotonic browser adapter factory (adapter injected by host)
- * @exports Clock, createFixedClock()
+ * @purpose Clock port helpers: a fixed/stepping clock for tests and replays (the host injects the real monotonic clock)
+ * @exports createFixedClock
  * @reuses contracts.Clock
- * @standards CC-04, TS-08, ALG-*
- * @change openspec/changes/domain-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @standards CC-04 (no Date.now in domain), TS-08
+ * @change openspec/changes/domain-core
  */
-export {};
+import type { Clock } from "@classplay/contracts";
+
+/** Clock starting at `startMs` that advances by `stepMs` on every now() call. */
+export function createFixedClock(startMs = 0, stepMs = 0): Clock {
+  let t = startMs;
+  return {
+    now() {
+      const current = t;
+      t += stepMs;
+      return current;
+    },
+  };
+}

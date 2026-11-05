@@ -46,7 +46,7 @@ describe("Unbiased randomness", () => {
   it("boundedInt rejects invalid ranges", () => {
     const src = () => 0;
     expect(() => boundedInt(src, 0)).toThrow(RangeError);
-    expect(() => boundedInt(src, 2 ** 21)).toThrow(RangeError);
+    expect(() => boundedInt(src, 2 ** 32 + 1)).toThrow(RangeError);
     expect(() => boundedInt(src, 2.5)).toThrow(RangeError);
   });
 

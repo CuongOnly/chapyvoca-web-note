@@ -3,7 +3,7 @@
  * @purpose Barrel for every Zod schema and the shared Result / parse helpers
  * @exports Result, ok, err, parseWith (THE entry point: always parse untrusted input through it, never schema.parse directly),
  *          ValidationError, ValidationIssue, id schemas, richTextSchema, questionSchema,
- *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType (HTTP contracts follow in server-core)
+ *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType, PayloadOf (HTTP contracts follow in server-core)
  * @reuses -
  * @standards TS-07 (public surface only), CC-01
  * @change openspec/changes/schemas-v1
@@ -17,4 +17,4 @@ export { questionSchema, richTextSchema } from "./question.schema";
 export { rosterRowSchema } from "./roster.schema";
 export type { RosterRow } from "./roster.schema";
 export { eventSchema, hlcSchema } from "./event.schema";
-export type { ClassEvent, EventType } from "./event.schema";
+export type { ClassEvent, EventType, PayloadOf } from "./event.schema";
