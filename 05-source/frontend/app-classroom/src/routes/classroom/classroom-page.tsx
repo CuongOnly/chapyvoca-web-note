@@ -23,6 +23,12 @@ const RosterCard = lazy(async () => {
   return { default: (p: { readonly onRoster: (r: RosterView) => void }) => <ClassRosterCard repos={appRepos()} onRoster={p.onRoster} /> };
 });
 
+/** Thẻ câu hỏi + bộ nhập (content, read-excel-file chạy trong Worker) nạp lười. */
+const QuestionCard = lazy(async () => {
+  const [{ QuestionBankCard }, { appRepos }] = await Promise.all([import("../../features/question-bank"), import("../../app/repos")]);
+  return { default: () => <QuestionBankCard repos={appRepos()} /> };
+});
+
 /** Chưa chọn lớp. */
 const NO_ROSTER: Roster = { students: [], teams: [] };
 
@@ -51,7 +57,8 @@ export function ClassroomPage(): ReactNode {
       </header>
       <main className="cr-main">
         <StageArea ref={area} gameBox={gameBox} status={status} lesson={lesson} presenting={active} onExit={toggle} />
-        <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>} />
+        <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>}
+          questions={<Suspense fallback={null}><QuestionCard /></Suspense>} />
       </main>
     </div>
   );

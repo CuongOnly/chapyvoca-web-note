@@ -73,6 +73,9 @@ describe("Files are data, checked before parsing", () => {
     expect(r.items).toHaveLength(1);
     expect(Object.getPrototypeOf(r.items.at(0))).toBe(Object.prototype);
   });
+  it("zip bombs are refused from the zip directory, before reading the sheet", async () => {
+    expect(await readXlsx(makeXlsx([HEAD, ...ROWS]), 1000)).toEqual({ ok: false, error: "too_large" });
+  });
   it("garbage instead of xlsx is a read error, not a crash", async () => {
     expect(await readXlsx(new Uint8Array([1, 2, 3, 4]).buffer)).toEqual({ ok: false, error: "bad_xlsx" });
   });

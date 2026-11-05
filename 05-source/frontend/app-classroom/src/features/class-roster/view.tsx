@@ -9,6 +9,7 @@
 import type { Repos } from "@classplay/storage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ClassRecord } from "@classplay/schemas";
+import { downloadText } from "../../app/download";
 import { useT } from "../../app/shell-context";
 import { NewClassForm } from "./form";
 import { toRoster, type RosterView } from "./model";
@@ -17,16 +18,6 @@ import { useClasses, type ClassesApi } from "./use-classes";
 const MAX_FILE_STEM = 40;
 /** Tên file an toàn trên mọi hệ điều hành: bỏ ký tự cấm, giới hạn độ dài. */
 const fileNameOf = (name: string): string => `${name.replace(/[\\/:*?"<>|]/gu, "_").slice(0, MAX_FILE_STEM) || "lop"}.chapyvoca.json`;
-
-/** Tải chuỗi JSON xuống thành file. */
-function download(fileName: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); }, 0);
-}
 
 /** Nút xuất / nhập / xoá cho lớp đang chọn. */
 function ClassActions(props: { readonly api: ClassesApi; readonly onMessage: (m: string | null) => void }): ReactNode {
@@ -45,7 +36,7 @@ function ClassActions(props: { readonly api: ClassesApi; readonly onMessage: (m:
   return (
     <div className="cp-toolbar">
       <button type="button" className="cp-button" disabled={!active} data-testid="roster-export"
-        onClick={() => { void api.exportActive().then((text) => { if (text && active) download(fileNameOf(active.name), text); }); }}>{t("roster.export")}</button>
+        onClick={() => { void api.exportActive().then((text) => { if (text && active) downloadText(fileNameOf(active.name), text); }); }}>{t("roster.export")}</button>
       <button type="button" className="cp-button" data-testid="roster-import" onClick={() => { file.current?.click(); }}>{t("roster.import")}</button>
       <input ref={file} type="file" accept=".json,application/json" hidden
         onChange={(e) => { void onFile(e.target.files?.[0]); if (file.current) file.current.value = ""; }} />

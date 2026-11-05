@@ -13,9 +13,7 @@
     "@classplay/contracts": "workspace:*",
     "@classplay/domain": "workspace:*",
     "@classplay/schemas": "workspace:*",
-    "read-excel-file": "9.3.12"
-  },
-  "devDependencies": {
+    "read-excel-file": "9.3.12",
     "fflate": "0.8.3"
   }
 }

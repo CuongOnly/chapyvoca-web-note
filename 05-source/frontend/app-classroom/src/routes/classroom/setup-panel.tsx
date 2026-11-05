@@ -40,11 +40,12 @@ function DisplayOptions(): ReactNode {
 }
 
 /** Bảng thiết lập (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
-export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode }): ReactNode {
+export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode; readonly questions?: ReactNode }): ReactNode {
   const { t } = useShell();
   return (
     <aside className="cr-panel cp-stack" aria-label={t("classroom.setup")}>
       {props.roster}
+      {props.questions}
       <DisplayOptions />
       <section className="cp-card cp-stack" aria-labelledby="cr-games-h">
         <h2 id="cr-games-h">{t("classroom.games")}</h2>

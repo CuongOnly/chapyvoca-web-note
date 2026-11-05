@@ -1,10 +1,58 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/question-bank/model.ts
- * @purpose Question sets; filters by kinds for game compatibility
- * @exports createQuestionBank()
- * @reuses storage, schemas
- * @standards CC-04, CC-08, TS-03, UX-01/02 (in-class actions)
- * @change openspec/changes/content-import  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Ngân hàng câu hỏi trên máy: đếm câu đã lưu, nhập file trong Worker → bản xem trước (câu hợp lệ + lỗi theo dòng), lưu khi giáo viên xác nhận
+ * @exports Preview, QuestionBank, useQuestionBank
+ * @reuses content (importFileInWorker), storage (Repos), contracts (Question, GradeBand, Subject)
+ * @standards SEC-24 (file là dữ liệu; xem trước rồi mới lưu), UX-01, CC-04 (chỉ dùng cổng)
+ * @change openspec/changes/content-import
  */
-export {};
+import type { GradeBand, Question, Subject } from "@classplay/contracts";
+import { importFileInWorker, type RowError } from "@classplay/content";
+import type { Repos } from "@classplay/storage";
+import { useCallback, useEffect, useState } from "react";
+
+/** Bản xem trước của một file. */
+export interface Preview { readonly fileName: string; readonly items: readonly Question[]; readonly errors: readonly RowError[]; readonly rows: number }
+
+/** Thao tác cho giao diện. */
+export interface QuestionBank {
+  readonly count: number | null;
+  readonly preview: Preview | null;
+  /** Mã lỗi đọc cả file (too_large, bad_xlsx, unsupported, timeout…) hoặc null. */
+  readonly fileError: string | null;
+  readonly busy: boolean;
+  importFile(file: File, defaults: { readonly subject: Subject; readonly gradeBand: GradeBand }): Promise<void>;
+  save(): Promise<void>;
+  cancel(): void;
+  /** Từ chối file trước khi đọc (vd. quá lớn). */
+  reject(code: string): void;
+}
+
+/** Ngân hàng câu hỏi trên kho `repos`. */
+export function useQuestionBank(repos: Repos): QuestionBank {
+  const [count, setCount] = useState<number | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const refresh = useCallback(async () => { setCount((await repos.questions.list()).length); }, [repos]);
+  useEffect(() => { void refresh(); }, [refresh]);
+  return {
+    count, preview, fileError, busy,
+    async importFile(file, defaults) {
+      setBusy(true); setFileError(null); setPreview(null);
+      const r = await importFileInWorker({ kind: "questions", file, name: file.name, defaults });
+      setBusy(false);
+      if (!r.ok) { setFileError(r.error); return; }
+      if (r.value.kind === "questions") setPreview({ fileName: file.name, ...r.value.result });
+    },
+    async save() {
+      if (!preview || preview.items.length === 0) return;
+      setBusy(true);
+      const r = await repos.questions.putMany(preview.items);
+      setBusy(false);
+      if (r.ok) { setPreview(null); await refresh(); } else setFileError("invalid");
+    },
+    cancel() { setPreview(null); setFileError(null); },
+    reject(code) { setPreview(null); setFileError(code); },
+  };
+}
