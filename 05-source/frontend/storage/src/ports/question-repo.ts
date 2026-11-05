@@ -1,10 +1,20 @@
 /**
  * @file 05-source/frontend/storage/src/ports/question-repo.ts
- * @purpose QuestionRepo interface
+ * @purpose Cổng QuestionRepo: ghi nhiều câu hỏi (kiểm tra cả lô), đọc theo id, liệt kê
  * @exports QuestionRepo
- * @reuses contracts.Question
- * @standards CC-04, TS-03, SEC-12 (never store credentials)
- * @change openspec/changes/storage-local  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @reuses contracts (Question), schemas (Result, ValidationError)
+ * @standards CC-04, TS-03, SEC-12
+ * @change openspec/changes/storage-local
  */
-export {};
+import type { Question } from "@classplay/contracts";
+import type { Result, ValidationError } from "@classplay/schemas";
+
+/** Kho câu hỏi. */
+export interface QuestionRepo {
+  /** Kiểm tra cả lô; một câu sai → không ghi gì. Trả số câu đã ghi. */
+  putMany(questions: readonly unknown[]): Promise<Result<number, ValidationError>>;
+  /** Câu hỏi theo id. */
+  get(id: string): Promise<Question | undefined>;
+  /** Mọi câu hỏi. */
+  list(): Promise<readonly Question[]>;
+}
