@@ -1,7 +1,12 @@
 // @purpose Rich text: tách đoạn TeX đúng, chữ thường không nạp KaTeX, công thức ra DOM KaTeX, dữ liệu độc hại không tạo link/ảnh/script.
 // @standards CC-13, TS-03, SEC-24
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { renderRichText, splitTex } from "../src/index";
+
+beforeAll(() => {
+  // trang thật có <!doctype html>; DOM giả mặc định ở quirks mode (KaTeX từ chối)
+  Object.defineProperty(document, "compatMode", { value: "CSS1Compat", configurable: true });
+});
 
 describe("splitTex", () => {
   it("splits text, inline and display math; \\$ stays a dollar sign", () => {
