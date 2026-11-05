@@ -24,6 +24,8 @@ export interface HostDeps {
   readonly quality: QualityPort;
   readonly theme: GameContext["theme"];
   readonly onEvent: (event: GameEvent) => void;
+  /** Âm thanh của phiên (mặc định im lặng). */
+  readonly audio?: AudioPort;
   /** Báo host mỗi lần game bốc thăm (bắt đầu một lượt — turn-flow). */
   readonly onDraw?: (result: DrawResult) => void;
 }
@@ -85,7 +87,7 @@ export function createGameContext(deps: HostDeps): GameContext {
     scores: createScores(deps),
     rng: deps.rng,
     clock: deps.clock,
-    audio: silentAudio,
+    audio: deps.audio ?? silentAudio,
     i18n: deps.i18n,
     quality: deps.quality,
     theme: deps.theme,

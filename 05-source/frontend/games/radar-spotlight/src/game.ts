@@ -62,7 +62,7 @@ export function createSpotlightGame(ctx: GameContext): GameInstance {
   const scope = createScope({ parent: ctx.signal });
   const view = createSpotView(ctx.container, (k, p) => ctx.i18n.t(k, p), ctx.students.map((s) => infoOf(ctx, s)));
   scope.add(() => { view.root.remove(); });
-  const motion = createChoreo(view, scope);
+  const motion = createChoreo(view, scope, (cue) => { ctx.audio.play(cue); });
   const confetti = createConfetti(view.canvas, scope, { rng: ctx.rng, quality: ctx.quality });
   let busy = false;
   let chosen = -1;
@@ -70,9 +70,9 @@ export function createSpotlightGame(ctx: GameContext): GameInstance {
   const finish = (i: number, s: StudentPublic, reduced: boolean): void => {
     busy = false;
     view.finish(i, infoOf(ctx, s));
-    const chosen = view.cards.at(i);
-    if (reduced || !chosen) return;
-    motion.reveal(chosen, view.cards.filter((_, k) => k !== i));
+    ctx.audio.play("celebrate"); const card = view.cards.at(i);
+    if (reduced || !card) return;
+    motion.reveal(card, view.cards.filter((_, k) => k !== i));
     confetti.burst(...CONFETTI_AT);
   };
   const go = (): void => {

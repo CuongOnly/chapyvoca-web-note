@@ -66,12 +66,13 @@ export function createWheelGame(ctx: GameContext): GameInstance {
   const scope = createScope({ parent: ctx.signal });
   const view = createWheelView(ctx.container, (k, p) => ctx.i18n.t(k, p), ctx.students.slice(0, MAX_SLICES).map((s) => s.displayName));
   scope.add(() => { view.root.remove(); });
-  const motion = createChoreo(view, scope);
+  const motion = createChoreo(view, scope, (cue) => { ctx.audio.play(cue); });
   const confetti = createConfetti(view.canvas, scope, { rng: ctx.rng, quality: ctx.quality });
   let busy = false;
   const finish = (s: StudentPublic, win: { readonly index: number; readonly n: number; readonly rotation: number }, reduced: boolean): void => {
     busy = false;
     view.finish(win, resultOf(ctx, s));
+    ctx.audio.play("celebrate"); // âm thanh kèm hình (thẻ tên + ô sáng) — yên tĩnh thì host tắt tiếng
     if (!reduced) { motion.reveal(); confetti.burst(...CONFETTI_AT); }
   };
   const spin = (): void => {

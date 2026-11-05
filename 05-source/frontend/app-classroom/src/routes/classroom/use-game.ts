@@ -8,7 +8,7 @@
  */
 import type { DrawResult, GameContext, GameEvent, GameManifest, Localizer, StudentPublic, TeamPublic } from "@classplay/contracts";
 import { createEventLog, createSeededRng, expandSeed, type EventLog } from "@classplay/domain";
-import { createLocalizer, createQualityGovernor, mergeDictionaries, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
+import { createLocalizer, createQualityGovernor, createSynthAudio, mergeDictionaries, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useShell } from "../../app/shell-context";
 import { mountGame } from "../../host/game-host";
@@ -80,7 +80,10 @@ function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Ro
   const reduced = (): boolean => base.theme.reducedMotion;
   const lesson = createLessonRun({ log: base.log, students: roster.students, teams: roster.teams, revealMs: () => (reduced() ? 0 : REVEAL_MS.get(g.plugin.manifest.suspense) ?? 0) });
   const stopPersist = persist(base.log, lesson);
-  return { deps: { ...base, onDraw: (r: DrawResult) => { lesson.onDraw(r); } }, lesson, stop: () => { stopPersist(); lesson.dispose(); } };
+  const audio = createSynthAudio({ silent: () => shell.current.quiet }); // một AudioContext cho cả phiên; yên tĩnh = im lặng
+  const stopCheer = base.log.subscribe((e) => { if (e.type === "points.awarded") audio.play(e.payload.verdict === "correct" ? "correct" : "ui-tap"); });
+  const stop = (): void => { stopCheer(); stopPersist(); lesson.dispose(); audio.dispose(); };
+  return { deps: { ...base, audio, onDraw: (r: DrawResult) => { lesson.onDraw(r); } }, lesson, stop };
 }
 
 /** Trạng thái vùng game + lượt học của phiên đang chạy. */
