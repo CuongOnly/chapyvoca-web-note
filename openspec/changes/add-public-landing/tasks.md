@@ -18,5 +18,9 @@
 - [x] test · 2026-11-04 · landing devices (no-JS HTML, sitemap, 15 viewports, reduced motion, CTA) + router aliases; red
 - [x] build · 2026-11-04 · prerendered landing (react-dom/static, hydrate with defaults then restore prefs), lazy route chunks (landing 1.6 KB JS + 1.4 KB CSS), rung-0 motion + one IntersectionObserver; app total 101 KB gzip; 52 device tests; screenshots 1440/390 checked (link underline + phone header fixed)
 - [ ] verify
-- [ ] review
+- [x] review · 2026-11-04 · perf BLOCK→fixed: landing CSS now in the entry (prerendered page paints styled); HIGH fixed: LCP h1/lead never start transparent; HIGH size-glob: no change (esbuild follows dynamic imports: 96.9 KB entry + chunks = 101 KB measured); LOWs fixed: in-viewport items visible at hydration, breathe 4 iterations, Baloo 700 vi+latin preload
+
+## Accepted LOW findings (follow-ups)
+- LOW | main.tsx | PERF §3 | saved locale/quiet applied after hydration (brief text swap for English users) → set data-motion/lang early from a tiny inline-free bootstrap when storage-local lands
+- LOW | landing-sections.tsx | design | emoji icons depend on OS fonts → replace with inline SVG icon set (ui-stage-components)
 - [ ] ship

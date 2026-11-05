@@ -11,7 +11,6 @@ import { useT } from "../../app/shell-context";
 import { LocaleSwitch } from "../console/locale-switch";
 import { ClosingCta, Faq, Games, Grades, Hero, Promises, Steps } from "./landing-sections";
 import { useReveal } from "./use-reveal";
-import "./landing.css";
 
 /** Landing page. */
 export function LandingPage(): ReactNode {

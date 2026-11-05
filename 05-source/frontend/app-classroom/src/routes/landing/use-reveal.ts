@@ -14,6 +14,8 @@ export function useReveal(root: RefObject<HTMLElement | null>): void {
     const host = root.current;
     if (!host) return undefined;
     const items = [...host.querySelectorAll<HTMLElement>("[data-reveal]")];
+    // Already on screen at hydration → visible at once (no fade-out/fade-in flicker of prerendered content).
+    for (const el of items) if (el.getBoundingClientRect().top < innerHeight) el.classList.add("is-visible");
     host.classList.add("reveal-ready"); // CSS only hides items once JS is ready → no-JS and prerender show everything
     if (typeof IntersectionObserver === "undefined") {
       for (const el of items) el.classList.add("is-visible");
