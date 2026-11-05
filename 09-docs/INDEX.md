@@ -165,6 +165,7 @@
 - [Why](../openspec/changes/db-data-layer/proposal.md)
 - [ADDED Requirements](../openspec/changes/db-data-layer/specs/data-layer/spec.md)
 - [Files](../openspec/changes/db-data-layer/tasks.md)
+- [Interfaces (`05-source/shared/domain/src`, exported via `index.ts`; no DOM, no Date.now, n](../openspec/changes/domain-core/design.md)
 - [Why](../openspec/changes/domain-core/proposal.md)
 - [ADDED Requirements](../openspec/changes/domain-core/specs/domain-core/spec.md)
 - [Files](../openspec/changes/domain-core/tasks.md)
