@@ -151,6 +151,7 @@
 - [Why](../openspec/changes/add-admin-console/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-admin-console/specs/admin-console/spec.md)
 - [Files](../openspec/changes/add-admin-console/tasks.md)
+- [Interfaces](../openspec/changes/add-i18n-vi-en/design.md)
 - [Why](../openspec/changes/add-i18n-vi-en/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-i18n-vi-en/specs/i18n/spec.md)
 - [Files](../openspec/changes/add-i18n-vi-en/tasks.md)

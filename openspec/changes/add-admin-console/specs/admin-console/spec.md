@@ -24,3 +24,14 @@ The client SHALL keep the last fetched settings and SHALL use them, or the code 
 #### Scenario: Lesson starts without network
 - **WHEN** the app starts offline after having fetched settings before
 - **THEN** it SHALL apply the cached settings without errors
+
+### Requirement: Admin never weighs on the classroom
+The admin interface SHALL be a separate application; the classroom application SHALL contain no admin code and SHALL fetch settings only when their version changed.
+
+#### Scenario: Classroom bundle has no admin code
+- **WHEN** the classroom app is built
+- **THEN** no module from `05-source/frontend/app-admin` SHALL be in its output and the dependency check SHALL fail on any such import
+
+#### Scenario: Unchanged settings cost one tiny request
+- **WHEN** the classroom app starts online and settings and translations have not changed since the cached copy
+- **THEN** it SHALL make exactly one version request and download no settings or dictionary payload

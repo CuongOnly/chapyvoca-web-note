@@ -9,7 +9,7 @@ The app SHALL start in Vietnamese and SHALL let the teacher switch the whole int
 
 #### Scenario: Teacher switches to English
 - **WHEN** the teacher selects English in the Console
-- **THEN** Console, Stage and remote SHALL show English text within one second, `<html lang>` SHALL be `en`, and the choice SHALL survive a reload
+- **THEN** the Console, Stage and remote shells SHALL show English text within one second, `<html lang>` SHALL be `en`, the choice SHALL survive a reload, and a game already on screen SHALL use English from its next mount
 
 ### Requirement: No missing translations ship
 Every key in a `vi.json` dictionary SHALL exist in the matching `en.json` with the same parameters, and the check SHALL run inside `pnpm check`.
@@ -28,3 +28,10 @@ Numbers, dates and lists SHALL be formatted with `Intl` for the active locale; q
 #### Scenario: Score shown in English
 - **WHEN** the locale is `en` and a team has 1250 points
 - **THEN** the scoreboard SHALL show `1,250` (and `1.250` in `vi`)
+
+### Requirement: Locale choice is stored without credentials storage
+The chosen locale SHALL be persisted through an injected preference port, never through localStorage, and an unknown saved value SHALL fall back to Vietnamese.
+
+#### Scenario: Corrupted saved preference
+- **WHEN** the saved preference is a value other than vi or en
+- **THEN** the locale store SHALL start in Vietnamese

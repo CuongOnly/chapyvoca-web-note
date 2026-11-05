@@ -3,7 +3,9 @@ The owner needs one place to configure the whole ChapyVoca website without a cod
 page content and import limits. Today every such value is a constant in code.
 
 ## What Changes
-- Role `platform_admin` (accounts spec delta); route `/admin` as a lazy chunk, hidden from teachers; server checks the role on every call.
+- **Separate app `05-source/frontend/app-admin`** (React + Vite, own build/URL/CSP/size budget); the classroom app never imports or downloads it
+  (dependency-cruiser rule `classroom-not-admin`). Role `platform_admin` (accounts spec delta); server checks the role on every call.
+- Classroom reads settings network-light: `GET /public/version` on start, fetch `/public/settings` only when changed (ETag), cache in IndexedDB, no polling.
 - Typed settings registry: each setting = key, Zod schema, default, group, i18n label key. Groups chosen by the owner:
   1. Language & look — default locale, English enabled, default theme per grade band, effects intensity, quiet mode default.
   2. Games & features — enable/disable each game, phone remote, volunteer tiles, default think time.
@@ -16,7 +18,8 @@ page content and import limits. Today every such value is a constant in code.
 ## Options
 1. **Typed registry + one row per setting (chosen)** — each setting validated by its own Zod schema, audited, easy to add. Reuses schemas, api.*/report.* pattern.
 2. One JSON document for all settings — simple, but whole-document writes race and validation errors are coarse.
-3. Environment variables — needs a redeploy for every change; not editable by the owner.
+3. Admin as a lazy route inside the classroom app — rejected by owner: shares bundle, CSP and risk with games.
+4. Environment variables — needs a redeploy for every change; not editable by the owner.
 
 ## Out of scope
 - Security settings (passwords, 2FA, session lifetime, rate limits) — fixed in code (ADR-0013 §5).
