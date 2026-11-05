@@ -42,7 +42,7 @@ module.exports = {
       comment: "Import that cannot be resolved (e.g. a workspace package not declared in package.json)",
       severity: "error",
       from: { path: SRC },
-      to: { couldNotResolve: true },
+      to: { couldNotResolve: true, pathNot: "^virtual:pwa-register$" }, // module ảo do vite-plugin-pwa sinh lúc build (pwa-offline)
     },
     {
       name: "no-circular",

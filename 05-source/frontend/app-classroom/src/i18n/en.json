@@ -105,5 +105,8 @@
   "lesson.judgeHint": "Remote: Next = correct · Back = thank you · counts as “took part” after 10 seconds",
   "lesson.judging": "Judge the turn of {name}",
   "lesson.scoreboard": "Team points",
-  "lesson.points": "{n} points"
+  "lesson.points": "{n} points",
+  "pwa.offline": "Works offline",
+  "pwa.offlineHint": "Saved on this device: opens and plays without Wi-Fi",
+  "pwa.update": "New version — Update"
 }

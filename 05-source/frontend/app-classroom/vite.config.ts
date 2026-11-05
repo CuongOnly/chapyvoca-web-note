@@ -1,15 +1,16 @@
 /**
  * @file 05-source/frontend/app-classroom/vite.config.ts
- * @purpose Vite + React build of the classroom app; strict CSP meta in production; hidden source maps; only VITE_PUBLIC_* env
+ * @purpose Vite + React build of the classroom app; strict CSP meta in production; hidden source maps; only VITE_PUBLIC_* env; PWA precache (prompt update)
  * @exports default (Vite config)
  * @reuses -
  * @standards SEC-10 (envPrefix VITE_PUBLIC_), SEC-14 (hidden maps moved out of dist), SEC-20 (strict CSP, ADR-0011)
- * @change openspec/changes/host-shell
+ * @change openspec/changes/pwa-offline
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 
 /** Strict CSP for the built app (frame-ancestors/HSTS are HTTP headers set by the host, see 07-deployment). */
 const CSP = [
@@ -49,8 +50,24 @@ function moveSourceMaps(): Plugin {
   };
 }
 
+/** PWA offline-first (ADR 1): precache toàn bộ bản build; cập nhật theo lời nhắc, không tự tải lại giữa tiết (UX-01). */
+function offline() {
+  return VitePWA({
+    registerType: "prompt",
+    injectRegister: false, // đăng ký nạp lười trong app/pwa.ts (workbox-window không vào entry)
+    manifest: false, // giữ public/manifest.webmanifest (change brand-chapyvoca)
+    workbox: {
+      globPatterns: ["**/*.{js,css,html,woff2,webp,png,ico,webmanifest}"],
+      navigateFallback: "/index.html",
+      navigateFallbackDenylist: [/^\/api\//],
+      cleanupOutdatedCaches: true,
+      sourcemap: false, // SEC-14: không source map trong thư mục phát hành
+    },
+  });
+}
+
 export default defineConfig({
-  plugins: [react(), cspMeta(), moveSourceMaps()],
+  plugins: [react(), cspMeta(), moveSourceMaps(), offline()],
   envPrefix: "VITE_PUBLIC_",
   ssr: { noExternal: true }, // build-time prerender bundles React as ESM (react-dom/static is CJS in Node)
   build: { sourcemap: "hidden", target: "es2022", assetsInlineLimit: 0 },

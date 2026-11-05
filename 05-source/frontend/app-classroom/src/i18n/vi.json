@@ -105,5 +105,8 @@
   "lesson.judgeHint": "Bút trình chiếu: Tiếp = chính xác · Lùi = cảm ơn em · tự ghi “tham gia” sau 10 giây",
   "lesson.judging": "Chấm lượt của {name}",
   "lesson.scoreboard": "Điểm các tổ",
-  "lesson.points": "{n} điểm"
+  "lesson.points": "{n} điểm",
+  "pwa.offline": "Dùng được khi mất mạng",
+  "pwa.offlineHint": "Trang đã lưu sẵn trên máy: mất Wi-Fi vẫn mở và chơi được",
+  "pwa.update": "Có bản mới — Cập nhật"
 }

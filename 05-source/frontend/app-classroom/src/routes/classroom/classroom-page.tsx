@@ -10,6 +10,7 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import type { RosterView } from "../../features/class-roster";
 import { LocaleSwitch } from "../shared/locale-switch";
+import { UpdateChip } from "../shared/update-chip";
 import "./classroom.css";
 import { usePresentation } from "./presentation";
 import { SetupPanel } from "./setup-panel";
@@ -41,6 +42,7 @@ export function ClassroomPage(): ReactNode {
           <img src="/brand/chapyvoca-logo-480.webp" width="192" height="96" alt={t("app.name")} decoding="async" />
         </a>
         <span className="cp-spacer" />
+        <UpdateChip />
         <LocaleSwitch />
         <button type="button" className="cp-button cp-button--primary" data-testid="present-toggle" aria-pressed={active}
           aria-keyshortcuts="F" title={t("classroom.presentHint")} onClick={toggle}>

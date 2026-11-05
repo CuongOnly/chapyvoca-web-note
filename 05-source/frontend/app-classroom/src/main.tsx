@@ -30,4 +30,7 @@ async function boot(): Promise<void> {
   createRoot(root).render(<App prefs={prefs} initial={await load()} />);
 }
 
-void boot();
+void boot().then(() => {
+  // PWA chỉ ở bản build; nạp lười sau khi app đã hiển thị (không chặn LCP)
+  if (import.meta.env.PROD) void import("./app/pwa").then((m) => { m.startPwa(); });
+});
