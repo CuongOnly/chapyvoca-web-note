@@ -1,6 +1,6 @@
 # ADR-0013 — Admin console, translation catalog and ExcelJS on the server
 
-Status: Proposed (owner decisions 2026-11-04, pending review) · Date: 2026-11-04 ·
+Status: Accepted (owner approved 2026-11-05) · Date: 2026-11-04 ·
 Changes: openspec/changes/add-i18n-vi-en, add-admin-console, add-translation-manager
 
 ## Context
