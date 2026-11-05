@@ -32,7 +32,7 @@ export function ClassroomPage(): ReactNode {
   const gameBox = useRef<HTMLDivElement>(null);
   const [gameId, setGameId] = useState<string | null>(null);
   const [roster, setRoster] = useState<Roster>(NO_ROSTER);
-  const status = useGame(gameBox, gameId, roster);
+  const { status, lesson } = useGame(gameBox, gameId, roster);
   const { active, toggle } = usePresentation(area);
   return (
     <div className="cr" data-testid="classroom-ready">
@@ -48,7 +48,7 @@ export function ClassroomPage(): ReactNode {
         </button>
       </header>
       <main className="cr-main">
-        <StageArea ref={area} gameBox={gameBox} status={status} presenting={active} onExit={toggle} />
+        <StageArea ref={area} gameBox={gameBox} status={status} lesson={lesson} presenting={active} onExit={toggle} />
         <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>} />
       </main>
     </div>

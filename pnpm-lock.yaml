@@ -228,6 +228,9 @@ importers:
       '@classplay/schemas':
         specifier: workspace:*
         version: link:../schemas
+      xstate:
+        specifier: 5.33.3
+        version: 5.33.3
 
   05-source/shared/schemas:
     dependencies:
@@ -2461,6 +2464,9 @@ packages:
       utf-8-validate:
         optional: true
 
+  xstate@5.33.3:
+    resolution: {integrity: sha512-AnDRjS/GyKHmbA1PyhVCYBqYsA7EGe3KGgeD0ht3NFsXzoz7leX/HQDFX9QlHFJ/ltLHPsgChJYwPzRvB/0b4g==}
+
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
     engines: {node: '>= 14.6'}
@@ -4468,6 +4474,8 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.22.1: {}
+
+  xstate@5.33.3: {}
 
   yaml@2.9.1: {}
 

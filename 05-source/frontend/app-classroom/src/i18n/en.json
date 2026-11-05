@@ -99,5 +99,11 @@
   "roster.error.invalid": "The class name or list is not valid, please check it.",
   "roster.error.file": "This is not a ChapyVoca class file.",
   "roster.error.fileTooBig": "The file is too large (1 MB max).",
-  "game.magicWheel.title": "Lucky wheel"
+  "game.magicWheel.title": "Lucky wheel",
+  "lesson.correct": "✓ Correct (+{n})",
+  "lesson.thanks": "Thank you (+{n})",
+  "lesson.judgeHint": "Remote: Next = correct · Back = thank you · counts as “took part” after 10 seconds",
+  "lesson.judging": "Judge the turn of {name}",
+  "lesson.scoreboard": "Team points",
+  "lesson.points": "{n} points"
 }

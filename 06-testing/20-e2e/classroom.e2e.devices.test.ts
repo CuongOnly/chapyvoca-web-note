@@ -157,3 +157,63 @@ describe("Magic wheel in the classroom", () => {
     await context.close();
   });
 });
+
+describe("Turn flow on the stage", () => {
+  /** Lớp 2 bạn, 1 tổ (mọi lượt cộng cho cùng một tổ) → mở Vòng quay. */
+  async function wheelWithClass(page: Page): Promise<void> {
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("roster-new").click();
+    await page.getByTestId("roster-name").fill("Lớp 5A");
+    await page.getByTestId("roster-names").fill("Hà An\nLý Bình");
+    await page.getByTestId("roster-teams").selectOption("0");
+    await page.getByTestId("roster-save").click();
+    await page.getByTestId("roster-count").waitFor();
+    await page.getByTestId("pick-magic-wheel").click();
+    await page.getByTestId("wheel-spin").waitFor();
+  }
+
+  it("Next after the name is shown: correct points, no second spin, events saved", async () => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await wheelWithClass(page);
+    await page.getByTestId("wheel-spin").click();
+    await page.getByTestId("judge-bar").waitFor({ timeout: 2000 });
+    await page.keyboard.press("PageDown");
+    await page.getByTestId("judge-bar").waitFor({ state: "detached", timeout: 2000 });
+    const counts = (): Promise<number> => page.evaluate(() => new Promise<number>((done) => {
+      const open = indexedDB.open("classplay-data");
+      open.onsuccess = () => {
+        const all = open.result.transaction("events").objectStore("events").getAll();
+        all.onsuccess = () => {
+          const rows: unknown = all.result;
+          const types = Array.isArray(rows) ? rows.map((r: { event?: { type?: string } }) => r.event?.type ?? "") : [];
+          done(types.filter((t) => t === "draw.made").length * 100 + types.filter((t) => t === "answer.judged").length);
+          open.result.close();
+        };
+      };
+    }));
+    await expect.poll(counts, { timeout: 3000 }).toBe(101); // một lần bốc thăm (PageDown không quay lại), một lần chấm; lớp không tổ → không có points.awarded
+    await context.close();
+  });
+
+  it("Teams on the stage show points after a correct answer", async () => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("roster-new").click();
+    await page.getByTestId("roster-name").fill("Lớp 5B");
+    await page.getByTestId("roster-names").fill("Hà An\nLý Bình\nTô Chi\nVũ Dương");
+    await page.getByTestId("roster-teams").selectOption("2");
+    await page.getByTestId("roster-save").click();
+    await page.getByTestId("roster-count").waitFor();
+    await page.getByTestId("pick-magic-wheel").click();
+    await page.getByTestId("scoreboard").waitFor();
+    await page.getByTestId("wheel-spin").click();
+    await page.getByTestId("judge-correct").click();
+    const totals = await page.locator("[data-testid=scoreboard] .lr-score__num").allTextContents();
+    expect(totals.map(Number).reduce((a, b) => a + b, 0)).toBe(10);
+    await context.close();
+  });
+});

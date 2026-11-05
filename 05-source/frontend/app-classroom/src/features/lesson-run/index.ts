@@ -1,10 +1,12 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/lesson-run/index.ts
- * @purpose Public surface of feature lesson-run (only file other code may import)
- * @exports View, create*Model
- * @reuses ./model, ./view
- * @standards TS-07 (public surface only), CC-01
- * @change openspec/changes/turn-flow  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Bề mặt công khai của feature lesson-run (file duy nhất code khác được import)
+ * @exports LessonOverlay, createLessonRun, LessonRun, LessonSnapshot, bindJudgeKeys
+ * @reuses ./model, ./view, ./keys
+ * @standards TS-07, CC-01
+ * @change openspec/changes/turn-flow
  */
-export {};
+export { bindJudgeKeys } from "./keys";
+export { createLessonRun } from "./model";
+export type { LessonRun, LessonSnapshot } from "./model";
+export { LessonOverlay } from "./view";

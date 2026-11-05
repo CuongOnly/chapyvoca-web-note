@@ -1,18 +1,19 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/classroom/use-game.ts
  * @purpose Hook React mỏng: nạp game đã chọn (chunk lười), gắn vào vùng game qua mountGame, huỷ khi đổi game/rời trang; đổi ngôn ngữ/theme/quiet KHÔNG gắn lại game (đọc trực tiếp qua getter)
- * @exports GameStatus, Roster, useGame
+ * @exports GameStatus, GameSession, Roster, useGame
  * @reuses host/game-host, host/registry, domain (rng, event log), engine-kit (governor, frame loop), shell-context
  * @standards rule 2 (game mệnh lệnh), rule 4, UX-01 (không mất phiên khi đổi cài đặt), SEC-16 (seed từ crypto; RNG game không dùng cho bảo mật)
- * @change openspec/changes/game-host
+ * @change openspec/changes/turn-flow
  */
-import type { GameContext, GameEvent, Localizer, StudentPublic, TeamPublic } from "@classplay/contracts";
-import { createEventLog, createSeededRng, expandSeed } from "@classplay/domain";
+import type { DrawResult, GameContext, GameEvent, GameManifest, Localizer, StudentPublic, TeamPublic } from "@classplay/contracts";
+import { createEventLog, createSeededRng, expandSeed, type EventLog } from "@classplay/domain";
 import { createLocalizer, createQualityGovernor, mergeDictionaries, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useShell } from "../../app/shell-context";
 import { mountGame } from "../../host/game-host";
-import { findGame, type GameMessages } from "../../host/registry";
+import { createLessonRun, type LessonRun } from "../../features/lesson-run";
+import { findGame, type GameMessages, type LoadedGame } from "../../host/registry";
 import en from "../../i18n/en.json";
 import vi from "../../i18n/vi.json";
 
@@ -62,12 +63,35 @@ function hostDeps(el: HTMLElement, roster: Roster, shell: ShellRef, extra: { rea
   };
 }
 
+/** Thời gian màn công bố theo độ hồi hộp của game; 0 khi giảm chuyển động/yên tĩnh (đọc lúc mở lượt). */
+const REVEAL_MS = new Map<GameManifest["suspense"], number>([["full", 6000], ["light", 2500], ["none", 0]]);
+
+/** Lưu bền mỗi sự kiện vào IndexedDB (kho nạp lười; lỗi lưu không làm dừng tiết học). */
+function persist(log: EventLog): () => void {
+  const repos = import("../../app/repos").then((m) => m.appRepos());
+  return log.subscribe((e) => { void repos.then((r) => r.events.append([e])).catch(() => undefined); });
+}
+
+/** Một phiên chơi: phụ thuộc host + lượt học + lưu bền; trả về hàm dừng. */
+function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Roster; readonly shell: ShellRef; readonly quality: ReturnType<typeof createQualityGovernor>; readonly onEvent: (e: GameEvent) => void }) {
+  const { roster, shell, quality, onEvent } = ctx;
+  const base = hostDeps(el, roster, shell, { quality, onEvent, messages: g.messages });
+  const reduced = (): boolean => base.theme.reducedMotion;
+  const lesson = createLessonRun({ log: base.log, students: roster.students, teams: roster.teams, revealMs: () => (reduced() ? 0 : REVEAL_MS.get(g.plugin.manifest.suspense) ?? 0) });
+  const stopPersist = persist(base.log);
+  return { deps: { ...base, onDraw: (r: DrawResult) => { lesson.onDraw(r); } }, lesson, stop: () => { stopPersist(); lesson.dispose(); } };
+}
+
+/** Trạng thái vùng game + lượt học của phiên đang chạy. */
+export interface GameSession { readonly status: GameStatus; readonly lesson: LessonRun | null }
+
 /** Gắn game `gameId` (null = màn chờ) vào `container`. */
-export function useGame(container: RefObject<HTMLElement | null>, gameId: string | null, roster: Roster): GameStatus {
+export function useGame(container: RefObject<HTMLElement | null>, gameId: string | null, roster: Roster): GameSession {
   const { state } = useShell();
   const shell = useRef(state);
   shell.current = state;
   const [status, setStatus] = useState<GameStatus>("idle");
+  const [lesson, setLesson] = useState<LessonRun | null>(null);
   useEffect(() => {
     const el = container.current;
     const entry = gameId ? findGame(gameId) : undefined;
@@ -78,13 +102,17 @@ export function useGame(container: RefObject<HTMLElement | null>, gameId: string
     const quality = createQualityGovernor(probeTier(readDeviceHints()));
     const stopSampling = sharedFrameLoop().add((dt, now) => { quality.sample(dt, now); });
     const onEvent = (e: GameEvent): void => { if (e.type === "game.error" && !e.recoverable) setStatus("error"); };
-    void entry.load().then((g) => ctrl.signal.aborted ? null : mountGame(g.plugin, hostDeps(el, roster, shell, { quality, onEvent, messages: g.messages }), { signal: ctrl.signal })).then((r) => {
-      if (!r || !r.ok && r.error === "aborted") return;
-      const game = r.ok ? r.value : null;
-      if (ctrl.signal.aborted) { game?.destroy(); return; }
-      if (game) { destroy = () => { game.destroy(); }; setStatus("running"); } else setStatus("error");
+    const aborted = (): boolean => ctrl.signal.aborted; // đọc lại sau mỗi await (TS không biết signal đổi)
+    void entry.load().then(async (g) => {
+      if (aborted()) return;
+      const session = startSession(g, el, { roster, shell, quality, onEvent });
+      const r = await mountGame(g.plugin, session.deps, { signal: ctrl.signal });
+      if (!r.ok || aborted()) { if (r.ok) r.value.destroy(); session.stop(); if (!r.ok && r.error !== "aborted") setStatus("error"); return; }
+      destroy = () => { r.value.destroy(); session.stop(); };
+      setLesson(session.lesson);
+      setStatus("running");
     }, () => { if (!ctrl.signal.aborted) setStatus("error"); }); // chunk không tải được (mất mạng lần đầu) → màn lỗi thân thiện
-    return () => { ctrl.abort(); stopSampling(); destroy?.(); };
+    return () => { ctrl.abort(); stopSampling(); destroy?.(); setLesson(null); };
   }, [container, gameId, roster]);
-  return status;
+  return { status, lesson };
 }

@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/domain/src/index.ts
  * @purpose Barrel: the public domain use-cases (pure, deterministic; inject Rng/Clock)
- * @exports fixed-point, clock, rng, selection, events, scoring (answers/search/timing → domain-answers; turn machine → turn-flow)
+ * @exports fixed-point, clock, rng, selection, events, scoring, turn (machine + policy) (answers/search/timing → domain-answers)
  * @reuses -
  * @standards TS-07 (public surface only), CC-01
  * @change openspec/changes/domain-core
@@ -32,3 +32,9 @@ export { checkAward, MAX_POINTS } from "./scoring/award-policy";
 export type { AwardError } from "./scoring/award-policy";
 export { totalsFold } from "./scoring/totals";
 export type { Totals } from "./scoring/totals";
+export { judgementOf, POINTS } from "./turn/turn-policy";
+export type { Judgement, Turn, TurnChoice } from "./turn/turn-policy";
+export { turnMachine } from "./turn/turn-machine";
+export type { TurnEvent, TurnInput } from "./turn/turn-machine";
+export { createTurnRunner } from "./turn/turn-runner";
+export type { TurnPhase, TurnRunner, TurnRunnerOptions } from "./turn/turn-runner";
