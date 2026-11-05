@@ -1,10 +1,66 @@
 /**
  * @file 05-source/frontend/engine-kit/src/scheduler/frame-loop.ts
- * @purpose ONE requestAnimationFrame loop dispatching to registered tasks (priority, budget)
- * @exports createFrameLoop(scope)
- * @reuses scope
- * @standards ALG-12
- * @change openspec/changes/engine-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose MỘT vòng requestAnimationFrame cho cả app: task có ưu tiên, tự dừng khi không còn task, lỗi một task không chặn task khác
+ * @exports FrameTask, FrameLoop, createFrameLoop, sharedFrameLoop
+ * @reuses -
+ * @standards ALG-12 (một vòng rAF, không cấp phát mỗi khung), rule 4
+ * @change openspec/changes/engine-core
  */
-export {};
+
+/** Công việc mỗi khung: dt (ms) từ khung trước và thời điểm hiện tại. */
+export type FrameTask = (dtMs: number, nowMs: number) => void;
+
+/** Vòng khung hình dùng chung. */
+export interface FrameLoop {
+  /** Thêm task; trả về hàm gỡ. Ưu tiên cao chạy trước. */
+  add(task: FrameTask, priority?: number): () => void;
+  readonly running: boolean;
+  size(): number;
+}
+
+interface Entry { readonly task: FrameTask; readonly priority: number }
+
+/** Mặc định: ném lại lỗi bất đồng bộ (trình duyệt báo như lỗi thường) mà không dừng khung hình. */
+const rethrowLater = (error: unknown): void => { queueMicrotask(() => { throw error; }); };
+
+/** Tạo vòng khung hình; rAF/cAF/onError tiêm vào được để test. */
+export function createFrameLoop(
+  raf: (cb: FrameRequestCallback) => number = (cb) => requestAnimationFrame(cb),
+  caf: (id: number) => void = (id) => { cancelAnimationFrame(id); },
+  onError: (error: unknown) => void = rethrowLater,
+): FrameLoop {
+  let entries: Entry[] = [];
+  let handle: number | null = null;
+  let last: number | null = null;
+  const tick = (now: number): void => {
+    handle = null;
+    const dt = last === null ? 0 : now - last;
+    last = now;
+    for (const e of entries) {
+      try { e.task(dt, now); } catch (error) { onError(error); } // báo lỗi nhưng không làm đứng cả game
+    }
+    if (entries.length > 0) handle = raf(tick);
+    else last = null;
+  };
+  return {
+    add(task, priority = 0) {
+      const entry: Entry = { task, priority };
+      entries = [...entries, entry].sort((a, b) => b.priority - a.priority); // chỉ sắp khi thêm/gỡ, không mỗi khung
+      if (handle === null) handle = raf(tick);
+      return () => {
+        entries = entries.filter((e) => e !== entry);
+        if (entries.length === 0 && handle !== null) { caf(handle); handle = null; last = null; }
+      };
+    },
+    get running() { return handle !== null; },
+    size: () => entries.length,
+  };
+}
+
+let shared: FrameLoop | null = null;
+
+/** Vòng khung hình duy nhất của app (tạo lười khi lần đầu cần). */
+export function sharedFrameLoop(): FrameLoop {
+  shared ??= createFrameLoop();
+  return shared;
+}

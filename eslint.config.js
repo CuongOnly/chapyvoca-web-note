@@ -22,7 +22,7 @@ export default tseslint.config(
       complexity: ["error", 10],
       // CC-05, CC-07, CC-08, CC-09, CC-11
       "no-else-return": "error",
-      "no-param-reassign": ["error", { props: true }],
+      "no-param-reassign": ["error", { props: true, ignorePropertyModificationsFor: ["ctx"] }], // Canvas 2D: ctx được thiết kế để gán thuộc tính
       "no-empty": ["error", { allowEmptyCatch: false }],
       "no-warning-comments": ["error", { terms: ["todo", "fixme", "xxx"], location: "start" }],
       "no-console": "error",

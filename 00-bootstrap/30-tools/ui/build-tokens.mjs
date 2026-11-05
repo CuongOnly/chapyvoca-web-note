@@ -41,8 +41,16 @@ function buildTs(tk) {
   return `// ${HEADER}\n/** Raw token data (typed literals). Use tokens.ts, not this file. */\nexport const TOKENS = ${JSON.stringify(data, null, 2)} as const;\n`;
 }
 
+/** Token chuyển động cho engine-kit (engine-kit không được import ui → một bản sinh ra từ cùng tokens.json). */
+function buildMotionTs(tk) {
+  const ease = { out: tk.ease.out, inOut: tk.ease["in-out"], spin: tk.ease.spin };
+  return `// ${HEADER}\n/** Thời lượng chuyển động (ms) — DESIGN-SYSTEM §5. */\nexport const DURATION = ${JSON.stringify(tk.motion, null, 2)} as const;\n\n/** Easing CSS — DESIGN-SYSTEM §5. */\nexport const EASE = ${JSON.stringify(ease, null, 2)} as const;\n`;
+}
+
+const ENGINE_MOTION = "05-source/frontend/engine-kit/src/motion/tokens.generated.ts";
 const tokens = JSON.parse(readFileSync(json, "utf8"));
 const outputs = [[css, buildCss(tokens)], [ts, buildTs(tokens)]];
+if (json === "05-source/frontend/ui/src/tokens/tokens.json") outputs.push([ENGINE_MOTION, buildMotionTs(tokens)]); // chỉ với nguồn mặc định của repo
 if (check) {
   const stale = outputs.filter(([p, text]) => !existsSync(p) || readFileSync(p, "utf8").replaceAll("\r\n", "\n") !== text);
   for (const [p] of stale) console.error(`${p.split(/[\\/]/).pop()} is stale: run pnpm tokens:build`);

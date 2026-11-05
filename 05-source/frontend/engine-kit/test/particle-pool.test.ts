@@ -25,7 +25,7 @@ describe("particle pool", () => {
   it("draw only touches canvas for live particles", () => {
     const pool = createParticlePool(10, rng, ["#0f0", "#00f"]);
     let rects = 0;
-    const ctx = { fillStyle: "", globalAlpha: 1, fillRect: () => { rects += 1; } } as unknown as CanvasRenderingContext2D;
+    const ctx = { fillStyle: "", globalAlpha: 1, fillRect: () => { rects += 1; } };
     pool.draw(ctx);
     expect(rects).toBe(0);
     pool.burst(5, 5, 3);

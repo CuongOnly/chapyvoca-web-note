@@ -68,7 +68,7 @@ describe("Nothing leaks after destroy", () => {
 
   it("tracked animations are cancelled on dispose", () => {
     const scope = createScope();
-    const anim = { cancel: vi.fn() } as unknown as Animation;
+    const anim = { cancel: vi.fn() };
     scope.track(anim);
     scope.dispose();
     expect(anim.cancel).toHaveBeenCalledOnce();

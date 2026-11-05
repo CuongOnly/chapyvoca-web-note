@@ -38,13 +38,15 @@ describe("One frame loop for the whole app", () => {
     expect(seen).toEqual(["high:0", "low:0", "high:16", "low:16"]);
   });
 
-  it("a throwing task does not stop the others", () => {
+  it("a throwing task does not stop the others and is reported", () => {
     const r = fakeRaf();
-    const loop = createFrameLoop(r.raf, r.caf);
+    const errors: unknown[] = [];
+    const loop = createFrameLoop(r.raf, r.caf, (e) => { errors.push(e); });
     let ran = 0;
     loop.add(() => { throw new Error("boom"); }, 5);
     loop.add(() => { ran += 1; }, 1);
     r.tick(0);
     expect(ran).toBe(1);
+    expect(errors).toHaveLength(1);
   });
 });

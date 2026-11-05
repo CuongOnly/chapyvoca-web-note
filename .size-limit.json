@@ -44,5 +44,12 @@
     ],
     "limit": "6 KB",
     "gzip": true
+  },
+  {
+    "name": "engine-kit core (scope, loop, quality, motion, particles)",
+    "path": "05-source/frontend/engine-kit/src/index.ts",
+    "import": "{ createScope, sharedFrameLoop, createQualityGovernor, probeTier, animate, presets, createParticlePool }",
+    "limit": "5 KB",
+    "gzip": true
   }
 ]
