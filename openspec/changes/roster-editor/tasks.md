@@ -4,20 +4,23 @@
 - 05-source/frontend/app-classroom/src/routes/classroom/{classroom-page.tsx,setup-panel.tsx,classroom.css}
 - 05-source/frontend/app-classroom/src/i18n/{vi,en}.json
 - 06-testing/20-e2e/classroom.e2e.devices.test.ts
+- 06-testing/50-devices/viewports.ts (bổ sung: layoutProblems bỏ sót tràn ngang khi isMobile nới viewport — phát hiện qua ảnh chụp 390 px)
+
+- 05-source/frontend/storage/package.json, 05-source/shared/schemas/package.json (bổ sung: "sideEffects": false — barrel storage kéo zod vào entry trang chủ, +30 KB)
 
 ## 1. Model
-- [ ] 1.1 parseNames, buildClass, toRoster
+- [x] 1.1 parseNames, buildClass, toRoster
 ## 2. UI
-- [ ] 2.1 use-classes hook, form, card; app/repos.ts
-- [ ] 2.2 wire into classroom page + setup panel; i18n vi/en
+- [x] 2.1 use-classes hook, form, card; app/repos.ts
+- [x] 2.2 wire into classroom page + setup panel; i18n vi/en
 ## 3. Gate
-- [ ] 3.1 `pnpm check` + `pnpm test:devices` green (e2e: create class, reload, still selected)
+- [x] 3.1 `pnpm check` + `pnpm test:devices` green (e2e: create class, reload, still selected)
 
 ## Phase log
 - [x] plan · 2026-11-05 · paste-a-list editor (chosen) / row form / wait for Excel import
 - [x] design · 2026-11-05 · pure model + hook + card/form, appRepos singleton, StudentPublic roster to host
 - [x] test · 2026-11-05 · model (parse bullets/blank, duplicate given names, limits, even teams, StudentPublic roster) + e2e (create, reload keeps class, invalid list); red
-- [ ] build
-- [ ] verify
+- [x] build · 2026-11-05 · model (parse/build/toRoster), useClasses, form + card (export/import with File.size check + confirm overwrite, delete), appRepos, i18n vi/en; fixed pre-existing 16:9 stage overflow < 391 px and made layoutProblems catch it under isMobile (proved red without fix)
+- [x] verify · 2026-11-05 · pnpm check 230/230, test:devices 57/57; screenshots 1280×720 + 390×844 reviewed
 - [ ] review
 - [ ] ship

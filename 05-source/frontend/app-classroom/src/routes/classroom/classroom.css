@@ -19,6 +19,7 @@
 
 /* ── Vùng game (thứ cả lớp nhìn thấy) ──────────────────── */
 .cp-stage-area {
+  inline-size: 100%; /* bề rộng cố định → aspect-ratio chỉ quyết định chiều cao, min-block-size không đẩy rộng ra (tràn ngang ở 320 px) */
   position: relative; display: grid; place-content: center; justify-items: center; gap: var(--space-4);
   aspect-ratio: 16 / 9; min-block-size: 220px; padding: var(--space-5); text-align: center;
   background: var(--color-surface-raised); border-radius: var(--radius-panel);
@@ -43,3 +44,15 @@
 }
 @keyframes cr-breathe { to { transform: scale(1.02); } }
 @keyframes cr-enter { from { opacity: .6; transform: scale(.98); } }
+
+/* ── Thẻ lớp học (roster-editor) ───────────────────────── */
+.cr-roster__title { margin: 0; }
+.cr-roster__count { margin: 0; font-weight: 600; }
+.cr-input {
+  min-block-size: max(var(--target-min), var(--target)); inline-size: 100%; padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-primary); border-radius: var(--radius-button);
+  background: var(--color-surface-raised); color: var(--color-on-surface); font: 400 1rem/1.4 var(--font-body);
+}
+.cr-input--area { min-block-size: 10rem; resize: vertical; }
+.cr-error { margin: 0; padding: var(--space-2) var(--space-3); border-inline-start: 4px solid var(--color-danger); color: var(--color-danger); font-weight: 600; }
+.cr-error::before { content: "⚠ "; }
