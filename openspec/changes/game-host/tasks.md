@@ -12,7 +12,7 @@
 ## Phase log
 - [x] plan · 2026-11-05 · imperative host + thin React hook; game chunks lazy
 - [x] design · 2026-11-05 · registry / context-factory (one place) / mountGame Result; silent audio, empty questions until their changes
-- [ ] test
+- [x] test · 2026-11-05 · fake game (scope-based) + game-host tests: 20× mount/destroy leak, contract mismatch, negative award → game.error, draw logged first; red
 - [ ] build
 - [ ] verify
 - [ ] review
