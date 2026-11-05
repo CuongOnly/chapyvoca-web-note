@@ -62,5 +62,16 @@
     "import": "{ createScope, sharedFrameLoop, createQualityGovernor, probeTier, animate, presets, createParticlePool }",
     "limit": "5 KB",
     "gzip": true
+  },
+  {
+    "name": "game radar-spotlight (without engine)",
+    "path": "05-source/frontend/games/radar-spotlight/src/index.ts",
+    "limit": "150 KB",
+    "gzip": true,
+    "ignore": [
+      "@classplay/contracts",
+      "@classplay/engine-kit",
+      "@classplay/ui"
+    ]
   }
 ]
