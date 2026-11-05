@@ -4,6 +4,7 @@
 - Phase 0: device survey + perf spike (see PERFORMANCE.md §1). Target `low` device: <TBD>.
 
 ## Decided (see 01-design/10-architecture/decisions/)
+- ADR-0014 (accepted): public landing at / + single-page classroom app /lop-hoc with full-screen presentation; no separate Stage window.
 - ADR-0013 (proposed): platform_admin console (whole website), DB translation catalog (code + admin content), ExcelJS on server; Fastify kept.
 - ADR-0012 (accepted): public name ChapyVoca, mascot Chapy (capybara); brand tokens; favicon/OG/JSON-LD; codename stays in code.
 - ADR-0011 (accepted): final review — name policy (a), strict CSP, UX-01…07 teacher time, MOB-01…12 phone-first, interim gates.
@@ -19,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- F1: engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
+- add-public-landing → single-page-classroom (ADR-0014) → F1: engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
