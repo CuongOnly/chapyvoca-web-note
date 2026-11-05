@@ -1,0 +1,86 @@
+/* 05-source/frontend/games/magic-wheel/src/scene/wheel.css
+ * @purpose Giao diện Vòng quay chỉ bằng token: bố cục theo container query (chiếu 16:9, dọc trên điện thoại), đĩa/kim là lớp HTML quay bằng transform (GPU), đèn vành nháy ≤ 1 lần/giây/bóng, reduced = tĩnh
+ * @standards PERFORMANCE §4 (chỉ transform/opacity), rule 8, MOB-01, DESIGN-SYSTEM §2 (cỡ chữ chiếu)
+ * @change openspec/changes/game-magic-wheel */
+.mw {
+  position: absolute; inset: 0; container-type: size;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 4cqw;
+  padding: 4cqh 5cqw; text-align: start;
+  background:
+    radial-gradient(circle at 30% 50%, color-mix(in srgb, var(--color-decor) 22%, transparent), transparent 62%),
+    var(--color-surface);
+  overflow: hidden;
+}
+@container (max-aspect-ratio: 1/1) { .mw { grid-template-columns: 1fr; grid-template-rows: auto 1fr; justify-items: center; text-align: center; } }
+
+/* ── Vòng quay ─────────────────────────────────────────── */
+.mw-wheel { position: relative; inline-size: min(84cqh, 52cqw); aspect-ratio: 1; justify-self: center; }
+@container (max-aspect-ratio: 1/1) { .mw-wheel { inline-size: min(52cqh, 86cqw); } }
+.mw-shadow {
+  position: absolute; inset: 6% -2% -6% 4%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-on-surface) 26%, transparent), transparent);
+}
+.mw-disc, .mw-glow { position: absolute; inset: 2.4%; border-radius: 50%; }
+.mw-glow { pointer-events: none; }
+.mw-glow[hidden] { display: none; }
+.mw-glow__svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.mw-glow__wedge { fill: color-mix(in srgb, var(--color-surface-raised) 28%, transparent); stroke: var(--color-decor); stroke-width: 16; stroke-linejoin: round; }
+.mw-disc__svg, .mw-rim { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
+.mw-disc__svg { overflow: visible; }
+.mw-slice__fill { stroke: var(--color-surface-raised); stroke-width: 6; }
+.mw-slice__label { font-family: var(--font-display); font-weight: 700; fill: var(--color-on-primary); paint-order: stroke; stroke: color-mix(in srgb, black 22%, transparent); stroke-width: 3; }
+.mw-slice--primary .mw-slice__fill { fill: var(--color-primary); }
+.mw-slice--accent .mw-slice__fill { fill: var(--color-accent); }
+.mw-slice--success .mw-slice__fill { fill: var(--color-success); }
+.mw-slice--focus .mw-slice__fill { fill: var(--color-focus); }
+.mw-slice--warn .mw-slice__fill { fill: var(--color-warn); }
+
+.mw-rim { pointer-events: none; }
+.mw-rim__ring { fill: none; stroke: var(--color-decor); stroke-width: 22; }
+.mw-rim__bulb { fill: var(--color-surface-raised); stroke: color-mix(in srgb, var(--color-on-surface) 30%, transparent); stroke-width: 2; }
+.mw-rim__lit { fill: var(--color-decor); opacity: 0; }
+
+.mw-hub {
+  position: absolute; inset: 39%; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, var(--color-surface-raised), var(--color-decor));
+  border: .5cqh solid var(--color-surface-raised);
+  box-shadow: 0 .6cqh 1.4cqh color-mix(in srgb, var(--color-on-surface) 25%, transparent);
+  font: 700 clamp(1.2rem, 9cqh, 6rem)/1 var(--font-display); color: var(--color-on-surface);
+}
+.mw-pointer { position: absolute; inset-block-start: -6%; inset-inline-start: 50%; inline-size: 11%; translate: -50% 0; transform-origin: 50% 14%; z-index: 2; }
+.mw-pointer__svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.mw-pointer__body { fill: var(--color-danger); stroke: var(--color-surface-raised); stroke-width: 8; }
+.mw-pointer__dot { fill: var(--color-surface-raised); }
+
+/* ── Cột phải ─────────────────────────────────────────── */
+.mw-side { display: grid; gap: 3cqh; align-content: center; justify-items: start; min-inline-size: 0; }
+@container (max-aspect-ratio: 1/1) { .mw-side { justify-items: center; } }
+.mw-title { margin: 0; font: 700 clamp(1rem, 6cqh, 3.4rem)/1.15 var(--font-display); color: var(--color-primary); }
+.mw-card {
+  inline-size: 100%; padding: 3cqh 3cqw; border-radius: var(--radius-card);
+  background: var(--color-surface-raised); border: .5cqh solid var(--color-decor);
+  box-shadow: 0 1.2cqh 3cqh color-mix(in srgb, var(--color-primary) 22%, transparent);
+  transform-origin: 50% 80%;
+}
+.mw-card[hidden] { display: none; }
+.mw-card__name { margin: 0; font: 700 clamp(1.2rem, 9cqh, 5.4rem)/1.1 var(--font-display); color: var(--color-on-surface); text-wrap: balance; transform-origin: 50% 100%; }
+.mw-card__team { margin: 1.5cqh 0 0; display: inline-flex; align-items: center; gap: .6em; font-weight: 700; font-size: clamp(.9rem, 4cqh, 2rem); }
+.mw-card__team::before { content: ""; inline-size: .9em; block-size: .9em; border-radius: 50%; background: var(--color-primary); border: 2px solid var(--color-on-surface); }
+.mw-team--accent::before { background: var(--color-accent); }
+.mw-team--success::before { background: var(--color-success); }
+.mw-team--warn::before { background: var(--color-warn); }
+.mw-team--decor::before { background: var(--color-decor); }
+.mw-team--focus::before { background: var(--color-focus); }
+.mw-spin { min-block-size: max(56px, 12cqh); padding-inline: 6cqw; font-size: clamp(1.1rem, 5cqh, 2.6rem); font-family: var(--font-display); border-radius: var(--radius-chip); }
+.mw-hint { margin: 0; color: var(--color-muted); font-size: clamp(.8rem, 3cqh, 1.3rem); }
+.mw-confetti { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+
+/* ── Chuyển động bậc 0 (CSS) — chỉ khi được phép ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* đèn vành: lớp đèn sáng riêng, chỉ đổi opacity (không vẽ lại vành) */
+  [data-motion="full"] .mw[data-reduced="false"][data-state="spinning"] .mw-rim__lit--a { animation: mw-bulb 1s steps(1) infinite; }
+  [data-motion="full"] .mw[data-reduced="false"][data-state="spinning"] .mw-rim__lit--b { animation: mw-bulb 1s steps(1) .5s infinite; }
+  .mw[data-paused] * { animation-play-state: paused !important; }
+  .mw-spin:not(:disabled):active { transform: scale(.94, .9); }
+}
+@keyframes mw-bulb { 50% { opacity: 1; } }

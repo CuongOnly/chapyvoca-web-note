@@ -1,1 +1,8 @@
-{ "game.wheel.title": "Lucky wheel" }
+{
+  "game.magicWheel.title": "Lucky wheel",
+  "game.magicWheel.spin": "Spin!",
+  "game.magicWheel.again": "Spin again",
+  "game.magicWheel.called": "Your turn, {name}!",
+  "game.magicWheel.hint": "Press Spin, Space or Next on the presenter remote",
+  "game.magicWheel.empty": "No students yet. Pick or create a class in the Class panel."
+}
