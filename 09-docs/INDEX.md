@@ -147,6 +147,9 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [Why](../openspec/changes/add-i18n-vi-en/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-i18n-vi-en/specs/i18n/spec.md)
+- [Files](../openspec/changes/add-i18n-vi-en/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
