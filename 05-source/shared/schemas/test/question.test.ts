@@ -29,7 +29,7 @@ describe("Question data is internally consistent", () => {
   });
 
   it("explanation is required and text has limits", () => {
-    const { explanation: _e, ...noExplanation } = validQuestions.truefalse;
+    const noExplanation = Object.fromEntries(Object.entries(validQuestions.truefalse).filter(([k]) => k !== "explanation"));
     expect(paths(noExplanation)).toContain("explanation");
     expect(paths({ ...validQuestions.truefalse, prompt: { text: "x".repeat(2001), format: "plain" } })).toContain("prompt.text");
     expect(paths({ ...validQuestions.truefalse, prompt: { text: "a\u0000b", format: "plain" } })).toContain("prompt.text");

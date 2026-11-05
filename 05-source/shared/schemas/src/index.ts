@@ -1,10 +1,19 @@
 /**
  * @file 05-source/shared/schemas/src/index.ts
- * @purpose Barrel for every Zod schema
- * @exports QuestionSchema, RosterRowSchema, EventSchema, dto/*
- * @reuses contracts types
+ * @purpose Barrel for every Zod schema and the shared Result / parse helpers
+ * @exports Result, ok, err, parseWith, ValidationError, ValidationIssue, id schemas, richTextSchema, questionSchema,
+ *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType (HTTP contracts follow in server-core)
+ * @reuses -
  * @standards TS-07 (public surface only), CC-01
- * @change openspec/changes/schemas-v1  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @change openspec/changes/schemas-v1
  */
-export {};
+export { err, ok } from "./result";
+export type { Result } from "./result";
+export { parseWith } from "./parse";
+export type { ValidationError, ValidationIssue } from "./parse";
+export { idTextSchema, questionIdSchema, studentIdSchema, teamIdSchema } from "./ids";
+export { questionSchema, richTextSchema } from "./question.schema";
+export { rosterRowSchema } from "./roster.schema";
+export type { RosterRow } from "./roster.schema";
+export { eventSchema, hlcSchema } from "./event.schema";
+export type { ClassEvent, EventType } from "./event.schema";

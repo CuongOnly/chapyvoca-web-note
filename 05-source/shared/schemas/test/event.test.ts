@@ -36,7 +36,8 @@ describe("Events are positive-only and well formed", () => {
   });
 
   it("envelope needs deviceId, non-negative integer seq and an HLC", () => {
-    const e = { ...(envelope("hand.raised", { studentId: "s1" }) as object) };
+    const e = { deviceId: "dev-1", seq: 7, hlc: { wallMs: 1, counter: 0 }, sessionId: "s-1", type: "hand.raised", payload: { studentId: "s1" } };
+    expect(parseWith(eventSchema, e).ok).toBe(true);
     expect(parseWith(eventSchema, { ...e, seq: -1 }).ok).toBe(false);
     expect(parseWith(eventSchema, { ...e, deviceId: "" }).ok).toBe(false);
     expect(parseWith(eventSchema, { ...e, hlc: { wallMs: 1, counter: 70_000 } }).ok).toBe(false);

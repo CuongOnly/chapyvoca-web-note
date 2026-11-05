@@ -53,6 +53,10 @@ export default tseslint.config(
     files: ["05-source/backend/server/src/modules/**/db.ts", "05-source/backend/server/src/core/db/**/*.ts"],
     rules: { "no-restricted-syntax": ["error", { selector: "TemplateLiteral", message: "SQL-09: no string-built SQL" }] },
   },
+  { // TS-02: the ONE branded-id constructor file per package may cast (`s as StudentId`)
+    files: ["05-source/**/src/ids.ts"],
+    rules: { "@typescript-eslint/consistent-type-assertions": "off" },
+  },
   { // CC-06 magic numbers in logic layers
     files: ["05-source/shared/domain/**/*.ts", "05-source/backend/server/src/**/*.ts"],
     rules: { "no-magic-numbers": ["error", { ignore: [0, 1, -1], ignoreArrayIndexes: true, enforceConst: true }] },
