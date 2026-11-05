@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-classroom/src/features/lesson-run/question-card.tsx
  * @purpose Thẻ câu hỏi trên màn chiếu: toàn màn (cả lớp cùng đọc, phương án A–D) → thu gọn về góc trái dưới bằng FLIP (chỉ transform) → hiện đáp án + giải thích sau khi chấm; nút "Câu hỏi tiếp"
  * @exports QuestionCard, NextQuestionButton
- * @reuses ./model (LessonRun, QuestionSnap), engine-kit (animate, createScope), shell-context
+ * @reuses ./model (LessonRun, QuestionSnap), ./rich-text (KaTeX), engine-kit (animate, createScope), shell-context
  * @standards UX-01..03, rule 8 (✓ + chữ cho đáp án, không chỉ màu), rule 7, PERFORMANCE §4 (FLIP transform), MOB-01
  * @change openspec/changes/lesson-questions
  */
@@ -11,16 +11,18 @@ import { animate, createScope } from "@classplay/engine-kit";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useShell } from "../../app/shell-context";
 import type { LessonRun, QuestionSnap } from "./model";
+import { RichText } from "./rich-text";
 
 const LETTER_A = 65;
 const FLIP_MS = 480;
 
-/** Câu trả lời đúng dưới dạng chữ. */
-function answerText(q: Question, t: (k: string) => string): string {
-  if (q.kind === "mcq") return q.options.filter((o) => q.correctOptionIds.includes(o.id)).map((o) => `${o.id.toUpperCase()}. ${o.text.text}`).join(" · ");
-  if (q.kind === "truefalse") return t(q.answer ? "lesson.true" : "lesson.false");
-  if (q.kind === "short") return q.accepted.at(0) ?? "";
-  return "";
+/** Câu trả lời đúng (phương án trắc nghiệm hiển thị kèm công thức nếu có). */
+function Answer(props: { readonly q: Question }): ReactNode {
+  const { t } = useShell();
+  const { q } = props;
+  if (q.kind === "mcq") return <>{q.options.filter((o) => q.correctOptionIds.includes(o.id)).map((o) => <span key={o.id} className="lq-card__opt">{o.id.toUpperCase()}. <RichText value={o.text} /></span>)}</>;
+  if (q.kind === "truefalse") return <>{t(q.answer ? "lesson.true" : "lesson.false")}</>;
+  return <>{q.kind === "short" ? (q.accepted.at(0) ?? "") : ""}</>;
 }
 
 /** FLIP: đo vị trí trước khi đổi kiểu, rồi trượt từ đó về vị trí mới (transform). */
@@ -51,17 +53,17 @@ export function QuestionCard(props: { readonly q: QuestionSnap }): ReactNode {
   return (
     <section ref={box} className={`lq-card is-${q.view}`} aria-live="polite" data-testid="question-card" data-view={q.view}>
       <p className="lq-card__count">{t("lesson.questionOf", { index: q.index, total: q.total })}</p>
-      <p className="lq-card__prompt">{question.prompt.text}</p>
+      <p className="lq-card__prompt"><RichText value={question.prompt} /></p>
       {q.view === "full" && question.kind === "mcq" && (
         <ol className="lq-card__options">
-          {question.options.map((o, i) => <li key={o.id}><span className="lq-card__letter">{String.fromCharCode(LETTER_A + i)}</span>{o.text.text}</li>)}
+          {question.options.map((o, i) => <li key={o.id}><span className="lq-card__letter">{String.fromCharCode(LETTER_A + i)}</span><RichText value={o.text} /></li>)}
         </ol>
       )}
       {q.view === "full" && <p className="lq-card__hint">{t("lesson.questionHint")}</p>}
       {q.view === "answer" && (
         <div className="lq-card__answer" data-testid="question-answer">
-          <p><strong>✓ {t("lesson.answer")}: </strong>{answerText(question, t)}</p>
-          <p className="lq-card__why">{question.explanation.text}</p>
+          <p><strong>✓ {t("lesson.answer")}: </strong><Answer q={question} /></p>
+          <p className="lq-card__why"><RichText value={question.explanation} /></p>
         </div>
       )}
     </section>

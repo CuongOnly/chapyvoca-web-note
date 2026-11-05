@@ -1,8 +1,8 @@
 [
   {
-    "name": "web app — entry + all route chunks (built)",
-    "path": "05-source/frontend/app-classroom/dist/assets/index-*.js",
-    "limit": "250 KB",
+    "name": "katex (lazy: only when a question has formulas; JS, CSS/fonts precached separately)",
+    "path": "05-source/frontend/ui/node_modules/katex/dist/katex.mjs",
+    "limit": "100 KB",
     "gzip": true
   },
   {

@@ -121,3 +121,4 @@
   [data-motion="full"] .lq-card.is-full { animation: lq-pop var(--motion-calm) var(--ease-out) both; }
 }
 @keyframes lq-pop { from { opacity: 0; transform: scale(.9) translateY(12px); } }
+.lq-card__opt + .lq-card__opt::before { content: " · "; }

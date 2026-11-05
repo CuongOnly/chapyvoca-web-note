@@ -22,7 +22,7 @@
     "boundaries": "depcruise --config .dependency-cruiser.cjs 05-source",
     "test": "vitest run --project unit --project dom --project repo --project server",
     "test:conformance": "vitest run --passWithNoTests 05-source/frontend/games",
-    "size": "size-limit",
+    "size": "size-limit && node 00-bootstrap/30-tools/web/js-budget.mjs",
     "repo:map": "node 00-bootstrap/30-tools/repo-map.mjs",
     "new": "node 00-bootstrap/30-tools/new.mjs",
     "impact": "node 00-bootstrap/30-tools/impact.mjs",

@@ -202,6 +202,7 @@
 - [lesson-questions Specification](../openspec/specs/lesson-questions/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)
 - [pwa-offline Specification](../openspec/specs/pwa-offline/spec.md)
+- [rich-text-katex Specification](../openspec/specs/rich-text-katex/spec.md)
 - [roster-editor Specification](../openspec/specs/roster-editor/spec.md)
 - [schemas Specification](../openspec/specs/schemas/spec.md)
 - [scoring Specification](../openspec/specs/scoring/spec.md)

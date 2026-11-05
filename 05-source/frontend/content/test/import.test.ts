@@ -81,6 +81,14 @@ describe("Files are data, checked before parsing", () => {
   });
 });
 
+describe("Imported formulas are detected", () => {
+  it("a cell with a $…$ pair is stored as tex; plain stays plain", () => {
+    const r = importQuestions(table(parseCsv(csv([HEAD, [String.raw`Tính $\frac{1}{2} + \frac{1}{3}$`, "Điền", "", "", "", "", "5/6", "Quy đồng mẫu số."]]))), defaults, ids());
+    expect(r.items.at(0)?.prompt).toEqual({ text: String.raw`Tính $\frac{1}{2} + \frac{1}{3}$`, format: "tex" });
+    expect(r.items.at(0)?.explanation.format).toBe("plain");
+  });
+});
+
 describe("Roster import and template", () => {
   it("roster rows map Vietnamese headers; the template round-trips", () => {
     const r = importRoster(table(parseCsv("STT,Họ và tên,Tổ\nHS01,Nguyễn Văn An,Tổ 1\nHS02,,Tổ 2")));
