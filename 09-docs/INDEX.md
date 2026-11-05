@@ -201,6 +201,7 @@
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)
+- [pwa-offline Specification](../openspec/specs/pwa-offline/spec.md)
 - [roster-editor Specification](../openspec/specs/roster-editor/spec.md)
 - [schemas Specification](../openspec/specs/schemas/spec.md)
 - [scoring Specification](../openspec/specs/scoring/spec.md)
