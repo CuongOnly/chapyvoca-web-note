@@ -10,3 +10,6 @@ Tokens and themes (done in ui-core).
 
 ## Impact
 - Phase F1 (after engine-core scope/motion). Package `ui`. Size: M.
+
+## Note (2026-11-05)
+Rich text (KaTeX) was split into change `rich-text-katex`; the remaining stage components stay here.

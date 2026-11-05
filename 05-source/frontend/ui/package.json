@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@classplay/contracts": "workspace:*",
-    "@classplay/engine-kit": "workspace:*"
+    "@classplay/engine-kit": "workspace:*",
+    "katex": "0.19.0"
   }
 }
