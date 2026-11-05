@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- single-page-classroom (ADR-0014) → F1: engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
+- F1: engine-core, testing-kit; admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -30,6 +30,7 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-04: single-page-classroom shipped — one-tab lesson setup/presentation at /lop-hoc; spec synced; 55 device/e2e checks green.
 - 2026-11-04: add-public-landing shipped — prerendered bilingual landing at / (rung-0 motion, lazy route chunks; app 101 KB gzip), /lop-hoc opens the app.
 - 2026-11-04: domain-core shipped — xoshiro128**/Lemire rng, selection uniform/cycle/balanced (fairness locked by 10k-session sim), HLC event log, checkAward + totals.
 - 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
