@@ -99,5 +99,11 @@
   "roster.error.invalid": "Tên lớp hoặc danh sách chưa hợp lệ, hãy kiểm tra lại.",
   "roster.error.file": "File không đúng định dạng lớp ChapyVoca.",
   "roster.error.fileTooBig": "File quá lớn (tối đa 1 MB).",
-  "game.magicWheel.title": "Vòng quay may mắn"
+  "game.magicWheel.title": "Vòng quay may mắn",
+  "lesson.correct": "✓ Chính xác (+{n})",
+  "lesson.thanks": "Cảm ơn em (+{n})",
+  "lesson.judgeHint": "Bút trình chiếu: Tiếp = chính xác · Lùi = cảm ơn em · tự ghi “tham gia” sau 10 giây",
+  "lesson.judging": "Chấm lượt của {name}",
+  "lesson.scoreboard": "Điểm các tổ",
+  "lesson.points": "{n} điểm"
 }

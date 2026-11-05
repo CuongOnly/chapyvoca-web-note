@@ -1,16 +1,17 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/classroom/stage-area.tsx
- * @purpose Vùng game trong trang (thứ cả lớp nhìn thấy, kể cả khi trình chiếu): hiện là màn chờ, sau này chứa GameHost
+ * @purpose Vùng game trong trang (thứ cả lớp nhìn thấy, kể cả khi trình chiếu): màn chờ, game đang chạy, lớp phủ lượt học (thanh chấm + điểm tổ)
  * @exports StageArea
  * @reuses shell-context (useT)
  * @standards SEC-03 (chỉ hiển thị StudentPublic), BRAND §3 (Chapy chào lớp; tắt chuyển động khi yên tĩnh/giảm chuyển động), ADR-0014
- * @change openspec/changes/single-page-classroom
+ * @change openspec/changes/turn-flow
  */
 import { forwardRef, type ReactNode, type RefObject } from "react";
 import { useT } from "../../app/shell-context";
+import { LessonOverlay, type LessonRun } from "../../features/lesson-run";
 import type { GameStatus } from "./use-game";
 
-interface Props { readonly presenting: boolean; readonly onExit: () => void; readonly gameBox: RefObject<HTMLDivElement | null>; readonly status: GameStatus }
+interface Props { readonly presenting: boolean; readonly onExit: () => void; readonly gameBox: RefObject<HTMLDivElement | null>; readonly status: GameStatus; readonly lesson: LessonRun | null }
 
 /** Vùng game; `presenting` bật kiểu toàn màn hình; game được gắn vào `gameBox`, màn chờ hiện khi chưa có game. */
 export const StageArea = forwardRef<HTMLElement, Props>(function StageArea(props, ref): ReactNode {
@@ -23,6 +24,7 @@ export const StageArea = forwardRef<HTMLElement, Props>(function StageArea(props
       <div ref={props.gameBox} className="cp-stage-area__game" data-testid="game-box" hidden={props.status === "idle"} />
       {props.status === "error" && <p className="cp-stage-area__waiting" role="alert">{t("error.title")}</p>}
       {props.status === "idle" && <WaitingScreen />}
+      {props.status === "running" && props.lesson && <LessonOverlay run={props.lesson} />}
     </section>
   );
 });

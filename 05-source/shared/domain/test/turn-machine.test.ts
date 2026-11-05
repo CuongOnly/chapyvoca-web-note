@@ -13,9 +13,9 @@ const tid = (s: string): TeamId => s as TeamId; // eslint-disable-line @typescri
 function start(revealMs = 6000, judgeMs = 10_000) {
   const clock = new SimulatedClock();
   const judged: Judgement[] = [];
-  const actor = createActor(turnMachine.provide({ actions: { judged: (_, j: Judgement) => { judged.push(j); } } }), { input: { revealMs, judgeMs }, clock });
+  const actor = createActor(turnMachine.provide({ actions: { judged: (_, j: Judgement | null) => { if (j) judged.push(j); } } }), { input: { revealMs, judgeMs }, clock });
   actor.start();
-  return { actor, clock, judged, state: () => String(actor.getSnapshot().value) };
+  return { actor, clock, judged, state: () => actor.getSnapshot().value };
 }
 const drawn = (n: number): TurnEvent => ({ type: "DRAWN", drawId: `d${String(n)}`, studentId: sid(`s${String(n)}`), teamId: tid("t1") });
 
@@ -85,7 +85,8 @@ describe("Scoring is positive-only and logged", () => {
     fc.assert(fc.property(fc.array(fc.tuple(ev, fc.integer({ min: 0, max: 12_000 })), { maxLength: 30 }), (steps) => {
       const t = start();
       for (const [e, ms] of steps) { t.actor.send(e); t.clock.increment(ms); }
-      t.clock.increment(16_001);
+      t.clock.increment(6001); // hết giờ reveal (timer judge được tạo lúc này)
+      t.clock.increment(10_001); // hết giờ chấm
       expect(t.state()).toBe("idle");
       expect(t.judged.every((j) => j.points >= 0)).toBe(true);
     }));

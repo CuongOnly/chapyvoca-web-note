@@ -4,10 +4,10 @@
  * @exports HostDeps, createGameContext
  * @reuses domain (createSelectionService, checkAward, EventLog), contracts
  * @standards rule 1 (quyết định + ghi sự kiện trước khi game diễn hoạt), rule 6 (chỉ cộng), SEC-03 (game chỉ nhận StudentPublic), CC-12
- * @change openspec/changes/game-host
+ * @change openspec/changes/turn-flow
  */
 import type {
-  AudioPort, AwardInput, Clock, GameContext, GameEvent, Localizer, QualityPort, QuestionProvider, Rng, ScoreSink, StudentId, StudentPublic, TeamId, TeamPublic,
+  AudioPort, AwardInput, Clock, DrawResult, SelectionService, GameContext, GameEvent, Localizer, QualityPort, QuestionProvider, Rng, ScoreSink, StudentId, StudentPublic, TeamId, TeamPublic,
 } from "@classplay/contracts";
 import { checkAward, createSelectionService, type EventLog } from "@classplay/domain";
 
@@ -24,6 +24,8 @@ export interface HostDeps {
   readonly quality: QualityPort;
   readonly theme: GameContext["theme"];
   readonly onEvent: (event: GameEvent) => void;
+  /** Báo host mỗi lần game bốc thăm (bắt đầu một lượt — turn-flow). */
+  readonly onDraw?: (result: DrawResult) => void;
 }
 
 /** Âm thanh im lặng (engine-audio sẽ thay); mỗi cue vẫn có tín hiệu hình ảnh trong game (rule 13). */
@@ -60,6 +62,15 @@ function createScores(deps: HostDeps): ScoreSink {
   };
 }
 
+/** Bọc selection: sau khi domain đã quyết định + ghi sự kiện, báo host để mở lượt mới. */
+function withDrawHook(selection: SelectionService, onDraw: HostDeps["onDraw"]): SelectionService {
+  if (!onDraw) return selection;
+  return {
+    draw(options) { const results = selection.draw(options); for (const r of results) onDraw(r); return results; },
+    heat: () => selection.heat(),
+  };
+}
+
 /** GameContext cho một lần gắn game. */
 export function createGameContext(deps: HostDeps): GameContext {
   const students = Object.freeze(deps.students.map(toPublic));
@@ -70,7 +81,7 @@ export function createGameContext(deps: HostDeps): GameContext {
     students,
     teams: deps.teams,
     questions: noQuestions,
-    selection: createSelectionService({ rng: deps.rng, log: deps.log, present: () => present }),
+    selection: withDrawHook(createSelectionService({ rng: deps.rng, log: deps.log, present: () => present }), deps.onDraw),
     scores: createScores(deps),
     rng: deps.rng,
     clock: deps.clock,

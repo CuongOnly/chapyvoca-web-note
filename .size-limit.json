@@ -46,6 +46,17 @@
     "gzip": true
   },
   {
+    "name": "domain turn (machine + runner, incl. xstate)",
+    "path": "05-source/shared/domain/src/index.ts",
+    "import": "{ createTurnRunner }",
+    "ignore": [
+      "zod",
+      "@classplay/schemas"
+    ],
+    "limit": "16 KB",
+    "gzip": true
+  },
+  {
     "name": "engine-kit core (scope, loop, quality, motion, particles)",
     "path": "05-source/frontend/engine-kit/src/index.ts",
     "import": "{ createScope, sharedFrameLoop, createQualityGovernor, probeTier, animate, presets, createParticlePool }",
