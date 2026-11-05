@@ -11,7 +11,7 @@ export const fakeManifest: GameManifest = {
 };
 
 /** Số scope đang sống (để kiểm tra rò rỉ). */
-export const live = { scopes: 0, lastContext: null as GameContext | null };
+export const live: { scopes: number; lastContext: GameContext | null } = { scopes: 0, lastContext: null };
 
 /** Plugin giả: gắn một nút, một listener toàn cục, một timer và một task khung hình. */
 export const fakeGame: GamePlugin = {
