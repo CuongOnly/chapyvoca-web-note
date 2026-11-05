@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- F1: engine-core, testing-kit; admin + translation manager after server (ADR-0013).
+- F1: engine-core (+ GameHost in the /lop-hoc stage area), testing-kit; admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -31,7 +31,6 @@
 
 ## Log (newest first; <= 3 lines each)
 - 2026-11-04: single-page-classroom shipped — /lop-hoc one tab (setup + stage area, Trình chiếu = Fullscreen API); /console /stage redirect. Comments now Vietnamese (rule).
-- 2026-11-04: single-page-classroom shipped — one-tab lesson setup/presentation at /lop-hoc; spec synced; 55 device/e2e checks green.
 - 2026-11-04: add-public-landing shipped — prerendered bilingual landing at / (rung-0 motion, lazy route chunks; app 101 KB gzip), /lop-hoc opens the app.
 - 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.

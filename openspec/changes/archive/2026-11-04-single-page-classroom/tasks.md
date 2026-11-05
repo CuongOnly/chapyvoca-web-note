@@ -23,3 +23,6 @@
 - [x] verify · 2026-11-04 · fresh clone + frozen install: check green (152), devices+e2e 55/55
 - [x] review · 2026-11-04 · checklist clear; performance review PASS; aligned Files list with diff
 - [x] ship · 2026-11-04 · delta spec synced and validated; archived after all workflow gates passed
+
+## Accepted LOW findings (follow-ups, self-review by Claude)
+- LOW | routes/classroom/presentation.ts | MOB / a11y | CSS fallback (iPhone Safari) does not lock page scroll behind the overlay; focus is not moved into the stage area on enter → fix with the GameHost (engine-core)
