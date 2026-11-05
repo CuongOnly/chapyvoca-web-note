@@ -31,6 +31,7 @@
 - [ADR-0010 — Enforced coding standards: secure data exposure, SQL procedures, approved algor](../01-design/10-architecture/decisions/ADR-0010-coding-standards.md)
 - [ADR-0011 — Final blueprint review: name policy, strict CSP, teacher-time UX, phone-first r](../01-design/10-architecture/decisions/ADR-0011-final-review-mobile.md)
 - [ADR-0012 — Brand ChapyVoca and mascot Chapy](../01-design/10-architecture/decisions/ADR-0012-brand-chapyvoca.md)
+- [ADR-0013 — Admin console, translation catalog and ExcelJS on the server](../01-design/10-architecture/decisions/ADR-0013-admin-console-i18n-catalog.md)
 - [AUDIO — Âm thanh, nhạc, giọng đọc và video kết hợp, mượt và nhẹ](../01-design/20-ui-ux/AUDIO.md)
 - [BRAND — ChapyVoca & linh vật Chapy](../01-design/20-ui-ux/BRAND.md)
 - [DESIGN SYSTEM — Quy chuẩn thiết kế](../01-design/20-ui-ux/DESIGN-SYSTEM.md)
@@ -147,9 +148,15 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [Why](../openspec/changes/add-admin-console/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-admin-console/specs/admin-console/spec.md)
+- [Files](../openspec/changes/add-admin-console/tasks.md)
 - [Why](../openspec/changes/add-i18n-vi-en/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-i18n-vi-en/specs/i18n/spec.md)
 - [Files](../openspec/changes/add-i18n-vi-en/tasks.md)
+- [Why](../openspec/changes/add-translation-manager/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-translation-manager/specs/translation-manager/spec.md)
+- [Files](../openspec/changes/add-translation-manager/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)

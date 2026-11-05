@@ -5,6 +5,7 @@
 - Contract v1 drafted: 05-source/shared/contracts/src/game-plugin.ts (not yet implemented anywhere).
 
 ## Decided (see 01-design/10-architecture/decisions/)
+- ADR-0013 (proposed): platform_admin console (whole website), DB translation catalog (code + admin content), ExcelJS on server; Fastify kept.
 - ADR-0012 (accepted): public name ChapyVoca, mascot Chapy (capybara); brand tokens; favicon/OG/JSON-LD; codename stays in code.
 - ADR-0011 (accepted): final review — name policy (a), strict CSP, UX-01…07 teacher time, MOB-01…12 phone-first, interim gates.
 - ADR-0001 (accepted): PWA, local-first, game plugins, typed questions, event log.
@@ -19,6 +20,8 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
+- add-i18n-vi-en (approved, in design) → ui-core + host-shell (F0) → schemas-v1, domain-core, engine-core, testing-kit (F1).
+- add-admin-console, add-translation-manager: planned; design after server-core/server-auth/db-data-layer.
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 2. domain: SelectionService (uniform/cycle/balanced) + property tests.
 3. content: Excel/CSV importer with hostile fixtures.
