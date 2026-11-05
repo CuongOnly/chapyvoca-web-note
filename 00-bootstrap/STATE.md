@@ -19,9 +19,8 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- F1: domain-core, engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
+- F1: engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
-2. domain: SelectionService (uniform/cycle/balanced) + property tests.
 3. content: Excel/CSV importer with hostile fixtures.
 
 ## Open risks
@@ -30,10 +29,10 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-04: domain-core shipped — xoshiro128**/Lemire rng, selection uniform/cycle/balanced (fairness locked by 10k-session sim), HLC event log, checkAward + totals.
 - 2026-11-04: schemas-v1 shipped — Zod 4 question/roster/event schemas (output == contracts types), `parseWith` (poison keys, DAG, accessors), shared Result.
 - 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
-- 2026-11-04: ui-core shipped — tokens.json → CSS/TS, 5 themes + dark (WCAG-tested), base.css, `pnpm test:devices` (14 viewports).
 - 2026-11-04: scaffold-monorepo shipped — 13 packages, `pnpm check`, CI audit, `repo:map|new|impact` (accepted LOWs in archive tasks.md).
 - 2026-11-04: brand ChapyVoca — owner logo + mascot background-cut, icons (48-multiple, maskable, apple), og-image, WebP exports,
   BRAND.md, ADR-0012, change brand-chapyvoca (head/manifest/robots drafts), phone-remote rebranded.
