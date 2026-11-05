@@ -241,3 +241,28 @@ describe("Spotlight for the whole class", () => {
   });
 });
 
+
+describe("Game sounds", () => {
+  /** Đếm số nguồn âm được start (AudioContext thật của Chromium, chỉ bọc để đếm). */
+  const countSounds = "(() => { const C = window.AudioContext; window.__soundCount = 0; window.AudioContext = class extends C { createOscillator() { const o = super.createOscillator(); const s = o.start.bind(o); o.start = (...a) => { window.__soundCount += 1; s(...a); }; return o; } }; })()";
+
+  it.each([[false, true], [true, false]])("quiet=%s → sounds played: %s", async (quiet, expectSound) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    await context.addInitScript(countSounds);
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    if (quiet) await page.getByTestId("quiet-toggle").click();
+    await page.getByTestId("roster-new").click();
+    await page.getByTestId("roster-name").fill("Lớp âm thanh");
+    await page.getByTestId("roster-names").fill("Hà An\nLý Bình");
+    await page.getByTestId("roster-save").click();
+    await page.getByTestId("roster-count").waitFor();
+    await page.getByTestId("pick-magic-wheel").click();
+    await page.getByTestId("wheel-spin").click();
+    await page.getByTestId("wheel-result").waitFor({ state: "visible" });
+    const n = await page.evaluate(() => Number(Reflect.get(window, "__soundCount")));
+    expect(n > 0).toBe(expectSound);
+    await context.close();
+  });
+});

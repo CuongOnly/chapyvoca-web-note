@@ -36,3 +36,5 @@ export { createParticlePool, particleCap } from "./fx/particle-pool";
 export type { ParticleCanvas, ParticlePool } from "./fx/particle-pool";
 export { createConfetti } from "./fx/confetti";
 export type { Confetti } from "./fx/confetti";
+export { createSynthAudio } from "./audio/synth-audio";
+export type { SynthAudio, SynthOptions } from "./audio/synth-audio";

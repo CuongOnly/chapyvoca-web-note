@@ -6,6 +6,7 @@
  * @standards rule 1 (chỉ diễn tới kết quả đã có), rule 4 (revert khi destroy), rule 8 (≤ 3 nháy/giây), MOTION-MEDIA §1–§2, PERFORMANCE §4 (chỉ transform/opacity, không tạo tween mỗi khung)
  * @change openspec/changes/game-magic-wheel
  */
+import type { AudioCue } from "@classplay/contracts";
 import type { Scope } from "@classplay/engine-kit";
 import { gsap } from "gsap";
 import { sliceAt } from "../logic/wheel-math";
@@ -49,14 +50,14 @@ function revealTimeline(view: WheelView): gsap.core.Timeline {
 }
 
 /** Biên đạo cho `view`; dọn sạch khi `scope` đóng. */
-export function createChoreo(view: WheelView, scope: Scope): Choreo {
+export function createChoreo(view: WheelView, scope: Scope, play: (cue: AudioCue) => void = () => undefined): Choreo {
   const gctx = gsap.context(() => undefined);
   const live = new Set<gsap.core.Animation>();
   scope.add(() => { live.clear(); gctx.revert(); });
   // KHÔNG dùng eventCallback("onComplete") ở đây: nó ghi đè onComplete của timeline (onDone không bao giờ chạy)
   const keep = <A extends gsap.core.Animation>(a: A): A => { live.add(a); void a.then(() => { live.delete(a); }); return a; };
   const kickTween: gsap.core.Tween = gctx.add(() => gsap.fromTo(view.pointer, { rotation: -26 }, { rotation: 0, duration: 0.24, ease: "elastic.out(1.1, 0.35)", paused: true, transformOrigin: "50% 14%" }));
-  const kick = (): void => { if (!kickTween.isActive() || kickTween.time() > KICK_GAP_S) kickTween.restart(); };
+  const kick = (): void => { play("tick"); if (!kickTween.isActive() || kickTween.time() > KICK_GAP_S) kickTween.restart(); };
   let idleTween: gsap.core.Tween | null = null;
   const stopIdle = (): void => { if (idleTween) { idleTween.kill(); live.delete(idleTween); } idleTween = null; };
   return {
@@ -70,6 +71,7 @@ export function createChoreo(view: WheelView, scope: Scope): Choreo {
     stopIdle,
     spin(plan, onDone) {
       stopIdle();
+      play("whoosh");
       let last = sliceAt(this.rotation(), plan.n);
       const tick = (): void => { const s = sliceAt(Number(gsap.getProperty(view.disc, "rotation")), plan.n); if (s !== last) { last = s; kick(); } };
       gctx.add(() => keep(spinTimeline(view.disc, plan, tick, onDone)));

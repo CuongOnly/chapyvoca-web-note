@@ -30,6 +30,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: audio-synth shipped — Web Audio cues (tick, whoosh, chime, celebrate) in both games, quiet = silent; full media pipeline still needs ffmpeg.
 - 2026-11-05: brand-palette-mobile shipped — themes from the logo palette (no white), phone/tablet stage frames, overlays never cover games; db:ping tool (port 5432 reachable, waiting for .env).
 - 2026-11-05: rich-text-katex shipped — formulas (KaTeX + mhchem, lazy, trust:false) in questions; JS budget gate on built chunks (192 KB/250).
 - 2026-11-05: lesson-questions shipped — ask first, call after: question card full → corner (FLIP) → answer + explanation; awards carry the real question id.
@@ -45,4 +46,3 @@
 - 2026-11-04: single-page-classroom shipped — /lop-hoc one tab (setup + stage area, Trình chiếu = Fullscreen API); /console /stage redirect. Comments now Vietnamese (rule).
 - 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
-- 2026-11-04: scaffold-monorepo shipped — 13 packages, `pnpm check`, CI audit, `repo:map|new|impact` (accepted LOWs in archive tasks.md).
