@@ -2,7 +2,6 @@
 
 ## Now
 - Phase 0: device survey + perf spike (see PERFORMANCE.md §1). Target `low` device: <TBD>.
-- Contract v1 drafted: 05-source/shared/contracts/src/game-plugin.ts (not yet implemented anywhere).
 
 ## Decided (see 01-design/10-architecture/decisions/)
 - ADR-0013 (proposed): platform_admin console (whole website), DB translation catalog (code + admin content), ExcelJS on server; Fastify kept.

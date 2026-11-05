@@ -11,3 +11,6 @@
 - 2026-11-04 · hooks · `A && pnpm check || echo skipped` as a gate · `|| echo` swallows the failure so the hook never blocks · use `if …; then …; else echo …; fi` or call the gate directly.
 - 2026-11-04 · editing via Python heredoc · Wrote JS regex/"\n" through non-raw Python strings · escapes became real newlines/backspaces · use the Edit tool or `String.raw` in node for code with backslashes.
 - 2026-11-04 · Windows clones · Tests matched "\n  job:\n" in YAML · git autocrlf checked out CRLF · `.gitattributes` `* text=auto eol=lf` + normalise `\r\n` in text-parsing tests.
+- 2026-11-04 · React shell state · `update()` merged a patch into the render-time `state` and saved it immediately · rapid taps used a stale closure and the reload raced the IndexedDB commit · use functional `setState(prev => …)` and persist in an effect; e2e waits until IndexedDB holds the value.
+- 2026-11-04 · reduced motion · Read `prefersReducedMotion()` once at boot · the OS switch mid-lesson never reached the app · subscribe to `matchMedia(...).addEventListener("change")` AND gate CSS animations with `@media (prefers-reduced-motion: no-preference)`.
+- 2026-11-04 · TypeScript 6 · Side-effect `import "x.css"` → TS2882 · add `"types": ["vite/client"]` in the app tsconfig.
