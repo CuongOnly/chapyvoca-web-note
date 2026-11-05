@@ -1,5 +1,6 @@
 // @purpose Spec single-page-classroom "Everything happens in one page" + host-shell prefs + i18n switch, in one tab.
 // @standards UX-03, SEC-12, SEC-03, CC-13
+import { resolve } from "node:path";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { serveDist, type DistServer } from "../50-devices/serve-dist";
@@ -237,6 +238,39 @@ describe("Spotlight for the whole class", () => {
     expect(chosen).toBeTruthy();
     expect(await result.textContent()).toContain(chosen ?? "?");
     expect(await page.locator(".rs-card.is-chosen").count()).toBe(1);
+    await context.close();
+  });
+});
+
+describe("Teachers can import from the classroom page", () => {
+  it("Import and save: preview shows valid rows and row errors; count survives a reload", async () => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("qb-count").waitFor();
+    await page.getByTestId("qb-file").setInputFiles(resolve(import.meta.dirname, "../40-fixtures/synthetic/questions.csv"));
+    await page.getByTestId("qb-preview").waitFor({ timeout: 10_000 });
+    expect(await page.getByTestId("qb-valid").textContent()).toContain("3");
+    expect(await page.getByTestId("qb-preview").textContent()).toContain("5"); // dòng 5 thiếu đáp án
+    await page.getByTestId("qb-save").click();
+    await page.getByTestId("qb-preview").waitFor({ state: "detached" });
+    expect(await page.getByTestId("qb-count").textContent()).toContain("3");
+    await page.reload();
+    await page.getByTestId("classroom-ready").waitFor();
+    await expect.poll(async () => page.getByTestId("qb-count").textContent()).toContain("3");
+    await context.close();
+  });
+
+  it("Hostile file: a fake .xlsx is a friendly error, nothing saved", async () => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("qb-count").waitFor();
+    await page.getByTestId("qb-file").setInputFiles(resolve(import.meta.dirname, "../40-fixtures/hostile/not-really.xlsx"));
+    await page.getByTestId("qb-error").waitFor({ timeout: 10_000 });
+    expect(await page.getByTestId("qb-count").textContent()).toContain("0");
     await context.close();
   });
 });

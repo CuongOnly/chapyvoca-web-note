@@ -1,10 +1,14 @@
 /**
  * @file 05-source/frontend/content/src/pipeline/result.ts
- * @purpose Result<T,E> with row/column error keys (i18n-ready)
- * @exports ok(), err(), ImportError
- * @reuses @classplay/schemas Result/ok/err (extracted there in schemas-v1 — re-export or wrap, never redefine)
- * @standards ALG-17, SEC-24, TS-03
- * @change openspec/changes/content-import  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Kết quả một lần nhập: các mục hợp lệ + lỗi theo dòng/cột (mã lỗi để dịch qua i18n) + tổng số dòng dữ liệu
+ * @exports RowError, ImportResult
+ * @reuses -
+ * @standards CC-05 (lỗi dự kiến là dữ liệu), rule 7 (mã lỗi, không câu chữ cứng)
+ * @change openspec/changes/content-import
  */
-export {};
+
+/** Lỗi một dòng (dòng 1 = tiêu đề, như Excel hiển thị). */
+export interface RowError { readonly row: number; readonly column?: string; readonly code: string }
+
+/** Kết quả nhập. */
+export interface ImportResult<T> { readonly items: readonly T[]; readonly errors: readonly RowError[]; readonly rows: number }

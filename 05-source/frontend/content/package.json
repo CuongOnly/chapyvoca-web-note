@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "@classplay/contracts": "workspace:*",
+    "@classplay/domain": "workspace:*",
     "@classplay/schemas": "workspace:*",
-    "@classplay/domain": "workspace:*"
+    "read-excel-file": "9.3.12",
+    "fflate": "0.8.3"
   }
 }
