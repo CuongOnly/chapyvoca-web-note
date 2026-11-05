@@ -34,8 +34,7 @@
 - 2026-11-04: ui-core shipped — tokens.json → tokens.css/TS (`pnpm tokens:check`), 5 themes + dark (WCAG-tested), applyTheme, base.css 2.3 KB;
   `pnpm test:devices` (Playwright, 14 viewports). Stage components split to ui-stage-components (F1).
 - 2026-11-04: add-i18n-vi-en shipped — engine-kit localizer/locale store/Intl formats, `pnpm i18n:check|extract`.
-- 2026-11-04: scaffold-monorepo shipped — 13 @classplay/* packages, `pnpm check`, CI audit, `repo:map|new|impact`; skeleton tests auto-skip.
-  Risks: license allow-list + bundle scan land with host-shell; JS tools not linted (accepted LOWs in archive tasks.md).
+- 2026-11-04: scaffold-monorepo shipped — 13 packages, `pnpm check`, CI audit, `repo:map|new|impact` (accepted LOWs in archive tasks.md).
 - 2026-11-04: brand ChapyVoca — owner logo + mascot background-cut, icons (48-multiple, maskable, apple), og-image, WebP exports,
   BRAND.md, ADR-0012, change brand-chapyvoca (head/manifest/robots drafts), phone-remote rebranded.
 - 2026-11-04: final review v11 — 11 audit gaps fixed, ADR-0011, 70-UX-MOBILE (UX/MOB), DEVICE-MATRIX D01–D12, phone-remote prototype
