@@ -1,7 +1,7 @@
 # single-page-classroom Specification
 
 ## Purpose
-Supports teachers in setting up and presenting a lesson from one browser page, while keeping setup controls separate from the projected game area and preserving existing lesson links.
+Teachers run the whole lesson in one browser tab: setup beside the class-facing stage area, with a full-screen presentation mode instead of a second window.
 
 ## Requirements
 

@@ -30,9 +30,9 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-04: single-page-classroom shipped — /lop-hoc one tab (setup + stage area, Trình chiếu = Fullscreen API); /console /stage redirect. Comments now Vietnamese (rule).
 - 2026-11-04: single-page-classroom shipped — one-tab lesson setup/presentation at /lop-hoc; spec synced; 55 device/e2e checks green.
 - 2026-11-04: add-public-landing shipped — prerendered bilingual landing at / (rung-0 motion, lazy route chunks; app 101 KB gzip), /lop-hoc opens the app.
-- 2026-11-04: domain-core shipped — xoshiro128**/Lemire rng, selection uniform/cycle/balanced (fairness locked by 10k-session sim), HLC event log, checkAward + totals.
 - 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
 - 2026-11-04: scaffold-monorepo shipped — 13 packages, `pnpm check`, CI audit, `repo:map|new|impact` (accepted LOWs in archive tasks.md).
