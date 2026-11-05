@@ -189,6 +189,7 @@
 - [ADDED Requirements](../openspec/changes/volunteer-answers/specs/volunteer-answers/spec.md)
 - [Files](../openspec/changes/volunteer-answers/tasks.md)
 - [accounts Specification](../openspec/specs/accounts/spec.md)
+- [brand-palette-mobile Specification](../openspec/specs/brand-palette-mobile/spec.md)
 - [content-import Specification](../openspec/specs/content-import/spec.md)
 - [data-exposure Specification](../openspec/specs/data-exposure/spec.md)
 - [dev-toolchain Specification](../openspec/specs/dev-toolchain/spec.md)

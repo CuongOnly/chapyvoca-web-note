@@ -4,18 +4,22 @@
  * @change openspec/changes/game-magic-wheel */
 .mw {
   position: absolute; inset: 0; container-type: size;
-  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 4cqw;
-  padding: 4cqh 5cqw; text-align: start;
   background:
     radial-gradient(circle at 30% 50%, color-mix(in srgb, var(--color-decor) 22%, transparent), transparent 62%),
     var(--color-surface);
   overflow: hidden;
 }
-@container (max-aspect-ratio: 1/1) { .mw { grid-template-columns: 1fr; grid-template-rows: auto 1fr; justify-items: center; text-align: center; } }
+.mw-body {
+  block-size: 100%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 4cqw;
+  padding: 4cqh 5cqw; text-align: start;
+}
+/* khung dọc (điện thoại): vòng quay trên, thẻ tên + nút dưới */
+@container (max-aspect-ratio: 1/1) { .mw-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-content: center; justify-items: center; gap: 3cqh; text-align: center; } }
 
 /* ── Vòng quay ─────────────────────────────────────────── */
 .mw-wheel { position: relative; inline-size: min(84cqh, 52cqw); aspect-ratio: 1; justify-self: center; }
-@container (max-aspect-ratio: 1/1) { .mw-wheel { inline-size: min(52cqh, 86cqw); } }
+@container (max-aspect-ratio: 1/1) { .mw-wheel { inline-size: min(50cqh, 80cqw); } }
+@container (max-aspect-ratio: 1/1) { .mw-title, .mw-hint { display: none; } .mw-side { gap: 2cqh; } .mw-card { padding: 1.6cqh 3cqw; } }
 .mw-shadow {
   position: absolute; inset: 6% -2% -6% 4%; border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--color-on-surface) 26%, transparent), transparent);

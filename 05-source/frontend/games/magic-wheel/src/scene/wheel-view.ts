@@ -95,7 +95,9 @@ export function createWheelView(container: HTMLElement, t: Localizer["t"], label
   const canvas = document.createElement("canvas");
   canvas.className = "mw-confetti";
   canvas.setAttribute("aria-hidden", "true");
-  root.append(stage, side, canvas);
+  const body = div("mw-body"); // container query áp cho phần tử con, không cho chính container (.mw)
+  body.append(stage, side);
+  root.append(body, canvas);
   container.append(root);
   return {
     root, disc, pointer, hub, glow, card, spin, canvas,

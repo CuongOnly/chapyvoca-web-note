@@ -10,7 +10,7 @@ import type { GameContext, GameInstance, StudentPublic } from "@classplay/contra
 import { createConfetti, createScope, type Scope } from "@classplay/engine-kit";
 import { hopDurations, sweepPath } from "./logic/path";
 import { createChoreo } from "./scene/choreo";
-import { createSpotView, type CardInfo } from "./scene/grid-view";
+import { createSpotView, type CardInfo, type SpotView } from "./scene/grid-view";
 import "./scene/spotlight.css";
 
 const KEYS = new Set([" ", "Enter", "PageDown", "ArrowRight"]);
@@ -49,6 +49,14 @@ function decide(ctx: GameContext): number {
   return i;
 }
 
+/** Lưới đổi kích thước (thanh chấm hiện ra, xoay máy) → đặt lại đèn lên thẻ đã chọn (toạ độ đèn là pixel). */
+function keepLightOnChosen(scope: Scope, view: SpotView, chosen: () => number, place: (i: number) => void): void {
+  if (typeof ResizeObserver === "undefined") return;
+  const ro = new ResizeObserver(() => { const i = chosen(); if (i >= 0) place(i); });
+  ro.observe(view.grid);
+  scope.add(() => { ro.disconnect(); });
+}
+
 /** Tạo game trong ctx.container. */
 export function createSpotlightGame(ctx: GameContext): GameInstance {
   const scope = createScope({ parent: ctx.signal });
@@ -57,6 +65,8 @@ export function createSpotlightGame(ctx: GameContext): GameInstance {
   const motion = createChoreo(view, scope);
   const confetti = createConfetti(view.canvas, scope, { rng: ctx.rng, quality: ctx.quality });
   let busy = false;
+  let chosen = -1;
+  keepLightOnChosen(scope, view, () => (busy ? -1 : chosen), (i) => { motion.place(view.centerOf(i)); });
   const finish = (i: number, s: StudentPublic, reduced: boolean): void => {
     busy = false;
     view.finish(i, infoOf(ctx, s));
@@ -71,6 +81,7 @@ export function createSpotlightGame(ctx: GameContext): GameInstance {
     const s = ctx.students.at(i);
     if (i < 0 || !s) return;
     busy = true;
+    chosen = i;
     motion.reset();
     view.beginSweep();
     const reduced = ctx.theme.reducedMotion;

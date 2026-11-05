@@ -28,6 +28,7 @@ export interface SpotView {
 
 const MAX_COLS = 10;
 const WIDE = 1.8;
+const TALL = 1.6;
 
 /** Phần tử có class (+ thuộc tính). */
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, attrs: Readonly<Record<string, string>> = {}): HTMLElementTagNameMap[K] {
@@ -67,6 +68,9 @@ function gridRoot(n: number): HTMLElement {
   const cols = Math.max(1, Math.min(MAX_COLS, Math.ceil(Math.sqrt(n * WIDE))));
   root.style.setProperty("--rs-cols", String(cols));
   root.style.setProperty("--rs-rows", String(Math.max(1, Math.ceil(n / cols))));
+  const tall = Math.max(1, Math.min(MAX_COLS, Math.ceil(Math.sqrt(n / TALL)))); // khung dọc (điện thoại): ít cột, tên đọc được
+  root.style.setProperty("--rs-cols-tall", String(tall));
+  root.style.setProperty("--rs-rows-tall", String(Math.max(1, Math.ceil(n / tall))));
   return root;
 }
 

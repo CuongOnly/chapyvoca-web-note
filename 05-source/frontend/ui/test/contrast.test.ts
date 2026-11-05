@@ -21,6 +21,11 @@ describe("Text is readable from the back of the class", () => {
     expect(contrastRatio(c["on-accent"], c.accent)).toBeGreaterThanOrEqual(4.5);
     for (const role of ["muted", "success", "warn", "danger", "focus"] as const) {
       expect(contrastRatio(c[role], c.surface), role).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c[role], c["surface-raised"]), `${role} on raised`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+  it.each(schemes)("Brand colours, never plain white: %s", (_id, c) => {
+    expect(c.surface.toUpperCase()).not.toBe("#FFFFFF");
+    expect(c["surface-raised"].toUpperCase()).not.toBe("#FFFFFF");
   });
 });

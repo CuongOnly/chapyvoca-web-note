@@ -22,10 +22,18 @@
   inline-size: 100%; /* bề rộng cố định → aspect-ratio chỉ quyết định chiều cao, min-block-size không đẩy rộng ra (tràn ngang ở 320 px) */
   position: relative; display: grid; place-content: center; justify-items: center; gap: var(--space-4);
   aspect-ratio: 16 / 9; min-block-size: 220px; padding: var(--space-5); text-align: center;
-  background: var(--color-surface-raised); border-radius: var(--radius-panel);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+  background:
+    radial-gradient(ellipse 60% 70% at 15% 20%, color-mix(in srgb, var(--color-decor) 26%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 90% 85%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--color-surface-raised), color-mix(in srgb, var(--color-primary) 8%, var(--color-surface-raised)));
+  border-radius: var(--radius-panel);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 14%, transparent);
   overflow: hidden;
 }
+/* Điện thoại / máy tính bảng dọc: vùng game theo khung dọc → game dùng bố cục dọc (container query của từng game) */
+@media (orientation: portrait) and (max-width: 640px) { .cp-stage-area:not(.is-presenting) { aspect-ratio: 3 / 4; padding: var(--space-3); border-radius: var(--radius-card); } }
+@media (orientation: portrait) and (min-width: 641px) and (max-width: 1023px) { .cp-stage-area:not(.is-presenting) { aspect-ratio: 1 / 1; } }
 .cp-stage-area__logo { inline-size: min(70%, 560px); block-size: auto; }
 .cp-stage-area__waiting { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 3.2vmin, 2rem); line-height: 1.35; }
 
@@ -122,3 +130,27 @@
 }
 @keyframes lq-pop { from { opacity: 0; transform: scale(.9) translateY(12px); } }
 .lq-card__opt + .lq-card__opt::before { content: " · "; }
+
+/* ── Điện thoại: lớp phủ lượt học gọn theo bề ngang ─────── */
+@media (max-width: 640px) {
+  .lr-score { inset-inline: var(--space-2); inset-block-start: var(--space-2); max-inline-size: none; justify-content: center; font-size: .85rem; }
+  .lr-score__chip { padding: 2px var(--space-2); }
+  .lr-judge { inset-inline: var(--space-2); inset-block-end: var(--space-2); max-inline-size: none; padding: var(--space-2); gap: var(--space-2); }
+  .lr-judge__btn { flex: 1 1 40%; min-block-size: 52px; font-size: 1rem; padding-inline: var(--space-3); }
+  .lr-judge__hint { display: none; }
+  .lq-card.is-full { inset: 4% 3% 6%; padding: var(--space-3); }
+  .lq-card__options { grid-template-columns: 1fr; }
+  .lq-card.is-corner, .lq-card.is-answer { inset-inline: var(--space-2); inset-block-end: var(--space-2); max-inline-size: none; padding: var(--space-2) var(--space-3); }
+  .lq-next { inset-inline-start: var(--space-2); inset-block-end: var(--space-2); min-block-size: 48px; }
+  .cr { padding-inline: var(--space-3); }
+}
+/* Màn dọc (điện thoại, tablet): vùng game chừa chỗ cho bảng điểm (trên) và thanh chấm / câu hỏi thu gọn (dưới) để không đè lên game */
+@media (orientation: portrait) and (max-width: 1023px) {
+  .cp-stage-area:not(.is-presenting):has(.lr-score) .cp-stage-area__game { inset-block-start: 40px; }
+  .cp-stage-area:not(.is-presenting):has(.lr-judge, .lq-card.is-corner, .lq-card.is-answer) .cp-stage-area__game { inset-block-end: 84px; }
+}
+@media (max-width: 640px) {
+  .lr-score { flex-wrap: nowrap; gap: 4px; font-size: .72rem; }
+  .lr-score__chip { padding: 1px 6px; gap: 4px; border-width: 1.5px; }
+  .lr-score__chip::before { inline-size: .7em; block-size: .7em; }
+}
