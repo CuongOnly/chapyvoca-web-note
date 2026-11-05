@@ -20,8 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- ui-core + host-shell (F0, wire locale switch + IndexedDB port) → schemas-v1, domain-core, engine-core, testing-kit (F1).
-- add-admin-console, add-translation-manager: planned; design after server-core/server-auth/db-data-layer.
+- ui-core + host-shell (F0) → schemas-v1, domain-core, engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 2. domain: SelectionService (uniform/cycle/balanced) + property tests.
 3. content: Excel/CSV importer with hostile fixtures.
@@ -34,9 +33,8 @@
 ## Log (newest first; <= 3 lines each)
 - 2026-11-04: add-i18n-vi-en shipped — engine-kit createLocalizer/createLocaleStore/format* (vi default, en, fallback → vi → key),
   `pnpm i18n:check` in check, `pnpm i18n:extract` → i18n-catalog.json. Admin (separate app) + translation manager planned (ADR-0013).
-- 2026-11-04: scaffold-monorepo shipped — 13 @classplay/* packages, `pnpm check` (typecheck+lint+boundaries+test+size), CI audit,
-  tools `pnpm repo:map|new|impact`; skeleton tests auto-skipped until implemented. Gates after scaffold now exist.
-  Risks: license allow-list + bundle scan land with host-shell; JS tools not linted (tasks.md accepted LOWs).
+- 2026-11-04: scaffold-monorepo shipped — 13 @classplay/* packages, `pnpm check`, CI audit, `repo:map|new|impact`; skeleton tests auto-skip.
+  Risks: license allow-list + bundle scan land with host-shell; JS tools not linted (accepted LOWs in archive tasks.md).
 - 2026-11-04: brand ChapyVoca — owner logo + mascot background-cut, icons (48-multiple, maskable, apple), og-image, WebP exports,
   BRAND.md, ADR-0012, change brand-chapyvoca (head/manifest/robots drafts), phone-remote rebranded.
 - 2026-11-04: final review v11 — 11 audit gaps fixed, ADR-0011, 70-UX-MOBILE (UX/MOB), DEVICE-MATRIX D01–D12, phone-remote prototype
