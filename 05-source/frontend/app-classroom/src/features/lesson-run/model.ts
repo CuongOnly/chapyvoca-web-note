@@ -1,17 +1,21 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/lesson-run/model.ts
- * @purpose Chạy máy trạng thái lượt (domain) cho một phiên game: lượt mở khi game bốc thăm, chấm → answer.judged + points.awarded (checkAward), điểm tổ cộng dồn tăng dần; snapshot ổn định cho useSyncExternalStore
- * @exports LessonPhase, LessonSnapshot, LessonRun, LessonDeps, createLessonRun
- * @reuses domain (createTurnRunner, checkAward, totalsFold, EventLog), schemas (parseWith, questionIdSchema)
+ * @purpose Chạy máy trạng thái lượt (domain) cho một phiên game: lượt mở khi game bốc thăm, chấm → answer.judged + points.awarded (checkAward, mã câu hỏi đang hiện), điểm tổ cộng dồn tăng dần, bộ câu hỏi "hỏi trước – gọi tên sau"; snapshot ổn định cho useSyncExternalStore
+ * @exports LessonPhase, QuestionSnap, LessonSnapshot, LessonRun, LessonDeps, createLessonRun
+ * @reuses domain (createTurnRunner, checkAward, totalsFold, EventLog), schemas (parseWith, questionIdSchema), ./question-deck
  * @standards rule 1, rule 6 (chỉ cộng), UX-01..03, ALG (fold tăng dần, không tính lại cả nhật ký), SEC-03 (chỉ StudentPublic)
- * @change openspec/changes/turn-flow
+ * @change openspec/changes/lesson-questions
  */
-import type { DrawResult, StudentPublic, TeamId, TeamPublic } from "@classplay/contracts";
+import type { DrawResult, Question, QuestionId, StudentPublic, TeamId, TeamPublic } from "@classplay/contracts";
 import { checkAward, createTurnRunner, totalsFold, type EventLog, type Judgement, type Totals, type TurnEvent, type TurnPhase } from "@classplay/domain";
 import { parseWith, questionIdSchema } from "@classplay/schemas";
+import { createQuestionDeck, type QuestionDeck, type QuestionView } from "./question-deck";
 
 /** Giai đoạn của lượt. */
 export type LessonPhase = TurnPhase;
+
+/** Câu hỏi đang hiện trên màn chiếu. */
+export interface QuestionSnap { readonly view: Exclude<QuestionView, "none">; readonly question: Question; readonly index: number; readonly total: number }
 
 /** Ảnh chụp cho giao diện (đối tượng mới chỉ khi có thay đổi). */
 export interface LessonSnapshot {
@@ -20,12 +24,18 @@ export interface LessonSnapshot {
   readonly teams: readonly { readonly team: TeamPublic; readonly points: number }[];
   /** Lần cộng điểm gần nhất (để giao diện bật "+10"); `n` tăng mỗi lần. */
   readonly last: { readonly teamId: TeamId; readonly points: number; readonly n: number } | null;
+  readonly question: QuestionSnap | null;
+  /** Số câu chưa hỏi (0 khi chưa có ngân hàng câu hỏi). */
+  readonly questionsLeft: number;
 }
 
 /** Lượt học của một phiên game. */
 export interface LessonRun {
   onDraw(result: DrawResult): void;
   send(event: Exclude<TurnEvent, { readonly type: "DRAWN" }>): void;
+  setQuestions(questions: readonly Question[]): void;
+  nextQuestion(): void;
+  collapseQuestion(): void;
   subscribe(listener: () => void): () => void;
   getSnapshot(): LessonSnapshot;
   dispose(): void;
@@ -47,12 +57,32 @@ const JUDGE_MS = 10_000;
 const oralQuestion = (drawId: string) => parseWith(questionIdSchema, `oral-${drawId.replace(/[^A-Za-z0-9_-]/gu, "-")}`.slice(0, 64));
 
 /** Ghi kết quả chấm vào nhật ký (bỏ qua nếu dữ liệu không hợp lệ — không bao giờ ghi điểm âm). */
-function record(log: EventLog, j: Judgement, teamOf: (id: Judgement["studentId"]) => TeamId | undefined): void {
-  const q = oralQuestion(j.drawId);
-  if (!q.ok) return;
-  log.append("answer.judged", { questionId: q.value, studentId: j.studentId, verdict: j.verdict });
-  const award = checkAward({ questionId: q.value, studentId: j.studentId, verdict: j.verdict, points: j.points, role: "primary" }, teamOf);
+function record(log: EventLog, j: Judgement, teamOf: (id: Judgement["studentId"]) => TeamId | undefined, shown: QuestionId | undefined): void {
+  const oral = oralQuestion(j.drawId);
+  const questionId = shown ?? (oral.ok ? oral.value : undefined);
+  if (!questionId) return;
+  log.append("answer.judged", { questionId, studentId: j.studentId, verdict: j.verdict });
+  const award = checkAward({ questionId, studentId: j.studentId, verdict: j.verdict, points: j.points, role: "primary" }, teamOf);
   if (award.ok) log.append("points.awarded", award.value);
+}
+
+/** Ảnh chụp câu hỏi của bộ đề. */
+function questionSnap(deck: QuestionDeck): QuestionSnap | null {
+  const q = deck.current();
+  const view = deck.view();
+  return q && view !== "none" ? { view, question: q, ...deck.position() } : null;
+}
+
+/** Điểm tổ cộng dồn từ nhật ký (fold tăng dần) + lần cộng gần nhất. */
+function createTally(log: EventLog, onChange: () => void) {
+  const s: { totals: Totals; last: LessonSnapshot["last"] } = { totals: totalsFold.initial, last: null };
+  const stop = log.subscribe((e) => {
+    if (e.type !== "points.awarded") return;
+    s.totals = totalsFold.step(s.totals, e); // O(1) mỗi sự kiện
+    s.last = { teamId: e.payload.teamId, points: e.payload.points, n: (s.last?.n ?? 0) + 1 };
+    onChange();
+  });
+  return { state: s, stop };
 }
 
 /** Tạo lượt học trên nhật ký `deps.log`. */
@@ -60,27 +90,28 @@ export function createLessonRun(deps: LessonDeps): LessonRun {
   const byId = new Map(deps.students.map((s) => [s.id, s]));
   const teamOf = (id: Judgement["studentId"]): TeamId | undefined => byId.get(id)?.teamId;
   const listeners = new Set<() => void>();
-  let totals: Totals = totalsFold.initial;
-  let last: LessonSnapshot["last"] = null;
-  const runner = createTurnRunner({ revealMs: deps.revealMs, judgeMs: deps.judgeMs ?? JUDGE_MS, onJudged: (j) => { record(deps.log, j, teamOf); } });
-  let snap = build();
+  const notify = (): void => { snap = build(); for (const l of listeners) l(); };
+  let deck = createQuestionDeck([], deps.log, notify);
+  const tally = createTally(deps.log, notify);
+  const onJudged = (j: Judgement): void => { record(deps.log, j, teamOf, deck.current()?.id); deck.reveal(); };
+  const runner = createTurnRunner({ revealMs: deps.revealMs, judgeMs: deps.judgeMs ?? JUDGE_MS, onJudged });
   function build(): LessonSnapshot {
     const turn = runner.turn();
-    return { phase: runner.phase(), student: turn ? (byId.get(turn.studentId) ?? null) : null, teams: deps.teams.map((team) => ({ team, points: totals.teams.get(team.id) ?? 0 })), last };
+    return {
+      phase: runner.phase(), student: turn ? (byId.get(turn.studentId) ?? null) : null, last: tally.state.last,
+      teams: deps.teams.map((team) => ({ team, points: tally.state.totals.teams.get(team.id) ?? 0 })), question: questionSnap(deck), questionsLeft: deck.remaining(),
+    };
   }
-  const notify = (): void => { snap = build(); for (const l of listeners) l(); };
-  const unsubLog = deps.log.subscribe((e) => {
-    if (e.type !== "points.awarded") return;
-    totals = totalsFold.step(totals, e); // fold tăng dần: O(1) mỗi sự kiện
-    last = { teamId: e.payload.teamId, points: e.payload.points, n: (last?.n ?? 0) + 1 };
-    notify(); // điểm đổi → giao diện cập nhật ngay, không phụ thuộc thứ tự chuyển trạng thái
-  });
+  let snap = build();
   const unsubRunner = runner.subscribe(notify);
   return {
     onDraw(r) { const s = byId.get(r.studentId); if (s) runner.send({ type: "DRAWN", drawId: r.drawId, studentId: s.id, ...(s.teamId ? { teamId: s.teamId } : {}) }); },
     send(e) { runner.send(e); },
+    setQuestions(list) { deck = createQuestionDeck(list, deps.log, notify); notify(); },
+    nextQuestion() { deck.next(); },
+    collapseQuestion() { deck.collapse(); },
     subscribe(l) { listeners.add(l); return () => { listeners.delete(l); }; },
     getSnapshot: () => snap,
-    dispose() { unsubRunner(); unsubLog(); runner.stop(); listeners.clear(); },
+    dispose() { unsubRunner(); tally.stop(); runner.stop(); listeners.clear(); },
   };
 }

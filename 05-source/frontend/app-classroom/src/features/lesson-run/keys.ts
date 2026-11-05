@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/lesson-run/keys.ts
- * @purpose Phím bút trình chiếu khi đang chấm: Next (PageDown/→/Space/Enter) = chính xác, Back (PageUp/←) = tham gia; nuốt phím (capture) để game không quay tiếp; ngoài lúc chấm phím đi tiếp tới game
+ * @purpose Phím bút trình chiếu: câu hỏi đang chiếm màn → Next thu gọn câu hỏi; đang chấm → Next = chính xác, Back = tham gia; nuốt phím (capture) để game không chạy; còn lại phím đi tiếp tới game
  * @exports JUDGE_KEYS, bindJudgeKeys
  * @reuses ./model (LessonRun)
  * @standards UX-03 (bút trình chiếu), UX-01 (một thao tác/lượt), rule 4 (trả hàm gỡ)
@@ -24,10 +24,13 @@ const buttonActivation = (e: KeyboardEvent): boolean => (e.key === " " || e.key 
 export function bindJudgeKeys(target: Window, run: LessonRun): () => void {
   const onKey = (e: KeyboardEvent): void => {
     const cmd = JUDGE_KEYS.get(e.key);
-    if (!cmd || typing(e.target) || buttonActivation(e) || run.getSnapshot().phase !== "judging") return;
+    if (!cmd || typing(e.target) || buttonActivation(e)) return;
+    const snap = run.getSnapshot();
+    const collapse = cmd === "CORRECT" && snap.question?.view === "full"; // câu hỏi đang chiếm màn: Tiếp = thu gọn, chưa gọi tên
+    if (!collapse && snap.phase !== "judging") return;
     e.preventDefault();
     e.stopImmediatePropagation(); // game (đăng ký ở bubble) không nhận phím này
-    run.send({ type: cmd });
+    if (collapse) run.collapseQuestion(); else run.send({ type: cmd });
   };
   target.addEventListener("keydown", onKey, { capture: true });
   return () => { target.removeEventListener("keydown", onKey, { capture: true }); };

@@ -8,5 +8,6 @@
  */
 export { bindJudgeKeys } from "./keys";
 export { createLessonRun } from "./model";
+export { createQuestionDeck } from "./question-deck";
 export type { LessonRun, LessonSnapshot } from "./model";
 export { LessonOverlay } from "./view";

@@ -1,10 +1,10 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/lesson-run/view.tsx
- * @purpose Trên màn chiếu: thanh chấm (2 nút lớn + vạch đếm ngược 10 s) khi đang chấm, bảng điểm tổ (chấm màu + tên + số; số nảy, "+10" bay lên); gắn phím bút trình chiếu
+ * @purpose Trên màn chiếu: câu hỏi (to → góc → đáp án) + nút câu tiếp, thanh chấm (2 nút lớn + vạch đếm ngược 10 s) khi đang chấm, bảng điểm tổ (chấm màu + tên + số; số nảy, "+10" bay lên); gắn phím bút trình chiếu
  * @exports LessonOverlay
  * @reuses ./model, ./keys, engine-kit (presets.pop, createScope), domain (POINTS), shell-context
  * @standards UX-01..03, UX-06 (chữ tích cực), rule 8 (màu kèm chữ; giảm chuyển động = đổi số tĩnh), PERFORMANCE §4 (chỉ transform/opacity), MOB-01 (nút ≥ 56 px)
- * @change openspec/changes/turn-flow
+ * @change openspec/changes/lesson-questions
  */
 import { POINTS } from "@classplay/domain";
 import { createScope, presets } from "@classplay/engine-kit";
@@ -12,6 +12,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { bindJudgeKeys } from "./keys";
 import type { LessonRun, LessonSnapshot } from "./model";
+import { NextQuestionButton, QuestionCard } from "./question-card";
 
 /** Thanh chấm cho học sinh vừa được gọi. */
 function JudgeBar(props: { readonly run: LessonRun; readonly snap: LessonSnapshot }): ReactNode {
@@ -66,6 +67,8 @@ export function LessonOverlay(props: { readonly run: LessonRun }): ReactNode {
   return (
     <div className="lr-overlay">
       <Scoreboard snap={snap} />
+      {snap.question && <QuestionCard q={snap.question} />}
+      {snap.questionsLeft > 0 && snap.phase === "idle" && snap.question?.view !== "full" && <NextQuestionButton run={run} left={snap.questionsLeft} />}
       <JudgeBar run={run} snap={snap} />
     </div>
   );

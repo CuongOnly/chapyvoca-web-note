@@ -146,5 +146,11 @@
   "subject.english": "English",
   "subject.history": "History",
   "subject.physics": "Physics",
-  "subject.chemistry": "Chemistry"
+  "subject.chemistry": "Chemistry",
+  "lesson.questionOf": "Question {index}/{total}",
+  "lesson.questionHint": "Everyone thinks · press Next to call on someone",
+  "lesson.answer": "Answer",
+  "lesson.true": "True",
+  "lesson.false": "False",
+  "lesson.nextQuestion": "Next question ({n} left)"
 }
