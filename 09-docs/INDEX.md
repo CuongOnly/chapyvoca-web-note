@@ -181,6 +181,7 @@
 - [Why](../openspec/changes/phone-remote/proposal.md)
 - [ADDED Requirements](../openspec/changes/phone-remote/specs/phone-remote/spec.md)
 - [Files](../openspec/changes/phone-remote/tasks.md)
+- [Interfaces (all in `05-source/shared/schemas/src`, exported from `index.ts`)](../openspec/changes/schemas-v1/design.md)
 - [Why](../openspec/changes/schemas-v1/proposal.md)
 - [ADDED Requirements](../openspec/changes/schemas-v1/specs/schemas/spec.md)
 - [Files](../openspec/changes/schemas-v1/tasks.md)

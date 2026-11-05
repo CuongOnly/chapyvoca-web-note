@@ -10,3 +10,5 @@ Anything not listed above; see the phase file for later work.
 ## Impact
 - Phase: B0 (02-backend / 03-frontend / 04-database phase folders).
 - Standards: see each file's `@standards` header.
+
+- Also owns the 11 HTTP `*.contract.ts` files in shared/schemas/src/api (moved from schemas-v1, 2026-11-04).
