@@ -19,3 +19,4 @@
 - 2026-11-05 · event log clock · Passed `performance.now()` as the event-log clock · HLC `wallMs` must be an integer, so every `draw.made` failed schema validation (unit fakes used integer clocks) · wall clock = `Date.now()`; monotonic clock only for frame timing; e2e must drive a real draw.
 - 2026-11-05 · bundling · Barrel package without `"sideEffects": false` · top-level zod schemas kept the whole barrel in the landing entry (+30 KB) · mark pure packages side-effect free; check chunk contents after adding imports.
 - 2026-11-05 · device tests · `isMobile: true` widens the layout viewport to fit overflowing content · `scrollWidth > innerWidth` never fired · compare with the configured device width.
+- 2026-11-05 · XState tests · One `SimulatedClock.increment(total)` for chained delays (reveal → judge) · timers created during the increment do not fire in the same call · increment step by step (one call per delay).

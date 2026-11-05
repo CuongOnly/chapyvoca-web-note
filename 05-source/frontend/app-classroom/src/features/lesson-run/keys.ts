@@ -17,11 +17,14 @@ export const JUDGE_KEYS: ReadonlyMap<string, "CORRECT" | "PARTICIPATED"> = new M
 /** Phím gõ trong ô nhập không tính. */
 const typing = (t: EventTarget | null): boolean => t instanceof Element && t.closest("input, textarea, select, [contenteditable]") !== null;
 
+/** Space/Enter trên nút của thanh chấm: để nút tự kích hoạt ("Cảm ơn em" đang focus không bị biến thành "chính xác"). */
+const buttonActivation = (e: KeyboardEvent): boolean => (e.key === " " || e.key === "Enter") && e.target instanceof Element && e.target.closest(".lr-judge button") !== null; // chỉ nút của thanh chấm; nút "Quay" đang focus thì vẫn là "chính xác"
+
 /** Gắn phím chấm lên `target`; trả hàm gỡ. */
 export function bindJudgeKeys(target: Window, run: LessonRun): () => void {
   const onKey = (e: KeyboardEvent): void => {
     const cmd = JUDGE_KEYS.get(e.key);
-    if (!cmd || typing(e.target) || run.getSnapshot().phase !== "judging") return;
+    if (!cmd || typing(e.target) || buttonActivation(e) || run.getSnapshot().phase !== "judging") return;
     e.preventDefault();
     e.stopImmediatePropagation(); // game (đăng ký ở bubble) không nhận phím này
     run.send({ type: cmd });

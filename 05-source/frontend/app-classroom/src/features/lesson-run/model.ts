@@ -73,6 +73,7 @@ export function createLessonRun(deps: LessonDeps): LessonRun {
     if (e.type !== "points.awarded") return;
     totals = totalsFold.step(totals, e); // fold tăng dần: O(1) mỗi sự kiện
     last = { teamId: e.payload.teamId, points: e.payload.points, n: (last?.n ?? 0) + 1 };
+    notify(); // điểm đổi → giao diện cập nhật ngay, không phụ thuộc thứ tự chuyển trạng thái
   });
   const unsubRunner = runner.subscribe(notify);
   return {

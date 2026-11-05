@@ -54,6 +54,21 @@ describe("Judge with the presenter remote", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown" }));
     expect(seen).toEqual(["PageDown"]); // đang chấm → bị nuốt
     expect(run.getSnapshot().phase).toBe("idle");
+    run.onDraw(draw("s1", 2));
+    await tick(5);
+    const bar = document.createElement("div");
+    bar.className = "lr-judge";
+    const btn = document.createElement("button");
+    bar.append(btn);
+    document.body.append(bar);
+    btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(run.getSnapshot().phase).toBe("judging"); // Enter trên nút của thanh chấm: nút tự xử lý
+    const spin = document.createElement("button");
+    document.body.append(spin);
+    spin.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    expect(run.getSnapshot().phase).toBe("idle"); // Space trên nút khác (vd. "Quay") = chính xác, không quay thêm
+    bar.remove();
+    spin.remove();
     unbind();
     window.removeEventListener("keydown", late);
     run.dispose();

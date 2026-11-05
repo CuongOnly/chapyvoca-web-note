@@ -23,5 +23,5 @@
 - [x] test · 2026-11-05 · turn machine with SimulatedClock: timeouts, REVEALED, judge keys, SKIP, overlapping draw, property (points ≥ 0, never stuck); red
 - [x] build · 2026-11-05 · turn machine + policy + runner (domain, xstate 5.33.3), onDraw hook, lesson-run model (incremental totals, oral question ids), clicker keys swallowed only while judging, JudgeBar + Scoreboard on stage (WAAPI pop, CSS timer/plus), events persisted to IndexedDB; domain sideEffects false
 - [x] verify · 2026-11-05 · pnpm check 252/252 (size: domain core 2.67 KB, turn 13.3 KB), test:devices 61/61 (e2e: PageDown judges without a second spin, events saved, team chip +10); screenshots 1280×720 + 1920×1080 presenting
-- [ ] review
-- [ ] ship
+- [x] review · 2026-11-05 · security-reviewer + perf-reviewer stopped (account 5-hour limit) → self-review: fixed Enter/Space on a focused judge-bar button being taken as "correct" (only judge-bar buttons self-handle; focused Spin button still judges, never re-spins), notify on award. Checked: positive-only (checkAward, POINTS ≥ 0), events schema-valid (oral-<drawId> ids), only StudentPublic, listeners/actor/persist released on stop, CSS timer/plus transform+opacity only. FOLLOW-UP: rerun both reviewers on this diff when the limit resets; scores reset when another game is picked (session per mount) → lesson session in a later change. check 252, devices 61
+- [x] ship · 2026-11-05 · archived

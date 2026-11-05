@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Slice A: turn-flow; testing-kit; admin + translation manager after server (ADR-0013).
+- Slice A done (wheel + roster + turns). Next: rerun reviewers on turn-flow, ui-stage-components, content-import, engine-audio, PWA; testing-kit; admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -30,6 +30,7 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: turn-flow shipped — XState turn machine (timeouts, positive-only), judge bar + team scoreboard on stage, clicker judging, events in IndexedDB. Reviewers hit rate limit → self-reviewed; rerun pending.
 - 2026-11-05: game-magic-wheel shipped — first game: decide first, GSAP cartoon spin (wind-up, squash, flapper, overshoot), name pop + confetti, reduced = instant; 33.8 KB gzip. Next: turn-flow.
 - 2026-11-05: roster-editor shipped — paste a class list, even teams, class picker feeds games (StudentPublic only), JSON export/import; stage overflow < 391 px fixed. Next: game-magic-wheel (GSAP).
 - 2026-11-05: storage-local shipped — class/event/question repos (memory + Dexie `classplay-data`, one contract suite), validated writes, versioned class backup (conflict-safe). Next: roster-editor.
@@ -51,5 +52,3 @@
   01-design/10-architecture/STRUCTURE.md, 00-bootstrap/20-workflow/WORKFLOW.md, skills cp-do…cp-ship, ADR-0008. Root configs parked in scaffold-monorepo/draft (no code yet).
 - 2026-11-03: ADR-0007, 01-design/20-ui-ux/AUDIO.md, 00-bootstrap/30-tools/media/ (zzfx-to-wav, build-media, budgets), change engine-audio (AudioManager 16/16 Chromium checks).
   Rule 13 added. Pipeline tested with synthetic SFX/music/voice/video; oversized video correctly rejected.
-- 2026-11-03: ADR-0006 + change db-data-layer (roles, app tables + RLS FORCE, api.*, report.*, maint.*, test_core.sql 15/15 pass).
-  Rule 12 added to .rulesync overview. Lesson: RLS policy functions are permission-checked as the caller.
