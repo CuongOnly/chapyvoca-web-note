@@ -170,6 +170,7 @@
 - [Why](../openspec/changes/engine-audio/proposal.md)
 - [ADDED Requirements](../openspec/changes/engine-audio/specs/audio/spec.md)
 - [Files](../openspec/changes/engine-audio/tasks.md)
+- [Game sheet (GAME-DESIGN-RULES §7)](../openspec/changes/game-magic-wheel/design.md)
 - [Why](../openspec/changes/game-magic-wheel/proposal.md)
 - [ADDED Requirements](../openspec/changes/game-magic-wheel/specs/game-magic-wheel/spec.md)
 - [Files](../openspec/changes/game-magic-wheel/tasks.md)
