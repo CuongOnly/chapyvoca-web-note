@@ -170,6 +170,7 @@
 - [Why](../openspec/changes/engine-audio/proposal.md)
 - [ADDED Requirements](../openspec/changes/engine-audio/specs/audio/spec.md)
 - [Files](../openspec/changes/engine-audio/tasks.md)
+- [Interfaces (`05-source/frontend/engine-kit/src`, xuất qua `index.ts`)](../openspec/changes/engine-core/design.md)
 - [Why](../openspec/changes/engine-core/proposal.md)
 - [ADDED Requirements](../openspec/changes/engine-core/specs/engine-core/spec.md)
 - [Files](../openspec/changes/engine-core/tasks.md)
