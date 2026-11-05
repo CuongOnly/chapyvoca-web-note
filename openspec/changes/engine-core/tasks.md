@@ -16,7 +16,7 @@
 ## Phase log
 - [x] plan · 2026-11-04 · scope/frame-loop/quality/motion/particles; asset loader → engine-audio, GameHost → game-host
 - [x] design · 2026-11-04 · interfaces per ALG-12/13; motion tokens generated from tokens.json (engine-kit cannot import ui)
-- [ ] test
+- [x] test · 2026-11-04 · scope leak (20× mount/destroy), frame loop idle/priority, quickselect property, sampler p95, governor hysteresis, probe, motion reduced + tokens, particle pool; red
 - [ ] build
 - [ ] verify
 - [ ] review
