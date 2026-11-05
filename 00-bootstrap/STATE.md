@@ -5,7 +5,7 @@
 
 ## Decided (see 01-design/10-architecture/decisions/)
 - ADR-0014 (accepted): public landing at / + single-page classroom app /lop-hoc with full-screen presentation; no separate Stage window.
-- ADR-0013 (proposed): platform_admin console (whole website), DB translation catalog (code + admin content), ExcelJS on server; Fastify kept.
+- ADR-0013 (accepted 2026-11-05): platform_admin console (whole website), DB translation catalog (code + admin content), ExcelJS on server; Fastify kept.
 - ADR-0012 (accepted): public name ChapyVoca, mascot Chapy (capybara); brand tokens; favicon/OG/JSON-LD; codename stays in code.
 - ADR-0011 (accepted): final review — name policy (a), strict CSP, UX-01…07 teacher time, MOB-01…12 phone-first, interim gates.
 - ADR-0001 (accepted): PWA, local-first, game plugins, typed questions, event log.
@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Slice A done (wheel + roster + turns). Next: rerun reviewers on turn-flow, ui-stage-components (rest), engine-audio (needs ffmpeg); testing-kit; admin + translation manager after server (ADR-0013).
+- Next: DB (needs .env + DB user) → db-data-layer → server-core → server-auth → admin console + translation manager (ADR-0013 accepted); rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
