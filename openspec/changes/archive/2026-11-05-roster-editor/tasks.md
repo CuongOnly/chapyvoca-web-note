@@ -22,5 +22,5 @@
 - [x] test · 2026-11-05 · model (parse bullets/blank, duplicate given names, limits, even teams, StudentPublic roster) + e2e (create, reload keeps class, invalid list); red
 - [x] build · 2026-11-05 · model (parse/build/toRoster), useClasses, form + card (export/import with File.size check + confirm overwrite, delete), appRepos, i18n vi/en; fixed pre-existing 16:9 stage overflow < 391 px and made layoutProblems catch it under isMobile (proved red without fix)
 - [x] verify · 2026-11-05 · pnpm check 230/230, test:devices 57/57; screenshots 1280×720 + 390×844 reviewed
-- [ ] review
-- [ ] ship
+- [x] review · 2026-11-05 · security PASS (Lows fixed: safe download filename, file read once for overwrite, explicit team count parse, SEC-12 citation removed); perf PASS (fixed: roster reported only when class id/updatedAt changes → no game remount, stale refresh guard, roster card + Dexie/zod lazy chunk). Rejected: size-limit glob *.js — esbuild re-bundles the entry with all lazy chunks (141 KB/250 KB), per-file glob double-counts (989 KB). check 230, devices 57
+- [x] ship · 2026-11-05 · archived

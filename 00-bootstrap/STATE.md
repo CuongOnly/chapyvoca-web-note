@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Slice A: roster-editor (uses storage) → game-magic-wheel → turn-flow; testing-kit; admin + translation manager after server (ADR-0013).
+- Slice A: game-magic-wheel → turn-flow; testing-kit; admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -30,6 +30,7 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: roster-editor shipped — paste a class list, even teams, class picker feeds games (StudentPublic only), JSON export/import; stage overflow < 391 px fixed. Next: game-magic-wheel (GSAP).
 - 2026-11-05: storage-local shipped — class/event/question repos (memory + Dexie `classplay-data`, one contract suite), validated writes, versioned class backup (conflict-safe). Next: roster-editor.
 - 2026-11-05: game-host shipped — registry (lazy chunk per game), one GameContext factory, mountGame (own root + AbortSignal, leak-free); settings changes never remount. Next: storage-local + roster.
 - 2026-11-04: engine-core shipped — scope, one frame loop, quality governor (p95/quickselect), WAAPI motion + presets, SoA particles (2.8 KB). Next: game-host.
@@ -52,5 +53,3 @@
 - 2026-11-03: ADR-0006 + change db-data-layer (roles, app tables + RLS FORCE, api.*, report.*, maint.*, test_core.sql 15/15 pass).
   Rule 12 added to .rulesync overview. Lesson: RLS policy functions are permission-checked as the caller.
 - 2026-11-03: ADR-0005 backend/database; stack line added to .rulesync rules; ARCHITECTURE server + storage updated.
-- 2026-11-03: ADR-0004 + openspec/specs/accounts; SECURITY §1/§9, ARCHITECTURE, DESIGN-SYSTEM §9, GAME-DESIGN-RULES §5 aligned.
-  Roster no longer encrypted; full names allowed on Stage (teacher toggle). Real rosters still out of Git/AI prompts.

@@ -6,16 +6,21 @@
  * @standards UX-01..03, MOB-01..05, SEC-03, ADR-0014
  * @change openspec/changes/roster-editor
  */
-import { useRef, useState, type ReactNode } from "react";
-import { appRepos } from "../../app/repos";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
-import { ClassRosterCard } from "../../features/class-roster";
+import type { RosterView } from "../../features/class-roster";
 import { LocaleSwitch } from "../shared/locale-switch";
 import "./classroom.css";
 import { usePresentation } from "./presentation";
 import { SetupPanel } from "./setup-panel";
 import { StageArea } from "./stage-area";
 import { useGame, type Roster } from "./use-game";
+
+/** Thẻ lớp học + kho Dexie/zod nạp lười: vùng game và bảng thiết lập hiện ngay, không chờ ~30 KB. */
+const RosterCard = lazy(async () => {
+  const [{ ClassRosterCard }, { appRepos }] = await Promise.all([import("../../features/class-roster"), import("../../app/repos")]);
+  return { default: (p: { readonly onRoster: (r: RosterView) => void }) => <ClassRosterCard repos={appRepos()} onRoster={p.onRoster} /> };
+});
 
 /** Chưa chọn lớp. */
 const NO_ROSTER: Roster = { students: [], teams: [] };
@@ -44,7 +49,7 @@ export function ClassroomPage(): ReactNode {
       </header>
       <main className="cr-main">
         <StageArea ref={area} gameBox={gameBox} status={status} presenting={active} onExit={toggle} />
-        <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<ClassRosterCard repos={appRepos()} onRoster={setRoster} />} />
+        <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>} />
       </main>
     </div>
   );

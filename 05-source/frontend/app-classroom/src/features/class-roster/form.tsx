@@ -26,7 +26,7 @@ function readForm(form: HTMLFormElement, band: GradeBand, teamName: (n: number) 
   const names = parseNames(field(data, "names"));
   if (!names.ok) return err(`roster.error.${names.error}`);
   const built = buildClass(
-    { name: field(data, "name"), gradeBand: band, teamCount: Number(field(data, "teams")), names: names.value },
+    { name: field(data, "name"), gradeBand: band, teamCount: Number.parseInt(field(data, "teams"), 10) || 0, names: names.value },
     { newId: () => crypto.randomUUID(), now: Date.now(), teamName },
   );
   return built.ok ? built : err("roster.error.invalid");

@@ -8,10 +8,15 @@
  */
 import type { Repos } from "@classplay/storage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ClassRecord } from "@classplay/schemas";
 import { useT } from "../../app/shell-context";
 import { NewClassForm } from "./form";
 import { toRoster, type RosterView } from "./model";
 import { useClasses, type ClassesApi } from "./use-classes";
+
+const MAX_FILE_STEM = 40;
+/** Tên file an toàn trên mọi hệ điều hành: bỏ ký tự cấm, giới hạn độ dài. */
+const fileNameOf = (name: string): string => `${name.replace(/[\\/:*?"<>|]/gu, "_").slice(0, MAX_FILE_STEM) || "lop"}.chapyvoca.json`;
 
 /** Tải chuỗi JSON xuống thành file. */
 function download(fileName: string, text: string): void {
@@ -30,15 +35,17 @@ function ClassActions(props: { readonly api: ClassesApi; readonly onMessage: (m:
   const file = useRef<HTMLInputElement>(null);
   const onFile = async (f: File | undefined): Promise<void> => {
     if (!f) return;
-    let r = await api.importFile(f, false);
-    if (r === "conflict" && window.confirm(t("roster.confirmOverwrite"))) r = await api.importFile(f, true);
-    onMessage(r === "ok" || r === "conflict" ? null : t(r === "too_big" ? "roster.error.fileTooBig" : "roster.error.file"));
+    const text = await api.readFile(f);
+    if (text === null) { onMessage(t("roster.error.fileTooBig")); return; }
+    let r = await api.importText(text, false);
+    if (r === "conflict" && window.confirm(t("roster.confirmOverwrite"))) r = await api.importText(text, true);
+    onMessage(r === "ok" || r === "conflict" ? null : t("roster.error.file"));
   };
   const active = api.active;
   return (
     <div className="cp-toolbar">
       <button type="button" className="cp-button" disabled={!active} data-testid="roster-export"
-        onClick={() => { void api.exportActive().then((text) => { if (text && active) download(`${active.name}.chapyvoca.json`, text); }); }}>{t("roster.export")}</button>
+        onClick={() => { void api.exportActive().then((text) => { if (text && active) download(fileNameOf(active.name), text); }); }}>{t("roster.export")}</button>
       <button type="button" className="cp-button" data-testid="roster-import" onClick={() => { file.current?.click(); }}>{t("roster.import")}</button>
       <input ref={file} type="file" accept=".json,application/json" hidden
         onChange={(e) => { void onFile(e.target.files?.[0]); if (file.current) file.current.value = ""; }} />
@@ -65,14 +72,26 @@ function ClassPicker(props: { readonly api: ClassesApi }): ReactNode {
   );
 }
 
+/** Chỉ báo roster khi LỚP thật sự đổi (id hoặc updatedAt): refresh cùng lớp không làm game gắn lại (rule 4, UX-01). */
+function useRosterReport(active: ClassRecord | null, onRoster: (r: RosterView) => void): void {
+  const latest = useRef(active);
+  latest.current = active;
+  const key = active ? `${active.id}@${String(active.updatedAt)}` : null;
+  const reported = useRef<string | null>(null);
+  useEffect(() => {
+    if (key === reported.current) return;
+    reported.current = key;
+    onRoster(toRoster(latest.current));
+  }, [key, onRoster]);
+}
+
 /** Thẻ lớp học; gọi `onRoster` mỗi khi lớp đang chọn đổi. */
 export function ClassRosterCard(props: { readonly repos: Repos; readonly onRoster: (r: RosterView) => void }): ReactNode {
   const t = useT();
   const api = useClasses(props.repos);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const { onRoster } = props;
-  useEffect(() => { onRoster(toRoster(api.active)); }, [api.active, onRoster]);
+  useRosterReport(api.active, props.onRoster);
   return (
     <section className="cp-card cp-stack cr-roster" aria-labelledby="cr-roster-h">
       <div className="cp-toolbar">

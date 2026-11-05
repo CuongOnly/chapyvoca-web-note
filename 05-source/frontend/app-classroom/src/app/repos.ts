@@ -3,7 +3,7 @@
  * @purpose Một bộ kho dữ liệu (Dexie `classplay-data`) cho mỗi tab, mở lười khi feature đầu tiên cần
  * @exports appRepos
  * @reuses storage (createDb, createDexieRepos, Repos)
- * @standards CC-04 (feature chỉ thấy cổng Repos), SEC-12 (IndexedDB, không localStorage)
+ * @standards CC-04 (feature chỉ thấy cổng Repos)
  * @change openspec/changes/roster-editor
  */
 import { createDb, createDexieRepos, type Repos } from "@classplay/storage";
