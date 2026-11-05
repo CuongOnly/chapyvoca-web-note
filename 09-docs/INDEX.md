@@ -182,6 +182,7 @@
 - [Why](../openspec/changes/server-core/proposal.md)
 - [ADDED Requirements](../openspec/changes/server-core/specs/server-core/spec.md)
 - [Files](../openspec/changes/server-core/tasks.md)
+- [Interfaces](../openspec/changes/storage-local/design.md)
 - [Why](../openspec/changes/storage-local/proposal.md)
 - [ADDED Requirements](../openspec/changes/storage-local/specs/storage-local/spec.md)
 - [Files](../openspec/changes/storage-local/tasks.md)
