@@ -1,6 +1,6 @@
 # 05-source/frontend/app-classroom — agent notes (≤30 lines; the root AGENTS.md still applies)
 
-Purpose: Teacher PWA: /console + /stage. Wires packages together; features follow features/_template.
+Purpose: Web app giáo viên (ADR-0014): / (trang giới thiệu, prerender) + /lop-hoc (lớp học một trang, Trình chiếu toàn màn hình). Nối các package; feature theo features/_template.
 May import: everything
 Public API: only what `src/index.ts` exports. Other packages never deep-import.
 Invariants: Business logic lives in feature model.ts or packages, never in view.tsx. GameContext is built only in host/context-factory.ts.
