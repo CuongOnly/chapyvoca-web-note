@@ -5,8 +5,8 @@ import { routeOf } from "../src/app/router";
 
 describe("routeOf", () => {
   it.each([
-    ["/", "home"], ["/lop-hoc", "console"], ["/lop-hoc/", "console"], ["/app", "console"], ["/console", "console"],
-    ["/stage", "stage"], ["/STAGE", "stage"], ["/admin", "home"], ["/../stage", "home"], ["", "home"],
+    ["/", "home"], ["/lop-hoc", "classroom"], ["/lop-hoc/", "classroom"], ["/app", "classroom"], ["/console", "classroom"],
+    ["/stage", "classroom"], ["/STAGE", "classroom"], ["/admin", "home"], ["/../stage", "home"], ["", "home"],
   ])("%s → %s", (path, route) => {
     expect(routeOf(path)).toBe(route);
   });
