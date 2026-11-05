@@ -93,6 +93,7 @@ node-postgres (`pg`) + per-action `db.ts` files over `05-source/backend/server/s
 - UI/animation: `emil-design-eng`, `animation-performance`, `review-animations`; GSAP: `gsap-core`, `gsap-timeline`, `gsap-performance`.
 
 ## Working agreement
+- Code comments and header text (`@purpose`, doc lines) are written in Vietnamese (owner, 2026-11-04). Keep tag names, rule IDs, identifiers and API names in English.
 - Reply with the diff or a changed-files summary only. No task restating, no long explanations.
 - Never read or print `.env*` or `secrets/`. Do not commit real class lists; fixtures use fake names in `06-testing/40-fixtures/synthetic/`.
 - One change = one branch/worktree = one small PR. Conventional Commits. Writer and reviewer are different tools.

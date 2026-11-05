@@ -1,6 +1,6 @@
 /*
  * @file 05-source/frontend/app-classroom/src/routes/classroom/classroom.css
- * @purpose Single-page classroom layout + presentation mode (native :fullscreen and CSS fallback); rung-0 motion only
+ * @purpose Bố cục trang lớp học + chế độ trình chiếu (:fullscreen thật và dự phòng CSS); chỉ dùng chuyển động bậc 0
  * @standards MOB-01..05, DESIGN-SYSTEM §2 (projection sizes), MOTION-MEDIA §1, rule 8
  * @change openspec/changes/single-page-classroom
  */
@@ -14,7 +14,7 @@
 .cr-game { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--target-min); }
 .cr-game__name { flex: 1; font-weight: 600; }
 
-/* ── Stage area (what the class sees) ───────────────────── */
+/* ── Vùng game (thứ cả lớp nhìn thấy) ──────────────────── */
 .cp-stage-area {
   position: relative; display: grid; place-content: center; justify-items: center; gap: var(--space-4);
   aspect-ratio: 16 / 9; min-block-size: 220px; padding: var(--space-5); text-align: center;
@@ -25,7 +25,7 @@
 .cp-stage-area__logo { inline-size: min(70%, 560px); block-size: auto; }
 .cp-stage-area__waiting { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 3.2vmin, 2rem); line-height: 1.35; }
 
-/* Presentation: native full screen or the CSS fallback cover the whole viewport, with projection-size text. */
+/* Trình chiếu: toàn màn hình thật hoặc dự phòng CSS phủ kín màn hình, chữ cỡ chiếu. */
 .cp-stage-area:fullscreen, .cp-stage-area.is-presenting {
   aspect-ratio: auto; border-radius: 0; box-shadow: none; background: var(--color-surface);
 }

@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/classroom/classroom-page.tsx
- * @purpose Single-page classroom (ADR-0014): top bar + in-page stage area + setup panel; "Trình chiếu" = full screen in the same tab
+ * @purpose Trang lớp học một trang (ADR-0014): thanh trên + vùng game trong trang + bảng thiết lập; "Trình chiếu" = toàn màn hình ngay trong tab
  * @exports ClassroomPage
  * @reuses stage-area, setup-panel, presentation, shared/locale-switch, shell-context
  * @standards UX-01..03, MOB-01..05, SEC-03, ADR-0014
@@ -14,7 +14,7 @@ import { usePresentation } from "./presentation";
 import { SetupPanel } from "./setup-panel";
 import { StageArea } from "./stage-area";
 
-/** Classroom page. */
+/** Trang lớp học. */
 export function ClassroomPage(): ReactNode {
   const t = useT();
   const area = useRef<HTMLElement>(null);

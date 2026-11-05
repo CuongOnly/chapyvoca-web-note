@@ -1,9 +1,9 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/classroom/setup-panel.tsx
- * @purpose Teacher setup beside the stage area: grade band, dark scheme, quiet mode, game list (honest "coming soon")
+ * @purpose Bảng thiết lập của giáo viên cạnh vùng game: khối lớp, nền tối, chế độ yên tĩnh, danh sách trò chơi (ghi rõ "Sắp có")
  * @exports SetupPanel
  * @reuses shell-context, ui THEME_IDS
- * @standards UX-01..03, MOB-01..05, rule 8 (pressed state = ✓ + underline, never colour only)
+ * @standards UX-01..03, MOB-01..05, rule 8 (trạng thái bật = ✓ + gạch chân, không chỉ dựa vào màu)
  * @change openspec/changes/single-page-classroom
  */
 import type { GradeBand } from "@classplay/contracts";
@@ -14,7 +14,7 @@ import { useShell } from "../../app/shell-context";
 const isBand = (v: string): v is GradeBand => THEME_IDS.some((id) => id === v);
 const GAMES = [["wheel", "🎡"], ["spotlight", "🔦"], ["match", "⚗️"]] as const;
 
-/** Display options. */
+/** Tùy chọn hiển thị. */
 function DisplayOptions(): ReactNode {
   const { state, t, update } = useShell();
   return (
@@ -37,7 +37,7 @@ function DisplayOptions(): ReactNode {
   );
 }
 
-/** Setup panel (never part of the full-screen element, so nothing private is projected). */
+/** Bảng thiết lập (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
 export function SetupPanel(): ReactNode {
   const { t } = useShell();
   return (

@@ -1,15 +1,15 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/classroom/stage-area.tsx
- * @purpose The in-page game area (what the class sees, also in presentation mode): waiting screen now, GameHost container later
+ * @purpose Vùng game trong trang (thứ cả lớp nhìn thấy, kể cả khi trình chiếu): hiện là màn chờ, sau này chứa GameHost
  * @exports StageArea
  * @reuses shell-context (useT)
- * @standards SEC-03 (only StudentPublic is ever rendered here), BRAND §3 (Chapy greets; motion off in quiet/reduced), ADR-0014
+ * @standards SEC-03 (chỉ hiển thị StudentPublic), BRAND §3 (Chapy chào lớp; tắt chuyển động khi yên tĩnh/giảm chuyển động), ADR-0014
  * @change openspec/changes/single-page-classroom
  */
 import { forwardRef, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 
-/** Game area; `presenting` adds the full-screen styling and the in-area exit button. */
+/** Vùng game; `presenting` bật kiểu toàn màn hình và nút thoát nằm trong vùng. */
 export const StageArea = forwardRef<HTMLElement, { readonly presenting: boolean; readonly onExit: () => void }>(function StageArea(props, ref): ReactNode {
   const t = useT();
   return (
