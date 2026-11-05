@@ -110,6 +110,9 @@ importers:
       '@classplay/engine-kit':
         specifier: workspace:*
         version: link:../engine-kit
+      '@classplay/game-magic-wheel':
+        specifier: workspace:*
+        version: link:../games/magic-wheel
       '@classplay/schemas':
         specifier: workspace:*
         version: link:../../shared/schemas

@@ -98,5 +98,6 @@
   "roster.error.too_long": "A line is too long (100 characters max).",
   "roster.error.invalid": "The class name or list is not valid, please check it.",
   "roster.error.file": "This is not a ChapyVoca class file.",
-  "roster.error.fileTooBig": "The file is too large (1 MB max)."
+  "roster.error.fileTooBig": "The file is too large (1 MB max).",
+  "game.magicWheel.title": "Lucky wheel"
 }

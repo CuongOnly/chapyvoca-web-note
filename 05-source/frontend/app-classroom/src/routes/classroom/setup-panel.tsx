@@ -14,7 +14,7 @@ import { GAMES } from "../../host/registry";
 
 const isBand = (v: string): v is GradeBand => THEME_IDS.some((id) => id === v);
 /** Game đang phát triển (hiện "Sắp có" cho tới khi vào registry). */
-const UPCOMING = [["wheel", "🎡"], ["spotlight", "🔦"], ["match", "⚗️"]] as const;
+const UPCOMING = [["spotlight", "🔦"], ["match", "⚗️"]] as const;
 
 /** Tùy chọn hiển thị. */
 function DisplayOptions(): ReactNode {
@@ -42,7 +42,6 @@ function DisplayOptions(): ReactNode {
 /** Bảng thiết lập (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
 export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode }): ReactNode {
   const { t } = useShell();
-  const ready = new Set(GAMES.map((g) => g.titleKey.split(".").at(-2) ?? ""));
   return (
     <aside className="cr-panel cp-stack" aria-label={t("classroom.setup")}>
       {props.roster}
@@ -58,7 +57,7 @@ export function SetupPanel(props: { readonly gameId: string | null; readonly onP
               </button>
             </li>
           ))}
-          {UPCOMING.filter(([g]) => !ready.has(g)).map(([g, icon]) => (
+          {UPCOMING.filter(([g]) => !GAMES.some((e) => e.id.includes(g))).map(([g, icon]) => (
             <li key={g} className="cr-game">
               <span aria-hidden="true">{icon}</span>
               <span className="cr-game__name">{t(`landing.games.${g}.title`)}</span>

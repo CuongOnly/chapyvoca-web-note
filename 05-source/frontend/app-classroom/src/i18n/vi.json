@@ -98,5 +98,6 @@
   "roster.error.too_long": "Có dòng quá dài (tối đa 100 ký tự).",
   "roster.error.invalid": "Tên lớp hoặc danh sách chưa hợp lệ, hãy kiểm tra lại.",
   "roster.error.file": "File không đúng định dạng lớp ChapyVoca.",
-  "roster.error.fileTooBig": "File quá lớn (tối đa 1 MB)."
+  "roster.error.fileTooBig": "File quá lớn (tối đa 1 MB).",
+  "game.magicWheel.title": "Vòng quay may mắn"
 }

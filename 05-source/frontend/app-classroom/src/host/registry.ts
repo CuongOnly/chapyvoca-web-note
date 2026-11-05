@@ -1,23 +1,33 @@
 /**
  * @file 05-source/frontend/app-classroom/src/host/registry.ts
- * @purpose Danh mục game: mỗi game nạp lười bằng import() (một chunk riêng), chỉ tải khi giáo viên chọn
- * @exports GameEntry, GAMES, findGame
+ * @purpose Danh mục game: mỗi game nạp lười bằng import() (một chunk riêng, kèm từ điển của game), chỉ tải khi giáo viên chọn
+ * @exports GameMessages, LoadedGame, GameEntry, GAMES, findGame
  * @reuses contracts (GamePlugin)
- * @standards PERFORMANCE §8 (chunk riêng cho mỗi game), CC-12
- * @change openspec/changes/game-host
+ * @standards PERFORMANCE §8 (chunk riêng cho mỗi game), CC-12, rule 7
+ * @change openspec/changes/game-magic-wheel
  */
 import type { GamePlugin } from "@classplay/contracts";
+
+/** Từ điển vi/en của một game. */
+export interface GameMessages { readonly vi: Readonly<Record<string, string>>; readonly en: Readonly<Record<string, string>> }
+/** Game đã nạp: plugin + từ điển. */
+export interface LoadedGame { readonly plugin: GamePlugin; readonly messages: GameMessages }
 
 /** Một mục trong danh mục game. */
 export interface GameEntry {
   readonly id: string;
   readonly titleKey: string;
   readonly icon: string;
-  load(): Promise<GamePlugin>;
+  load(): Promise<LoadedGame>;
 }
 
-/** Game đã sẵn sàng (game-magic-wheel sẽ thêm mục đầu tiên). */
-export const GAMES: readonly GameEntry[] = [];
+/** Game đã sẵn sàng. */
+export const GAMES: readonly GameEntry[] = [
+  {
+    id: "magic-wheel", titleKey: "game.magicWheel.title", icon: "🎡",
+    load: async () => { const m = await import("@classplay/game-magic-wheel"); return { plugin: m.default, messages: m.messages }; },
+  },
+];
 
 /** Tìm game theo id. */
 export function findGame(id: string): GameEntry | undefined {

@@ -45,6 +45,27 @@ describe("The decision is logged before the wheel moves", () => {
   });
 });
 
+describe("Full motion spin", () => {
+  it("the spin timeline completes and reveals the decided student", async () => {
+    const container = document.createElement("div");
+    const { ctx } = fakeContext({ container, n: 6, pick: 4 });
+    const game = await plugin.mount(ctx);
+    await game.start();
+    gsap.globalTimeline.timeScale(100); // tua nhanh 100× để test không chờ 6 giây
+    try {
+      spinButton(container).click();
+      await new Promise((r) => { setTimeout(r, 600); });
+      const card = container.querySelector("[data-testid=wheel-result]");
+      expect(card?.hasAttribute("hidden")).toBe(false);
+      expect(card?.textContent).toContain("Bạn 4");
+      expect(container.querySelector(".mw-slice.is-winner")?.getAttribute("data-slice")).toBe("4");
+    } finally {
+      gsap.globalTimeline.timeScale(1);
+      game.destroy();
+    }
+  });
+});
+
 describe("Reduced motion and quiet mode skip the spin", () => {
   it("no rotation tween is created; the result appears at once", async () => {
     const container = document.createElement("div");
@@ -53,7 +74,7 @@ describe("Reduced motion and quiet mode skip the spin", () => {
     await game.start();
     spinButton(container).click();
     const wheel = container.querySelector<SVGGElement>("[data-testid=wheel-disc]");
-    expect(wheel && gsap.isTweening(wheel)).toBe(false);
+    expect(wheel && gsap.getTweensOf(wheel)).toEqual([]);
     expect(container.querySelector("[data-testid=wheel-result]")?.hasAttribute("hidden")).toBe(false);
     game.destroy();
   });
@@ -67,9 +88,10 @@ describe("The wheel never leaks", () => {
     await game.start();
     spinButton(container).click();
     const wheel = container.querySelector<SVGGElement>("[data-testid=wheel-disc]");
-    expect(wheel && gsap.isTweening(wheel)).toBe(true);
+    if (!wheel) throw new Error("no wheel");
+    expect(gsap.getTweensOf(wheel).length).toBeGreaterThan(0);
     game.destroy();
-    expect(wheel && gsap.isTweening(wheel)).toBe(false);
+    expect(gsap.getTweensOf(wheel)).toEqual([]);
     expect(container.childElementCount).toBe(0);
   });
 

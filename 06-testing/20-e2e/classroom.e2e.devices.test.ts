@@ -117,3 +117,43 @@ describe("Classes survive reloads and can be backed up", () => {
     await context.close();
   });
 });
+
+describe("Magic wheel in the classroom", () => {
+  it("The wheel lands on the decided student and shows the name", async () => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("roster-new").click();
+    await page.getByTestId("roster-name").fill("Lớp 4B");
+    await page.getByTestId("roster-names").fill("Nguyễn Văn An\nTrần Thị Bình\nLê Minh Cường\nPhạm Thu Dung\nVõ Gia Huy");
+    await page.getByTestId("roster-save").click();
+    await page.getByTestId("roster-count").waitFor();
+    await page.getByTestId("pick-magic-wheel").click();
+    await page.getByTestId("wheel-spin").click();
+    const card = page.getByTestId("wheel-result");
+    await card.waitFor({ state: "visible", timeout: 12_000 });
+    const text = await card.textContent();
+    expect(["An", "Bình", "Cường", "Dung", "Huy"].some((n) => text?.includes(n))).toBe(true);
+    // Ô dưới kim = ô được đánh dấu thắng (kết quả quyết định trước, hình chỉ diễn tới đó)
+    const winner = await page.evaluate(() => document.querySelector(".mw-slice.is-winner text")?.textContent ?? "");
+    expect(text).toContain(winner.replace("…", ""));
+    await context.close();
+  });
+
+  it("Quiet mode shows the result without spinning", async () => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("roster-new").click();
+    await page.getByTestId("roster-name").fill("Lớp 2C");
+    await page.getByTestId("roster-names").fill("Hà An\nLý Bình");
+    await page.getByTestId("roster-save").click();
+    await page.getByTestId("roster-count").waitFor();
+    await page.getByTestId("pick-magic-wheel").click();
+    await page.getByTestId("wheel-spin").click();
+    await page.getByTestId("wheel-result").waitFor({ state: "visible", timeout: 1000 });
+    await context.close();
+  });
+});

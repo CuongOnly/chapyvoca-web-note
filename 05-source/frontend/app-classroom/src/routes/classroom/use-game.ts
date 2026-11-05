@@ -8,11 +8,11 @@
  */
 import type { GameContext, GameEvent, Localizer, StudentPublic, TeamPublic } from "@classplay/contracts";
 import { createEventLog, createSeededRng, expandSeed } from "@classplay/domain";
-import { createLocalizer, createQualityGovernor, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
+import { createLocalizer, createQualityGovernor, mergeDictionaries, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useShell } from "../../app/shell-context";
 import { mountGame } from "../../host/game-host";
-import { findGame } from "../../host/registry";
+import { findGame, type GameMessages } from "../../host/registry";
 import en from "../../i18n/en.json";
 import vi from "../../i18n/vi.json";
 
@@ -25,13 +25,16 @@ type Shell = ReturnType<typeof useShell>["state"];
 type ShellRef = { readonly current: Shell };
 
 const monotonic = { now: () => performance.now() };
+/** Đồng hồ tường (ms nguyên) cho HLC của nhật ký sự kiện — performance.now() là số lẻ, schema sự kiện từ chối. */
+const wall = { now: () => Date.now() };
 const newId = (): string => crypto.randomUUID();
 const seed32 = (): number => crypto.getRandomValues(new Uint32Array(1)).at(0) ?? 1;
-const localizers = { vi: createLocalizer("vi", { catalog: { vi, en } }), en: createLocalizer("en", { catalog: { vi, en } }) };
 const osReduced = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Localizer luôn theo ngôn ngữ hiện tại của shell (không cần gắn lại game). */
-function liveLocalizer(shell: ShellRef): Localizer {
+/** Localizer luôn theo ngôn ngữ hiện tại của shell (không cần gắn lại game); từ điển game đè lên từ điển app. */
+function liveLocalizer(shell: ShellRef, game: GameMessages): Localizer {
+  const catalog = { vi: mergeDictionaries(vi, game.vi), en: mergeDictionaries(en, game.en) };
+  const localizers = { vi: createLocalizer("vi", { catalog }), en: createLocalizer("en", { catalog }) };
   return {
     get locale() { return shell.current.locale; },
     t: (key, params) => localizers[shell.current.locale].t(key, params),
@@ -48,11 +51,11 @@ function liveTheme(shell: ShellRef): GameContext["theme"] {
 }
 
 /** Dựng phụ thuộc cho một lần gắn game (phiên học mới: rng gieo từ crypto, nhật ký sự kiện mới). */
-function hostDeps(el: HTMLElement, roster: Roster, shell: ShellRef, extra: { readonly quality: ReturnType<typeof createQualityGovernor>; readonly onEvent: (e: GameEvent) => void }) {
+function hostDeps(el: HTMLElement, roster: Roster, shell: ShellRef, extra: { readonly quality: ReturnType<typeof createQualityGovernor>; readonly onEvent: (e: GameEvent) => void; readonly messages: GameMessages }) {
   return {
     container: el, students: roster.students, teams: roster.teams, rng: createSeededRng(expandSeed(seed32())), clock: monotonic,
-    log: createEventLog({ deviceId: newId(), sessionId: newId(), clock: monotonic }),
-    i18n: liveLocalizer(shell), theme: liveTheme(shell), quality: extra.quality, onEvent: extra.onEvent,
+    log: createEventLog({ deviceId: newId(), sessionId: newId(), clock: wall }),
+    i18n: liveLocalizer(shell, extra.messages), theme: liveTheme(shell), quality: extra.quality, onEvent: extra.onEvent,
   };
 }
 
@@ -72,7 +75,7 @@ export function useGame(container: RefObject<HTMLElement | null>, gameId: string
     const quality = createQualityGovernor(probeTier(readDeviceHints()));
     const stopSampling = sharedFrameLoop().add((dt, now) => { quality.sample(dt, now); });
     const onEvent = (e: GameEvent): void => { if (e.type === "game.error" && !e.recoverable) setStatus("error"); };
-    void entry.load().then((plugin) => ctrl.signal.aborted ? null : mountGame(plugin, hostDeps(el, roster, shell, { quality, onEvent }), { signal: ctrl.signal })).then((r) => {
+    void entry.load().then((g) => ctrl.signal.aborted ? null : mountGame(g.plugin, hostDeps(el, roster, shell, { quality, onEvent, messages: g.messages }), { signal: ctrl.signal })).then((r) => {
       if (!r || !r.ok && r.error === "aborted") return;
       const game = r.ok ? r.value : null;
       if (ctrl.signal.aborted) { game?.destroy(); return; }

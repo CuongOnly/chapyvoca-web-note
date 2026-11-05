@@ -1,1 +1,8 @@
-{ "game.wheel.title": "Vòng quay may mắn" }
+{
+  "game.magicWheel.title": "Vòng quay may mắn",
+  "game.magicWheel.spin": "Quay!",
+  "game.magicWheel.again": "Quay tiếp",
+  "game.magicWheel.called": "Mời {name}!",
+  "game.magicWheel.hint": "Bấm Quay, phím Cách hoặc nút Tiếp trên bút trình chiếu",
+  "game.magicWheel.empty": "Chưa có học sinh. Hãy chọn hoặc tạo lớp ở bảng Lớp học."
+}
