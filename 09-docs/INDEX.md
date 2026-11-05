@@ -198,6 +198,7 @@
 - [engine-core Specification](../openspec/specs/engine-core/spec.md)
 - [game-host Specification](../openspec/specs/game-host/spec.md)
 - [game-magic-wheel Specification](../openspec/specs/game-magic-wheel/spec.md)
+- [game-radar-spotlight Specification](../openspec/specs/game-radar-spotlight/spec.md)
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)

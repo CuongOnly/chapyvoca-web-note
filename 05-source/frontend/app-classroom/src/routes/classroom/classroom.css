@@ -71,7 +71,7 @@
 .lr-score__num { display: inline-block; min-inline-size: 2ch; text-align: end; font-size: 1.15em; }
 .lr-score__plus { position: absolute; inset-inline-end: var(--space-2); inset-block-start: calc(100% + .2em); color: var(--color-success); font-weight: 800; opacity: 0; }
 .lr-judge {
-  position: absolute; inset-inline: var(--space-4); inset-block-end: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3);
+  position: absolute; inset-inline-end: var(--space-4); inset-block-end: var(--space-4); max-inline-size: min(560px, calc(100% - 2 * var(--space-4))); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3);
   padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: color-mix(in srgb, var(--color-surface-raised) 94%, transparent);
   box-shadow: 0 6px 24px color-mix(in srgb, var(--color-on-surface) 20%, transparent); overflow: hidden;
 }

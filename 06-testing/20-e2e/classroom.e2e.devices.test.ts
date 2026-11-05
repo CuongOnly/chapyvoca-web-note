@@ -217,3 +217,26 @@ describe("Turn flow on the stage", () => {
     await context.close();
   });
 });
+
+describe("Spotlight for the whole class", () => {
+  it("The spotlight stops on the decided student (30 names)", async () => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("roster-new").click();
+    await page.getByTestId("roster-name").fill("Lớp 6A");
+    await page.getByTestId("roster-names").fill(Array.from({ length: 30 }, (_, i) => `Học Sinh Số${String(i + 1)}`).join("\n"));
+    await page.getByTestId("roster-save").click();
+    await page.getByTestId("roster-count").waitFor();
+    await page.getByTestId("pick-radar-spotlight").click();
+    await page.getByTestId("spot-go").click();
+    const result = page.getByTestId("spot-result");
+    await result.waitFor({ state: "visible", timeout: 12_000 });
+    const chosen = await page.locator(".rs-card.is-chosen .rs-card__name").textContent();
+    expect(chosen).toBeTruthy();
+    expect(await result.textContent()).toContain(chosen ?? "?");
+    expect(await page.locator(".rs-card.is-chosen").count()).toBe(1);
+    await context.close();
+  });
+});

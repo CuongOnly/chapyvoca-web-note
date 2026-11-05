@@ -2,15 +2,14 @@
  * @file 05-source/frontend/games/magic-wheel/src/game.ts
  * @purpose Vòng đời Vòng quay: bấm Quay → ctx.selection.draw() (đã ghi sự kiện) → MỚI quay tới ô đó → hiện tên + pháo giấy; reduced/quiet = hiện ngay
  * @exports createWheelGame
- * @reuses engine-kit (createScope), logic/wheel-math, scene/{wheel-view,choreo,confetti}
+ * @reuses engine-kit (createScope, createConfetti), logic/wheel-math, scene/{wheel-view,choreo}
  * @standards rule 1 (quyết định trước, diễn sau), rule 2 (module mệnh lệnh), rule 4 (destroy giải phóng hết), rule 8 (reduced motion), UX-01 (một thao tác/lượt; bút trình chiếu)
  * @change openspec/changes/game-magic-wheel
  */
 import type { GameContext, GameInstance, StudentPublic } from "@classplay/contracts";
-import { createScope, type Scope } from "@classplay/engine-kit";
+import { createConfetti, createScope, type Scope } from "@classplay/engine-kit";
 import { landingRotation, pickSlices, settleOvershoot } from "./logic/wheel-math";
 import { createChoreo } from "./scene/choreo";
-import { createConfetti } from "./scene/confetti";
 import { createWheelView, type ResultInfo } from "./scene/wheel-view";
 import "./scene/wheel.css";
 

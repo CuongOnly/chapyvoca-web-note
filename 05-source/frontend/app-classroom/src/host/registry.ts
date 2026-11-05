@@ -4,7 +4,7 @@
  * @exports GameMessages, LoadedGame, GameEntry, GAMES, findGame
  * @reuses contracts (GamePlugin)
  * @standards PERFORMANCE §8 (chunk riêng cho mỗi game), CC-12, rule 7
- * @change openspec/changes/game-magic-wheel
+ * @change openspec/changes/game-radar-spotlight
  */
 import type { GamePlugin } from "@classplay/contracts";
 
@@ -26,6 +26,10 @@ export const GAMES: readonly GameEntry[] = [
   {
     id: "magic-wheel", titleKey: "game.magicWheel.title", icon: "🎡",
     load: async () => { const m = await import("@classplay/game-magic-wheel"); return { plugin: m.default, messages: m.messages }; },
+  },
+  {
+    id: "radar-spotlight", titleKey: "game.radarSpotlight.title", icon: "🔦",
+    load: async () => { const m = await import("@classplay/game-radar-spotlight"); return { plugin: m.default, messages: m.messages }; },
   },
 ];
 

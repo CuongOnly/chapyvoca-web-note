@@ -113,6 +113,9 @@ importers:
       '@classplay/game-magic-wheel':
         specifier: workspace:*
         version: link:../games/magic-wheel
+      '@classplay/game-radar-spotlight':
+        specifier: workspace:*
+        version: link:../games/radar-spotlight
       '@classplay/schemas':
         specifier: workspace:*
         version: link:../../shared/schemas
@@ -185,6 +188,21 @@ importers:
         version: link:../../ui
 
   05-source/frontend/games/magic-wheel:
+    dependencies:
+      '@classplay/contracts':
+        specifier: workspace:*
+        version: link:../../../shared/contracts
+      '@classplay/engine-kit':
+        specifier: workspace:*
+        version: link:../../engine-kit
+      '@classplay/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      gsap:
+        specifier: 3.15.0
+        version: 3.15.0
+
+  05-source/frontend/games/radar-spotlight:
     dependencies:
       '@classplay/contracts':
         specifier: workspace:*

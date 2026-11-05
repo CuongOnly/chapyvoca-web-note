@@ -108,5 +108,6 @@
   "lesson.points": "{n} points",
   "pwa.offline": "Works offline",
   "pwa.offlineHint": "Saved on this device: opens and plays without Wi-Fi",
-  "pwa.update": "New version — Update"
+  "pwa.update": "New version — Update",
+  "game.radarSpotlight.title": "Spotlight"
 }
