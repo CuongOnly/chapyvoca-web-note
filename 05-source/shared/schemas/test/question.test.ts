@@ -18,6 +18,10 @@ describe("Question data is internally consistent", () => {
     expect(paths({ ...validQuestions.mcq, correctOptionIds: ["z"] })).toContain("correctOptionIds");
   });
 
+  it("MCQ correct ids must be unique", () => {
+    expect(paths({ ...validQuestions.mcq, correctOptionIds: ["b", "b"] })).toContain("correctOptionIds");
+  });
+
   it("Ordering that is not a permutation", () => {
     expect(paths({ ...validQuestions.ordering, correctOrder: ["x", "x"] })).toContain("correctOrder");
     expect(paths({ ...validQuestions.ordering, correctOrder: ["x"] })).toContain("correctOrder");

@@ -9,9 +9,8 @@
 import type { Question } from "@classplay/contracts";
 import { z } from "zod";
 import { idTextSchema, questionIdSchema } from "./ids";
+import { cleanText, isCleanText } from "./text";
 
-/** No control characters except newline and tab. */
-const isCleanText = (s: string): boolean => !/\p{Cc}/u.test(s.replace(/[\n\t]/g, ""));
 
 /** Rich text: 1–2000 clean chars, plain or tex (KaTeX segments). */
 export const richTextSchema = z.strictObject({
@@ -28,7 +27,7 @@ const mediaSchema = z.strictObject({
 const base = {
   id: questionIdSchema,
   subject: z.enum(["math", "literature", "english", "history", "physics", "chemistry"]),
-  topic: z.string().min(1).max(60).exactOptional(),
+  topic: cleanText(60).exactOptional(),
   gradeBand: z.enum(["preschool", "g1-2", "g3-5", "g6-9", "g10-11"]),
   difficulty: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   bloom: z.enum(["remember", "understand", "apply", "analyze", "evaluate", "create"]),
@@ -47,11 +46,12 @@ const item = z.strictObject({ id: idTextSchema, content: richTextSchema }).reado
 const mcq = z.strictObject({
   ...base, kind: z.literal("mcq"),
   options: z.array(option).min(2).max(8).readonly(),
-  correctOptionIds: z.array(idTextSchema).min(1).readonly(),
+  correctOptionIds: z.array(idTextSchema).min(1).max(8).readonly(),
 }).readonly().superRefine((q, ctx) => {
   const ids = q.options.map((o) => o.id);
   if (!unique(ids)) ctx.addIssue({ code: "custom", path: ["options"], message: "duplicate option id" });
-  if (!q.correctOptionIds.every((id) => ids.includes(id))) ctx.addIssue({ code: "custom", path: ["correctOptionIds"], message: "not an option" });
+  const valid = unique([...q.correctOptionIds]) && q.correctOptionIds.every((id) => ids.includes(id));
+  if (!valid) ctx.addIssue({ code: "custom", path: ["correctOptionIds"], message: "unique option ids only" });
 });
 
 const short = z.strictObject({

@@ -7,16 +7,14 @@
  * @change openspec/changes/schemas-v1
  */
 import { z } from "zod";
+import { cleanText } from "./text";
 
-/** No control characters at all in names. */
-const noControl = (s: string): boolean => !/\p{Cc}/u.test(s);
-
-/** Trim + Unicode NFC (Vietnamese typed with combining marks becomes one form), then limit length. */
-const name = (max: number) => z.string().transform((s) => s.trim().normalize("NFC")).pipe(z.string().min(1).max(max).refine(noControl, "control characters"));
+/** Cap raw length first (trim/NFC never run on huge input), then trim + Unicode NFC, then the real limit. */
+const name = (max: number) => z.string().max(max * 4).transform((s) => s.trim().normalize("NFC")).pipe(cleanText(max));
 
 /** One roster row from a teacher's file. */
 export const rosterRowSchema = z.strictObject({
-  code: z.string().transform((s) => s.trim()).pipe(z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)),
+  code: z.string().max(128).transform((s) => s.trim()).pipe(z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)),
   fullName: name(100),
   displayName: name(40).exactOptional(),
   birthYear: z.number().int().min(1990).max(2035).exactOptional(),

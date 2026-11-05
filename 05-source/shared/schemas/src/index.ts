@@ -1,7 +1,8 @@
 /**
  * @file 05-source/shared/schemas/src/index.ts
  * @purpose Barrel for every Zod schema and the shared Result / parse helpers
- * @exports Result, ok, err, parseWith, ValidationError, ValidationIssue, id schemas, richTextSchema, questionSchema,
+ * @exports Result, ok, err, parseWith (THE entry point: always parse untrusted input through it, never schema.parse directly),
+ *          ValidationError, ValidationIssue, id schemas, richTextSchema, questionSchema,
  *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType (HTTP contracts follow in server-core)
  * @reuses -
  * @standards TS-07 (public surface only), CC-01

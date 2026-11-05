@@ -8,6 +8,11 @@
  */
 import { z } from "zod";
 import { idTextSchema, questionIdSchema, studentIdSchema, teamIdSchema } from "./ids";
+import { cleanText } from "./text";
+
+/** game.finished summary: ≤ 32 entries, id-shaped keys, values 0..1e6 (no negative "scores"). */
+const summarySchema = z.record(idTextSchema, z.number().int().min(0).max(1_000_000))
+  .refine((r) => Object.keys(r).length <= 32, "too many entries");
 
 /** Hybrid logical clock stamp (ALG-09). */
 export const hlcSchema = z.strictObject({
@@ -37,14 +42,14 @@ export const eventSchema = z.discriminatedUnion("type", [
     role: z.enum(["answer", "volunteer", "team", "bonus"]),
   })),
   event("override.applied", z.strictObject({
-    target: z.strictObject({ deviceId: idTextSchema, seq: z.number().int().min(0) }), reason: z.string().min(1).max(80),
+    target: z.strictObject({ deviceId: idTextSchema, seq: z.number().int().min(0) }), reason: cleanText(80),
   })),
   event("pass.granted", student),
   event("pass.used", student),
   event("lifeline.used", student),
   event("hand.raised", student),
   event("game.started", z.strictObject({ gameId: idTextSchema })),
-  event("game.finished", z.strictObject({ gameId: idTextSchema, summary: z.record(z.string().max(40), z.number().int()).exactOptional() })),
+  event("game.finished", z.strictObject({ gameId: idTextSchema, summary: summarySchema.exactOptional() })),
 ]);
 
 /** A parsed class event. */

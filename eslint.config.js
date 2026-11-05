@@ -54,7 +54,7 @@ export default tseslint.config(
     rules: { "no-restricted-syntax": ["error", { selector: "TemplateLiteral", message: "SQL-09: no string-built SQL" }] },
   },
   { // TS-02: the ONE branded-id constructor file per package may cast (`s as StudentId`)
-    files: ["05-source/**/src/ids.ts"],
+    files: ["05-source/shared/schemas/src/ids.ts"], // exact file only; add others one by one, never a glob
     rules: { "@typescript-eslint/consistent-type-assertions": "off" },
   },
   { // CC-06 magic numbers in logic layers

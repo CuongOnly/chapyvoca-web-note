@@ -23,6 +23,19 @@ describe("Inputs are parsed at every boundary", () => {
     expect(parseWith(rosterRowSchema, deep).ok).toBe(false);
   });
 
+  it("shared sub-objects (structured clone DAG) cannot explode the walk", () => {
+    let node: Record<string, unknown> = { leaf: 1 };
+    for (let i = 0; i < 30; i += 1) node = { a: node, b: node }; // 2^30 paths, 31 distinct objects
+    const started = performance.now();
+    expect(parseWith(rosterRowSchema, node).ok).toBe(false);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
+  it("rejects objects with accessor (getter) properties", () => {
+    const tricky = { code: "HS1", get fullName() { return "An"; } };
+    expect(parseWith(rosterRowSchema, tricky).ok).toBe(false);
+  });
+
   it("returns ok with the parsed value", () => {
     const r = parseWith(rosterRowSchema, validRow);
     expect(r).toEqual({ ok: true, value: validRow });

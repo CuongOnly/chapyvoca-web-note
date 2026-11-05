@@ -23,17 +23,43 @@ export interface ValidationError {
 
 const POISON = new Set(["__proto__", "constructor", "prototype"]);
 const MAX_DEPTH = 32;
+const MAX_NODES = 100_000;
 
-/** First poison key or excess depth found (iterative: hostile depth cannot overflow the stack). */
+interface Frame { readonly value: unknown; readonly depth: number; readonly path: string }
+
+/** Problem with one key of an object: poison name or accessor (getter/setter = check-then-use gap). */
+function badKey(obj: object, key: string, path: string): ValidationIssue | undefined {
+  if (POISON.has(key)) return { path, code: "forbidden_key" };
+  const d = Object.getOwnPropertyDescriptor(obj, key);
+  return d && !("value" in d) ? { path, code: "accessor_property" } : undefined;
+}
+
+/** Depth or total-size limit reached at this frame. */
+function limitIssue(item: Frame, nodes: number): ValidationIssue | undefined {
+  if (item.depth > MAX_DEPTH) return { path: item.path, code: "too_deep" };
+  return nodes > MAX_NODES ? { path: item.path, code: "too_large" } : undefined;
+}
+
+/**
+ * First poison key, accessor, excess depth or excess size found. Iterative (hostile depth cannot overflow the stack);
+ * each object is visited once (WeakSet), so shared sub-objects from structured clone cannot explode the walk.
+ */
 function unsafeShape(input: unknown): ValidationIssue | undefined {
-  const stack: { readonly value: unknown; readonly depth: number; readonly path: string }[] = [{ value: input, depth: 0, path: "" }];
+  const seen = new WeakSet<object>();
+  const stack: Frame[] = [{ value: input, depth: 0, path: "" }];
+  let nodes = 0;
   for (let item = stack.pop(); item; item = stack.pop()) {
-    if (typeof item.value !== "object" || item.value === null) continue;
-    if (item.depth > MAX_DEPTH) return { path: item.path, code: "too_deep" };
-    for (const key of Object.keys(item.value)) {
+    const { value } = item;
+    if (typeof value !== "object" || value === null || seen.has(value)) continue;
+    seen.add(value);
+    nodes += 1;
+    const limit = limitIssue(item, nodes);
+    if (limit) return limit;
+    for (const key of Object.getOwnPropertyNames(value)) {
       const path = item.path ? `${item.path}.${key}` : key;
-      if (POISON.has(key)) return { path, code: "forbidden_key" };
-      stack.push({ value: Object.getOwnPropertyDescriptor(item.value, key)?.value, depth: item.depth + 1, path });
+      const bad = badKey(value, key, path);
+      if (bad) return bad;
+      stack.push({ value: Object.getOwnPropertyDescriptor(value, key)?.value, depth: item.depth + 1, path });
     }
   }
   return undefined;
