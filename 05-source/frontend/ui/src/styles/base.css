@@ -77,10 +77,14 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; margin: 0 0 var
 }
 .cp-icon-button:active { transform: scale(.96); }
 
-@media (hover: hover) and (pointer: fine) {
-  .cp-button:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-raised)); }
-  .cp-button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 88%, black); }
-  .cp-icon-button:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }
+/* @supports guard: with var() inside, an unsupported color-mix() becomes `unset` (transparent) at computed time —
+   old smart-board browsers would lose the button background. Without support there is simply no hover tint. */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  @media (hover: hover) and (pointer: fine) {
+    .cp-button:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-raised)); }
+    .cp-button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 88%, black); }
+    .cp-icon-button:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }
+  }
 }
 
 /* ── Layout ──────────────────────────────────────────────── */

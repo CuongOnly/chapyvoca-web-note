@@ -23,6 +23,10 @@
 - [x] design · 2026-11-04 · rescoped to tokens/themes/console primitives (stage components → ui-stage-components); JSON → CSS generator, WCAG contrast test, 14-viewport device test
 - [x] test · 2026-11-04 · ui contrast/tokens/theme tests, tokens-check gate, 16 Playwright device tests (14 viewports + quiet + OS reduced); all red (modules + demo missing)
 - [x] build · 2026-11-04 · tokens.json → tokens.css + tokens.generated.ts, 5 themes + dark all pass WCAG on first try, base.css 2.26 KB gzip (both files), demo + 16 device tests green; screenshots 1280/1920/320/dark checked
-- [ ] verify
-- [ ] review
+- [x] verify · 2026-11-04 · fresh clone + frozen install: check green (44 tests), test:devices 16/16, spec:validate, agents:check; CSS 2.26 KB gzip
+- [x] review · 2026-11-04 · perf-reviewer PASS; LOW#2 fixed (color-mix hover behind @supports — var() inside makes it unset on old browsers); ui only, no accounts/server → no security-reviewer
+
+## Accepted LOW findings (follow-ups)
+- LOW | ui/src/styles/base.css (.cp-card, body) | PERFORMANCE §3 | color-mix() shadow/border are static paint; never animate them; add --shadow-card token when stage components land. Static color-mix (non-hover) also has no fallback on old engines → re-check on the real smart-board browser (STATE open risk: hardware unknown)
+- LOW | build-tokens.mjs | PERFORMANCE §8 | preschool/g1-2 blocks repeat :root (~150 B gzip) → merge selectors later
 - [ ] ship
