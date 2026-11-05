@@ -33,6 +33,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@fission-ai/openspec": "1.14.3",
+    "@playwright/test": "1.63.0",
     "@size-limit/preset-small-lib": "11.2.0",
     "@types/node": "26.6.5",
     "dependency-cruiser": "18.7.0",
