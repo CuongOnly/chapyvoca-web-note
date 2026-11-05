@@ -36,5 +36,6 @@
   "xstate": "5.33.3",
   "vite-plugin-pwa": "2.0.0",
   "workbox-build": "7.4.1",
-  "workbox-window": "7.4.1"
+  "workbox-window": "7.4.1",
+  "read-excel-file": "9.3.12"
 }

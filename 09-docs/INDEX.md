@@ -159,6 +159,7 @@
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
+- [Interfaces (05-source/frontend/content)](../openspec/changes/content-import/design.md)
 - [Why](../openspec/changes/content-import/proposal.md)
 - [ADDED Requirements](../openspec/changes/content-import/specs/content-import/spec.md)
 - [Files](../openspec/changes/content-import/tasks.md)
