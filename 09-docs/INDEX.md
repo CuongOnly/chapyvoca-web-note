@@ -185,6 +185,7 @@
 - [Why](../openspec/changes/testing-kit/proposal.md)
 - [ADDED Requirements](../openspec/changes/testing-kit/specs/testing-kit/spec.md)
 - [Files](../openspec/changes/testing-kit/tasks.md)
+- [Plan — change `turn-flow` (lượt gọi tên → chấm → cộng điểm tổ)](../openspec/changes/turn-flow/design.md)
 - [Why](../openspec/changes/turn-flow/proposal.md)
 - [ADDED Requirements](../openspec/changes/turn-flow/specs/turn-flow/spec.md)
 - [Files](../openspec/changes/turn-flow/tasks.md)
