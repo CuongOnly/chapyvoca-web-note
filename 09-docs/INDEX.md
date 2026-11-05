@@ -206,6 +206,7 @@
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)
+- [roster-editor Specification](../openspec/specs/roster-editor/spec.md)
 - [schemas Specification](../openspec/specs/schemas/spec.md)
 - [scoring Specification](../openspec/specs/scoring/spec.md)
 - [single-page-classroom Specification](../openspec/specs/single-page-classroom/spec.md)

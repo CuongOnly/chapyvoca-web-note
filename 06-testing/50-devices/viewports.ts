@@ -16,9 +16,11 @@ export const VIEWPORTS: readonly Viewport[] = [
 
 /** Horizontal overflow, targets under 48×48 and controls outside the viewport on the current page. */
 export async function layoutProblems(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+  // isMobile: trình duyệt nới layout viewport theo nội dung tràn → so với độ rộng thiết bị thật, không chỉ innerWidth
+  const deviceWidth = page.viewportSize()?.width ?? Number.POSITIVE_INFINITY;
+  return page.evaluate((device) => {
     const out: string[] = [];
-    if (document.documentElement.scrollWidth > innerWidth + 1) out.push("horizontal scroll");
+    if (document.documentElement.scrollWidth > Math.min(innerWidth, device) + 1) out.push("horizontal scroll");
     for (const el of document.querySelectorAll<HTMLElement>("button, a, [role=button], input, select")) {
       if (el.getClientRects().length === 0) continue; // not rendered (display:none) → not a touch target
       const b = el.getBoundingClientRect();
@@ -27,5 +29,5 @@ export async function layoutProblems(page: Page): Promise<string[]> {
       if (b.right > innerWidth + 1 || b.left < -1) out.push(`off-screen ${label}`);
     }
     return out;
-  });
+  }, deviceWidth);
 }

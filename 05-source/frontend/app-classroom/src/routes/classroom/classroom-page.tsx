@@ -2,12 +2,13 @@
  * @file 05-source/frontend/app-classroom/src/routes/classroom/classroom-page.tsx
  * @purpose Trang lớp học một trang (ADR-0014): thanh trên + vùng game trong trang + bảng thiết lập; "Trình chiếu" = toàn màn hình ngay trong tab
  * @exports ClassroomPage
- * @reuses stage-area, setup-panel, presentation, shared/locale-switch, shell-context
+ * @reuses stage-area, setup-panel, presentation, shared/locale-switch, shell-context, features/class-roster, app/repos
  * @standards UX-01..03, MOB-01..05, SEC-03, ADR-0014
- * @change openspec/changes/single-page-classroom
+ * @change openspec/changes/roster-editor
  */
-import { useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
+import type { RosterView } from "../../features/class-roster";
 import { LocaleSwitch } from "../shared/locale-switch";
 import "./classroom.css";
 import { usePresentation } from "./presentation";
@@ -15,7 +16,13 @@ import { SetupPanel } from "./setup-panel";
 import { StageArea } from "./stage-area";
 import { useGame, type Roster } from "./use-game";
 
-/** Chưa có danh sách lớp (storage-local sẽ cung cấp). */
+/** Thẻ lớp học + kho Dexie/zod nạp lười: vùng game và bảng thiết lập hiện ngay, không chờ ~30 KB. */
+const RosterCard = lazy(async () => {
+  const [{ ClassRosterCard }, { appRepos }] = await Promise.all([import("../../features/class-roster"), import("../../app/repos")]);
+  return { default: (p: { readonly onRoster: (r: RosterView) => void }) => <ClassRosterCard repos={appRepos()} onRoster={p.onRoster} /> };
+});
+
+/** Chưa chọn lớp. */
 const NO_ROSTER: Roster = { students: [], teams: [] };
 
 /** Trang lớp học. */
@@ -24,7 +31,8 @@ export function ClassroomPage(): ReactNode {
   const area = useRef<HTMLElement>(null);
   const gameBox = useRef<HTMLDivElement>(null);
   const [gameId, setGameId] = useState<string | null>(null);
-  const status = useGame(gameBox, gameId, NO_ROSTER);
+  const [roster, setRoster] = useState<Roster>(NO_ROSTER);
+  const status = useGame(gameBox, gameId, roster);
   const { active, toggle } = usePresentation(area);
   return (
     <div className="cr" data-testid="classroom-ready">
@@ -41,7 +49,7 @@ export function ClassroomPage(): ReactNode {
       </header>
       <main className="cr-main">
         <StageArea ref={area} gameBox={gameBox} status={status} presenting={active} onExit={toggle} />
-        <SetupPanel gameId={gameId} onPickGame={setGameId} />
+        <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>} />
       </main>
     </div>
   );

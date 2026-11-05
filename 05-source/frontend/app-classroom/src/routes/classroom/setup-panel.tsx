@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/classroom/setup-panel.tsx
- * @purpose Bảng thiết lập của giáo viên cạnh vùng game: khối lớp, nền tối, chế độ yên tĩnh, danh sách trò chơi (ghi rõ "Sắp có")
+ * @purpose Bảng thiết lập của giáo viên cạnh vùng game: thẻ lớp học (slot), khối lớp, nền tối, chế độ yên tĩnh, danh sách trò chơi (ghi rõ "Sắp có")
  * @exports SetupPanel
  * @reuses shell-context, ui THEME_IDS
  * @standards UX-01..03, MOB-01..05, rule 8 (trạng thái bật = ✓ + gạch chân, không chỉ dựa vào màu)
@@ -40,11 +40,12 @@ function DisplayOptions(): ReactNode {
 }
 
 /** Bảng thiết lập (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
-export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void }): ReactNode {
+export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode }): ReactNode {
   const { t } = useShell();
   const ready = new Set(GAMES.map((g) => g.titleKey.split(".").at(-2) ?? ""));
   return (
     <aside className="cr-panel cp-stack" aria-label={t("classroom.setup")}>
+      {props.roster}
       <DisplayOptions />
       <section className="cp-card cp-stack" aria-labelledby="cr-games-h">
         <h2 id="cr-games-h">{t("classroom.games")}</h2>
