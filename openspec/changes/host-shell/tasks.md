@@ -6,7 +6,7 @@
 - 05-source/frontend/app-classroom/test/{router,shell-state}.test.ts
 - 05-source/frontend/engine-kit/src/bridge/stage-channel.ts, engine-kit/src/index.ts, engine-kit/test/bridge/stage-channel.test.ts
 - 05-source/frontend/storage/src/preferences/{preferences,preferences.dexie,preferences.memory}.ts, storage/src/index.ts, storage/package.json, storage/test/preferences.dom.test.ts
-- 00-bootstrap/30-tools/security/scan-bundle.mjs, 06-testing/60-repo-gates/scan-bundle.test.ts, 06-testing/40-fixtures/hostile/bundle/**
+- 00-bootstrap/30-tools/security/scan-bundle.mjs, 06-testing/60-repo-gates/scan-bundle.test.ts (hostile bundles generated in a temp dir, never committed — gitleaks)
 - 06-testing/50-devices/{viewports.ts, serve-dist.ts, console.devices.test.ts}, 06-testing/50-devices/console-kit.devices.test.ts (use viewports.ts)
 - 06-testing/20-e2e/stage-sync.e2e.devices.test.ts, vitest.config.ts (devices include 20-e2e/*.devices.test.ts)
 - package.json (dev, build, preview, security:scan-bundle), versions.json (dexie, @types/react*), pnpm-lock.yaml, .github/workflows/ci.yml (SCAN_SECRET_VARS)
@@ -30,7 +30,7 @@
 ## Phase log
 - [x] plan · 2026-11-04 · stub proposal created from the structure
 - [x] design · 2026-11-04 · F0 scope (SPA + tiny router + stage channel + Dexie prefs + CSP + scan-bundle); GameHost/PWA/remote out
-- [ ] test
+- [x] test · 2026-11-04 · stage-channel, preferences (memory+Dexie), shell-state, router, scan-bundle gate (4 hostile cases), console devices (14), stage-sync e2e (2); red as expected
 - [ ] build
 - [ ] verify
 - [ ] review

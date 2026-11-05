@@ -7,13 +7,21 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@classplay/contracts": "workspace:*",
-    "@classplay/schemas": "workspace:*",
-    "@classplay/domain": "workspace:*",
+    "@classplay/api-client": "workspace:*",
     "@classplay/content": "workspace:*",
-    "@classplay/storage": "workspace:*",
+    "@classplay/contracts": "workspace:*",
+    "@classplay/domain": "workspace:*",
     "@classplay/engine-kit": "workspace:*",
+    "@classplay/schemas": "workspace:*",
+    "@classplay/storage": "workspace:*",
     "@classplay/ui": "workspace:*",
-    "@classplay/api-client": "workspace:*"
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "@vitejs/plugin-react": "6.1.2",
+    "vite": "8.3.4"
   }
 }
