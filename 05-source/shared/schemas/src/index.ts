@@ -18,3 +18,5 @@ export { rosterRowSchema } from "./roster.schema";
 export type { RosterRow } from "./roster.schema";
 export { eventSchema, hlcSchema } from "./event.schema";
 export type { ClassEvent, EventType, PayloadOf } from "./event.schema";
+export { classBackupSchema, classRecordSchema, MAX_STUDENTS, MAX_TEAMS, storedStudentSchema } from "./class.schema";
+export type { ClassRecord, ClassSummary, StoredStudent } from "./class.schema";
