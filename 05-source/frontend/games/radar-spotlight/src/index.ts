@@ -1,10 +1,24 @@
 /**
  * @file 05-source/frontend/games/radar-spotlight/src/index.ts
- * @purpose GamePlugin export (copied by `pnpm new game <id>`)
- * @exports default plugin
- * @reuses contracts
- * @standards TS-07 (public surface only), CC-01
- * @change openspec/changes/(template — copied by `pnpm new`)  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose GamePlugin Đèn pha (gọi tên cả lớp trên lưới tên) + từ điển vi/en của game
+ * @exports default plugin, messages
+ * @reuses ./manifest, ./game, ./i18n
+ * @standards TS-07, CC-01, rule 7
+ * @change openspec/changes/game-radar-spotlight
  */
-export {};
+import type { GamePlugin } from "@classplay/contracts";
+import { createSpotlightGame } from "./game";
+import en from "./i18n/en.json";
+import vi from "./i18n/vi.json";
+import { manifest } from "./manifest";
+
+/** Từ điển của game (host chỉ nhận khoá game.*). */
+export const messages = { vi, en } as const;
+
+/** Plugin cho host. */
+const plugin: GamePlugin = {
+  manifest,
+  mount: (ctx) => Promise.resolve(createSpotlightGame(ctx)),
+};
+
+export default plugin;

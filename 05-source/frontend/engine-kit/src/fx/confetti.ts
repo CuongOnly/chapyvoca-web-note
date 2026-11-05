@@ -1,13 +1,14 @@
 /**
- * @file 05-source/frontend/games/magic-wheel/src/scene/confetti.ts
+ * @file 05-source/frontend/engine-kit/src/fx/confetti.ts
  * @purpose Pháo giấy trên canvas bằng bể hạt của engine-kit: chỉ chạy khi có hạt sống, tier low = tắt hẳn
  * @exports Confetti, createConfetti
- * @reuses engine-kit (createParticlePool, particleCap, Scope), contracts (Rng, QualityPort)
+ * @reuses fx/particle-pool, scope, contracts (Rng, QualityPort) — dùng chung cho mọi game (magic-wheel, radar-spotlight)
  * @standards PERFORMANCE §4 (không cấp phát mỗi khung, DPR ≤ 2), MOTION-MEDIA §7 (theo tier), rule 4
- * @change openspec/changes/game-magic-wheel
+ * @change openspec/changes/game-radar-spotlight
  */
 import type { QualityPort, Rng } from "@classplay/contracts";
-import { createParticlePool, particleCap, type Scope } from "@classplay/engine-kit";
+import type { Scope } from "../scope/scope";
+import { createParticlePool, particleCap } from "./particle-pool";
 
 /** Pháo giấy. */
 export interface Confetti { burst(xRatio: number, yRatio: number): void; setPaused(paused: boolean): void }

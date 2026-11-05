@@ -14,7 +14,7 @@ import { GAMES } from "../../host/registry";
 
 const isBand = (v: string): v is GradeBand => THEME_IDS.some((id) => id === v);
 /** Game đang phát triển (hiện "Sắp có" cho tới khi vào registry). */
-const UPCOMING = [["spotlight", "🔦"], ["match", "⚗️"]] as const;
+const UPCOMING = [["match", "⚗️"]] as const;
 
 /** Tùy chọn hiển thị. */
 function DisplayOptions(): ReactNode {

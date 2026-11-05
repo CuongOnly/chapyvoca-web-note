@@ -1,1 +1,8 @@
-{ "game.template.title": "Trò chơi mẫu" }
+{
+  "game.radarSpotlight.title": "Đèn pha",
+  "game.radarSpotlight.go": "Bật đèn!",
+  "game.radarSpotlight.again": "Bật đèn tiếp",
+  "game.radarSpotlight.called": "Mời {name}!",
+  "game.radarSpotlight.hint": "Đèn sẽ dừng ở một bạn bất kỳ trong lớp — Cách hoặc nút Tiếp trên bút trình chiếu",
+  "game.radarSpotlight.empty": "Chưa có học sinh. Hãy chọn hoặc tạo lớp ở bảng Lớp học."
+}

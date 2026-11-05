@@ -1,1 +1,8 @@
-{ "game.template.title": "Sample game" }
+{
+  "game.radarSpotlight.title": "Spotlight",
+  "game.radarSpotlight.go": "Lights on!",
+  "game.radarSpotlight.again": "Again",
+  "game.radarSpotlight.called": "Your turn, {name}!",
+  "game.radarSpotlight.hint": "The light stops on anyone in the class — Space or Next on the presenter remote",
+  "game.radarSpotlight.empty": "No students yet. Pick or create a class in the Class panel."
+}

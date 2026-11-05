@@ -16,6 +16,7 @@
     "@classplay/domain": "workspace:*",
     "@classplay/engine-kit": "workspace:*",
     "@classplay/game-magic-wheel": "workspace:*",
+    "@classplay/game-radar-spotlight": "workspace:*",
     "@classplay/schemas": "workspace:*",
     "@classplay/storage": "workspace:*",
     "@classplay/ui": "workspace:*",

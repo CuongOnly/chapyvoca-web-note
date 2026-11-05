@@ -30,6 +30,7 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: game-radar-spotlight shipped — whole-class name grid, GSAP light sweep that locks on the decided student; shared confetti in engine-kit; compact judge bar.
 - 2026-11-05: pwa-offline shipped — Workbox precache of the whole build, offline reload + games from cache (e2e), update chip (never reloads mid-lesson).
 - 2026-11-05: turn-flow shipped — XState turn machine (timeouts, positive-only), judge bar + team scoreboard on stage, clicker judging, events in IndexedDB. Reviewers hit rate limit → self-reviewed; rerun pending.
 - 2026-11-05: game-magic-wheel shipped — first game: decide first, GSAP cartoon spin (wind-up, squash, flapper, overshoot), name pop + confetti, reduced = instant; 33.8 KB gzip. Next: turn-flow.
@@ -49,5 +50,3 @@
   rule 15, skills cite rule IDs, ESLint + .sqlfluff drafts in scaffold-monorepo/draft, ADR-0010.
 - 2026-11-04: domains 02-backend…10-other + parent READMEs; API split per action (contracts, api-client, server modules, DB per-object files);
   08-features map, 09-docs/INDEX.md (pnpm docs:index), API-CATALOG/ERROR-CODES/EVENT-CATALOG, GITHUB-REFERENCES, ADR-0009, rule 14.
-- 2026-11-03: skeleton tree (05-source/shared/schemas…testing, 05-source/frontend/games/_template+magic-wheel, 05-source/frontend/app-classroom, 05-source/backend/server) with file headers, per-package AGENTS.md;
-  01-design/10-architecture/STRUCTURE.md, 00-bootstrap/20-workflow/WORKFLOW.md, skills cp-do…cp-ship, ADR-0008. Root configs parked in scaffold-monorepo/draft (no code yet).

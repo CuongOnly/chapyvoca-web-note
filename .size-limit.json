@@ -66,7 +66,7 @@
   {
     "name": "game radar-spotlight (without engine)",
     "path": "05-source/frontend/games/radar-spotlight/src/index.ts",
-    "limit": "150 KB",
+    "limit": "45 KB",
     "gzip": true,
     "ignore": [
       "@classplay/contracts",

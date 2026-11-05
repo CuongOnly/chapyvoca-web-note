@@ -19,7 +19,7 @@ describe("The spotlight stops on the decided student", () => {
         expect(path.slice(0, -1)).not.toContain(chosen);
         expect(path.every((i) => Number.isInteger(i) && i >= 0 && i < n)).toBe(true);
         for (let k = 1; k < path.length; k += 1) expect(path[k]).not.toBe(path[k - 1]);
-        if (n > 1) expect(path.length).toBe(hops + 1);
+        if (n > 2) expect(path.length).toBe(hops + 1); // n = 2: chỉ có một bạn khác → nhảy tối đa 1 bước (không lặp liền, không dừng sớm ở bạn được chọn)
       }));
   });
 

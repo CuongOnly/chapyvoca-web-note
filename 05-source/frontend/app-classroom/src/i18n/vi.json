@@ -108,5 +108,6 @@
   "lesson.points": "{n} điểm",
   "pwa.offline": "Dùng được khi mất mạng",
   "pwa.offlineHint": "Trang đã lưu sẵn trên máy: mất Wi-Fi vẫn mở và chơi được",
-  "pwa.update": "Có bản mới — Cập nhật"
+  "pwa.update": "Có bản mới — Cập nhật",
+  "game.radarSpotlight.title": "Đèn pha"
 }
