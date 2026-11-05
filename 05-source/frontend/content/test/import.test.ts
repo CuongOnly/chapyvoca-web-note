@@ -20,7 +20,7 @@ describe("CSV reader", () => {
     expect(table(parseCsv('a,"b, c","d ""e"""\r\n1,"x\ny",3'))).toEqual([["a", "b, c", 'd "e"'], ["1", "x\ny", "3"]]);
   });
   it("detects ; and tab delimiters and strips the BOM", () => {
-    expect(table(parseCsv("﻿a;b;c\n1;2;3"))).toEqual([["a", "b", "c"], ["1", "2", "3"]]);
+    expect(table(parseCsv("\uFEFFa;b;c\n1;2;3"))).toEqual([["a", "b", "c"], ["1", "2", "3"]]);
     expect(table(parseCsv("a\tb\n1\t2"))).toEqual([["a", "b"], ["1", "2"]]);
   });
   it("rejects unterminated quotes", () => {
@@ -31,7 +31,7 @@ describe("CSV reader", () => {
 describe("Excel files from Vietnamese teachers work", () => {
   it("comma CSV, semicolon CSV with BOM, no-diacritics headers and xlsx give equal questions", async () => {
     const a = importQuestions(table(parseCsv(csv([HEAD, ...ROWS]))), defaults, ids());
-    const b = importQuestions(table(parseCsv(`﻿${csv([HEAD.map((h) => h.normalize("NFD").replace(/\p{M}/gu, "").replace("Đ", "D")), ...ROWS], ";")}`)), defaults, ids());
+    const b = importQuestions(table(parseCsv(`\uFEFF${csv([HEAD.map((h) => h.normalize("NFD").replace(/\p{M}/gu, "").replace("Đ", "D")), ...ROWS], ";")}`)), defaults, ids());
     const x = await readXlsx(makeXlsx([HEAD, ...ROWS]));
     if (!x.ok) throw new Error(x.error);
     const c = importQuestions(x.value, defaults, ids());
@@ -84,7 +84,7 @@ describe("Roster import and template", () => {
     expect(r.items).toEqual([{ code: "HS01", fullName: "Nguyễn Văn An", team: "Tổ 1" }]);
     expect(r.errors).toEqual([{ row: 3, column: "fullName", code: "required" }]);
     const tpl = questionTemplateCsv();
-    expect(tpl.startsWith("﻿")).toBe(true);
+    expect(tpl.startsWith("\uFEFF")).toBe(true);
     expect(importQuestions(table(parseCsv(tpl)), defaults, ids()).errors).toEqual([]);
   });
 });

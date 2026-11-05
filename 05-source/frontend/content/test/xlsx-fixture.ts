@@ -1,4 +1,5 @@
 // @purpose Dựng file .xlsx tối thiểu (chuỗi inline) trong bộ nhớ cho test — không cần Excel hay file nhị phân trong repo.
+/* eslint-disable no-secrets/no-secrets -- XML OOXML cố định của file mẫu, không phải bí mật */
 // @standards CC-13, TS-03 (dữ liệu giả)
 import { strToU8, zipSync } from "fflate";
 
