@@ -8,8 +8,8 @@ const valid: readonly (readonly [string, unknown])[] = [
   ["attendance.set", { studentId: "s1", present: true }],
   ["draw.made", { studentId: "s1", mode: "balanced", probabilityPpm: 125_000 }],
   ["question.shown", { questionId: "q1" }],
-  ["answer.judged", { questionId: "q1", studentId: "s1", verdict: "correct" }],
-  ["points.awarded", { teamId: "t1", studentId: "s1", points: 10, role: "answer" }],
+  ["answer.judged", { questionId: "q1", studentId: "s1", verdict: "partial" }],
+  ["points.awarded", { questionId: "q1", teamId: "t1", studentId: "s1", points: 10, role: "rebound", verdict: "correct" }],
   ["override.applied", { target: { deviceId: "dev-1", seq: 3 }, reason: "teacher-undo" }],
   ["pass.granted", { studentId: "s1" }],
   ["pass.used", { studentId: "s1" }],
@@ -39,12 +39,12 @@ describe("Events are positive-only and well formed", () => {
   });
 
   it("Negative points", () => {
-    const r = parseWith(eventSchema, envelope("points.awarded", { teamId: "t1", points: -5, role: "answer" }));
+    const r = parseWith(eventSchema, envelope("points.awarded", { questionId: "q1", teamId: "t1", points: -5, role: "primary", verdict: "correct" }));
     expect(r.ok).toBe(false);
   });
 
   it("rejects fractional points, unknown types and payload/type mismatch", () => {
-    expect(parseWith(eventSchema, envelope("points.awarded", { teamId: "t1", points: 2.5, role: "answer" })).ok).toBe(false);
+    expect(parseWith(eventSchema, envelope("points.awarded", { questionId: "q1", teamId: "t1", points: 2.5, role: "primary", verdict: "correct" })).ok).toBe(false);
     expect(parseWith(eventSchema, envelope("score.reset", {})).ok).toBe(false);
     expect(parseWith(eventSchema, envelope("question.shown", { studentId: "s1" })).ok).toBe(false);
   });
