@@ -17,6 +17,16 @@ describe("Classes round-trip through a backup file", () => {
     expect(await dst.classes.get("a")).toEqual(sampleClass("a"));
   });
 
+  it("importing over an existing class needs overwrite", async () => {
+    const repos = createMemoryRepos();
+    await repos.classes.save(sampleClass("a", 1));
+    const file = JSON.stringify({ format: "chapyvoca.class", version: 1, class: { ...sampleClass("a", 2), name: "Lớp lạ" } });
+    expect(await importClass(repos.classes, file)).toEqual({ ok: false, error: "conflict" });
+    expect((await repos.classes.get("a"))?.name).toBe("Lớp 3A");
+    expect((await importClass(repos.classes, file, { overwrite: true })).ok).toBe(true);
+    expect((await repos.classes.get("a"))?.name).toBe("Lớp lạ");
+  });
+
   it("exporting an unknown class is not_found", async () => {
     expect(await exportClass(createMemoryRepos().classes, "x")).toEqual({ ok: false, error: "not_found" });
   });

@@ -79,6 +79,25 @@ describe.each(stores)("EventRepo (%s)", (_name, make) => {
   });
 });
 
+describe.each(stores)("EventRepo ordering after sync (%s)", (_name, make) => {
+  it("new events after markSynced still come after older unsynced ones", async () => {
+    const { events } = make();
+    await events.append([sampleEvent(1, 10), sampleEvent(2, 20), sampleEvent(3, 30)]);
+    await events.markSynced([{ deviceId: "may-1", seq: 1 }]);
+    await events.append([sampleEvent(4, 40)]);
+    expect((await events.unsynced(10)).map((e) => e.seq)).toEqual([2, 3, 4]);
+  });
+
+  it("oversized batches are refused; bad limits are clamped", async () => {
+    const { events } = make();
+    const big = Array.from({ length: 1001 }, (_, i) => sampleEvent(i, i));
+    expect((await events.append(big)).ok).toBe(false);
+    await events.append([sampleEvent(1, 10), sampleEvent(2, 20)]);
+    expect(await events.unsynced(Number.NaN)).toHaveLength(1);
+    expect(await events.unsynced(-5)).toHaveLength(1);
+  });
+});
+
 describe.each(stores)("QuestionRepo (%s)", (_name, make) => {
   it("putMany validates, get/list read back", async () => {
     const { questions } = make();

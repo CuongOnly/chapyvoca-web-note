@@ -33,7 +33,7 @@ export function createDb(name = "classplay-data"): DataDb {
   const dexie = new Dexie(name);
   dexie.version(1).stores({
     classes: "id, updatedAt",
-    events: "[deviceId+seq], sessionId, [synced+order]",
+    events: "[deviceId+seq], sessionId, order, [synced+order]",
     questions: "id",
   });
   return {

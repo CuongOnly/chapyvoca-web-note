@@ -13,7 +13,7 @@ import type { ClassRepo } from "../ports/class-repo";
 import type { EventRepo } from "../ports/event-repo";
 import type { QuestionRepo } from "../ports/question-repo";
 import type { Repos } from "../ports/repos";
-import { keyText, parseAll, summarize } from "../validate";
+import { capped, clampLimit, keyText, parseAll, summarize } from "../validate";
 
 const copy = <T>(v: T): T => structuredClone(v);
 
@@ -37,14 +37,14 @@ function memoryEvents(): EventRepo {
   const rows = new Map<string, { readonly event: ClassEvent; synced: boolean }>();
   return {
     append(events) {
-      const r = parseAll((x) => parseWith(eventSchema, x), events);
+      const r = parseAll((x) => parseWith(eventSchema, x), capped(events));
       if (!r.ok) return Promise.resolve(r);
       const fresh = r.value.filter((e) => !rows.has(keyText(e)));
       for (const e of fresh) rows.set(keyText(e), { event: copy(e), synced: false });
       return Promise.resolve(ok(fresh.length));
     },
     listBySession: (sessionId) => Promise.resolve([...rows.values()].map((x) => x.event).filter((e) => e.sessionId === sessionId).sort(compareEvents).map(copy)),
-    unsynced: (limit) => Promise.resolve([...rows.values()].filter((x) => !x.synced).map((x) => copy(x.event)).slice(0, limit)),
+    unsynced: (limit) => Promise.resolve([...rows.values()].filter((x) => !x.synced).map((x) => copy(x.event)).slice(0, clampLimit(limit))),
     markSynced(keys) {
       for (const k of keys) { const row = rows.get(keyText(k)); if (row) row.synced = true; }
       return Promise.resolve();
@@ -57,7 +57,7 @@ function memoryQuestions(): QuestionRepo {
   const rows = new Map<string, Question>();
   return {
     putMany(questions) {
-      const r = parseAll((x) => parseWith(questionSchema, x), questions);
+      const r = parseAll((x) => parseWith(questionSchema, x), capped(questions));
       if (!r.ok) return Promise.resolve(r);
       for (const q of r.value) rows.set(q.id, copy(q));
       return Promise.resolve(ok(r.value.length));

@@ -13,7 +13,7 @@ import type { ClassRepo } from "../ports/class-repo";
 import type { EventKey, EventRepo } from "../ports/event-repo";
 import type { QuestionRepo } from "../ports/question-repo";
 import type { Repos } from "../ports/repos";
-import { keyText, parseAll, summarize } from "../validate";
+import { capped, clampLimit, keyText, parseAll, summarize } from "../validate";
 import type { DataDb, EventRow } from "./db";
 
 /** Khoá chính [deviceId, seq] của bảng events. */
@@ -37,11 +37,11 @@ function dexieClasses(db: DataDb): ClassRepo {
 function dexieEvents(db: DataDb): EventRepo {
   return {
     async append(events) {
-      const r = parseAll((x) => parseWith(eventSchema, x), events);
+      const r = parseAll((x) => parseWith(eventSchema, x), capped(events));
       if (!r.ok) return r;
       const added = await db.dexie.transaction("rw", db.events, async () => {
         const existing = await db.events.bulkGet(r.value.map(primaryKey));
-        const last = await db.events.orderBy("[synced+order]").last();
+        const last = await db.events.orderBy("order").last(); // max order trên MỌI dòng (kể cả đã đồng bộ)
         let order = (last?.order ?? 0) + 1;
         const seen = new Set<string>();
         const rows: EventRow[] = [];
@@ -57,7 +57,7 @@ function dexieEvents(db: DataDb): EventRepo {
       return ok(added);
     },
     listBySession: async (sessionId) => (await db.events.where("sessionId").equals(sessionId).toArray()).map((x) => x.event).sort(compareEvents),
-    unsynced: async (limit) => (await db.events.where("[synced+order]").between([0, Dexie.minKey], [0, Dexie.maxKey]).limit(limit).toArray()).map((x) => x.event),
+    unsynced: async (limit) => (await db.events.where("[synced+order]").between([0, Dexie.minKey], [0, Dexie.maxKey]).limit(clampLimit(limit)).toArray()).map((x) => x.event),
     async markSynced(keys) {
       await db.events.bulkUpdate(keys.map((k) => ({ key: primaryKey(k), changes: { synced: 1 } })));
     },
@@ -68,7 +68,7 @@ function dexieEvents(db: DataDb): EventRepo {
 function dexieQuestions(db: DataDb): QuestionRepo {
   return {
     async putMany(questions) {
-      const r = parseAll((x) => parseWith(questionSchema, x), questions);
+      const r = parseAll((x) => parseWith(questionSchema, x), capped(questions));
       if (!r.ok) return r;
       await db.questions.bulkPut([...r.value]);
       return ok(r.value.length);

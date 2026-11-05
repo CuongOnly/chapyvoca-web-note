@@ -23,5 +23,5 @@
 - [x] test · 2026-11-05 · class.schema (6 rejects), contract suite memory+Dexie (classes/events/questions, reload), backup round-trip + 7 hostile files; red (33 failing)
 - [x] build · 2026-11-05 · classRecordSchema (unique ids, team refs, ≤100/≤12), 3 ports + Repos, memory + Dexie v1 (events [deviceId+seq], [synced+order]), shared parseAll, versioned backup (1 MB cap); check 215 green
 - [x] verify · 2026-11-05 · pnpm check 215/215 (typecheck, lint, boundaries, size); storage not yet wired into the app so devices unchanged
-- [ ] review
-- [ ] ship
+- [x] review · 2026-11-05 · security-reviewer PASS; fixed: (MED) next event order from max over ALL rows (own `order` index) + test append-after-sync; (LOW) import conflict unless overwrite, byte-size cap (UI must check File.size), batch cap 1000 + clamp unsynced limit. Info: re-validate rows in future Dexie migrations. check 220 green
+- [x] ship · 2026-11-05 · archived
