@@ -21,7 +21,7 @@
 ## Phase log
 - [x] plan · 2026-11-04 · stub proposal created from the structure
 - [x] design · 2026-11-04 · rescoped to tokens/themes/console primitives (stage components → ui-stage-components); JSON → CSS generator, WCAG contrast test, 14-viewport device test
-- [ ] test
+- [x] test · 2026-11-04 · ui contrast/tokens/theme tests, tokens-check gate, 16 Playwright device tests (14 viewports + quiet + OS reduced); all red (modules + demo missing)
 - [ ] build
 - [ ] verify
 - [ ] review

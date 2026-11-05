@@ -20,7 +20,7 @@
     "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "boundaries": "depcruise --config .dependency-cruiser.cjs 05-source",
-    "test": "vitest run",
+    "test": "vitest run --project unit --project dom --project repo --project server",
     "test:conformance": "vitest run --passWithNoTests 05-source/frontend/games",
     "size": "size-limit",
     "repo:map": "node 00-bootstrap/30-tools/repo-map.mjs",
@@ -28,7 +28,8 @@
     "impact": "node 00-bootstrap/30-tools/impact.mjs",
     "build": "turbo run build",
     "i18n:check": "node 00-bootstrap/30-tools/i18n/check.mjs",
-    "i18n:extract": "node 00-bootstrap/30-tools/i18n/extract.mjs"
+    "i18n:extract": "node 00-bootstrap/30-tools/i18n/extract.mjs",
+    "test:devices": "vitest run --project devices"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

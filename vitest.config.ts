@@ -30,6 +30,7 @@ export default defineConfig({
       { test: { name: "unit", include: ["05-source/**/test/**/*.test.ts", "05-source/frontend/games/_conformance/**/*.test.ts"], exclude: [...base, "**/*.dom.test.ts", "**/*.int.test.ts"], environment: "node" } },
       { test: { name: "dom", include: ["05-source/**/test/**/*.dom.test.ts"], exclude: base, environment: "happy-dom" } },
       { test: { name: "repo", include: ["06-testing/60-repo-gates/**/*.test.ts"], environment: "node", testTimeout: 60_000 } },
+      { test: { name: "devices", include: ["06-testing/50-devices/**/*.devices.test.ts"], environment: "node", testTimeout: 60_000, hookTimeout: 60_000 } },
       { test: { name: "server", include: ["05-source/backend/**/test/**/*.int.test.ts"], exclude: base, environment: "node" } },
     ],
   },
