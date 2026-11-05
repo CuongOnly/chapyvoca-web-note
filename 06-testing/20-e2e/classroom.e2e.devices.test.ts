@@ -274,3 +274,35 @@ describe("Teachers can import from the classroom page", () => {
     await context.close();
   });
 });
+
+describe("Ask first, call after", () => {
+  it("Next question fills the stage, PageDown moves it aside without spinning, judging reveals the answer", async () => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(`${server.url}/lop-hoc`);
+    await page.getByTestId("classroom-ready").waitFor();
+    await page.getByTestId("qb-count").waitFor();
+    await page.getByTestId("qb-file").setInputFiles(resolve(import.meta.dirname, "../40-fixtures/synthetic/questions.csv"));
+    await page.getByTestId("qb-save").click();
+    await page.getByTestId("roster-new").click();
+    await page.getByTestId("roster-name").fill("Lớp 3C");
+    await page.getByTestId("roster-names").fill("Hà An\nLý Bình\nTô Chi");
+    await page.getByTestId("roster-teams").selectOption("2");
+    await page.getByTestId("roster-save").click();
+    await page.getByTestId("roster-count").waitFor();
+    await page.getByTestId("pick-magic-wheel").click();
+    await page.getByTestId("next-question").click();
+    const card = page.getByTestId("question-card");
+    await card.waitFor();
+    expect(await card.getAttribute("data-view")).toBe("full");
+    expect(await card.textContent()).toContain("5 x 6");
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => card.getAttribute("data-view")).toBe("corner");
+    expect(await page.getByTestId("wheel-result").isHidden()).toBe(true); // không quay
+    await page.getByTestId("wheel-spin").click();
+    await page.getByTestId("judge-correct").click();
+    await page.getByTestId("question-answer").waitFor();
+    expect(await page.getByTestId("question-answer").textContent()).toContain("30");
+    await context.close();
+  });
+});

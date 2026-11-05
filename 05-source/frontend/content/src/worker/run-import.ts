@@ -35,10 +35,20 @@ async function readTable(file: Blob, name: string): Promise<Result<Table, ReadEr
   return err("unsupported");
 }
 
+const SEQ_DIGITS = 4;
+const RAND_CHARS = 8;
+
+/** Id sắp xếp được theo thứ tự nhập (kho trả theo id → giữ thứ tự câu trong file): q-<thời điểm>-<số thứ tự>-<ngẫu nhiên>. */
+function sortableIds(): () => string {
+  const stamp = Date.now().toString(36);
+  let n = 0;
+  return () => `q-${stamp}-${String(n++).padStart(SEQ_DIGITS, "0")}-${crypto.randomUUID().slice(0, RAND_CHARS)}`;
+}
+
 /** Chạy một lần nhập. */
 export async function runImport(req: ImportRequest): Promise<ImportResponse> {
   const table = await readTable(req.file, req.name);
   if (!table.ok) return table;
   if (req.kind === "roster") return ok({ kind: "roster", result: importRoster(table.value) });
-  return ok({ kind: "questions", result: importQuestions(table.value, req.defaults, () => `q-${crypto.randomUUID()}`) });
+  return ok({ kind: "questions", result: importQuestions(table.value, req.defaults, sortableIds()) });
 }

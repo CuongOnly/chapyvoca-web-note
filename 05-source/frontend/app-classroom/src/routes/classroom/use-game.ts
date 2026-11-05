@@ -66,9 +66,10 @@ function hostDeps(el: HTMLElement, roster: Roster, shell: ShellRef, extra: { rea
 /** Thời gian màn công bố theo độ hồi hộp của game; 0 khi giảm chuyển động/yên tĩnh (đọc lúc mở lượt). */
 const REVEAL_MS = new Map<GameManifest["suspense"], number>([["full", 6000], ["light", 2500], ["none", 0]]);
 
-/** Lưu bền mỗi sự kiện vào IndexedDB (kho nạp lười; lỗi lưu không làm dừng tiết học). */
-function persist(log: EventLog): () => void {
+/** Lưu bền mỗi sự kiện vào IndexedDB và nạp ngân hàng câu hỏi cho phiên (kho nạp lười; lỗi lưu không làm dừng tiết học). */
+function persist(log: EventLog, lesson: LessonRun): () => void {
   const repos = import("../../app/repos").then((m) => m.appRepos());
+  void repos.then((r) => r.questions.list()).then((qs) => { lesson.setQuestions(qs); }, () => undefined);
   return log.subscribe((e) => { void repos.then((r) => r.events.append([e])).catch(() => undefined); });
 }
 
@@ -78,7 +79,7 @@ function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Ro
   const base = hostDeps(el, roster, shell, { quality, onEvent, messages: g.messages });
   const reduced = (): boolean => base.theme.reducedMotion;
   const lesson = createLessonRun({ log: base.log, students: roster.students, teams: roster.teams, revealMs: () => (reduced() ? 0 : REVEAL_MS.get(g.plugin.manifest.suspense) ?? 0) });
-  const stopPersist = persist(base.log);
+  const stopPersist = persist(base.log, lesson);
   return { deps: { ...base, onDraw: (r: DrawResult) => { lesson.onDraw(r); } }, lesson, stop: () => { stopPersist(); lesson.dispose(); } };
 }
 

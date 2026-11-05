@@ -146,5 +146,11 @@
   "subject.english": "Tiếng Anh",
   "subject.history": "Lịch sử",
   "subject.physics": "Vật lý",
-  "subject.chemistry": "Hoá học"
+  "subject.chemistry": "Hoá học",
+  "lesson.questionOf": "Câu {index}/{total}",
+  "lesson.questionHint": "Cả lớp cùng suy nghĩ · bấm Tiếp để gọi một bạn trả lời",
+  "lesson.answer": "Đáp án",
+  "lesson.true": "Đúng",
+  "lesson.false": "Sai",
+  "lesson.nextQuestion": "Câu hỏi tiếp ({n} câu)"
 }

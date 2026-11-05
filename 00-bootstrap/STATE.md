@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Slice A done (wheel + roster + turns). Next: rerun reviewers on turn-flow, questions in turns, ui-stage-components, engine-audio (needs ffmpeg); testing-kit; admin + translation manager after server (ADR-0013).
+- Slice A done (wheel + roster + turns). Next: rerun reviewers on turn-flow, ui-stage-components (KaTeX), engine-audio (needs ffmpeg); testing-kit; admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -30,6 +30,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: lesson-questions shipped — ask first, call after: question card full → corner (FLIP) → answer + explanation; awards carry the real question id.
 - 2026-11-05: content-import shipped — CSV/xlsx import in a Worker (limits, zip-bomb guard, Vietnamese headers), question bank card with preview + template.
 - 2026-11-05: game-radar-spotlight shipped — whole-class name grid, GSAP light sweep that locks on the decided student; shared confetti in engine-kit; compact judge bar.
 - 2026-11-05: pwa-offline shipped — Workbox precache of the whole build, offline reload + games from cache (e2e), update chip (never reloads mid-lesson).
@@ -47,5 +48,3 @@
   BRAND.md, ADR-0012, change brand-chapyvoca (head/manifest/robots drafts), phone-remote rebranded.
 - 2026-11-04: final review v11 — 11 audit gaps fixed, ADR-0011, 70-UX-MOBILE (UX/MOB), DEVICE-MATRIX D01–D12, phone-remote prototype
   (14 viewports green via `pnpm devices:prototype`), features F11–F19 + 15 OpenSpec changes, CI db/devices/scan-bundle jobs.
-- 2026-11-04: 01-design/80-standards (6 files, ~70 rule IDs), spec data-exposure, 19 new skeletons (ALG/SEC), @standards on 131 headers,
-  rule 15, skills cite rule IDs, ESLint + .sqlfluff drafts in scaffold-monorepo/draft, ADR-0010.

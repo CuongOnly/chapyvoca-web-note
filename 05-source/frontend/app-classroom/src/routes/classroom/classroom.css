@@ -98,3 +98,26 @@
 .qb-preview__sum { margin: 0; }
 .qb-preview__errors { margin: 0; padding-inline-start: 1.2em; color: var(--color-danger); font-size: .9rem; display: grid; gap: var(--space-1); }
 .cr-panel .cp-select { inline-size: 100%; min-inline-size: 0; } /* option dài ("Ngữ văn / Tiếng Việt") không kéo rộng thẻ ở 320 px @200% */
+
+/* ── Câu hỏi trên màn chiếu (lesson-questions) ─────────── */
+.lq-card { position: absolute; z-index: 4; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-card); background: var(--color-surface-raised); border: 3px solid var(--color-decor); box-shadow: 0 10px 30px color-mix(in srgb, var(--color-on-surface) 22%, transparent); }
+.lq-card.is-full { inset: 6% 6% 10%; align-content: center; text-align: center; }
+.lq-card.is-corner, .lq-card.is-answer { inset-inline-start: var(--space-4); inset-block-end: var(--space-4); max-inline-size: min(42%, 520px); }
+.lq-card__count { margin: 0; color: var(--color-accent); font-weight: 700; font-size: .9rem; }
+.lq-card__prompt { margin: 0; font: 700 1.1rem/1.3 var(--font-display); text-wrap: balance; }
+.lq-card.is-full .lq-card__prompt { font-size: clamp(1.4rem, 5vmin, 3.4rem); }
+.lq-card.is-corner .lq-card__prompt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lq-card__options { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); inline-size: min(100%, 900px); text-align: start; font-size: clamp(1rem, 3.4vmin, 2.2rem); }
+.lq-card__options li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-button); background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface-raised)); }
+.lq-card__letter { display: inline-grid; place-items: center; inline-size: 1.8em; block-size: 1.8em; flex: none; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
+.lq-card__hint { margin: 0; color: var(--color-muted); }
+.lq-card__answer p { margin: 0; }
+.lq-card__answer strong { color: var(--color-success); }
+.lq-card__why { color: var(--color-muted); margin-block-start: var(--space-1) !important; }
+.lq-next { position: absolute; z-index: 3; inset-inline-start: var(--space-4); inset-block-end: var(--space-4); }
+.lq-card.is-corner ~ .lq-next, .lq-card.is-answer ~ .lq-next { inset-block-end: auto; inset-block-start: var(--space-4); }
+.cp-stage-area.is-presenting .lq-card.is-corner, .cp-stage-area.is-presenting .lq-card.is-answer { font-size: 1.25rem; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .lq-card.is-full { animation: lq-pop var(--motion-calm) var(--ease-out) both; }
+}
+@keyframes lq-pop { from { opacity: 0; transform: scale(.9) translateY(12px); } }

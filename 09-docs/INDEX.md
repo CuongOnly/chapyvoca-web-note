@@ -199,6 +199,7 @@
 - [game-radar-spotlight Specification](../openspec/specs/game-radar-spotlight/spec.md)
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
+- [lesson-questions Specification](../openspec/specs/lesson-questions/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)
 - [pwa-offline Specification](../openspec/specs/pwa-offline/spec.md)
 - [roster-editor Specification](../openspec/specs/roster-editor/spec.md)
