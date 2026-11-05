@@ -33,7 +33,7 @@ export function createFrameSampler(size = 120): FrameSampler {
     },
     p95() {
       if (filled === 0) return 0;
-      scratch.set(ring.subarray(0, filled));
+      scratch.set(ring); // sao chép cả mảng cố định: không tạo view mới mỗi lần đo; chỉ xét `filled` phần tử đầu
       return quickselect(scratch, filled, Math.min(filled - 1, Math.floor(filled * P95)));
     },
     count: () => filled,

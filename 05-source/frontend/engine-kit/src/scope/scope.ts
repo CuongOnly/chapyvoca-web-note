@@ -3,13 +3,13 @@
  * @purpose Phạm vi dọn dẹp: listener, timer, task khung hình, animation, scope con; dispose() giải phóng hết, idempotent. MỌI game dùng nó cho destroy()
  * @exports Cancellable, ScopeStats, Scope, createScope
  * @reuses scheduler/frame-loop
- * @standards rule 4 (destroy giải phóng tất cả), ALG-12
+ * @standards rule 4 (destroy giải phóng tất cả; tài nguyên tự kết thúc được xoá khỏi sổ ngay), ALG-12
  * @change openspec/changes/engine-core
  */
 import { sharedFrameLoop, type FrameLoop, type FrameTask } from "../scheduler/frame-loop";
 
-/** Thứ huỷ được (WAAPI Animation, GSAP tween…). */
-export interface Cancellable { cancel(): void }
+/** Thứ huỷ được (WAAPI Animation, GSAP tween…); nếu có `finished` thì scope tự xoá nó khỏi sổ khi xong. */
+export interface Cancellable { cancel(): void; readonly finished?: Promise<unknown> }
 
 /** Số tài nguyên còn sống (cho leak test). */
 export interface ScopeStats { readonly listeners: number; readonly timers: number; readonly frames: number; readonly animations: number; readonly children: number }
@@ -30,25 +30,29 @@ export interface Scope {
   stats(): ScopeStats;
 }
 
-type Kind = "listeners" | "timers" | "frames" | "animations";
+type Kind = "listeners" | "timers" | "frames" | "animations" | "other";
+interface Item { readonly kind: Kind; readonly undo: () => void }
+/** release: dọn và xoá khỏi sổ; drop: chỉ xoá khỏi sổ (tài nguyên đã tự kết thúc). */
+interface Handle { readonly release: () => void; readonly drop: () => void }
 
-/** Danh sách hàm dọn + bộ đếm theo loại tài nguyên. */
+/** Sổ tài nguyên: Set nên mỗi mục được xoá O(1) ngay khi hết hạn — không phình bộ nhớ suốt tiết học. */
 function createLedger() {
-  const cleanups: (() => void)[] = [];
-  const count = new Map<Kind, number>();
-  const bump = (k: Kind, d: number): void => { count.set(k, (count.get(k) ?? 0) + d); };
+  const items = new Set<Item>();
+  const count = (k: Kind): number => [...items].filter((i) => i.kind === k).length;
   return {
-    cleanups,
     /** Ghi nhận một tài nguyên loại `k`; `undo` giải phóng nó. */
-    counted(k: Kind, undo: () => void): void {
-      bump(k, 1);
-      cleanups.push(() => { bump(k, -1); undo(); });
+    counted(kind: Kind, undo: () => void): Handle {
+      const item: Item = { kind, undo };
+      items.add(item);
+      return { release: () => { if (items.delete(item)) undo(); }, drop: () => { items.delete(item); } };
     },
-    get: (k: Kind): number => count.get(k) ?? 0,
+    count,
     /** Chạy mọi hàm dọn theo thứ tự ngược; một hàm lỗi không chặn các hàm khác. */
     drain(): void {
-      for (const fn of cleanups.splice(0).reverse()) {
-        try { fn(); } catch (error) { queueMicrotask(() => { throw error; }); }
+      const all = [...items].reverse();
+      items.clear();
+      for (const i of all) {
+        try { i.undo(); } catch (error) { queueMicrotask(() => { throw error; }); }
       }
     },
   };
@@ -65,11 +69,18 @@ export function createScope(opts: { readonly parent?: AbortSignal; readonly loop
     signal: ctrl.signal,
     get disposed() { return ctrl.signal.aborted; },
     on(t, type, fn, o) { if (open()) { t.addEventListener(type, fn, o); ledger.counted("listeners", () => { t.removeEventListener(type, fn, o); }); } },
-    timeout(fn, ms) { if (open()) { const id = setTimeout(fn, ms); ledger.counted("timers", () => { clearTimeout(id); }); } },
+    timeout(fn, ms) { // đã chạy → xoá khỏi sổ ngay
+      if (open()) { const h = ledger.counted("timers", () => { clearTimeout(id); }); const id = setTimeout(() => { h.drop(); fn(); }, ms); }
+    },
     interval(fn, ms) { if (open()) { const id = setInterval(fn, ms); ledger.counted("timers", () => { clearInterval(id); }); } },
     frame(task, priority) { if (open()) ledger.counted("frames", loop().add(task, priority)); },
-    track(anim) { if (open()) ledger.counted("animations", () => { anim.cancel(); }); else anim.cancel(); return anim; },
-    add(cleanup) { if (open()) ledger.cleanups.push(cleanup); else cleanup(); },
+    track(anim) {
+      if (!open()) { anim.cancel(); return anim; }
+      const h = ledger.counted("animations", () => { anim.cancel(); });
+      anim.finished?.then(h.drop, h.drop); // xong hoặc bị huỷ → xoá khỏi sổ
+      return anim;
+    },
+    add(cleanup) { if (open()) ledger.counted("other", cleanup); else cleanup(); },
     child() {
       const c = createScope({ parent: ctrl.signal, ...(opts.loop ? { loop: opts.loop } : {}) });
       children.add(c);
@@ -82,9 +93,9 @@ export function createScope(opts: { readonly parent?: AbortSignal; readonly loop
       ctrl.abort();
       ledger.drain();
     },
-    stats: () => ({ listeners: ledger.get("listeners"), timers: ledger.get("timers"), frames: ledger.get("frames"), animations: ledger.get("animations"), children: children.size }),
+    stats: () => ({ listeners: ledger.count("listeners"), timers: ledger.count("timers"), frames: ledger.count("frames"), animations: ledger.count("animations"), children: children.size }),
   };
   if (opts.parent?.aborted) scope.dispose();
-  else opts.parent?.addEventListener("abort", () => { scope.dispose(); }, { once: true });
+  else opts.parent?.addEventListener("abort", () => { scope.dispose(); }, { once: true, signal: ctrl.signal }); // tự gỡ khi scope này bị huỷ trước
   return scope;
 }

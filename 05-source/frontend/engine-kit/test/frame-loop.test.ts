@@ -38,6 +38,44 @@ describe("One frame loop for the whole app", () => {
     expect(seen).toEqual(["high:0", "low:0", "high:16", "low:16"]);
   });
 
+  it("adding or removing tasks during a tick keeps exactly one rAF chain", () => {
+    const r = fakeRaf();
+    const loop = createFrameLoop(r.raf, r.caf);
+    let runs = 0;
+    let removeSelf: () => void = () => undefined;
+    const removeFirst = loop.add(() => {
+      loop.add(() => { runs += 1; }); // thêm task ngay trong khung
+      removeSelf();
+    });
+    removeSelf = removeFirst;
+    r.tick(0);
+    expect(r.pending()).toBe(1);
+    r.tick(16);
+    expect(runs).toBe(1); // chạy một lần mỗi khung, không bị nhân đôi
+    expect(r.pending()).toBe(1);
+  });
+
+  it("a single task gets the real dt every frame", () => {
+    const r = fakeRaf();
+    const loop = createFrameLoop(r.raf, r.caf);
+    const dts: number[] = [];
+    loop.add((dt) => dts.push(dt));
+    r.tick(100);
+    r.tick(116);
+    r.tick(133);
+    expect(dts).toEqual([0, 16, 17]);
+  });
+
+  it("dt is clamped after a long pause (hidden tab)", () => {
+    const r = fakeRaf();
+    const loop = createFrameLoop(r.raf, r.caf);
+    const dts: number[] = [];
+    loop.add((dt) => dts.push(dt));
+    r.tick(0);
+    r.tick(60_000);
+    expect(dts.at(-1)).toBeLessThanOrEqual(100);
+  });
+
   it("a throwing task does not stop the others and is reported", () => {
     const r = fakeRaf();
     const errors: unknown[] = [];

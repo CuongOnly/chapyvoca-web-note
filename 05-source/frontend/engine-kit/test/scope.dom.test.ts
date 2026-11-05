@@ -66,6 +66,18 @@ describe("Nothing leaks after destroy", () => {
     expect(late).toHaveBeenCalledOnce(); // chạy ngay vì scope đã đóng
   });
 
+  it("fired timeouts and disposed children release their bookkeeping immediately", () => {
+    vi.useFakeTimers();
+    const scope = createScope();
+    for (let i = 0; i < 100; i += 1) scope.timeout(() => undefined, 10);
+    vi.advanceTimersByTime(20);
+    expect(scope.stats().timers).toBe(0);
+    for (let i = 0; i < 50; i += 1) scope.child().dispose();
+    expect(scope.stats().children).toBe(0);
+    scope.dispose();
+    vi.useRealTimers();
+  });
+
   it("tracked animations are cancelled on dispose", () => {
     const scope = createScope();
     const anim = { cancel: vi.fn() };

@@ -29,6 +29,8 @@ export async function animate(el: Element, frames: Keyframe[], opts: KeyframeAni
   const anim = scope.track(el.animate(frames, { easing: EASE.out, fill: "forwards", ...opts }));
   try {
     await anim.finished;
+    anim.commitStyles(); // giữ trạng thái cuối bằng style rồi huỷ: animation fill:forwards không tích tụ
+    anim.cancel();
   } catch {
     // bị huỷ (scope dispose) là kết thúc bình thường, không phải lỗi
   }
