@@ -66,3 +66,16 @@ describe("Console opens a Stage that follows it", () => {
     await context.close();
   });
 });
+
+describe("Quiet and reduced motion always win", () => {
+  it("OS reduced motion switched on mid-lesson stops Chapy at once", async () => {
+    const page = await browser.newPage();
+    await page.goto(`${server.url}/stage`);
+    await page.getByTestId("stage-ready").waitFor();
+    expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForFunction(() => document.getAnimations().length === 0, undefined, { timeout: 1000 });
+    await page.waitForFunction(() => document.documentElement.dataset["motion"] === "reduced", undefined, { timeout: 1000 });
+    await page.close();
+  });
+});

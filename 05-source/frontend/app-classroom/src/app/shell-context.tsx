@@ -3,14 +3,14 @@
  * @purpose React glue for the shell: state + localizer, applies theme/lang, persists (Console) and mirrors over the stage channel
  * @exports ShellProvider, useShell, useT, ShellRole
  * @reuses engine-kit (createLocalizer, applyDocumentLocale, createStageChannel), ui (applyTheme, prefersReducedMotion), shell-state.ts
- * @standards CC-12, SEC-03, SEC-12, UX-05 (quiet wins), rule 7
+ * @standards CC-12, SEC-03, SEC-12, UX-05 (quiet wins), rule 4 (cleanup), rule 7, rule 8 (reduced motion live)
  * @change openspec/changes/host-shell
  */
-import { applyDocumentLocale, createLocalizer, createStageChannel, type ShellState } from "@classplay/engine-kit";
+import { applyDocumentLocale, createLocalizer, createStageChannel, type ShellState, type StageChannel } from "@classplay/engine-kit";
 import type { Localizer } from "@classplay/contracts";
 import type { PreferenceStore } from "@classplay/storage";
 import { applyTheme, prefersReducedMotion } from "@classplay/ui";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import en from "../i18n/en.json";
 import vi from "../i18n/vi.json";
 import { saveShellState } from "./shell-state";
@@ -27,37 +27,53 @@ interface ShellValue {
 
 const ShellContext = createContext<ShellValue | null>(null);
 const CATALOG = { vi, en };
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+
+/** Live OS reduced-motion flag: re-renders when the setting changes mid-lesson. */
+function useOsReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = matchMedia(REDUCED_QUERY);
+      mq.addEventListener("change", onChange);
+      return () => { mq.removeEventListener("change", onChange); };
+    },
+    () => prefersReducedMotion(),
+    () => false,
+  );
+}
 
 /** Theme + <html lang> follow the state; quiet mode or OS reduced motion always reduce motion. */
 function useDocumentSync(state: ShellState): void {
+  const reducedMotion = useOsReducedMotion();
   useEffect(() => {
-    applyTheme(document.documentElement, {
-      gradeBand: state.gradeBand, scheme: state.scheme, quiet: state.quiet, reducedMotion: prefersReducedMotion(),
-    });
+    applyTheme(document.documentElement, { gradeBand: state.gradeBand, scheme: state.scheme, quiet: state.quiet, reducedMotion });
     applyDocumentLocale(document, state.locale);
-  }, [state]);
+  }, [state, reducedMotion]);
 }
 
-/** Wires the stage channel: Console answers hellos and broadcasts changes; Stage asks once and follows. */
+/** Wires the stage channel (created and closed in one effect): Console answers hellos and broadcasts; Stage asks once and follows. */
 function useStageSync(role: ShellRole, state: ShellState, setState: (s: ShellState) => void): void {
-  const channel = useMemo(() => (typeof BroadcastChannel === "undefined" ? null : createStageChannel()), []);
+  const channel = useRef<StageChannel | null>(null);
   const latest = useRef(state);
   latest.current = state;
   useEffect(() => {
-    if (!channel) return undefined;
-    const stop = channel.subscribe((m) => {
+    if (typeof BroadcastChannel === "undefined") return undefined;
+    const ch = createStageChannel();
+    channel.current = ch;
+    const stop = ch.subscribe((m) => {
       if (role === "stage" && m.type === "shell.state") setState(m.state);
-      if (role !== "stage" && m.type === "stage.hello") channel.post({ v: 1, type: "shell.state", state: latest.current });
+      if (role !== "stage" && m.type === "stage.hello") ch.post({ v: 1, type: "shell.state", state: latest.current });
     });
-    if (role === "stage") channel.post({ v: 1, type: "stage.hello" });
+    ch.post(role === "stage" ? { v: 1, type: "stage.hello" } : { v: 1, type: "shell.state", state: latest.current });
     return () => {
       stop();
-      channel.close();
+      ch.close();
+      channel.current = null;
     };
-  }, [channel, role, setState]);
+  }, [role, setState]);
   useEffect(() => {
-    if (role !== "stage") channel?.post({ v: 1, type: "shell.state", state });
-  }, [channel, role, state]);
+    if (role !== "stage") channel.current?.post({ v: 1, type: "shell.state", state });
+  }, [role, state]);
 }
 
 /** Console/home persist every change after the first render (the Stage never writes). */
@@ -79,16 +95,17 @@ export function ShellProvider(props: { readonly role: ShellRole; readonly prefs:
   useDocumentSync(state);
   useStageSync(role, state, setState);
   usePersist(role, prefs, state);
-  const value = useMemo<ShellValue>(() => {
-    const localizer = createLocalizer(state.locale, { catalog: CATALOG });
-    return {
+  const t = useMemo<Localizer["t"]>(() => {
+    const localizer = createLocalizer(state.locale, { catalog: CATALOG }); // rebuilt only when the language changes
+    return (key, params) => localizer.t(key, params);
+  }, [state.locale]);
+  const value = useMemo<ShellValue>(() => ({
     state,
-    t: (key, params) => localizer.t(key, params),
+    t,
     update: (patch) => {
       if (role !== "stage") setState((prev) => ({ ...prev, ...patch })); // functional: rapid taps never lose a change
     },
-    };
-  }, [role, state]);
+  }), [role, state, t]);
   return <ShellContext.Provider value={value}>{props.children}</ShellContext.Provider>;
 }
 

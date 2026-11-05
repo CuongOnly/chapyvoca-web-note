@@ -51,5 +51,7 @@
 }
 
 /* Chapy "breathes" (BRAND §3: CSS transform only, off in quiet/reduced). */
-[data-motion="full"] .cp-stage__logo { animation: cp-breathe 4s var(--ease-in-out) infinite alternate; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .cp-stage__logo { animation: cp-breathe 4s var(--ease-in-out) infinite alternate; }
+}
 @keyframes cp-breathe { to { transform: scale(1.02); } }

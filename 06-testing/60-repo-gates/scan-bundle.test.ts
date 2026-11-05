@@ -36,6 +36,9 @@ describe("The production bundle exposes no secrets", () => {
     ["connection string", `const u="${scheme}://u:p@db.example.invalid/x";`],
     ["private key", `const k="${keyHeader}\nAAAA";`],
     ["source map comment", "x();\n//# sourceMappingURL=index.js.map"],
+    ["JWT", `const t="${["eyJhbGciOiJIUzI1NiJ9", "eyJzdWIiOiJmaXh0dXJlIn0", ["c2lnbmF0", "dXJlLWZp", "eHR1cmU"].join("")].join(".")}";`],
+    ["password assignment", `const cfg={${["pass", "word"].join("")}:"fixture-not-real-123"};`],
+    ["bearer token", `h.Authorization="Bearer ${"f".repeat(32)}";`],
   ])("Secret-shaped value in the bundle: %s", (_name, js) => {
     const r = scan(dist({ "assets/index.js": js }));
     expect(r.code).not.toBe(0);

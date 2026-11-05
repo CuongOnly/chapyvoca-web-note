@@ -33,6 +33,12 @@
 - [x] design · 2026-11-04 · F0 scope (SPA + tiny router + stage channel + Dexie prefs + CSP + scan-bundle); GameHost/PWA/remote out
 - [x] test · 2026-11-04 · stage-channel, preferences (memory+Dexie), shell-state, router, scan-bundle gate (4 hostile cases), console devices (14), stage-sync e2e (2); red as expected
 - [x] build · 2026-11-04 · console+stage+home, stage channel, Dexie prefs, CSP meta, maps moved out of dist, scan-bundle; found+fixed stale-closure prefs bug; shell 96 KB; check + 32 device/e2e green; screenshots checked (stage duplicate mascot removed)
-- [ ] verify
-- [ ] review
+- [x] verify · 2026-11-04 · fresh clone + frozen install: check green (66 tests, build, scan clean, size 96 KB), devices+e2e 32/32, spec, agents, audit high=0 (1 moderate: minimatch dev-only, known)
+- [x] review · 2026-11-04 · security PASS + perf PASS; fixed both HIGHs: scan-bundle now catches JWT/bearer/password assignments (+3 hostile cases), Chapy stops at once when OS reduced motion turns on mid-lesson (live matchMedia + CSS media gate, new e2e); LOWs fixed: localizer per locale, channel created+closed in one effect, unset SCAN_SECRET_VARS warn, env scan over all frontend packages incl. bracket access
+
+## Accepted LOW findings (follow-ups)
+- LOW | .github/workflows/ci.yml | SEC-10 | build job must map DATABASE_URL / BETTER_AUTH_SECRET secrets once the server exists (scan now warns when unset)
+- LOW | app-classroom/src/app/app.css | PERF §2 | gate decor animation on data-quality="low" when the quality governor lands (engine-core)
+- LOW | engine-kit/src/bridge/stage-channel.ts | SEC-03 | cap roster.set length (e.g. ≤ 200) — same-origin only, add with turn-flow
+- LOW | brand | — | index.html canonical/og:url/JSON-LD still use placeholder https://chapyvoca.vn (set real domain before launch)
 - [ ] ship
