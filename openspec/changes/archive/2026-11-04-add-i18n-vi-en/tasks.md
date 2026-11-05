@@ -26,6 +26,9 @@
 - [x] design · 2026-11-04 · 6 engine-kit i18n modules, check/extract tools, shell+game dictionaries; locale persisted via injected port (SEC-12)
 - [x] test · 2026-11-04 · 7 engine-kit i18n test files (unit, dom, property) + i18n-check gate test with hostile fixtures; all red (modules missing)
 - [x] build · 2026-11-04 · 6 modules (824 B gzip), check/extract tools, shell+game dictionaries; property test caught prototype-key bug (fixed); pnpm check green 26/26
-- [ ] verify
-- [ ] review
+- [x] verify · 2026-11-04 · fresh clone + frozen install: check green (26 tests), i18n:check, spec:validate, agents:check; size i18n 824 B
+- [x] review · 2026-11-04 · perf-reviewer PASS; LOW#1 fixed (formatMessage fast path, no Map per call); no accounts/server touched → no security-reviewer
+
+## Accepted LOW findings (follow-ups)
+- LOW | engine-kit/src/i18n/localizer.ts:40 | ALG-12 | plural keys build 1–2 strings per call → games call t() when data changes, never per frame (add to games/AGENTS.md in engine-core); revisit with perf:smoke
 - [ ] ship

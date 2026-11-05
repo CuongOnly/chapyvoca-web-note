@@ -14,10 +14,9 @@ const PARAM = /\{(\w+)\}/g;
 
 /** Replace each known {param}; unknown placeholders stay visible so mistakes are noticed, never thrown. */
 export function formatMessage(message: string, params?: MessageParams): string {
-  if (!params) return message;
-  const values = new Map(Object.entries(params));
+  if (!params || !message.includes("{")) return message; // fast path: no allocation
   return message.replace(PARAM, (whole, name: string) => {
-    const value = values.get(name);
-    return value === undefined ? whole : String(value);
+    const value: unknown = Object.getOwnPropertyDescriptor(params, name)?.value; // own keys only (no __proto__)
+    return typeof value === "string" || typeof value === "number" ? String(value) : whole;
   });
 }
