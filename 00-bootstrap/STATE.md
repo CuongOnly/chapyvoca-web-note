@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- add-public-landing → single-page-classroom (ADR-0014) → F1: engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
+- single-page-classroom (ADR-0014) → F1: engine-core, testing-kit (F1); admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -30,8 +30,8 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-04: add-public-landing shipped — prerendered bilingual landing at / (rung-0 motion, lazy route chunks; app 101 KB gzip), /lop-hoc opens the app.
 - 2026-11-04: domain-core shipped — xoshiro128**/Lemire rng, selection uniform/cycle/balanced (fairness locked by 10k-session sim), HLC event log, checkAward + totals.
-- 2026-11-04: schemas-v1 shipped — Zod 4 question/roster/event schemas (output == contracts types), `parseWith` (poison keys, DAG, accessors), shared Result.
 - 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
 - 2026-11-04: scaffold-monorepo shipped — 13 packages, `pnpm check`, CI audit, `repo:map|new|impact` (accepted LOWs in archive tasks.md).
