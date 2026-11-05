@@ -1,0 +1,60 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/classroom/setup-panel.tsx
+ * @purpose Teacher setup beside the stage area: grade band, dark scheme, quiet mode, game list (honest "coming soon")
+ * @exports SetupPanel
+ * @reuses shell-context, ui THEME_IDS
+ * @standards UX-01..03, MOB-01..05, rule 8 (pressed state = ✓ + underline, never colour only)
+ * @change openspec/changes/single-page-classroom
+ */
+import type { GradeBand } from "@classplay/contracts";
+import { THEME_IDS } from "@classplay/ui";
+import type { ReactNode } from "react";
+import { useShell } from "../../app/shell-context";
+
+const isBand = (v: string): v is GradeBand => THEME_IDS.some((id) => id === v);
+const GAMES = [["wheel", "🎡"], ["spotlight", "🔦"], ["match", "⚗️"]] as const;
+
+/** Display options. */
+function DisplayOptions(): ReactNode {
+  const { state, t, update } = useShell();
+  return (
+    <section className="cp-card cp-stack" aria-labelledby="cr-display-h">
+      <h2 id="cr-display-h">{t("console.display")}</h2>
+      <label className="cp-field">
+        <span>{t("console.theme")}</span>
+        <select className="cp-select" data-testid="theme-select" value={state.gradeBand}
+          onChange={(e) => { if (isBand(e.target.value)) update({ gradeBand: e.target.value }); }}>
+          {THEME_IDS.map((id) => <option key={id} value={id}>{t(`theme.${id}`)}</option>)}
+        </select>
+      </label>
+      <div className="cp-toolbar">
+        <button className="cp-button cp-toggle" type="button" data-testid="scheme-toggle" aria-pressed={state.scheme === "dark"}
+          onClick={() => { update({ scheme: state.scheme === "dark" ? "light" : "dark" }); }}>{t("console.darkScheme")}</button>
+        <button className="cp-button cp-toggle" type="button" data-testid="quiet-toggle" aria-pressed={state.quiet}
+          onClick={() => { update({ quiet: !state.quiet }); }}>{t("console.quiet")}</button>
+      </div>
+    </section>
+  );
+}
+
+/** Setup panel (never part of the full-screen element, so nothing private is projected). */
+export function SetupPanel(): ReactNode {
+  const { t } = useShell();
+  return (
+    <aside className="cr-panel cp-stack" aria-label={t("classroom.setup")}>
+      <DisplayOptions />
+      <section className="cp-card cp-stack" aria-labelledby="cr-games-h">
+        <h2 id="cr-games-h">{t("classroom.games")}</h2>
+        <ul className="cr-games">
+          {GAMES.map(([g, icon]) => (
+            <li key={g} className="cr-game">
+              <span aria-hidden="true">{icon}</span>
+              <span className="cr-game__name">{t(`landing.games.${g}.title`)}</span>
+              <span className="lp-badge">{t("landing.games.soon")}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  );
+}

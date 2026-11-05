@@ -39,6 +39,8 @@ Quy tắc phụ thuộc nằm trong `AGENTS.md`; kiểm bằng `dependency-cruis
 
 ## 3. Hai cửa sổ: Console và Stage
 
+> **Thay bởi ADR-0014 (2026-11-04):** không còn cửa sổ Stage riêng. Trang `/lop-hoc` chứa cả thiết lập và vùng game; "Trình chiếu" = Fullscreen API trên vùng game. Phần dưới giữ lại để tham khảo lịch sử (điện thoại điều khiển F19 vẫn dùng stage-channel).
+
 Máy giáo viên nối máy chiếu/bảng tương tác:
 
 - **/stage** (cửa sổ chiếu): chỉ hiển thị thứ học sinh được phép thấy — tên hiển thị/nhân vật, câu hỏi, đếm ngược, hiệu ứng.

@@ -7,9 +7,6 @@
   "common.loading": "Đang tải…",
   "common.retry": "Thử lại",
   "common.offline": "Đang ngoại tuyến — bài học vẫn chạy bình thường",
-  "console.title": "Bảng điều khiển",
-  "console.openStage": "Mở màn chiếu",
-  "console.stageHint": "Kéo cửa sổ màn chiếu sang máy chiếu rồi bấm F11 để toàn màn hình.",
   "console.display": "Hiển thị",
   "console.theme": "Khối lớp",
   "console.darkScheme": "Nền tối",
@@ -19,7 +16,6 @@
   "theme.g3-5": "Lớp 3–5",
   "theme.g6-9": "Lớp 6–9",
   "theme.g10-11": "Lớp 10–11",
-  "stage.waiting": "Chờ thầy cô bắt đầu tiết học…",
   "stage.mascotAlt": "Chapy, chú chuột lang nước của ChapyVoca",
   "error.title": "Có lỗi nhỏ, lớp học vẫn tiếp tục",
   "error.skip": "Bỏ qua",
@@ -69,5 +65,12 @@
   "landing.faq.q4": "Danh sách lớp được lưu ở đâu?",
   "landing.faq.a4": "Trên chính máy của thầy cô. Khi dạy offline, dữ liệu lớp không được gửi đi đâu.",
   "landing.cta.title": "Sẵn sàng cho tiết học tiếp theo?",
-  "landing.footer": "© 2026 ChapyVoca · Làm cho thầy cô Việt Nam"
+  "landing.footer": "© 2026 ChapyVoca · Làm cho thầy cô Việt Nam",
+  "classroom.present": "Trình chiếu",
+  "classroom.exitPresent": "Thoát trình chiếu",
+  "classroom.presentHint": "Bấm F để trình chiếu, Esc để thoát",
+  "classroom.setup": "Thiết lập tiết học",
+  "classroom.games": "Trò chơi",
+  "classroom.waiting": "Chọn trò chơi để bắt đầu tiết học",
+  "classroom.stageLabel": "Màn hình cả lớp"
 }

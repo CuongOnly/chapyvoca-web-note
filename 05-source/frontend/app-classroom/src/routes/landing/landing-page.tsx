@@ -2,13 +2,13 @@
  * @file 05-source/frontend/app-classroom/src/routes/landing/landing-page.tsx
  * @purpose Public landing at `/` (ADR-0014): header, sections, footer; prerendered at build, reveal-on-scroll after hydration
  * @exports LandingPage
- * @reuses landing-sections, use-reveal, console/locale-switch, shell-context
+ * @reuses landing-sections, use-reveal, shared/locale-switch, shell-context
  * @standards SEO (one h1, real HTML), MOB-01..05, MOTION-MEDIA §1 rung 0, rule 8
  * @change openspec/changes/add-public-landing
  */
 import { useRef, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
-import { LocaleSwitch } from "../console/locale-switch";
+import { LocaleSwitch } from "../shared/locale-switch";
 import { ClosingCta, Faq, Games, Grades, Hero, Promises, Steps } from "./landing-sections";
 import { useReveal } from "./use-reveal";
 

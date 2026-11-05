@@ -1,6 +1,6 @@
 /*
  * @file 05-source/frontend/app-classroom/src/app/app.css
- * @purpose Shell layout (page, field, select, toggle) and the projector Stage; only tokens.css variables
+ * @purpose Shell layout primitives (page, field, select, toggle); only tokens.css variables
  * @standards MOB-01..05, DESIGN-SYSTEM §2 (projection sizes), BRAND §3, rule 8 (state not colour-only)
  * @change openspec/changes/host-shell
  */
@@ -30,28 +30,3 @@
   text-underline-offset: 4px;
 }
 .cp-toggle[aria-pressed="true"]::before { content: "✓"; }
-
-/* ── Stage (projector, read from 6–8 m) ─────────────────── */
-.cp-stage {
-  min-block-size: 100dvh;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-5);
-  padding: var(--space-6);
-  text-align: center;
-}
-.cp-stage__logo { inline-size: min(110vmin, 960px, 90vw); block-size: auto; }
-.cp-stage__waiting {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vmin, 4rem);
-  line-height: 1.35;
-  color: var(--color-on-surface);
-}
-
-/* Chapy "breathes" (BRAND §3: CSS transform only, off in quiet/reduced). */
-@media (prefers-reduced-motion: no-preference) {
-  [data-motion="full"] .cp-stage__logo { animation: cp-breathe 4s var(--ease-in-out) infinite alternate; }
-}
-@keyframes cp-breathe { to { transform: scale(1.02); } }

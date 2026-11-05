@@ -1,0 +1,42 @@
+/*
+ * @file 05-source/frontend/app-classroom/src/routes/classroom/classroom.css
+ * @purpose Single-page classroom layout + presentation mode (native :fullscreen and CSS fallback); rung-0 motion only
+ * @standards MOB-01..05, DESIGN-SYSTEM §2 (projection sizes), MOTION-MEDIA §1, rule 8
+ * @change openspec/changes/single-page-classroom
+ */
+.cr { max-inline-size: 1280px; margin-inline: auto; padding: var(--space-3) var(--space-4) var(--space-6); }
+.cr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-end: var(--space-4); }
+.cr-bar > .cp-spacer { flex: 1 1 0; }
+.cr-main { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 1024px) { .cr-main { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } }
+
+.cr-games { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.cr-game { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--target-min); }
+.cr-game__name { flex: 1; font-weight: 600; }
+
+/* ── Stage area (what the class sees) ───────────────────── */
+.cp-stage-area {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: var(--space-4);
+  aspect-ratio: 16 / 9; min-block-size: 220px; padding: var(--space-5); text-align: center;
+  background: var(--color-surface-raised); border-radius: var(--radius-panel);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+  overflow: hidden;
+}
+.cp-stage-area__logo { inline-size: min(70%, 560px); block-size: auto; }
+.cp-stage-area__waiting { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 3.2vmin, 2rem); line-height: 1.35; }
+
+/* Presentation: native full screen or the CSS fallback cover the whole viewport, with projection-size text. */
+.cp-stage-area:fullscreen, .cp-stage-area.is-presenting {
+  aspect-ratio: auto; border-radius: 0; box-shadow: none; background: var(--color-surface);
+}
+.cp-stage-area.is-presenting:not(:fullscreen) { position: fixed; inset: 0; z-index: 10; }
+.cp-stage-area.is-presenting .cp-stage-area__logo { inline-size: min(110vmin, 960px, 90vw); }
+.cp-stage-area.is-presenting .cp-stage-area__waiting { font-size: clamp(2rem, 4.5vmin, 4rem); }
+.cp-stage-area__exit { position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); opacity: .7; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .cp-stage-area__logo { animation: cr-breathe 4s var(--ease-in-out) 4 alternate; }
+  [data-motion="full"] .cp-stage-area.is-presenting { animation: cr-enter var(--motion-base) var(--ease-out) both; }
+}
+@keyframes cr-breathe { to { transform: scale(1.02); } }
+@keyframes cr-enter { from { opacity: .6; transform: scale(.98); } }

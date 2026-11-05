@@ -1,30 +1,39 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/router.tsx
- * @purpose Tiny History-API router: / (landing), /lop-hoc (+ /app, /console aliases), /stage (no router library, rule 11)
- * @exports RouteId, routeOf, navigate, useRoute
+ * @purpose Tiny History-API router: / (landing) and /lop-hoc (single-page classroom); /app, /console, /stage are old aliases
+ * @exports RouteId, CLASSROOM_PATH, routeOf, isAlias, navigate, useRoute
  * @reuses -
- * @standards CC-12, SEC-03, MOB-*
- * @change openspec/changes/host-shell
+ * @standards CC-12, MOB-*, rule 11 (no router library), ADR-0014
+ * @change openspec/changes/single-page-classroom
  */
 import { useSyncExternalStore } from "react";
 
-/** Screens of the classroom app. */
-export type RouteId = "home" | "console" | "stage";
+/** Screens of the web app. */
+export type RouteId = "home" | "classroom";
+
+/** Canonical path of the classroom app. */
+export const CLASSROOM_PATH = "/lop-hoc";
 
 const ROUTES: ReadonlyMap<string, RouteId> = new Map([
-  ["/", "home"], ["/lop-hoc", "console"], ["/app", "console"], ["/console", "console"], ["/stage", "stage"],
+  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
 ]);
+
+const normalise = (pathname: string): string => pathname.toLowerCase().replace(/(.)\/$/, "$1");
 
 /** Exact, case-insensitive match after dropping one trailing slash; anything else → home. */
 export function routeOf(pathname: string): RouteId {
-  const path = pathname.toLowerCase().replace(/(.)\/$/, "$1");
-  return ROUTES.get(path) ?? "home";
+  return ROUTES.get(normalise(pathname)) ?? "home";
+}
+
+/** True when the path is an old or alternate spelling that should be replaced by the canonical one. */
+export function isAlias(pathname: string): boolean {
+  return routeOf(pathname) === "classroom" && normalise(pathname) !== CLASSROOM_PATH;
 }
 
 const NAV_EVENT = "classplay:navigate";
 
 /** Client-side navigation within the app. */
-export function navigate(path: "/" | "/lop-hoc" | "/stage"): void {
+export function navigate(path: "/" | typeof CLASSROOM_PATH): void {
   if (location.pathname === path) return;
   history.pushState(null, "", path);
   dispatchEvent(new Event(NAV_EVENT));

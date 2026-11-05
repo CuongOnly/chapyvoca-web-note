@@ -1,5 +1,5 @@
 /**
- * @file 05-source/frontend/app-classroom/src/routes/console/locale-switch.tsx
+ * @file 05-source/frontend/app-classroom/src/routes/shared/locale-switch.tsx
  * @purpose Two-button language switch (Tiếng Việt / English); state shown with aria-pressed + underline (never colour only)
  * @exports LocaleSwitch
  * @reuses shell-context, engine-kit LOCALES

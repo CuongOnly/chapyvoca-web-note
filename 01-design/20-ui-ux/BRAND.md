@@ -33,8 +33,8 @@ Các theme khối lớp (DESIGN-SYSTEM §1) giữ cấu trúc token; theme `g1-2
 | Nơi | Chapy làm gì | Giới hạn |
 |---|---|---|
 | Tab trình duyệt, kết quả Google, icon cài app | Đầu Chapy (favicon) | URL ổn định, không đổi thường xuyên |
-| Màn chiếu — mở tiết / chờ lớp | Chapy chào lớp + logo | ≤ 3 s, tắt được bằng chế độ yên tĩnh |
-| Màn chiếu — hết lượt / hết tiết | Chapy cổ vũ cả lớp (khen **tập thể**, không chê ai) | 1 khoảnh khắc/tiết (DESIGN-SYSTEM §11) |
+| Vùng game / chế độ Trình chiếu (ADR-0014) — mở tiết / chờ lớp | Chapy chào lớp + logo | ≤ 3 s, tắt được bằng chế độ yên tĩnh |
+| Vùng game / Trình chiếu — hết lượt / hết tiết | Chapy cổ vũ cả lớp (khen **tập thể**, không chê ai) | 1 khoảnh khắc/tiết (DESIGN-SYSTEM §11) |
 | Trạng thái trống, mất mạng, lỗi, đang tải | Chapy đọc sách / ngủ gật | ảnh tĩnh `chapy-256.webp` |
 | Điện thoại giáo viên (remote) | Chỉ icon nhỏ cạnh tên lớp | không ảnh lớn, không chuyển động (MOB-07) |
 | **Không**: trong lúc học sinh đang trả lời | — | linh vật không được tranh sự chú ý với câu hỏi |

@@ -56,7 +56,7 @@ describe("Landing is fast and accessible everywhere", () => {
     const page = await browser.newPage();
     await page.goto(`${server.url}/`);
     await page.getByTestId("cta-start").click();
-    await page.getByTestId("console-ready").waitFor();
+    await page.getByTestId("classroom-ready").waitFor();
     expect(new URL(page.url()).pathname).toBe("/lop-hoc");
     await page.close();
   });

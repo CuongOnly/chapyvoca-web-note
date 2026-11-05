@@ -7,9 +7,6 @@
   "common.loading": "Loading…",
   "common.retry": "Try again",
   "common.offline": "Offline — the lesson keeps working",
-  "console.title": "Console",
-  "console.openStage": "Open the stage",
-  "console.stageHint": "Drag the stage window to the projector, then press F11 for full screen.",
   "console.display": "Display",
   "console.theme": "Grade band",
   "console.darkScheme": "Dark background",
@@ -19,7 +16,6 @@
   "theme.g3-5": "Grades 3–5",
   "theme.g6-9": "Grades 6–9",
   "theme.g10-11": "Grades 10–11",
-  "stage.waiting": "Waiting for the teacher to start the lesson…",
   "stage.mascotAlt": "Chapy, the ChapyVoca capybara",
   "error.title": "A small hiccup — the lesson goes on",
   "error.skip": "Skip",
@@ -69,5 +65,12 @@
   "landing.faq.q4": "Where is the class list stored?",
   "landing.faq.a4": "On the teacher's own device. When teaching offline, class data is not sent anywhere.",
   "landing.cta.title": "Ready for your next lesson?",
-  "landing.footer": "© 2026 ChapyVoca · Made for Vietnamese teachers"
+  "landing.footer": "© 2026 ChapyVoca · Made for Vietnamese teachers",
+  "classroom.present": "Present",
+  "classroom.exitPresent": "Exit presentation",
+  "classroom.presentHint": "Press F to present, Esc to exit",
+  "classroom.setup": "Lesson setup",
+  "classroom.games": "Games",
+  "classroom.waiting": "Choose a game to start the lesson",
+  "classroom.stageLabel": "Class screen"
 }

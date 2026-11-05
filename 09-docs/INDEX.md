@@ -185,6 +185,7 @@
 - [Why](../openspec/changes/server-core/proposal.md)
 - [ADDED Requirements](../openspec/changes/server-core/specs/server-core/spec.md)
 - [Files](../openspec/changes/server-core/tasks.md)
+- [Interfaces / files](../openspec/changes/single-page-classroom/design.md)
 - [Why](../openspec/changes/single-page-classroom/proposal.md)
 - [ADDED Requirements](../openspec/changes/single-page-classroom/specs/single-page-classroom/spec.md)
 - [Files](../openspec/changes/single-page-classroom/tasks.md)
