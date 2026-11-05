@@ -30,7 +30,7 @@ async function layoutProblems(page: Page): Promise<string[]> {
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push("horizontal scroll");
     for (const el of document.querySelectorAll<HTMLElement>("button, a, [role=button], input, select")) {
       const b = el.getBoundingClientRect();
-      const label = el.id || (el.textContent ?? "").trim().slice(0, 16);
+      const label = el.id || el.textContent.trim().slice(0, 16);
       if (b.width < 47.5 || b.height < 47.5) out.push(`small ${label} ${String(Math.round(b.width))}x${String(Math.round(b.height))}`);
       if (b.right > innerWidth + 1 || b.left < -1) out.push(`off-screen ${label}`);
     }

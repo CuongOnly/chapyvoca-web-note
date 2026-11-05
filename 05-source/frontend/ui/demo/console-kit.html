@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  @file 05-source/frontend/ui/demo/console-kit.html
+  @purpose Living demo of tokens + Console primitives per theme; target page of 06-testing/50-devices/console-kit.devices.test.ts
+  @standards MOB-01..05, DESIGN-SYSTEM §1–5
+  @change openspec/changes/ui-core
+-->
+<html lang="vi" data-theme="g1-2" data-intensity="calm" data-scheme="light" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ChapyVoca — Console kit</title>
+  <link rel="stylesheet" href="../src/tokens/tokens.css">
+  <link rel="stylesheet" href="../src/styles/base.css">
+  <style>
+    main { max-inline-size: 960px; margin-inline: auto; padding: var(--space-4); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); }
+    .swatch { font-size: .8rem; }
+    .swatch::before { content: ""; display: block; block-size: 40px; border-radius: var(--radius-button); background: var(--c);
+      border: 1px solid color-mix(in srgb, var(--color-on-surface) 20%, transparent); margin-block-end: var(--space-1); }
+  </style>
+</head>
+<body>
+  <main class="cp-stack">
+    <header class="cp-toolbar">
+      <h1>ChapyVoca</h1>
+      <span class="cp-spacer"></span>
+      <button class="cp-icon-button" id="mute" aria-label="Tắt tiếng">🔇</button>
+      <button class="cp-button" id="lang">English</button>
+    </header>
+
+    <section class="cp-card cp-stack" aria-labelledby="themes-h">
+      <h2 id="themes-h">Khối lớp</h2>
+      <div class="cp-toolbar" id="themes">
+        <button class="cp-button" data-set-theme="preschool">Mầm non</button>
+        <button class="cp-button" data-set-theme="g1-2">Lớp 1–2</button>
+        <button class="cp-button" data-set-theme="g3-5">Lớp 3–5</button>
+        <button class="cp-button" data-set-theme="g6-9">Lớp 6–9</button>
+        <button class="cp-button" data-set-theme="g10-11">Lớp 10–11</button>
+        <button class="cp-button cp-button--quiet" id="scheme">Nền tối</button>
+      </div>
+    </section>
+
+    <section class="cp-card cp-stack" aria-labelledby="host-h">
+      <h2 id="host-h">Điều khiển tiết học</h2>
+      <p class="cp-muted">Bạn được gọi: <strong>Nguyễn Thuỳ Ái Nhiên</strong> — Trường THCS Lê Quý Đôn · <span class="cp-num">1.250</span> điểm</p>
+      <div class="cp-toolbar">
+        <button class="cp-button" id="back">◀ Quay lại</button>
+        <button class="cp-button cp-button--primary" id="next">Gọi bạn tiếp theo ▶</button>
+        <button class="cp-button cp-button--accent" id="explain">Xem lời giải</button>
+      </div>
+      <button class="cp-button cp-button--primary cp-button--block" id="start">Bắt đầu tiết học</button>
+    </section>
+
+    <section class="cp-card cp-stack" aria-labelledby="colors-h">
+      <h2 id="colors-h">Màu theo vai trò</h2>
+      <div class="swatches" id="swatches"></div>
+    </section>
+  </main>
+  <script>
+    // Demo-only wiring (static page, no data): switch theme / scheme and list colour roles.
+    const root = document.documentElement;
+    const roles = ["surface", "surface-raised", "on-surface", "muted", "primary", "accent", "success", "warn", "danger", "focus", "decor"];
+    const sw = document.getElementById("swatches");
+    for (const role of roles) {
+      const d = document.createElement("div");
+      d.className = "swatch";
+      d.style.setProperty("--c", `var(--color-${role})`);
+      d.textContent = role;
+      sw.append(d);
+    }
+    document.getElementById("themes").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-set-theme]");
+      if (t) root.dataset.theme = t.dataset.setTheme;
+    });
+    document.getElementById("scheme").addEventListener("click", () => {
+      root.dataset.scheme = root.dataset.scheme === "dark" ? "light" : "dark";
+    });
+  </script>
+</body>
+</html>

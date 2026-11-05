@@ -16,7 +16,7 @@
     "docs:index": "node 00-bootstrap/30-tools/docs-index.mjs",
     "docs:check": "node 00-bootstrap/30-tools/docs-index.mjs --check",
     "devices:prototype": "node 06-testing/50-devices/prototype-matrix.cjs",
-    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm i18n:check && pnpm test && pnpm size",
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm i18n:check && pnpm tokens:check && pnpm test && pnpm size",
     "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "boundaries": "depcruise --config .dependency-cruiser.cjs 05-source",
@@ -29,7 +29,9 @@
     "build": "turbo run build",
     "i18n:check": "node 00-bootstrap/30-tools/i18n/check.mjs",
     "i18n:extract": "node 00-bootstrap/30-tools/i18n/extract.mjs",
-    "test:devices": "vitest run --project devices"
+    "test:devices": "vitest run --project devices",
+    "tokens:build": "node 00-bootstrap/30-tools/ui/build-tokens.mjs",
+    "tokens:check": "node 00-bootstrap/30-tools/ui/build-tokens.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

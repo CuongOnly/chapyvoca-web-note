@@ -59,6 +59,8 @@ jobs:
       - name: Dependency advisories (SEC-25, supply chain)
         run: pnpm audit --audit-level=high
       - run: pnpm check
+      - name: Device matrix (MOB-01…05, Playwright Chromium)
+        run: pnpm exec playwright install --with-deps chromium && pnpm test:devices
       - run: pnpm build
       - name: Scan the frontend bundle for secrets (SEC-10, SEC-14) — active once host-shell emits dist/
         if: ${{ hashFiles('05-source/frontend/app-classroom/dist/index.html') != '' }}

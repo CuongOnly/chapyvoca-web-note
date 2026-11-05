@@ -59,6 +59,6 @@ export default tseslint.config(
   },
   { // Tests and repo tooling read files by computed path inside the repo; not user input.
     files: ["06-testing/**/*.ts", "05-source/**/test/**/*.ts", "vitest.config.ts"],
-    rules: { "security/detect-non-literal-fs-filename": "off" },
+    rules: { "security/detect-non-literal-fs-filename": "off", "security/detect-object-injection": "off" }, // synthetic data only
   },
 );
