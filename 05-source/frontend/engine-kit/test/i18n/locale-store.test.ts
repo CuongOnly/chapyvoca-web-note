@@ -3,13 +3,15 @@
 import { describe, expect, it } from "vitest";
 import { createLocaleStore, type LocalePreferencePort } from "../../src/i18n/locale-store";
 
-function memoryPort(initial?: unknown): LocalePreferencePort & { saved: unknown } {
-  const port = {
-    saved: initial,
-    load: () => Promise.resolve(port.saved as never),
-    save: (l: unknown) => { port.saved = l; return Promise.resolve(); },
+function memoryPort(initial?: unknown): LocalePreferencePort {
+  let saved = initial;
+  return {
+    load: () => Promise.resolve(saved),
+    save: (locale) => {
+      saved = locale;
+      return Promise.resolve();
+    },
   };
-  return port;
 }
 
 describe("Vietnamese by default, English on request", () => {

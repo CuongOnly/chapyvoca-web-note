@@ -26,5 +26,12 @@
       "@classplay/engine-kit",
       "@classplay/ui"
     ]
+  },
+  {
+    "name": "engine-kit i18n",
+    "path": "05-source/frontend/engine-kit/src/index.ts",
+    "import": "{ createLocalizer, createLocaleStore, formatNumber, formatDate, formatList, applyDocumentLocale }",
+    "limit": "2 KB",
+    "gzip": true
   }
 ]

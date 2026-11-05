@@ -17,7 +17,7 @@ export function paramsOf(message: string): readonly string[];
 
 // format-message.ts — @standards TS-02, SEC-24 (output is plain text; callers never use innerHTML)
 /** Replace {param}; plural via sibling keys `<key>.one` / `<key>.other` chosen with Intl.PluralRules on params.count. */
-export function formatMessage(message: string, params?: Readonly<Record<string, string | number>>, locale?: Locale): string;
+export function formatMessage(message: string, params?: MessageParams): string;   // plural choice lives in localizer (needs locale)
 
 // localizer.ts — @standards ALG-* n/a, CC-04 (no globals), TS-07
 export interface LocalizerOptions {
@@ -30,7 +30,7 @@ export interface LocalizerOptions {
 /** contracts.Localizer over layered dictionaries. Fallback: active locale → vi → key. Never throws. */
 export function createLocalizer(locale: Locale, options: LocalizerOptions): Localizer;
 
-// intl-format.ts — @standards TS-08 (no float drift in display), CC-07
+// intl-format.ts — @standards TS-08, CC-07, ALG-12 — also exports pluralCategory(count, locale)
 /** Cached Intl formatters per locale. */
 export function formatNumber(value: number, locale: Locale): string;      // 1250 → "1.250" (vi) / "1,250" (en)
 export function formatDate(date: Date, locale: Locale, style?: 'short' | 'long'): string;
@@ -38,7 +38,7 @@ export function formatList(items: readonly string[], locale: Locale): string;
 
 // locale-store.ts — @standards SEC-12 (no localStorage; preference port injected), CC-04
 /** Where the chosen locale is kept (host wires IndexedDB; tests use memory). Not S1. */
-export interface LocalePreferencePort { load(): Promise<Locale | undefined>; save(locale: Locale): Promise<void>; }
+export interface LocalePreferencePort { load(): Promise<unknown>; save(locale: Locale): Promise<void>; }  // unknown: stored data is untrusted
 export interface LocaleStore {
   readonly current: Locale;
   set(locale: Locale): Promise<void>;

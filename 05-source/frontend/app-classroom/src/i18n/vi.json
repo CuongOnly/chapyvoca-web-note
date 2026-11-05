@@ -1,0 +1,10 @@
+{
+  "app.name": "ChapyVoca",
+  "app.tagline": "Lớp học vui, ai cũng được gọi",
+  "language.label": "Ngôn ngữ",
+  "language.vi": "Tiếng Việt",
+  "language.en": "English",
+  "common.loading": "Đang tải…",
+  "common.retry": "Thử lại",
+  "common.offline": "Đang ngoại tuyến — bài học vẫn chạy bình thường"
+}

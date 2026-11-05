@@ -1,0 +1,10 @@
+{
+  "app.name": "ChapyVoca",
+  "app.tagline": "A playful class where everyone gets a turn",
+  "language.label": "Language",
+  "language.vi": "Tiếng Việt",
+  "language.en": "English",
+  "common.loading": "Loading…",
+  "common.retry": "Try again",
+  "common.offline": "Offline — the lesson keeps working"
+}
