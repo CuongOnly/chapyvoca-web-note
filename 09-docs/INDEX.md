@@ -153,6 +153,7 @@
 - [Why](../openspec/changes/add-admin-console/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-admin-console/specs/admin-console/spec.md)
 - [Files](../openspec/changes/add-admin-console/tasks.md)
+- [Interfaces / files](../openspec/changes/add-public-landing/design.md)
 - [Why](../openspec/changes/add-public-landing/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-public-landing/specs/public-landing/spec.md)
 - [Files](../openspec/changes/add-public-landing/tasks.md)

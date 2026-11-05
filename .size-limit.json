@@ -1,7 +1,7 @@
 [
   {
-    "name": "shell (console + stage) — built JS",
-    "path": "05-source/frontend/app-classroom/dist/assets/*.js",
+    "name": "web app — entry + all route chunks (built)",
+    "path": "05-source/frontend/app-classroom/dist/assets/index-*.js",
     "limit": "250 KB",
     "gzip": true
   },

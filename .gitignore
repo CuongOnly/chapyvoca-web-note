@@ -12,3 +12,4 @@ data/real/
 i18n-catalog.json
 dist/
 dist-sourcemaps/
+dist-ssr/

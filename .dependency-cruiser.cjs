@@ -53,6 +53,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
+    exclude: { path: "(^|/)(dist|dist-ssr|dist-sourcemaps)/" }, // build output, not source
     tsPreCompilationDeps: true,
     enhancedResolveOptions: { exportsFields: ["exports"], conditionNames: ["import", "types", "default"], extensions: [".ts", ".tsx", ".js"] },
     reporterOptions: { text: { highlightFocused: true } },

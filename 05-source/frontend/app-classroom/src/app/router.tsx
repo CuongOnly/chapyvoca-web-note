@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/router.tsx
- * @purpose Tiny History-API router for /, /console, /stage (no router library, rule 11)
+ * @purpose Tiny History-API router: / (landing), /lop-hoc (+ /app, /console aliases), /stage (no router library, rule 11)
  * @exports RouteId, routeOf, navigate, useRoute
  * @reuses -
  * @standards CC-12, SEC-03, MOB-*
@@ -11,7 +11,9 @@ import { useSyncExternalStore } from "react";
 /** Screens of the classroom app. */
 export type RouteId = "home" | "console" | "stage";
 
-const ROUTES: ReadonlyMap<string, RouteId> = new Map([["/", "home"], ["/console", "console"], ["/stage", "stage"]]);
+const ROUTES: ReadonlyMap<string, RouteId> = new Map([
+  ["/", "home"], ["/lop-hoc", "console"], ["/app", "console"], ["/console", "console"], ["/stage", "stage"],
+]);
 
 /** Exact, case-insensitive match after dropping one trailing slash; anything else → home. */
 export function routeOf(pathname: string): RouteId {
@@ -22,7 +24,7 @@ export function routeOf(pathname: string): RouteId {
 const NAV_EVENT = "classplay:navigate";
 
 /** Client-side navigation within the app. */
-export function navigate(path: "/" | "/console" | "/stage"): void {
+export function navigate(path: "/" | "/lop-hoc" | "/stage"): void {
   if (location.pathname === path) return;
   history.pushState(null, "", path);
   dispatchEvent(new Event(NAV_EVENT));

@@ -52,6 +52,7 @@ function moveSourceMaps(): Plugin {
 export default defineConfig({
   plugins: [react(), cspMeta(), moveSourceMaps()],
   envPrefix: "VITE_PUBLIC_",
+  ssr: { noExternal: true }, // build-time prerender bundles React as ESM (react-dom/static is CJS in Node)
   build: { sourcemap: "hidden", target: "es2022", assetsInlineLimit: 0 },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },

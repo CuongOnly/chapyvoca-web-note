@@ -1,26 +1,32 @@
 /**
  * @file 05-source/frontend/app-classroom/src/main.tsx
- * @purpose Boot: styles, preferences (IndexedDB), initial shell state, React root
+ * @purpose Boot: styles, preferences (IndexedDB), then hydrate the prerendered landing or render the app
  * @exports -
  * @reuses storage (createDexiePreferenceStore), app/shell-state, app/app
- * @standards CC-12, SEC-10, SEC-12, MOB-*
- * @change openspec/changes/host-shell
+ * @standards CC-12, SEC-10, SEC-12, MOB-*, PERFORMANCE (prerendered LCP, no flash)
+ * @change openspec/changes/add-public-landing
  */
 import "@classplay/ui/tokens.css";
 import "@classplay/ui/base.css";
 import "./app/fonts.css";
 import "./app/app.css";
 import { createDexiePreferenceStore } from "@classplay/storage";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { App } from "./app/app";
 import { DEFAULT_SHELL_STATE, loadShellState } from "./app/shell-state";
 
 async function boot(): Promise<void> {
-  const prefs = createDexiePreferenceStore();
-  const initial = await loadShellState(prefs).catch(() => DEFAULT_SHELL_STATE); // private mode / blocked IndexedDB → defaults
   const root = document.getElementById("root");
   if (!root) throw new Error("missing #root");
-  createRoot(root).render(<App prefs={prefs} initial={initial} />);
+  const prefs = createDexiePreferenceStore();
+  const load = () => loadShellState(prefs).catch(() => DEFAULT_SHELL_STATE); // private mode / blocked IndexedDB → defaults
+  if (root.hasChildNodes() && location.pathname === "/") {
+    // Prerendered landing: hydrate exactly what the build rendered (defaults), then apply saved preferences.
+    hydrateRoot(root, <App prefs={prefs} initial={DEFAULT_SHELL_STATE} restore={load} />);
+    return;
+  }
+  root.replaceChildren();
+  createRoot(root).render(<App prefs={prefs} initial={await load()} />);
 }
 
 void boot();

@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && node ../../../00-bootstrap/30-tools/web/prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

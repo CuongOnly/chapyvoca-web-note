@@ -88,10 +88,24 @@ function usePersist(role: ShellRole, prefs: PreferenceStore, state: ShellState):
   }, [prefs, role, state]);
 }
 
+/** After hydrating a prerendered page with defaults, switch to the saved preferences (no hydration mismatch). */
+function useRestore(restore: (() => Promise<ShellState>) | undefined, setState: (s: ShellState) => void): void {
+  useEffect(() => {
+    if (!restore) return undefined;
+    let live = true;
+    void restore().then((s) => { if (live) setState(s); });
+    return () => { live = false; };
+  }, [restore, setState]);
+}
+
 /** Provides shell state and `t()` to the tree. */
-export function ShellProvider(props: { readonly role: ShellRole; readonly prefs: PreferenceStore; readonly initial: ShellState; readonly children: ReactNode }): ReactNode {
+export function ShellProvider(props: {
+  readonly role: ShellRole; readonly prefs: PreferenceStore; readonly initial: ShellState;
+  readonly restore?: () => Promise<ShellState>; readonly children: ReactNode;
+}): ReactNode {
   const { role, prefs } = props;
   const [state, setState] = useState(props.initial);
+  useRestore(props.restore, setState);
   useDocumentSync(state);
   useStageSync(role, state, setState);
   usePersist(role, prefs, state);

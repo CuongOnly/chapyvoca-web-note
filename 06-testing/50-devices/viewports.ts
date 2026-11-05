@@ -20,6 +20,7 @@ export async function layoutProblems(page: Page): Promise<string[]> {
     const out: string[] = [];
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push("horizontal scroll");
     for (const el of document.querySelectorAll<HTMLElement>("button, a, [role=button], input, select")) {
+      if (el.getClientRects().length === 0) continue; // not rendered (display:none) → not a touch target
       const b = el.getBoundingClientRect();
       const label = el.id || el.textContent.trim().slice(0, 16);
       if (b.width < 47.5 || b.height < 47.5) out.push(`small ${label} ${String(Math.round(b.width))}x${String(Math.round(b.height))}`);
