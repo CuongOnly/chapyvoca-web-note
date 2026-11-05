@@ -37,10 +37,16 @@ export function nextFromBag(
   bag: CycleBag | null, present: readonly StudentId[], exclude: ReadonlySet<StudentId>, rng: Rng,
 ): { readonly id: StudentId; readonly eligible: number; readonly bag: CycleBag } | null {
   const presentSet = new Set(present);
+  const last = bag?.last ?? null;
   let remaining = (bag?.remaining ?? []).filter((id) => presentSet.has(id));
-  if (remaining.length === 0) remaining = shuffle(present, rng, bag?.last ?? null);
+  const fresh = remaining.length === 0;
+  if (fresh) remaining = shuffle(present, rng, last);
   const eligible = remaining.filter((id) => !exclude.has(id));
-  const id = eligible[0];
-  if (id === undefined) return null;
-  return { id, eligible: eligible.length, bag: { remaining: remaining.filter((r) => r !== id), last: id } };
+  // A new round never opens with last round's final student (even when earlier slots are excluded).
+  const id = (fresh ? eligible.find((s) => s !== last) : undefined) ?? eligible.at(0);
+  if (id !== undefined) return { id, eligible: eligible.length, bag: { remaining: remaining.filter((r) => r !== id), last: id } };
+  // Everyone left in this round is excluded: call someone else now, keep the round as it is.
+  const others = shuffle(present.filter((s) => !exclude.has(s)), rng, last);
+  const other = others.at(0);
+  return other === undefined ? null : { id: other, eligible: others.length, bag: { remaining, last: other } };
 }

@@ -22,7 +22,7 @@ export type { CycleBag } from "./selection/mode.cycle";
 export { heatOf } from "./selection/heat";
 export { createSelectionService } from "./selection/selection-service";
 export type { SelectionDeps } from "./selection/selection-service";
-export { compareEvents, mergeHlc, tickHlc } from "./events/hlc";
+export { compareEvents, MAX_COUNTER, mergeHlc, tickHlc } from "./events/hlc";
 export type { Hlc } from "./events/hlc";
 export { createEventLog } from "./events/event-log";
 export type { EventLog, EventLogOptions } from "./events/event-log";

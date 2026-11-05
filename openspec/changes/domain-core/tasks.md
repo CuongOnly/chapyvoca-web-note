@@ -25,6 +25,9 @@
 - [x] design · 2026-11-04 · interfaces per ALG id; schema payloads aligned with contracts (roles, verdict)
 - [x] test · 2026-11-04 · rng (χ² n=7,41; determinism), selection (all spec scenarios), property (fast-check), fairness sim (10k sessions), events (HLC, dedupe, override fold), scoring (positive-only, rebound, undo); schema event payload tests aligned; 31 red
 - [x] build · 2026-11-04 · 16 modules; Lemire widened to n ≤ 2³² (balanced Σw = n·10⁶ broke the 2²⁰ limit); fairness locked from measurement (balanced 2.40 vs uniform 3.27); exact DrawResult probability; check green (146)
-- [ ] verify
-- [ ] review
+- [x] verify · 2026-11-04 · fresh clone + frozen install: check green (146 tests incl. 10k-session fairness sim), spec 27/27; domain 2.48 KB gzip
+- [x] review · 2026-11-04 · algorithm review BLOCK→fixed: ingest() now validates remote events (unknown → parseWith), cycle never returns empty while eligible students exist; LOWs fixed: undo-of-undo restores + self-target ignored, HLC counter carries into ms at 65535, heat looks one turn ahead, new round never opens with last student (+5 tests)
+
+## Accepted LOW findings (follow-ups)
+- LOW | domain/src/events/replay.ts, scoring/totals.ts | ALG-10 | foldEvents re-sorts the whole log; incremental fold + snapshot every 500 events → storage-local (persistence owns snapshots)
 - [ ] ship

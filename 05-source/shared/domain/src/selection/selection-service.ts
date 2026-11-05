@@ -31,10 +31,11 @@ interface Pick { readonly id: StudentId; readonly weight: number; readonly total
 /** Mutable per-session history (calls and last turn per student). */
 interface History { readonly calls: Map<StudentId, number>; readonly lastTurn: Map<StudentId, number>; turn: number; bag: CycleBag | null }
 
-const candidates = (ids: readonly StudentId[], h: History): Candidate[] =>
+/** Candidates as seen at `turn` (draw() uses the current turn; heat() looks one turn ahead, like the next draw). */
+const candidates = (ids: readonly StudentId[], h: History, turn = h.turn): Candidate[] =>
   ids.map((id) => {
     const last = h.lastTurn.get(id);
-    return { id, calls: h.calls.get(id) ?? 0, turnsSince: last === undefined ? null : h.turn - last };
+    return { id, calls: h.calls.get(id) ?? 0, turnsSince: last === undefined ? null : turn - last };
   });
 
 interface Ctx { readonly deps: SelectionDeps; readonly h: History }
@@ -61,31 +62,35 @@ function commit(pick: Pick, mode: SelectionMode, { deps, h }: Ctx): DrawResult {
   return Object.freeze({ drawId: `${e.deviceId}:${String(e.seq)}`, studentId: pick.id, mode, probability: pick.weight / pick.total });
 }
 
+/** Up to `count` distinct picks (stops early when nobody eligible is left); returns results and the latest cycle bag. */
+function drawMany(mode: SelectionMode, count: number, excluded: ReadonlySet<StudentId>, ctx: Ctx): { readonly results: DrawResult[]; readonly bag: CycleBag | null } {
+  const exclude = new Set(excluded);
+  const results: DrawResult[] = [];
+  let bag = ctx.h.bag;
+  for (let i = 0; i < count; i += 1) {
+    const decided = pickOne(mode, ctx.deps.present().filter((s) => !exclude.has(s)), exclude, { deps: ctx.deps, h: { ...ctx.h, bag } });
+    if (!decided) break;
+    bag = decided.bag ?? bag;
+    results.push(commit(decided.pick, mode, ctx));
+    exclude.add(decided.pick.id);
+  }
+  return { results, bag };
+}
+
 /** Selection service over injected Rng, event log and attendance. */
 export function createSelectionService(deps: SelectionDeps): SelectionService {
   const h: History = { calls: new Map(), lastTurn: new Map(), turn: 0, bag: null };
-  const ctx: Ctx = { deps, h };
-  /** Up to `count` distinct picks; stops early when nobody eligible is left. */
-  const drawMany = (mode: SelectionMode, count: number, exclude: Set<StudentId>): DrawResult[] => {
-    const results: DrawResult[] = [];
-    for (let i = 0; i < count; i += 1) {
-      const decided = pickOne(mode, deps.present().filter((s) => !exclude.has(s)), exclude, ctx);
-      if (!decided) break;
-      if (decided.bag) h.bag = decided.bag;
-      results.push(commit(decided.pick, mode, ctx));
-      exclude.add(decided.pick.id);
-    }
-    return results;
-  };
   return {
     draw(options) {
       h.turn += 1;
       const mode = options?.mode ?? deps.mode ?? "uniform";
-      return Object.freeze(drawMany(mode, options?.count ?? 1, new Set(options?.exclude ?? [])));
+      const { results, bag } = drawMany(mode, options?.count ?? 1, new Set(options?.exclude ?? []), { deps, h });
+      h.bag = bag;
+      return Object.freeze(results);
     },
     heat(): ReadonlyMap<StudentId, HeatState> {
       const present = deps.present();
-      const w = balancedWeights(candidates(present, h), deps.params ?? DEFAULT_BALANCED);
+      const w = balancedWeights(candidates(present, h, h.turn + 1), deps.params ?? DEFAULT_BALANCED);
       return heatOf(new Map(present.map((id, i) => [id, w.at(i) ?? SCALE])), w.reduce((a, b) => a + b, 0));
     },
   };

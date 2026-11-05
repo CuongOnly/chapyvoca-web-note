@@ -14,8 +14,8 @@ import { compareEvents, mergeHlc, tickHlc, type Hlc } from "./hlc";
 export interface EventLog {
   /** Stamp and append a local event (throws only on programmer error: an invalid payload). */
   append<T extends EventType>(type: T, payload: PayloadOf<T>): ClassEvent;
-  /** Add an event from another device; false when deviceId:seq is already known. */
-  ingest(event: ClassEvent): boolean;
+  /** Add an event from another device (untrusted: validated first); false when invalid or deviceId:seq is already known. */
+  ingest(event: unknown): boolean;
   /** Every event in HLC order. */
   all(): readonly ClassEvent[];
   /** Returns unsubscribe. */
@@ -54,10 +54,11 @@ export function createEventLog(opts: EventLogOptions): EventLog {
       add(parsed.value);
       return parsed.value;
     },
-    ingest(event) {
-      if (keys.has(keyOf(event))) return false;
-      hlc = mergeHlc(hlc, event.hlc, opts.clock.now());
-      add(event);
+    ingest(raw) {
+      const parsed = parseWith(eventSchema, raw); // TS-03: remote events are untrusted (positive-only, HLC bounds)
+      if (!parsed.ok || keys.has(keyOf(parsed.value))) return false;
+      hlc = mergeHlc(hlc, parsed.value.hlc, opts.clock.now());
+      add(parsed.value);
       return true;
     },
     all: () => [...events],

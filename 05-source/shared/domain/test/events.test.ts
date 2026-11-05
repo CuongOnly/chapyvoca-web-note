@@ -45,6 +45,33 @@ describe("Events have one order on every device", () => {
     expect(compareEvents({ ...base, deviceId: "a", seq: 1 }, { ...base, deviceId: "a", seq: 2 })).toBeLessThan(0);
   });
 
+  it("ingest rejects invalid remote events (negative points, bad HLC)", () => {
+    const target = log();
+    const bad = { deviceId: "dev-x", seq: 0, hlc: { wallMs: 1, counter: 0 }, sessionId: "sess-1", type: "points.awarded",
+      payload: { questionId: "q1", teamId: "t1", points: -50, role: "primary", verdict: "correct" } };
+    const badHlc = { deviceId: "dev-x", seq: 1, hlc: { wallMs: 1, counter: 70_000 }, sessionId: "sess-1", type: "hand.raised", payload: { studentId: "s1" } };
+    expect(target.ingest(bad)).toBe(false);
+    expect(target.ingest(badHlc)).toBe(false);
+    expect(target.all()).toHaveLength(0);
+  });
+
+  it("HLC counter never exceeds the schema limit even when the clock stalls", () => {
+    expect(tickHlc({ wallMs: 1000, counter: 65_535 }, 1000)).toEqual({ wallMs: 1001, counter: 0 });
+    const l = log();
+    for (let i = 0; i < 70_000; i += 1) l.append("hand.raised", { studentId: sid("s1") });
+    expect(l.all()).toHaveLength(70_000);
+  });
+
+  it("undoing an undo restores the original event; self-targeting overrides are ignored", () => {
+    const l = log();
+    const hand = l.append("hand.raised", { studentId: sid("s1") });
+    const undo = l.append("override.applied", { target: { deviceId: hand.deviceId, seq: hand.seq }, reason: "undo" });
+    l.append("override.applied", { target: { deviceId: undo.deviceId, seq: undo.seq }, reason: "redo" });
+    l.append("override.applied", { target: { deviceId: "dev-a", seq: 3 }, reason: "self" }); // this event is seq 3 itself
+    const countHands: Fold<number> = { initial: 0, step: (n, e) => (e.type === "hand.raised" ? n + 1 : n) };
+    expect(foldEvents(l.all(), countHands)).toBe(1);
+  });
+
   it("fold skips events cancelled by override.applied", () => {
     const l = log();
     l.append("hand.raised", { studentId: sid("s1") });

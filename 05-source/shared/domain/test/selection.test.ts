@@ -63,6 +63,17 @@ describe("Selection modes", () => {
     expect(round2[0]).not.toBe(round1[4]);
   });
 
+  it("cycle still calls someone when everyone left in the bag is excluded", () => {
+    const { rng, log } = world(11);
+    const svc = createSelectionService({ rng, log, present: () => [a, b, c], mode: "cycle" });
+    const first = svc.draw()[0]?.studentId;
+    const second = svc.draw()[0]?.studentId;
+    const left = [a, b, c].filter((s) => s !== first && s !== second);
+    const r = svc.draw({ exclude: left });
+    expect(r).toHaveLength(1);
+    expect(left).not.toContain(r[0]?.studentId);
+  });
+
   it("Balanced cool-down keeps a small chance", () => {
     const weights = balancedWeights([
       { id: a, calls: 1, turnsSince: 1 },   // drawn in the previous turn
