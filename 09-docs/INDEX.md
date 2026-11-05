@@ -205,6 +205,7 @@
 - [dev-toolchain Specification](../openspec/specs/dev-toolchain/spec.md)
 - [domain-core Specification](../openspec/specs/domain-core/spec.md)
 - [engine-core Specification](../openspec/specs/engine-core/spec.md)
+- [game-host Specification](../openspec/specs/game-host/spec.md)
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)

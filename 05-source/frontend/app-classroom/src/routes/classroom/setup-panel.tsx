@@ -10,9 +10,11 @@ import type { GradeBand } from "@classplay/contracts";
 import { THEME_IDS } from "@classplay/ui";
 import type { ReactNode } from "react";
 import { useShell } from "../../app/shell-context";
+import { GAMES } from "../../host/registry";
 
 const isBand = (v: string): v is GradeBand => THEME_IDS.some((id) => id === v);
-const GAMES = [["wheel", "🎡"], ["spotlight", "🔦"], ["match", "⚗️"]] as const;
+/** Game đang phát triển (hiện "Sắp có" cho tới khi vào registry). */
+const UPCOMING = [["wheel", "🎡"], ["spotlight", "🔦"], ["match", "⚗️"]] as const;
 
 /** Tùy chọn hiển thị. */
 function DisplayOptions(): ReactNode {
@@ -38,15 +40,24 @@ function DisplayOptions(): ReactNode {
 }
 
 /** Bảng thiết lập (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
-export function SetupPanel(): ReactNode {
+export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void }): ReactNode {
   const { t } = useShell();
+  const ready = new Set(GAMES.map((g) => g.titleKey.split(".").at(-2) ?? ""));
   return (
     <aside className="cr-panel cp-stack" aria-label={t("classroom.setup")}>
       <DisplayOptions />
       <section className="cp-card cp-stack" aria-labelledby="cr-games-h">
         <h2 id="cr-games-h">{t("classroom.games")}</h2>
         <ul className="cr-games">
-          {GAMES.map(([g, icon]) => (
+          {GAMES.map((g) => (
+            <li key={g.id} className="cr-game">
+              <button type="button" className="cp-button cp-toggle cr-game__pick" aria-pressed={props.gameId === g.id} data-testid={`pick-${g.id}`}
+                onClick={() => { props.onPickGame(props.gameId === g.id ? null : g.id); }}>
+                <span aria-hidden="true">{g.icon}</span> {t(g.titleKey)}
+              </button>
+            </li>
+          ))}
+          {UPCOMING.filter(([g]) => !ready.has(g)).map(([g, icon]) => (
             <li key={g} className="cr-game">
               <span aria-hidden="true">{icon}</span>
               <span className="cr-game__name">{t(`landing.games.${g}.title`)}</span>

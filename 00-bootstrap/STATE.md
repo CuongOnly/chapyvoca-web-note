@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Slice A: game-host (GameHost in /lop-hoc) → storage-local + roster → game-magic-wheel → turn-flow; testing-kit; admin + translation manager after server (ADR-0013).
+- Slice A: storage-local + roster → game-magic-wheel → turn-flow; testing-kit; admin + translation manager after server (ADR-0013).
 0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
 3. content: Excel/CSV importer with hostile fixtures.
 
@@ -30,6 +30,7 @@
 - Excel parser choice (SheetJS CDN build vs alternative) not decided.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: game-host shipped — registry (lazy chunk per game), one GameContext factory, mountGame (own root + AbortSignal, leak-free); settings changes never remount. Next: storage-local + roster.
 - 2026-11-04: engine-core shipped — scope, one frame loop, quality governor (p95/quickselect), WAAPI motion + presets, SoA particles (2.8 KB). Next: game-host.
 - 2026-11-04: single-page-classroom shipped — /lop-hoc one tab (setup + stage area, Trình chiếu = Fullscreen API); /console /stage redirect. Comments now Vietnamese (rule).
 - 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
@@ -55,6 +56,3 @@
 - 2026-11-03: +.rulesync/ (rules, 3 subagents, 26 skills, permissions) → generated configs for Claude Code, Codex, Antigravity.
   +openspec/ (specs: student-selection, scoring; change: scaffold-monorepo), 00-bootstrap/LESSONS.md, lefthook.yml, CI, ADR-0003.
   Risk: rulesync releases weekly — upgrade deliberately; gitleaks must be installed locally for the pre-commit scan.
-- 2026-11-03: +01-design/20-ui-ux/MOTION-MEDIA.md, ADR-0002, 00-bootstrap/30-tools/install-skills.sh, 10-other/assets/LICENSES.md, 01-design/20-ui-ux/prototypes/stage-demo (37 KB, 0 deps).
-  DESIGN-SYSTEM §5 easing tokens + §11 delight budget; PERFORMANCE Lottie/video budgets; AGENTS skills section.
-  Risk: Remotion license if team > 3 people; demo fonts load from Google (production must self-host).

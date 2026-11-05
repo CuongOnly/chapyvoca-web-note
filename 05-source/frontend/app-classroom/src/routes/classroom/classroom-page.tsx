@@ -6,18 +6,25 @@
  * @standards UX-01..03, MOB-01..05, SEC-03, ADR-0014
  * @change openspec/changes/single-page-classroom
  */
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { LocaleSwitch } from "../shared/locale-switch";
 import "./classroom.css";
 import { usePresentation } from "./presentation";
 import { SetupPanel } from "./setup-panel";
 import { StageArea } from "./stage-area";
+import { useGame, type Roster } from "./use-game";
+
+/** Chưa có danh sách lớp (storage-local sẽ cung cấp). */
+const NO_ROSTER: Roster = { students: [], teams: [] };
 
 /** Trang lớp học. */
 export function ClassroomPage(): ReactNode {
   const t = useT();
   const area = useRef<HTMLElement>(null);
+  const gameBox = useRef<HTMLDivElement>(null);
+  const [gameId, setGameId] = useState<string | null>(null);
+  const status = useGame(gameBox, gameId, NO_ROSTER);
   const { active, toggle } = usePresentation(area);
   return (
     <div className="cr" data-testid="classroom-ready">
@@ -33,8 +40,8 @@ export function ClassroomPage(): ReactNode {
         </button>
       </header>
       <main className="cr-main">
-        <StageArea ref={area} presenting={active} onExit={toggle} />
-        <SetupPanel />
+        <StageArea ref={area} gameBox={gameBox} status={status} presenting={active} onExit={toggle} />
+        <SetupPanel gameId={gameId} onPickGame={setGameId} />
       </main>
     </div>
   );
