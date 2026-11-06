@@ -1,10 +1,17 @@
 /**
  * @file 05-source/frontend/api-client/src/http/result.ts
- * @purpose Result<T, ApiError> type + helpers
- * @exports ok, err, ApiError
- * @reuses @classplay/schemas Result/ok/err (extracted there in schemas-v1 — re-export or wrap, never redefine)
- * @standards SEC-12, TS-03, ALG-11
- * @change openspec/changes/sync-v1  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Result<T, ApiError> cho mọi lời gọi API (lỗi dự kiến không ném) — dùng lại Result/ok/err của @classplay/schemas
+ * @exports ApiError, ApiResult, ok, err
+ * @reuses @classplay/schemas (Result, ok, err)
+ * @standards CC-05, TS-02
+ * @change openspec/changes/add-admin-console
  */
-export {};
+import { err, ok, type Result } from "@classplay/schemas";
+
+/** Lỗi API: mã HTTP (0 = mạng) + khoá lỗi ổn định từ server. */
+export interface ApiError { readonly status: number; readonly errorKey: string }
+
+/** Kết quả một lời gọi API. */
+export type ApiResult<T> = Result<T, ApiError>;
+
+export { err, ok };

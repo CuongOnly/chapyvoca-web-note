@@ -12,6 +12,7 @@
   "dependencies": {
     "@classplay/contracts": "workspace:*",
     "@classplay/schemas": "workspace:*",
-    "@classplay/storage": "workspace:*"
+    "@classplay/storage": "workspace:*",
+    "zod": "4.6.7"
   }
 }

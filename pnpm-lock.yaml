@@ -141,6 +141,43 @@ importers:
       '@classplay/storage':
         specifier: workspace:*
         version: link:../storage
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  05-source/frontend/app-admin:
+    dependencies:
+      '@classplay/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@classplay/engine-kit':
+        specifier: workspace:*
+        version: link:../engine-kit
+      '@classplay/schemas':
+        specifier: workspace:*
+        version: link:../../shared/schemas
+      '@classplay/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: 19.1.10
+        version: 19.1.10
+      react-dom:
+        specifier: 19.1.10
+        version: 19.1.10(react@19.1.10)
+    devDependencies:
+      '@types/react':
+        specifier: 19.1.17
+        version: 19.1.17
+      '@types/react-dom':
+        specifier: 19.1.11
+        version: 19.1.11(@types/react@19.1.17)
+      '@vitejs/plugin-react':
+        specifier: 6.1.2
+        version: 6.1.2(vite@8.3.4(@types/node@26.6.5)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
+      vite:
+        specifier: 8.3.4
+        version: 8.3.4(@types/node@26.6.5)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)
 
   05-source/frontend/app-classroom:
     dependencies:

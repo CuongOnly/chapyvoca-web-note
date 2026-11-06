@@ -11,6 +11,7 @@ const LAYERS = {
   "frontend/ui": ["shared/contracts", "frontend/engine-kit"],
   "frontend/api-client": ["shared/contracts", "shared/schemas", "frontend/storage"],
   "frontend/games/[^/]+": ["shared/contracts", "frontend/engine-kit", "frontend/ui"],
+  "frontend/app-admin": ["shared/contracts", "shared/schemas", "frontend/api-client", "frontend/engine-kit", "frontend/ui", "frontend/storage"], // ADR-0013 §5
 };
 const esc = (p) => p.replaceAll("/", "\\/");
 const SRC = "^05-source\\/";
@@ -30,6 +31,13 @@ const layerRules = Object.entries(LAYERS).map(([layer, allowed]) => ({
 module.exports = {
   forbidden: [
     ...layerRules,
+    {
+      name: "classroom-not-admin",
+      comment: "ADR-0013 §5: the classroom app never imports (or downloads) admin code",
+      severity: "error",
+      from: { path: "^05-source/frontend/(app-classroom|games|ui|engine-kit|content|storage|api-client)/" },
+      to: { path: "^05-source/frontend/app-admin/" },
+    },
     {
       name: "testing-is-dev-only",
       comment: "05-source/shared/testing is never imported by runtime code",
