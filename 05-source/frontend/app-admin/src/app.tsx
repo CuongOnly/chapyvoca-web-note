@@ -1,0 +1,49 @@
+/**
+ * @file 05-source/frontend/app-admin/src/app.tsx
+ * @purpose Vỏ console quản trị: kiểm phiên (gọi một API quản trị: 401 → đăng nhập, 403 → không có quyền), 3 thẻ (cài đặt, trường & giáo viên, nhật ký), đăng xuất
+ * @exports App
+ * @reuses api-client (getAdminSettings, signOut), sign-in, settings, people, audit
+ * @standards SEC-04 (server quyết định quyền; UI chỉ phản ánh), rule 7, MOB, UX
+ * @change openspec/changes/add-admin-console
+ */
+import { getAdminSettings, signOut } from "@classplay/api-client";
+import { useEffect, useState } from "react";
+import { AuditPage } from "./audit/audit-page";
+import { t } from "./i18n/t";
+import { PeoplePage } from "./people/people-page";
+import { SettingsPage } from "./settings/settings-page";
+import { SignIn } from "./sign-in/sign-in";
+
+type Gate = "checking" | "signedOut" | "notAdmin" | "admin";
+type Tab = "settings" | "people" | "audit";
+const TABS: readonly Tab[] = ["settings", "people", "audit"];
+const FORBIDDEN = 403;
+
+/** Ứng dụng quản trị. */
+export function App() {
+  const [gate, setGate] = useState<Gate>("checking");
+  const [tab, setTab] = useState<Tab>("settings");
+  const check = (): void => {
+    void getAdminSettings().then((r) => { setGate(r.ok ? "admin" : r.error.status === FORBIDDEN ? "notAdmin" : "signedOut"); });
+  };
+  useEffect(check, []);
+  const leave = (): void => { void signOut().then(() => { setGate("signedOut"); }); };
+  if (gate === "checking") return <p className="ad-center" role="status">{t("admin.loading")}</p>;
+  if (gate === "signedOut") return <SignIn onDone={check} />;
+  return (
+    <div className="ad-shell">
+      <header className="ad-top">
+        <strong>{t("admin.title")}</strong>
+        <button type="button" className="cp-button ad-ghost" onClick={leave}>{t("admin.signOut")}</button>
+      </header>
+      {gate === "notAdmin" ? <p className="ad-center">{t("admin.notAdmin")}</p> : (
+        <>
+          <nav className="ad-tabs" aria-label={t("admin.title")}>
+            {TABS.map((x) => <button key={x} type="button" className="cp-button" aria-current={tab === x ? "page" : undefined} onClick={() => { setTab(x); }}>{t("admin.tab." + x)}</button>)}
+          </nav>
+          <main className="ad-main">{tab === "settings" ? <SettingsPage /> : tab === "people" ? <PeoplePage /> : <AuditPage />}</main>
+        </>
+      )}
+    </div>
+  );
+}

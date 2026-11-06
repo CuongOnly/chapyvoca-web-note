@@ -1,0 +1,38 @@
+/* @file 05-source/frontend/app-admin/src/admin.css · @purpose Bố cục console quản trị theo màu thương hiệu (không nền trắng), điện thoại trước: một cột, ô ≥ 48 px, bảng cuộn ngang · @change add-admin-console */
+.ad-shell { min-block-size: 100dvh; display: flex; flex-direction: column; }
+.ad-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+  background: var(--color-primary); color: var(--color-on-primary);
+}
+.ad-tabs { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; }
+.ad-tabs .cp-button[aria-current="page"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.ad-main { padding: 0 16px 32px; inline-size: 100%; max-inline-size: 1100px; margin-inline: auto; }
+.ad-center { padding: 32px 16px; text-align: center; }
+.ad-groups { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+.ad-group { display: grid; gap: 12px; padding: 16px; min-inline-size: 0; }
+.ad-group h2 { margin: 0; font-family: var(--font-display); }
+.ad-setting { display: grid; gap: 6px; padding-block: 10px; border-block-start: 1px solid color-mix(in oklab, var(--color-on-surface) 14%, transparent); }
+.ad-setting > label { font-weight: 600; }
+.ad-setting-actions, .ad-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.ad-form { display: grid; gap: 12px; }
+.ad-form label, .ad-inline label { display: grid; gap: 4px; font-weight: 600; min-inline-size: 0; }
+.ad-shell input:not([type="checkbox"]), .ad-signin input, .ad-shell .cp-select {
+  min-block-size: var(--target-min, 48px); padding: 8px 12px; border-radius: var(--radius-button);
+  border: 2px solid color-mix(in oklab, var(--color-on-surface) 25%, transparent);
+  background: var(--color-surface-raised); color: var(--color-on-surface); font: inherit; inline-size: 100%;
+}
+.ad-shell input[type="checkbox"] { inline-size: 28px; block-size: 28px; accent-color: var(--color-primary); }
+.ad-ghost { background: transparent; }
+.ad-meta, .ad-note { color: var(--color-muted); }
+.ad-error { color: var(--color-danger); min-block-size: 1.2em; margin: 0; }
+.ad-error:not(:empty)::before { content: "⚠ "; }
+.ad-list { margin: 0; padding-inline-start: 20px; }
+.ad-code, .ad-secret { display: grid; gap: 6px; padding: 12px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-accent) 22%, var(--color-surface-raised)); }
+.ad-code code, .ad-secret code { font-family: var(--font-mono); font-size: 1.4rem; letter-spacing: .08em; overflow-wrap: anywhere; }
+.ad-scroll { overflow-x: auto; }
+.ad-table { border-collapse: collapse; inline-size: 100%; min-inline-size: 560px; }
+.ad-table th, .ad-table td { text-align: start; padding: 8px; border-block-end: 1px solid color-mix(in oklab, var(--color-on-surface) 12%, transparent); }
+.ad-signin { min-block-size: 100dvh; display: grid; place-items: center; padding: 16px; }
+.ad-signin-card { inline-size: min(100%, 440px); padding: 24px; display: grid; gap: 12px; }
+.ad-signin-card h1 { margin: 0; font-family: var(--font-display); }

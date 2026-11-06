@@ -1,10 +1,16 @@
 /**
  * @file 05-source/frontend/api-client/src/endpoints/auth/sign-out.api.ts
- * @purpose End this session (server revokes cookie)
- * @exports signOut()
- * @reuses Better Auth client
- * @standards SEC-01, SEC-12, TS-03, ALG-11/19 via http/*
- * @change openspec/changes/server-auth  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Đăng xuất (server thu hồi phiên, xoá cookie)
+ * @exports signOut
+ * @reuses endpoints/auth/auth-call
+ * @standards SEC-12, spec accounts
+ * @change openspec/changes/add-admin-console
  */
-export {};
+import type { ApiResult } from "../../http/result";
+import { authCall } from "./auth-call";
+
+/** Đăng xuất. */
+export async function signOut(): Promise<ApiResult<true>> {
+  const r = await authCall("/sign-out", {});
+  return r.ok ? { ok: true, value: true } : r;
+}

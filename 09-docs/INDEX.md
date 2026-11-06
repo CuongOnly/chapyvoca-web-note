@@ -90,6 +90,7 @@
 - [database](../05-source/database/README.md)
 - [frontend](../05-source/frontend/README.md)
 - [05-source/frontend/api-client — agent notes (≤30 lines; the root AGENTS.md still applies)](../05-source/frontend/api-client/AGENTS.md)
+- [05-source/frontend/app-admin — agent notes (≤30 lines; the root AGENTS.md still applies)](../05-source/frontend/app-admin/AGENTS.md)
 - [05-source/frontend/app-classroom — agent notes (≤30 lines; the root AGENTS.md still applie](../05-source/frontend/app-classroom/AGENTS.md)
 - [05-source/frontend/content — agent notes (≤30 lines; the root AGENTS.md still applies)](../05-source/frontend/content/AGENTS.md)
 - [05-source/frontend/engine-kit — agent notes (≤30 lines; the root AGENTS.md still applies)](../05-source/frontend/engine-kit/AGENTS.md)
