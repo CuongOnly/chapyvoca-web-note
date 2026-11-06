@@ -15,19 +15,21 @@ import { createDexiePreferenceStore } from "@classplay/storage";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { App } from "./app/app";
 import { DEFAULT_SHELL_STATE, loadShellState } from "./app/shell-state";
+import { readCachedSettings, siteDefaults } from "./app/site-settings";
 
 async function boot(): Promise<void> {
   const root = document.getElementById("root");
   if (!root) throw new Error("missing #root");
   const prefs = createDexiePreferenceStore();
-  const load = () => loadShellState(prefs).catch(() => DEFAULT_SHELL_STATE); // private mode / blocked IndexedDB → defaults
+  const site = await readCachedSettings(prefs); // bản sao cài đặt của quản trị (offline được)
+  const load = () => loadShellState(prefs, siteDefaults(site.values)).catch(() => DEFAULT_SHELL_STATE); // private mode / blocked IndexedDB → defaults
   if (root.hasChildNodes() && location.pathname === "/") {
     // Prerendered landing: hydrate exactly what the build rendered (defaults), then apply saved preferences.
-    hydrateRoot(root, <App prefs={prefs} initial={DEFAULT_SHELL_STATE} restore={load} />);
+    hydrateRoot(root, <App prefs={prefs} initial={DEFAULT_SHELL_STATE} restore={load} site={site} />);
     return;
   }
   root.replaceChildren();
-  createRoot(root).render(<App prefs={prefs} initial={await load()} />);
+  createRoot(root).render(<App prefs={prefs} initial={await load()} site={site} />);
 }
 
 void boot().then(() => {
