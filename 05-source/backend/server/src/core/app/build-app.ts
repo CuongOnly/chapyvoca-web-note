@@ -21,6 +21,8 @@ import { rateLimitPlugin } from "../security/rate-limit";
 import { securityHeadersPlugin } from "../security/security-headers";
 import type { AppDeps } from "./app-deps";
 import { registerModules } from "./register-modules";
+import { remoteEventsRoute } from "../remote/events-route";
+import { createRoomStore } from "../remote/room-store";
 
 /** Tuỳ chọn dựng app (logger=false trong test). */
 export interface BuildOptions { readonly logger?: false }
@@ -43,7 +45,8 @@ function onError(err: FastifyError, req: { readonly id: string; readonly log: Fa
 }
 
 /** Dựng ứng dụng (chưa listen). */
-export async function buildApp(config: ServerConfig, deps: AppDeps, opts: BuildOptions = {}): Promise<FastifyInstance> {
+export async function buildApp(config: ServerConfig, given: AppDeps, opts: BuildOptions = {}): Promise<FastifyInstance> {
+  const deps: AppDeps = given.remote ? given : { ...given, remote: createRoomStore() }; // phòng điện thoại ↔ máy chiếu (một máy chủ)
   const app = Fastify({
     logger: loggerOptions(opts.logger ?? config.logLevel),
     genReqId: genCorrelationId,
@@ -62,6 +65,7 @@ export async function buildApp(config: ServerConfig, deps: AppDeps, opts: BuildO
   await app.register(rateLimitPlugin);
   await app.register(authPlugin, { resolve: deps.auth });
   if (deps.authApi) await app.register(authRoutes, deps.authApi);
+  if (deps.remote) await app.register(remoteEventsRoute, { store: deps.remote });
   registerModules(app, deps);
   return app;
 }

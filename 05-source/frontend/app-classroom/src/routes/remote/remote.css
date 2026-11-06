@@ -1,0 +1,22 @@
+/* @file 05-source/frontend/app-classroom/src/routes/remote/remote.css · @purpose Trang /remote trên điện thoại: một cột, vùng an toàn, nút chính ở vùng ngón cái (dưới), ô ≥ 56 px, chữ 200% không tràn, màu thương hiệu · @change phone-remote */
+.rm { min-block-size: 100dvh; display: grid; align-content: center; gap: 16px; box-sizing: border-box;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.rm-card { background: var(--color-surface-raised); color: var(--color-on-surface); border-radius: var(--radius-card); padding: 16px; margin: 0;
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--color-primary) 18%, transparent); }
+.rm-card h1 { margin: 0; font-family: var(--font-display); font-size: 1.6rem; }
+.rm > * { min-inline-size: 0; }
+.rm-code { font-size: 2rem; letter-spacing: .3em; text-align: center; font-family: var(--font-mono); inline-size: 100%; min-inline-size: 0; box-sizing: border-box;
+  background: var(--color-surface); color: var(--color-on-surface); border: 2px solid var(--color-primary); border-radius: var(--radius-button); }
+.rm-big { min-block-size: 56px; font-size: 1.15rem; inline-size: 100%; }
+.rm-controls { display: grid; gap: 12px; align-content: end; min-block-size: calc(100dvh - 32px); }
+.rm-student { display: grid; gap: 6px; text-align: center; }
+.rm-student strong { font-family: var(--font-display); font-size: clamp(2rem, 11vw, 3.4rem); overflow-wrap: anywhere; }
+.rm-label, .rm-teams, .rm-note { color: var(--color-muted); }
+.rm-tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); }
+.rm-tile { min-block-size: 56px; overflow-wrap: break-word; }
+.rm-actions { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.rm-actions .rm-main { grid-column: 1 / -1; min-block-size: 72px; font-size: 1.4rem; }
+.rm-big:active, .rm-tile:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .rm-big:active, .rm-tile:active { transform: none; } }
+@media (orientation: landscape) and (max-height: 500px) { .rm-controls { min-block-size: 0; } .rm-student strong { font-size: 2rem; } }
+.rh-code strong { font-family: var(--font-mono); font-size: 1.8rem; letter-spacing: .2em; }

@@ -2,7 +2,7 @@
 // @exports serveDist, DistServer
 // @standards CC-13
 import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 
 const DIST = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom/dist");
@@ -13,9 +13,18 @@ const TYPES = new Map([[".html", "text/html; charset=utf-8"], [".js", "text/java
 /** Running static server. */
 export interface DistServer { readonly url: string; close(): Promise<void> }
 
-/** Serve the built app; unknown paths (and extension-less routes) get index.html. Requires `pnpm build` first. */
-export async function serveDist(): Promise<DistServer> {
+/** Chuyển /api/* tới máy chủ API thật (luồng SSE chảy thẳng qua). */
+function proxy(target: string, req: IncomingMessage, res: ServerResponse): void {
+  const up = request(target + (req.url ?? "/"), { method: req.method, headers: req.headers }, (r) => { res.writeHead(r.statusCode ?? 502, r.headers); r.pipe(res); });
+  up.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end(); });
+  res.on("close", () => { up.destroy(); }); // trình duyệt đóng → huỷ luồng lên API (SSE không treo)
+  req.pipe(up);
+}
+
+/** Serve the built app; unknown paths (and extension-less routes) get index.html. Requires `pnpm build` first. `api` (optional) = base URL that /api/* is proxied to. */
+export async function serveDist(opts: { readonly api?: () => string } = {}): Promise<DistServer> {
   const server = createServer((req, res) => {
+    if (opts.api && (req.url ?? "").startsWith("/api/")) { proxy(opts.api(), req, res); return; }
     const path = normalize(decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/")).replace(/^([\\/]\.\.)+/, "");
     const file = join(DIST, extname(path) ? path : "index.html");
     readFile(file.startsWith(DIST) ? file : join(DIST, "index.html"))

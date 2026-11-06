@@ -9,6 +9,7 @@
 import type { AuthResolver } from "../auth/auth-plugin";
 import type { ChapyAuth } from "../auth/better-auth";
 import type { PoolLike } from "../db/pool";
+import type { RoomStore } from "../remote/room-store";
 
 /** Phụ thuộc của ứng dụng. */
 export interface AppDeps {
@@ -18,4 +19,6 @@ export interface AppDeps {
   readonly ping: () => Promise<boolean>;
   /** Better Auth gắn ở /api/auth/* (không có = chưa bật đăng nhập). */
   readonly authApi?: { readonly auth: ChapyAuth; readonly baseURL: string };
+  /** Phòng ghép điện thoại ↔ máy chiếu (buildApp tạo nếu thiếu). */
+  readonly remote?: RoomStore;
 }

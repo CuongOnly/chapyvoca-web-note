@@ -25,3 +25,5 @@ export { HARD_LIMITS, parseSettingValue, resolveSettings, SETTING_GROUPS, SETTIN
 export type { SettingDef, SettingGroup, SiteSettings } from "./settings/registry";
 export { checkTranslation, paramsOf } from "./i18n/message-check";
 export type { TranslationProblem } from "./i18n/message-check";
+export { REMOTE_CODE, remoteCommandSchema, remoteStateSchema } from "./remote/messages";
+export type { RemoteCommand, RemoteState } from "./remote/messages";
