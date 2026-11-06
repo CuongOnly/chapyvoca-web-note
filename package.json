@@ -36,6 +36,8 @@
     "preview": "pnpm --filter @classplay/classroom preview",
     "security:scan-bundle": "node 00-bootstrap/30-tools/security/scan-bundle.mjs",
     "server:start": "pnpm --filter @classplay/server build && pnpm --filter @classplay/server start",
+    "db:setup-env": "node 00-bootstrap/30-tools/db/setup-env.mjs",
+    "admin:bootstrap": "pnpm --filter @classplay/server build && node --env-file-if-exists=.env 05-source/backend/server/dist/bootstrap-admin.js",
     "db:ping": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/db-ping.mjs",
     "db:apply": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/apply.mjs",
     "test:db": "node 00-bootstrap/30-tools/db/run-sql-tests.mjs"

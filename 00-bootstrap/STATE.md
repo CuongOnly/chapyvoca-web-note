@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Next: live DB (needs .env: pnpm db:ping → pnpm db:apply --roles --seed) → admin console + translation manager (ADR-0013 accepted); rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
+- Next: owner runs pnpm db:setup-env + pnpm admin:bootstrap (DB schema already applied on 127.0.0.1/ChapySync, PG 18.6) → admin console + translation manager (ADR-0013 accepted); rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
 3. content: Excel/CSV importer with hostile fixtures.
 
 ## Open risks
@@ -30,6 +30,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: live DB — PostgreSQL 18.6 local (pg_hba: localhost only), schema applied to ChapySync (no seed), 53 SQL checks on chapysync_test. Admin console parts 1–2 merged (API + separate /admin/ app); db:setup-env + admin:bootstrap tools.
 - 2026-11-05: server-auth shipped — Better Auth 1.7.12 (Argon2id, no sign-up, TOTP enforced + admin enrollment code, per-account lockout, token only in httpOnly cookie), schema auth + role classplay_auth. Review BLOCK → fixed → PASS.
 - 2026-11-05: server-core shipped — Fastify + 11 shared contracts, one module per action over api.*/report.*, CSP/CORS/CSRF/rate limits, errors = {errorKey, correlationId}; auth seam denyAll until server-auth. security-reviewer PASS.
 - 2026-11-05: db-data-layer shipped — SQL one object per file, db:apply (sha256 ledger), test:db 38 checks on PG 18 (PGlite locally, postgres:18 in CI), core/db wrappers (begin_request first, constant SQL only).
