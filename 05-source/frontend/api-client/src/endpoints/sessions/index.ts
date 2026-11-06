@@ -1,10 +1,12 @@
 /**
  * @file 05-source/frontend/api-client/src/endpoints/sessions/index.ts
- * @purpose Barrel for sessions API calls
- * @exports every *.api.ts in this folder
+ * @purpose Barrel lời gọi nhóm sessions
+ * @exports awardPoints, startSession, syncEvents, undoEvent
  * @reuses -
- * @standards TS-07 (public surface only), CC-01
- * @change openspec/changes/sync-v1  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @standards TS-07, CC-01
+ * @change openspec/changes/sync-v1
  */
-export {};
+export { awardPoints } from "./award-points.api";
+export { startSession } from "./start-session.api";
+export { syncEvents } from "./sync-events.api";
+export { undoEvent } from "./undo-event.api";

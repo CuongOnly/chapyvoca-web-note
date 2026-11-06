@@ -29,6 +29,12 @@ const QuestionCard = lazy(async () => {
   return { default: () => <QuestionBankCard repos={appRepos()} /> };
 });
 
+/** Thẻ đồng bộ lên máy chủ (api-client + zod) nạp lười. */
+const SyncCard = lazy(async () => {
+  const [{ CloudSyncCard }, { appRepos }] = await Promise.all([import("../../features/cloud-sync"), import("../../app/repos")]);
+  return { default: () => <CloudSyncCard repos={appRepos()} /> };
+});
+
 /** Chưa chọn lớp. */
 const NO_ROSTER: Roster = { students: [], teams: [] };
 
@@ -58,7 +64,7 @@ export function ClassroomPage(): ReactNode {
       <main className="cr-main">
         <StageArea ref={area} gameBox={gameBox} status={status} lesson={lesson} presenting={active} onExit={toggle} />
         <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>}
-          questions={<Suspense fallback={null}><QuestionCard /></Suspense>} />
+          questions={<Suspense fallback={null}><QuestionCard /></Suspense>} sync={<Suspense fallback={null}><SyncCard /></Suspense>} />
       </main>
     </div>
   );

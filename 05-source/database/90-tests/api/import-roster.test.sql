@@ -15,4 +15,9 @@ select pg_temp.check((select count(*) from report.student_calls where display_na
 select pg_temp.expect_error(format('select api.import_roster(%L, %L)', pg_temp.v('ir_class'),
   (select jsonb_agg(jsonb_build_object('code', g::text, 'fullName', 'Học Sinh ' || g)) from generate_series(1, 81) as g)),
   '22023', 'roster of 81 rows is rejected');
+select pg_temp.check((select count(*) from report.class_roster where class_id = pg_temp.v('ir_class')::uuid and external_code = '02' and team_name = 'Lá Non') = 1, 'class roster maps codes to server ids and teams');
+commit;
+begin;
+select api.begin_request(pg_temp.v('ir_school')::uuid, 'other-teacher');
+select pg_temp.check((select count(*) from report.class_roster where class_id = pg_temp.v('ir_class')::uuid) = 0, 'roster hidden from other teachers of the school');
 commit;

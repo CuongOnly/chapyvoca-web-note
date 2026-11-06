@@ -1,10 +1,15 @@
 /**
  * @file 05-source/frontend/api-client/src/endpoints/sessions/sync-events.api.ts
- * @purpose Call `sync-events` (POST /sessions/:sessionId/events). Validates input/response with the shared contract. Nothing else.
- * @exports syncEvents()
- * @reuses http/request, shared/schemas/api/sessions/sync-events.contract
- * @standards SEC-01, SEC-12, TS-03, ALG-11/19 via http/*
- * @change openspec/changes/sync-v1  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Gọi hành động `sync-events` theo hợp đồng dùng chung (một file mỗi hành động)
+ * @exports syncEvents
+ * @reuses http/request, @classplay/schemas (syncEventsContract)
+ * @standards CC-12, TS-03
+ * @change openspec/changes/sync-v1
  */
-export {};
+import { syncEventsContract } from "@classplay/schemas";
+import { request, type RequestInput, type RequestOptions } from "../../http/request";
+
+/** Gọi `sync-events`. */
+export function syncEvents(input: RequestInput = {}, options: RequestOptions = {}) {
+  return request(syncEventsContract, input, options);
+}

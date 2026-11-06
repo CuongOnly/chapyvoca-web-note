@@ -16,7 +16,7 @@ export type ListError = "empty" | "too_many" | "too_long";
 /** Dữ liệu form "Lớp mới". */
 export interface DraftClass { readonly name: string; readonly gradeBand: GradeBand; readonly teamCount: number; readonly names: readonly ParsedName[] }
 /** Roster đưa vào game (đúng hình dạng Roster của host). */
-export interface RosterView { readonly students: readonly StudentPublic[]; readonly teams: readonly TeamPublic[] }
+export interface RosterView { readonly students: readonly StudentPublic[]; readonly teams: readonly TeamPublic[]; readonly classId?: string } // classId: để đồng bộ biết tiết thuộc lớp nào (sync-v1)
 
 /** Số tổ tối đa trên giao diện (≤ MAX_TEAMS của schema). */
 export const MAX_TEAMS_UI = 6;
@@ -71,6 +71,7 @@ export function buildClass(d: DraftClass, deps: { newId(): string; readonly now:
 export function toRoster(c: ClassRecord | null): RosterView {
   if (!c) return { students: [], teams: [] };
   return {
+    classId: c.id,
     students: c.students.map((s) => {
       const base = { id: s.id, displayName: s.displayName, avatarId: s.avatarId };
       return s.teamId === undefined ? base : { ...base, teamId: s.teamId };

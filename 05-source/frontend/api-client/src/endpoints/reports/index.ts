@@ -1,10 +1,11 @@
 /**
  * @file 05-source/frontend/api-client/src/endpoints/reports/index.ts
- * @purpose Barrel for reports API calls
- * @exports every *.api.ts in this folder
+ * @purpose Barrel lời gọi nhóm reports
+ * @exports getSessionTimeline, getStudentCalls, getTeamTotals
  * @reuses -
- * @standards TS-07 (public surface only), CC-01
- * @change openspec/changes/sync-v1  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @standards TS-07, CC-01
+ * @change openspec/changes/sync-v1
  */
-export {};
+export { getSessionTimeline } from "./get-session-timeline.api";
+export { getStudentCalls } from "./get-student-calls.api";
+export { getTeamTotals } from "./get-team-totals.api";

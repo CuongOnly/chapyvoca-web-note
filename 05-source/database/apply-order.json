@@ -50,6 +50,7 @@
     "50-views/report/team-totals.sql",
     "50-views/report/student-calls.sql",
     "50-views/report/session-timeline.sql",
+    "50-views/report/class-roster.sql",
     "50-views/report/site-settings.sql",
     "50-views/report/site-version.sql",
     "50-views/report/admin-audit.sql",

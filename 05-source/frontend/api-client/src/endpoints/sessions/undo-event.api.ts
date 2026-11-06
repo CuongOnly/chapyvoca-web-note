@@ -1,10 +1,15 @@
 /**
  * @file 05-source/frontend/api-client/src/endpoints/sessions/undo-event.api.ts
- * @purpose Call `undo-event` (POST /sessions/:sessionId/undo). Validates input/response with the shared contract. Nothing else.
- * @exports undoEvent()
- * @reuses http/request, shared/schemas/api/sessions/undo-event.contract
- * @standards SEC-01, SEC-12, TS-03, ALG-11/19 via http/*
- * @change openspec/changes/sync-v1  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Gọi hành động `undo-event` theo hợp đồng dùng chung (một file mỗi hành động)
+ * @exports undoEvent
+ * @reuses http/request, @classplay/schemas (undoEventContract)
+ * @standards CC-12, TS-03
+ * @change openspec/changes/sync-v1
  */
-export {};
+import { undoEventContract } from "@classplay/schemas";
+import { request, type RequestInput, type RequestOptions } from "../../http/request";
+
+/** Gọi `undo-event`. */
+export function undoEvent(input: RequestInput = {}, options: RequestOptions = {}) {
+  return request(undoEventContract, input, options);
+}

@@ -9,7 +9,8 @@
 import type { RouteDef } from "../../core/http/route-from-contract";
 import { route as createClass } from "./create-class/route";
 import { route as importRoster } from "./import-roster/route";
+import { route as getClassRoster } from "./get-class-roster/route";
 import { route as getClasses } from "./get-classes/route";
 
 /** Route của nhóm classes. */
-export const classesModule: readonly RouteDef[] = [createClass, importRoster, getClasses];
+export const classesModule: readonly RouteDef[] = [createClass, importRoster, getClasses, getClassRoster];

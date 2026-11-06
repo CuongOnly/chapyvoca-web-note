@@ -9,3 +9,4 @@
 export { createClassContract } from "./create-class.contract";
 export { importRosterContract } from "./import-roster.contract";
 export { getClassesContract } from "./get-classes.contract";
+export { getClassRosterContract } from "./get-class-roster.contract";

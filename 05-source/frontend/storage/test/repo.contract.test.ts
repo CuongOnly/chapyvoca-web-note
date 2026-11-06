@@ -116,3 +116,15 @@ describe("Class data survives reloads", () => {
     expect(await createDexieRepos(createDb(name)).classes.get("a")).toEqual(sampleClass("a"));
   });
 });
+
+describe.each(stores)("SyncRepo (%s)", (_name, make) => {
+  it("records lessons and stores class links (sync-v1)", async () => {
+    const { sync } = make();
+    expect(await sync.lessonOf("s1")).toBeUndefined();
+    await sync.recordLesson({ sessionId: "s1", classId: "c1", startedAt: 5 });
+    expect(await sync.lessonOf("s1")).toEqual({ sessionId: "s1", classId: "c1", startedAt: 5 });
+    const link = { classId: "c1", serverClassId: "6f1c7a3e-0000-4000-8000-000000000001", students: { st1: "x" }, teams: { t1: "y" }, sessions: { s1: "z" } };
+    await sync.saveLink(link);
+    expect(await sync.linkOf("c1")).toEqual(link);
+  });
+});

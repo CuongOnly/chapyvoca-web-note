@@ -6,6 +6,7 @@
  * @standards CC-04, SEC-12
  * @change openspec/changes/storage-local
  */
+import { memorySync } from "./sync.memory";
 import type { Question } from "@classplay/contracts";
 import { compareEvents } from "@classplay/domain";
 import { classRecordSchema, eventSchema, ok, parseWith, questionSchema, type ClassEvent, type ClassRecord } from "@classplay/schemas";
@@ -69,5 +70,5 @@ function memoryQuestions(): QuestionRepo {
 
 /** Bộ kho trong bộ nhớ, rỗng. */
 export function createMemoryRepos(): Repos {
-  return { classes: memoryClasses(), events: memoryEvents(), questions: memoryQuestions() };
+  return { classes: memoryClasses(), events: memoryEvents(), questions: memoryQuestions(), sync: memorySync() };
 }

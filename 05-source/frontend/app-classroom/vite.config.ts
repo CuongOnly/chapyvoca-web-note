@@ -71,6 +71,6 @@ export default defineConfig({
   envPrefix: "VITE_PUBLIC_",
   ssr: { noExternal: true }, // build-time prerender bundles React as ESM (react-dom/static is CJS in Node)
   build: { sourcemap: "hidden", target: "es2022", assetsInlineLimit: 0 },
-  server: { port: 5173, strictPort: true },
+  server: { port: 5173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)
   preview: { port: 4173, strictPort: true },
 });

@@ -9,6 +9,7 @@
 import { compareEvents } from "@classplay/domain";
 import { classRecordSchema, eventSchema, ok, parseWith, questionSchema } from "@classplay/schemas";
 import { Dexie } from "dexie";
+import { dexieSync } from "./sync.dexie";
 import type { ClassRepo } from "../ports/class-repo";
 import type { EventKey, EventRepo } from "../ports/event-repo";
 import type { QuestionRepo } from "../ports/question-repo";
@@ -80,5 +81,5 @@ function dexieQuestions(db: DataDb): QuestionRepo {
 
 /** Bộ kho trên CSDL `db`. */
 export function createDexieRepos(db: DataDb): Repos {
-  return { classes: dexieClasses(db), events: dexieEvents(db), questions: dexieQuestions(db) };
+  return { classes: dexieClasses(db), events: dexieEvents(db), questions: dexieQuestions(db), sync: dexieSync(db) };
 }
