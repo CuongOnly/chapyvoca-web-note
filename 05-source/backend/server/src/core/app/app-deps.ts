@@ -7,6 +7,7 @@
  * @change openspec/changes/server-core
  */
 import type { AuthResolver } from "../auth/auth-plugin";
+import type { ChapyAuth } from "../auth/better-auth";
 import type { PoolLike } from "../db/pool";
 
 /** Phụ thuộc của ứng dụng. */
@@ -15,4 +16,6 @@ export interface AppDeps {
   readonly auth: AuthResolver;
   /** Kiểm CSDL còn sống (health). */
   readonly ping: () => Promise<boolean>;
+  /** Better Auth gắn ở /api/auth/* (không có = chưa bật đăng nhập). */
+  readonly authApi?: { readonly auth: ChapyAuth; readonly baseURL: string };
 }

@@ -9,6 +9,7 @@
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import type { ServerConfig } from "../config/load-config";
 import { authPlugin } from "../auth/auth-plugin";
+import { authRoutes } from "../auth/auth-routes";
 import { errorBody } from "../http/error-body";
 import { mapDbError } from "../http/error-map";
 import { loggerOptions } from "../observability/logger";
@@ -58,6 +59,7 @@ export async function buildApp(config: ServerConfig, deps: AppDeps, opts: BuildO
   await app.register(csrfOriginCheck, { origins: config.allowedOrigins });
   await app.register(rateLimitPlugin);
   await app.register(authPlugin, { resolve: deps.auth });
+  if (deps.authApi) await app.register(authRoutes, deps.authApi);
   registerModules(app, deps);
   return app;
 }

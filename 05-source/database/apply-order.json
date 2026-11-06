@@ -4,6 +4,7 @@
   "apply": [
     "10-schemas/schemas.sql",
     "20-tables/schema-migrations.sql",
+    "15-auth/auth-tables.sql",
     "40-functions/app/current-context.sql",
     "40-functions/app/current-user-id.sql",
     "20-tables/schools.sql",
@@ -46,6 +47,7 @@
     "90-tests/invariants/purge-class.test.sql",
     "90-tests/security/append-only.test.sql",
     "90-tests/security/no-direct-table-access.test.sql",
-    "90-tests/security/tenant-isolation.test.sql"
+    "90-tests/security/tenant-isolation.test.sql",
+    "90-tests/security/auth-isolation.test.sql"
   ]
 }
