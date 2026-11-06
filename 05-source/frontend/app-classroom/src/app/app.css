@@ -30,3 +30,10 @@
   text-underline-offset: 4px;
 }
 .cp-toggle[aria-pressed="true"]::before { content: "✓"; }
+
+/* Băng thông báo bảo trì (nội dung quản trị, ADR-0013) — màu nhấn thương hiệu, không chỉ dùng màu: có biểu tượng */
+.cp-maintenance {
+  margin: 0; padding: 10px 16px; text-align: center; font-weight: 600;
+  background: var(--color-accent); color: var(--color-on-accent);
+}
+.cp-maintenance::before { content: "🛠 "; }

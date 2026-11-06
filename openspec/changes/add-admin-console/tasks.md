@@ -5,7 +5,7 @@
 - 05-source/backend/server/test/admin/admin.int.test.ts, 05-source/shared/testing/src/db/pg-harness.ts (asSuperuser)
 - .sqlfluff (reserved word "user")
 - Part 2: 05-source/frontend/app-admin/** (separate Vite app under /admin/, 90 KB gzip), .dependency-cruiser.cjs (layer app-admin + rule classroom-not-admin), 05-source/frontend/api-client/src/{index.ts,http/{request,result,error-map}.ts,endpoints/{auth,admin,public}/**}
-- Part 3 (next): classroom applies public settings (version → settings → IndexedDB, offline), first platform admin bootstrap CLI, setup-env tool
+- Part 3: 05-source/frontend/app-classroom/src/app/{site-settings,site-settings-refresh,site-settings-context}.ts(x), app.tsx, shell-state.ts, main.tsx, app.css, routes/classroom/setup-panel.tsx, test/site-settings.dom.test.ts; storage PreferenceKey siteSettings; tools db:setup-env, admin:bootstrap
 
 ## 1. Data + API (part 1)
 - [x] 1.1 site settings + append-only admin audit, platform_admin checked IN the database (auth.user role + TOTP), public/admin request contexts
@@ -14,13 +14,13 @@
 ## 2. Admin app (part 2)
 - [x] 2.1 app-admin: sign-in (password → TOTP / enrolment with code), settings form by group, schools + teachers (show enrollment code once), audit
 - [x] 2.2 dependency rule classroom-not-admin (pnpm boundaries)
-- [ ] 2.3 classroom applies public settings (version check, cache, offline)
+- [x] 2.3 classroom applies public settings: cached copy in IndexedDB (offline), lazy refresh = one version request, settings only when changed; admin defaults for locale/theme/quiet (teacher choice wins, English off → vi), games on/off, maintenance banner
 
 ## Phase log
 - [x] plan · 2026-11-04 · proposal + spec; owner decisions recorded in ADR-0013 (whole-website scope, ExcelJS on server)
 - [x] design · 2026-11-05 · registry + one row per setting; platform_admin verified in SQL; teacher accounts via Better Auth + enrollment code
 - [x] test · 2026-11-05 · part 1 (SQL + API)
 - [x] build · 2026-11-05 · part 1 merged; part 2 (app-admin) next
-- [ ] verify
+- [x] verify · 2026-11-05 · pnpm check 349, test:devices 69, test:db 53 on PostgreSQL 18.6 (chapysync_test), schema applied to ChapySync
 - [ ] review
 - [ ] ship

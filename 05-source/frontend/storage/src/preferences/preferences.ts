@@ -8,7 +8,7 @@
  */
 
 /** Allowed preference keys (closed list: nothing sensitive can be stored by accident). */
-export type PreferenceKey = "locale" | "gradeBand" | "scheme" | "quiet";
+export type PreferenceKey = "locale" | "gradeBand" | "scheme" | "quiet" | "siteSettings"; // siteSettings = bản sao cài đặt công khai (JSON, ADR-0013 §6)
 
 /** Key/value store for UI preferences. Values come back as unknown: callers validate them. */
 export interface PreferenceStore {
