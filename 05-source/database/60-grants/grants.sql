@@ -14,6 +14,7 @@ grant execute on function app.current_school(), app.current_user_id(), app.is_pl
 grant usage on schema maint to classplay_maint;
 grant execute on procedure maint.purge_class(uuid, uuid) to classplay_maint;
 grant execute on function maint.create_school(text) to classplay_maint;
+grant execute on function maint.publish_code_messages(jsonb) to classplay_maint;
 alter default privileges in schema api revoke execute on functions from public;
 alter default privileges in schema app revoke execute on functions from public;
 alter default privileges in schema maint revoke execute on functions from public;

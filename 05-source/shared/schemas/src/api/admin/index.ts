@@ -14,3 +14,8 @@ export { getAdminSchoolsContract } from "./get-admin-schools.contract";
 export { adminCreateSchoolContract } from "./admin-create-school.contract";
 export { adminCreateTeacherContract } from "./admin-create-teacher.contract";
 export { adminReissueEnrollmentContract } from "./admin-reissue-enrollment.contract";
+export { exportMessagesContract, XLSX_TYPE } from "./export-messages.contract";
+export { getMessagesContract } from "./get-messages.contract";
+export { importMessagesApplyContract } from "./import-messages-apply.contract";
+export { importMessagesPreviewContract } from "./import-messages-preview.contract";
+export { setMessageEnContract } from "./set-message-en.contract";

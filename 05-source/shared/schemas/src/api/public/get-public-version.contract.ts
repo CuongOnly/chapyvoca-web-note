@@ -15,5 +15,5 @@ export const getPublicVersionContract = defineContract({
   params: none,
   query: none,
   body: none,
-  response: z.object({ settings: z.number().int().min(0) }).strict(),
+  response: z.object({ settings: z.number().int().min(0), i18n: z.number().int().min(0) }).strict(),
 });

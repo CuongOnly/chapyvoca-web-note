@@ -22,5 +22,5 @@
 - [x] test · 2026-11-05 · part 1 (SQL + API)
 - [x] build · 2026-11-05 · part 1 merged; part 2 (app-admin) next
 - [x] verify · 2026-11-05 · pnpm check 349, test:devices 69, test:db 53 on PostgreSQL 18.6 (chapysync_test), schema applied to ChapySync
-- [ ] review
-- [ ] ship
+- [x] review · 2026-11-05 · security-reviewer PASS (0 High); fixed 2 Medium (audit stores user ids not emails; credential routes rate group reset) + 5 Low (no reissue for admins, compensating delete when school unknown, unknown setting keys refused, ALTER ROLE hidden from server log, bootstrap advisory lock)
+- [x] ship · 2026-11-05 · merged in parts; schema applied to ChapySync (PostgreSQL 18.6)

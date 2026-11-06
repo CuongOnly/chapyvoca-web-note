@@ -13,28 +13,28 @@ import { ErrorBoundary } from "./error-boundary";
 import { CLASSROOM_PATH, isAlias, useRoute } from "./router";
 import { ShellProvider } from "./shell-context";
 import { MaintenanceBanner, SiteSettingsProvider } from "./site-settings-context";
-import { SITE_DEFAULTS, type CachedSettings } from "./site-settings";
+import { I18N_DEFAULTS, SITE_DEFAULTS, type CachedI18n, type CachedSettings } from "./site-settings";
 
 const LandingPage = lazy(() => import("../routes/landing/landing-page").then((m) => ({ default: m.LandingPage })));
 const ClassroomPage = lazy(() => import("../routes/classroom/classroom-page").then((m) => ({ default: m.ClassroomPage })));
 
 /** Root of the web app. `restore` (optional) applies saved preferences after hydration of a prerendered page. */
-export function App(props: { readonly prefs: PreferenceStore; readonly initial: ShellState; readonly restore?: () => Promise<ShellState>; readonly site?: CachedSettings }): ReactNode {
+export function App(props: { readonly prefs: PreferenceStore; readonly initial: ShellState; readonly restore?: () => Promise<ShellState>; readonly site?: CachedSettings; readonly i18n?: CachedI18n }): ReactNode {
   const route = useRoute();
   useEffect(() => {
     if (isAlias(location.pathname)) history.replaceState(null, "", CLASSROOM_PATH); // /console, /stage, /app → /lop-hoc
   }, [route]);
   const Page = route === "classroom" ? ClassroomPage : LandingPage;
   return (
-    <ShellProvider prefs={props.prefs} initial={props.initial} {...(props.restore ? { restore: props.restore } : {})}>
-      <SiteSettingsProvider prefs={props.prefs} initial={props.site ?? SITE_DEFAULTS}>
+    <SiteSettingsProvider prefs={props.prefs} initial={props.site ?? SITE_DEFAULTS} i18n={props.i18n ?? I18N_DEFAULTS}>
+      <ShellProvider prefs={props.prefs} initial={props.initial} {...(props.restore ? { restore: props.restore } : {})}>
       <MaintenanceBanner />
       <ErrorBoundary>
         <Suspense fallback={null}>
           <Page />
         </Suspense>
       </ErrorBoundary>
-      </SiteSettingsProvider>
-    </ShellProvider>
+      </ShellProvider>
+    </SiteSettingsProvider>
   );
 }

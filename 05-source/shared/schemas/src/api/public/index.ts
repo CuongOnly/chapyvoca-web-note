@@ -8,3 +8,4 @@
  */
 export { getPublicVersionContract } from "./get-public-version.contract";
 export { getSiteSettingsContract } from "./get-site-settings.contract";
+export { getI18nContract } from "./get-i18n.contract";

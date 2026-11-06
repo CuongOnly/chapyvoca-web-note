@@ -11,7 +11,7 @@ import { defineContract, none } from "../contract";
 
 /** POST /api/admin/teachers/:userId/enrollment-code. */
 export const adminReissueEnrollmentContract = defineContract({
-  action: "admin-reissue-enrollment", method: "POST", path: "/api/admin/teachers/:userId/enrollment-code", auth: "admin", status: 200,
+  action: "admin-reissue-enrollment", method: "POST", path: "/api/admin/teachers/:userId/enrollment-code", auth: "admin", status: 200, rate: "reset",
   params: z.object({ userId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).strict(),
   query: none,
   body: none,

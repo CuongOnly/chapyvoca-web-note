@@ -15,5 +15,5 @@ import { query } from "./db";
 /** Chạy `get-public-version`. */
 export async function run(_input: RouteInput<typeof getPublicVersionContract>, deps: AppDeps) {
   const out = await withPublicRequest(deps.pool, (tx) => query(tx));
-  return ((rows) => ({ settings: rows[0]?.settings_version ?? 0 }))(out);
+  return ((rows) => ({ settings: rows[0]?.settings_version ?? 0, i18n: rows[0]?.i18n_version ?? 0 }))(out);
 }

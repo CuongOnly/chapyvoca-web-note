@@ -7,8 +7,9 @@
  * @change openspec/changes/add-admin-console
  */
 import type { RouteDef } from "../../core/http/route-from-contract";
+import { route as getI18n } from "./get-i18n/route";
 import { route as getPublicVersion } from "./get-public-version/route";
 import { route as getSiteSettings } from "./get-site-settings/route";
 
 /** Route của nhóm public. */
-export const publicModule: readonly RouteDef[] = [getPublicVersion, getSiteSettings];
+export const publicModule: readonly RouteDef[] = [getI18n, getPublicVersion, getSiteSettings];

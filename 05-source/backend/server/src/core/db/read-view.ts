@@ -17,7 +17,7 @@ const VIEW = /^[a-z][a-z0-9_]{0,62}$/;
 const FORBIDDEN = /;|--|\/\*|\boffset\b|\bunion\b/i;
 const FROM = " from report.";
 const LIMIT = " limit ";
-const MAX_LIMIT = 1000;
+const MAX_LIMIT = 5000; // danh mục bản dịch đọc một lần (dòng nhỏ)
 
 /** Phần view + where hợp lệ: `<view>` hoặc `<view> where …`. */
 function isViewAndWhere(rest: string): boolean {

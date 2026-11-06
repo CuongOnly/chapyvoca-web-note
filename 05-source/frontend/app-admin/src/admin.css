@@ -36,3 +36,9 @@
 .ad-signin { min-block-size: 100dvh; display: grid; place-items: center; padding: 16px; }
 .ad-signin-card { inline-size: min(100%, 440px); padding: 24px; display: grid; gap: 12px; }
 .ad-signin-card h1 { margin: 0; font-family: var(--font-display); }
+.ad-wide { grid-template-columns: 1fr; }
+.ad-progress { margin: 0; font-weight: 700; }
+.ad-group progress { inline-size: 100%; block-size: 14px; accent-color: var(--color-primary); }
+.ad-messages td { vertical-align: top; }
+.ad-messages td:first-child { max-inline-size: 260px; overflow-wrap: anywhere; }
+.ad-tabs .cp-button[aria-pressed="true"], .ad-inline .cp-button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
