@@ -38,6 +38,17 @@ beforeAll(async () => {
 afterAll(async () => { await app.close(); await db.close(); });
 
 const h = (who = "admin") => ({ "x-test-user": who, origin: ORIGIN });
+/** Sửa kích thước giải nén khai báo (header cục bộ + thư mục trung tâm) thành 100 byte — zip nói dối. */
+function forgeSizes(zip: Uint8Array): Uint8Array {
+  const out = Uint8Array.from(zip);
+  const v = new DataView(out.buffer);
+  for (let i = 0; i + 4 <= out.length; i += 1) {
+    const sig = v.getUint32(i, true);
+    if (sig === 0x04034b50) v.setUint32(i + 22, 100, true);
+    if (sig === 0x02014b50) v.setUint32(i + 24, 100, true);
+  }
+  return out;
+}
 const preview = (bytes: Uint8Array) => app.inject({ method: "POST", url: "/api/admin/messages/import/preview", headers: h(), payload: { file: Buffer.from(bytes).toString("base64") } });
 
 describe("translation manager", () => {
@@ -86,5 +97,7 @@ describe("translation manager", () => {
     expect((await preview(new Uint8Array(await wb.xlsx.writeBuffer()))).json<{ errorKey: string }>().errorKey).toBe("error.file.invalid");
     const bomb = zipSync({ "xl/huge.xml": new Uint8Array(25_000_000) }, { level: 9 });
     expect((await preview(bomb)).statusCode).toBe(400);
+    const forged = forgeSizes(bomb); // kích thước giải nén khai báo giả = 100 byte
+    expect((await preview(forged)).json<{ errorKey: string }>().errorKey).toBe("error.file.invalid");
   });
 });

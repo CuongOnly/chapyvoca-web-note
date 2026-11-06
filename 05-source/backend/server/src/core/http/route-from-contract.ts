@@ -75,6 +75,7 @@ export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: Rout
     method: c.method,
     url: c.path,
     config: { rateLimit: RATE_LIMITS[c.rate ?? "default"] },
+    ...(c.bodyLimit === undefined ? {} : { bodyLimit: c.bodyLimit }),
     ...(c.auth === "teacher" ? { preHandler: requireTeacher } : c.auth === "admin" ? { preHandler: requireAdmin } : {}),
     handler: async (req: FastifyRequest, reply: FastifyReply) => {
       const input = parseInput(c, req);

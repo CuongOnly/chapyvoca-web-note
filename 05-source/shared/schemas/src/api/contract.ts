@@ -32,6 +32,8 @@ export interface ApiContract<P extends z.ZodType = z.ZodType, Q extends z.ZodTyp
   readonly rate?: RateGroup;
   /** Phản hồi là tệp tải về (response kiểm { filename, contentType, body: Uint8Array }), không phải JSON. */
   readonly binary?: true;
+  /** Giới hạn thân yêu cầu riêng của route (byte); mặc định của server khi bỏ trống. */
+  readonly bodyLimit?: number;
   readonly params: P;
   readonly query: Q;
   readonly body: B;

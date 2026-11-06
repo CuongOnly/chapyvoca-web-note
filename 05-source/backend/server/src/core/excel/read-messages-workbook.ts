@@ -1,15 +1,15 @@
 /**
  * @file 05-source/backend/server/src/core/excel/read-messages-workbook.ts
- * @purpose Đọc tệp bản dịch .xlsx tải lên với giới hạn TRƯỚC khi phân tích: ≤ 2 MB, tổng giải nén ≤ 20 MB và ≤ 200 mục (chống zip bomb), ≤ 5000 dòng; có công thức → từ chối cả tệp
+ * @purpose Đọc tệp bản dịch .xlsx tải lên với giới hạn TRƯỚC khi phân tích: ≤ 2 MB, số byte giải nén THẬT ≤ 20 MB và ≤ 200 mục (chống zip bomb, kể cả khai báo giả), ≤ 5000 dòng; có công thức → từ chối cả tệp
  * @exports ImportRow, ReadProblem, IMPORT_LIMITS, readMessagesWorkbook
- * @reuses exceljs, fflate (đếm kích thước giải nén không giải nén thật), excel/messages-workbook (bố cục cột)
+ * @reuses exceljs, fflate (giải nén từng khúc để đếm, dừng sớm), excel/messages-workbook (bố cục cột)
  * @standards SEC-25 (tệp tải lên là dữ liệu; giới hạn + fixture độc hại), CC-05 (Result), ADR-0013 §4
  * @change openspec/changes/add-translation-manager
  */
 import { err, ok, type Result } from "@classplay/schemas";
 import { Readable } from "node:stream";
 import ExcelJS from "exceljs";
-import { unzipSync } from "fflate";
+import { Unzip, UnzipInflate } from "fflate";
 import { MESSAGE_COLUMNS } from "./messages-workbook";
 
 /** Một dòng đọc được (số dòng Excel để báo lỗi). */
@@ -23,14 +23,26 @@ const FIRST_DATA_ROW = 2;
 /** Giới hạn nhập. */
 export const IMPORT_LIMITS = { maxBytes: 2_000_000, maxUnzipped: 20_000_000, maxEntries: 200, maxRows: 5000 } as const;
 
-/** Kích thước giải nén khai báo (đọc thư mục zip, không giải nén). */
+/** Đo số byte giải nén THẬT (không tin kích thước tệp tự khai báo): giải nén từng khúc, dừng ngay khi vượt giới hạn. */
 function unzippedSize(bytes: Uint8Array): Result<number, ReadProblem> {
   let total = 0;
   let entries = 0;
-  try {
-    unzipSync(bytes, { filter: (f) => { total += f.originalSize; entries += 1; return false; } });
-  } catch { return err("not_xlsx"); }
-  return entries > IMPORT_LIMITS.maxEntries || total > IMPORT_LIMITS.maxUnzipped ? err("zip_bomb") : ok(total);
+  const state: { problem: ReadProblem | null } = { problem: null }; // gán trong callback của fflate
+  const uz = new Unzip((file) => {
+    entries += 1;
+    if (entries > IMPORT_LIMITS.maxEntries) { state.problem = "zip_bomb"; file.terminate(); return; }
+    // eslint-disable-next-line no-param-reassign -- API streaming của fflate: gắn ondata lên đối tượng tệp nó trao
+    file.ondata = (e, chunk) => {
+      if (e) { state.problem = "not_xlsx"; return; }
+      total += chunk.length;
+      if (total > IMPORT_LIMITS.maxUnzipped) { state.problem = "zip_bomb"; file.terminate(); }
+    };
+    file.start();
+  });
+  uz.register(UnzipInflate);
+  try { uz.push(bytes, true); } catch { return err("not_xlsx"); }
+  if (state.problem !== null) return err(state.problem);
+  return entries === 0 ? err("not_xlsx") : ok(total);
 }
 
 /** Chữ của một ô (rich text nối lại); công thức → null. */

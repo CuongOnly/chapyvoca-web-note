@@ -6,7 +6,7 @@
 - 05-source/frontend/api-client/src/endpoints/{admin,public}/** (export-messages = Blob download)
 - 05-source/frontend/app-admin/src/translations/{translations-page,message-row,import-panel}.tsx, app.tsx, i18n/{vi,en}.json, admin.css
 - 05-source/frontend/app-classroom/src/app/{site-settings,site-settings-refresh,site-settings-context,shell-context}.ts(x), app.tsx, main.tsx; storage PreferenceKey i18nOverrides
-- 00-bootstrap/30-tools/i18n/{catalog,extract,publish}.mjs, 00-bootstrap/30-tools/db/setup-env.mjs (MAINT_DATABASE_URL); package.json (i18n:publish)
+- 00-bootstrap/30-tools/i18n/{catalog,extract,publish}.mjs, 00-bootstrap/30-tools/db/setup-env.mjs (MAINT_DATABASE_URL); package.json (i18n:publish); 05-source/database/70-migrations/V0001__i18n-deploy-policy.sql; design.md
 
 ## 1. Catalog
 - [x] 1.1 app.i18n_messages + publish on deploy (new keys appear; removed keys → obsolete; translations never overwritten), admin-only writes, public published view + version
@@ -23,5 +23,5 @@
 - [x] test · 2026-11-05 · test:db 60 checks; translations.int.test.ts 5 scenarios incl. hostile files; classroom dom tests
 - [x] build · 2026-11-05 · catalog 234 keys (duplicate game titles merged)
 - [x] verify · 2026-11-05 · pnpm check 355, test:devices 69, sqlfluff clean, pnpm audit: no high/critical (exceljs → uuid moderate, not used path)
-- [ ] review
-- [ ] ship
+- [x] review · 2026-11-05 · security-reviewer PASS; fixed Medium (zip-bomb guard now counts real streamed bytes, forged-header test) + Lows (deploy RLS by login role via V0001, one 2 MB limit with route bodyLimit, school checked before account creation, fflate pinned)
+- [x] ship · 2026-11-05 · merged; catalog published to ChapySync

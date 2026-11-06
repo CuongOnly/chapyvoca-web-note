@@ -11,10 +11,10 @@ import { defineContract, none } from "../contract";
 
 /** POST /api/admin/messages/import/preview. */
 export const importMessagesPreviewContract = defineContract({
-  action: "import-messages-preview", method: "POST", path: "/api/admin/messages/import/preview", auth: "admin", status: 200, rate: "reset",
+  action: "import-messages-preview", method: "POST", path: "/api/admin/messages/import/preview", auth: "admin", status: 200, rate: "reset", bodyLimit: 2_800_000, // tệp ≤ 2 MB → base64 ≤ 2,67 MB
   params: none,
   query: none,
-  body: z.object({ file: z.base64().max(2_700_000) }).strict(),
+  body: z.object({ file: z.base64().max(2_670_000) }).strict(),
   response: z.object({ rows: z.array(z.object({
     row: z.number().int(), key: z.string(), en: z.string(),
     status: z.enum(["new", "changed", "unchanged", "rejected"]), reason: z.string().nullable(),

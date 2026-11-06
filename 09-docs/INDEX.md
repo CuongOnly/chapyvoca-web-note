@@ -151,12 +151,6 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
-- [Why](../openspec/changes/add-admin-console/proposal.md)
-- [ADDED Requirements](../openspec/changes/add-admin-console/specs/admin-console/spec.md)
-- [Files](../openspec/changes/add-admin-console/tasks.md)
-- [Why](../openspec/changes/add-translation-manager/proposal.md)
-- [ADDED Requirements](../openspec/changes/add-translation-manager/specs/translation-manager/spec.md)
-- [Files](../openspec/changes/add-translation-manager/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
@@ -180,6 +174,7 @@
 - [ADDED Requirements](../openspec/changes/volunteer-answers/specs/volunteer-answers/spec.md)
 - [Files](../openspec/changes/volunteer-answers/tasks.md)
 - [accounts Specification](../openspec/specs/accounts/spec.md)
+- [admin-console Specification](../openspec/specs/admin-console/spec.md)
 - [audio-synth Specification](../openspec/specs/audio-synth/spec.md)
 - [brand-palette-mobile Specification](../openspec/specs/brand-palette-mobile/spec.md)
 - [content-import Specification](../openspec/specs/content-import/spec.md)
@@ -205,5 +200,6 @@
 - [single-page-classroom Specification](../openspec/specs/single-page-classroom/spec.md)
 - [storage-local Specification](../openspec/specs/storage-local/spec.md)
 - [student-selection Specification](../openspec/specs/student-selection/spec.md)
+- [translation-manager Specification](../openspec/specs/translation-manager/spec.md)
 - [turn-flow Specification](../openspec/specs/turn-flow/spec.md)
 - [ui-core Specification](../openspec/specs/ui-core/spec.md)
