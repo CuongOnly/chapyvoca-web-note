@@ -1,10 +1,29 @@
 /**
  * @file 05-source/backend/server/src/core/config/secrets.ts
- * @purpose Read secrets from runtime env / secret manager; validate; never log or serialize
- * @exports loadSecrets()
- * @reuses config/load-config
- * @standards SEC-11
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Đọc bí mật từ môi trường lúc chạy (DATABASE_URL, BETTER_AUTH_SECRET); kiểm hình dạng; không bao giờ log hay tuần tự hoá
+ * @exports Secrets, loadSecrets
+ * @reuses -
+ * @standards SEC-10, SEC-11 (bí mật chỉ qua env/trình quản lý bí mật; toJSON che giá trị)
+ * @change openspec/changes/server-core
  */
-export {};
+
+/** Bí mật của server — toJSON/inspect chỉ in "[secrets]". */
+export interface Secrets {
+  readonly databaseUrl: string;
+  readonly authSecret: string | null;
+}
+
+const MIN_AUTH_SECRET = 32;
+
+/** Đọc và kiểm bí mật; thiếu DATABASE_URL → dừng khởi động (thông báo không chứa giá trị). */
+export function loadSecrets(env: Readonly<Record<string, string | undefined>>): Secrets {
+  const databaseUrl = env["DATABASE_URL"] ?? "";
+  if (!/^postgres(ql)?:\/\//.test(databaseUrl)) throw new Error("DATABASE_URL missing or not a postgres:// URL");
+  const auth = env["BETTER_AUTH_SECRET"] ?? null;
+  if (auth === null && env["NODE_ENV"] === "production") throw new Error("BETTER_AUTH_SECRET is required in production");
+  if (auth !== null && auth.length < MIN_AUTH_SECRET) throw new Error("BETTER_AUTH_SECRET must be at least 32 characters");
+  const s: Secrets = { databaseUrl, authSecret: auth };
+  Object.defineProperty(s, "toJSON", { value: () => "[secrets]", enumerable: false });
+  Object.defineProperty(s, Symbol.for("nodejs.util.inspect.custom"), { value: () => "[secrets]", enumerable: false });
+  return Object.freeze(s);
+}

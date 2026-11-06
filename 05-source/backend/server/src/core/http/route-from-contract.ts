@@ -1,10 +1,74 @@
 /**
  * @file 05-source/backend/server/src/core/http/route-from-contract.ts
- * @purpose Build a Fastify route from a shared contract (validation, status, errors)
- * @exports routeFromContract(app, contract, handler)
- * @reuses -
- * @standards SEC-01, TS-03
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Dựng route Fastify từ hợp đồng dùng chung: kiểm params/query/body bằng Zod (sai → 400), đòi đăng nhập theo contract.auth, kiểm phản hồi
+ * @exports RouteInput, RouteDef, teacherRoute, publicRoute, routeFromContract
+ * @reuses core/auth/require-teacher, core/http/serialize-response, core/http/error-body
+ * @standards SEC-01, SEC-04, TS-03 (dữ liệu vào luôn qua Zod)
+ * @change openspec/changes/server-core
  */
-export {};
+import type { ApiContract } from "@classplay/schemas";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { z } from "zod";
+import type { AppDeps } from "../app/app-deps";
+import type { AuthUser } from "../auth/auth-plugin";
+import { requireTeacher } from "../auth/require-teacher";
+import { RATE_LIMITS } from "../security/rate-limit";
+import { errorBody } from "./error-body";
+import { serializeResponse } from "./serialize-response";
+
+/** Dữ liệu vào đã kiểm của một route. */
+export interface RouteInput<C extends ApiContract> {
+  readonly params: z.output<C["params"]>;
+  readonly query: z.output<C["query"]>;
+  readonly body: z.output<C["body"]>;
+}
+
+type Reply<C extends ApiContract> = Promise<z.input<C["response"]>>;
+
+/** Một route: hợp đồng + hàm xử lý (user luôn có với route giáo viên). */
+export interface RouteDef {
+  readonly contract: ApiContract;
+  readonly run: (input: RouteInput<ApiContract>, deps: AppDeps, user: AuthUser | null) => Promise<unknown>;
+}
+
+/** Route cần giáo viên đăng nhập. */
+export function teacherRoute<C extends ApiContract>(contract: C, run: (input: RouteInput<C>, deps: AppDeps, user: AuthUser) => Reply<C>): RouteDef {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- input đã kiểm bằng chính contract này trong routeFromContract
+  const typed = run as unknown as (input: RouteInput<ApiContract>, deps: AppDeps, user: AuthUser) => Promise<unknown>;
+  return { contract, run: (input, deps, user) => { if (!user) throw new Error("teacherRoute without user"); return typed(input, deps, user); } };
+}
+
+/** Route công khai (không cần đăng nhập). */
+export function publicRoute<C extends ApiContract>(contract: C, run: (input: RouteInput<C>, deps: AppDeps) => Reply<C>): RouteDef {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- như trên
+  const typed = run as unknown as (input: RouteInput<ApiContract>, deps: AppDeps) => Promise<unknown>;
+  return { contract, run: (input, deps) => typed(input, deps) };
+}
+
+const BAD_REQUEST = 400;
+
+/** Kiểm dữ liệu vào; null = sai hình dạng. */
+function parseInput(c: ApiContract, req: FastifyRequest): RouteInput<ApiContract> | null {
+  const params = c.params.safeParse(req.params ?? {});
+  const query = c.query.safeParse(req.query ?? {});
+  const body = c.body.safeParse(c.method === "GET" ? {} : (req.body ?? {}));
+  if (!params.success || !query.success || !body.success) return null;
+  return { params: params.data, query: query.data, body: body.data };
+}
+
+/** Đăng ký một route. */
+export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: RouteDef): void {
+  const c = def.contract;
+  app.route({
+    method: c.method,
+    url: c.path,
+    config: { rateLimit: RATE_LIMITS[c.rate ?? "default"] },
+    ...(c.auth === "teacher" ? { preHandler: requireTeacher } : {}),
+    handler: async (req: FastifyRequest, reply: FastifyReply) => {
+      const input = parseInput(c, req);
+      if (!input) return reply.code(BAD_REQUEST).send(errorBody("error.validation", req.id));
+      const data = await def.run(input, deps, req.user);
+      return reply.code(c.status).send(serializeResponse(c, data));
+    },
+  });
+}

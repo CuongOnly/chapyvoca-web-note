@@ -1,10 +1,14 @@
 /**
  * @file 05-source/backend/server/src/modules/reports/get-team-totals/route.ts
- * @purpose GET /reports/team-totals — routeFromContract(contract `get-team-totals`) → service. HTTP only.
+ * @purpose GET /api/reports/team-totals — teacherRoute(getTeamTotalsContract) → service. Chỉ HTTP.
  * @exports route
  * @reuses core/http/route-from-contract, shared contract
  * @standards SEC-01, SEC-04, TS-03, CC-12
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @change openspec/changes/server-core
  */
-export {};
+import { getTeamTotalsContract } from "@classplay/schemas";
+import { teacherRoute } from "../../../core/http/route-from-contract";
+import { run } from "./service";
+
+/** Route `get-team-totals`. */
+export const route = teacherRoute(getTeamTotalsContract, run);

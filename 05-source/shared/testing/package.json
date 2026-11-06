@@ -4,17 +4,19 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./db": "./src/db/pg-harness.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@classplay/contracts": "workspace:*",
-    "@classplay/schemas": "workspace:*",
     "@classplay/domain": "workspace:*",
-    "@classplay/storage": "workspace:*",
     "@classplay/engine-kit": "workspace:*",
-    "@classplay/ui": "workspace:*"
+    "@classplay/schemas": "workspace:*",
+    "@classplay/storage": "workspace:*",
+    "@classplay/ui": "workspace:*",
+    "@electric-sql/pglite": "0.5.11"
   }
 }

@@ -1,0 +1,48 @@
+/**
+ * @file 05-source/backend/server/test/core/http-and-config.int.test.ts
+ * @purpose Lõi HTTP/cấu hình: SQLSTATE → mã ổn định (ERROR-CODES.md), che S1 trong log, origin chính xác, bí mật không bao giờ in ra
+ * @exports -
+ * @reuses core/http/error-map, core/observability/redact, core/config/*
+ * @standards CC-13, SEC-01, SEC-11, SEC-13, SEC-23, SQL-08
+ * @change openspec/changes/server-core
+ */
+import { inspect } from "node:util";
+import { describe, expect, it } from "vitest";
+import { loadConfig } from "../../src/core/config/load-config";
+import { loadSecrets } from "../../src/core/config/secrets";
+import { mapDbError } from "../../src/core/http/error-map";
+import { CENSOR, redact } from "../../src/core/observability/redact";
+
+describe("mapDbError (ERROR-CODES.md)", () => {
+  it.each([
+    [{ code: "42501", message: "forbidden" }, 404, "error.notFound"],
+    [{ code: "P0001", message: "positive_only" }, 422, "error.points.positiveOnly"],
+    [{ code: "P0001", message: "events are append-only (UPDATE blocked)" }, 409, "error.events.appendOnly"],
+    [{ code: "23514", message: "check" }, 422, "error.validation"],
+    [{ code: "22023", message: "roster must be…" }, 400, "error.input.tooLarge"],
+    [{ code: "XX000", message: "boom" }, 500, "error.internal"],
+    [new Error("no code"), 500, "error.internal"],
+  ])("%o → %i %s", (e, status, key) => {
+    expect(mapDbError(e)).toEqual({ status, errorKey: key });
+  });
+});
+
+describe("redact", () => {
+  it("masks S1 keys at any depth and keeps the rest", () => {
+    const out = redact({ user: { email: "a@b.c", name: "Cô Lan" }, headers: { cookie: "s=1", Authorization: "Bearer x" }, password: "p" });
+    expect(out).toEqual({ user: { email: CENSOR, name: "Cô Lan" }, headers: { cookie: CENSOR, Authorization: CENSOR }, password: CENSOR });
+  });
+});
+
+describe("config and secrets", () => {
+  it("accepts exact origins only", () => {
+    expect(loadConfig({ ALLOWED_ORIGINS: "https://chapyvoca.vn, http://localhost:5173" }).allowedOrigins).toEqual(["https://chapyvoca.vn", "http://localhost:5173"]);
+    expect(() => loadConfig({ ALLOWED_ORIGINS: "https://chapyvoca.vn/path" })).toThrow(/exact origins/);
+  });
+  it("never prints the database URL", () => {
+    const s = loadSecrets({ DATABASE_URL: "postgres://app:not-a-real-secret@db:5432/x" });
+    expect(JSON.stringify({ s })).not.toContain("not-a-real-secret");
+    expect(inspect(s)).not.toContain("not-a-real-secret");
+    expect(() => loadSecrets({})).toThrow(/DATABASE_URL missing/);
+  });
+});

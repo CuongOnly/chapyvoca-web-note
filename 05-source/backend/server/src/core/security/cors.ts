@@ -1,10 +1,21 @@
 /**
  * @file 05-source/backend/server/src/core/security/cors.ts
- * @purpose Exact-origin CORS allowlist with credentials
+ * @purpose CORS chỉ cho các origin chính xác trong cấu hình, có credentials; không bao giờ '*'
  * @exports corsPlugin
- * @reuses config
+ * @reuses @fastify/cors, fastify-plugin
  * @standards SEC-13
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @change openspec/changes/server-core
  */
-export {};
+import cors from "@fastify/cors";
+import type { FastifyInstance } from "fastify";
+import fp from "fastify-plugin";
+
+/** Đăng ký CORS theo danh sách origin. */
+export const corsPlugin = fp(async (app: FastifyInstance, opts: { readonly origins: readonly string[] }) => {
+  const allowed = new Set(opts.origins);
+  await app.register(cors, {
+    origin: (origin, cb) => { cb(null, origin === undefined || allowed.has(origin)); },
+    credentials: true,
+    methods: ["GET", "POST"],
+  });
+}, { name: "cors" });

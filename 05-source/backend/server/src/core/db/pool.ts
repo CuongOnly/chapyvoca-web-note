@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/db/pool.ts
  * @purpose Vòng đời pg Pool (mở với giới hạn thời gian câu lệnh, đóng) + kiểu tối thiểu PoolLike để test tiêm bản giả/PGlite
- * @exports Queryable, PoolClientLike, PoolLike, PoolConfig, createPool
+ * @exports Queryable, PoolClientLike, PoolLike, PoolConfig, createPool, ping
  * @reuses pg
  * @standards CC-04, CC-08, SEC-11 (bí mật chỉ qua cấu hình môi trường), SEC-22 (vai trò classplay_app), SEC-23
  * @change openspec/changes/db-data-layer
@@ -18,6 +18,14 @@ export interface PoolClientLike extends Queryable { release(destroy?: boolean): 
 
 /** Pool tối thiểu mà withRequest cần. */
 export interface PoolLike { connect(): Promise<PoolClientLike>; end(): Promise<void> }
+
+/** CSDL còn trả lời `select 1`? (health) — lỗi = false, không ném. */
+export async function ping(pool: PoolLike): Promise<boolean> {
+  try {
+    const c = await pool.connect();
+    try { await c.query("select 1"); return true; } finally { c.release(); }
+  } catch { return false; }
+}
 
 /** Cấu hình pool (chuỗi kết nối lấy từ môi trường, không bao giờ log). */
 export interface PoolConfig {

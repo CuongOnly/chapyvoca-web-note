@@ -1,10 +1,23 @@
 /**
  * @file 05-source/backend/server/src/core/app/register-modules.ts
- * @purpose Register every feature module's routes from one list
- * @exports registerModules(app)
- * @reuses -
- * @standards CC-04, CC-08, SEC-11, SEC-23
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Đăng ký route của mọi module tính năng từ MỘT danh sách
+ * @exports MODULES, registerModules
+ * @reuses modules/*, core/http/route-from-contract
+ * @standards CC-01, CC-12
+ * @change openspec/changes/server-core
  */
-export {};
+import type { FastifyInstance } from "fastify";
+import { routeFromContract, type RouteDef } from "../http/route-from-contract";
+import { classesModule } from "../../modules/classes";
+import { healthModule } from "../../modules/health";
+import { reportsModule } from "../../modules/reports";
+import { sessionsModule } from "../../modules/sessions";
+import type { AppDeps } from "./app-deps";
+
+/** Mọi route của server. */
+export const MODULES: readonly (readonly RouteDef[])[] = [healthModule, classesModule, sessionsModule, reportsModule];
+
+/** Đăng ký tất cả. */
+export function registerModules(app: FastifyInstance, deps: AppDeps): void {
+  for (const m of MODULES) for (const r of m) routeFromContract(app, deps, r);
+}

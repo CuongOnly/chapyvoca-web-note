@@ -1,10 +1,32 @@
 /**
  * @file 05-source/backend/server/src/core/security/csrf-origin-check.ts
- * @purpose Reject state-changing requests whose Origin/Referer is not allowlisted
+ * @purpose Từ chối 403 mọi yêu cầu đổi trạng thái (POST/PUT/PATCH/DELETE) có Origin (hoặc Referer) không nằm trong danh sách
  * @exports csrfOriginCheck
- * @reuses config
- * @standards SEC-13
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @reuses fastify-plugin, core/http/error-body
+ * @standards SEC-13 (cookie auth cần chống CSRF)
+ * @change openspec/changes/server-core
  */
-export {};
+import type { FastifyInstance } from "fastify";
+import fp from "fastify-plugin";
+import { errorBody } from "../http/error-body";
+
+const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
+const FORBIDDEN = 403;
+
+/** Origin của yêu cầu: header Origin, hoặc origin của Referer; null nếu không có. */
+function originOf(origin: string | undefined, referer: string | undefined): string | null {
+  if (origin) return origin;
+  if (!referer) return null;
+  try { return new URL(referer).origin; } catch { return null; }
+}
+
+/** Plugin kiểm Origin. */
+export const csrfOriginCheck = fp((app: FastifyInstance, opts: { readonly origins: readonly string[] }, done: () => void) => {
+  const allowed = new Set(opts.origins);
+  app.addHook("onRequest", async (req, reply) => {
+    if (SAFE.has(req.method)) return;
+    const o = originOf(req.headers.origin, req.headers.referer);
+    if (o === null || !allowed.has(o)) await reply.code(FORBIDDEN).send(errorBody("error.forbiddenOrigin", req.id));
+  });
+  done();
+}, { name: "csrf-origin-check" });
