@@ -29,6 +29,8 @@ export interface TestDb {
   readonly authPool: TestPool;
   /** Tạo một trường (bằng quyền bảo trì) và trả id. */
   newSchool(name: string): Promise<string>;
+  /** Chạy SQL bằng superuser của test (dựng dữ liệu giả, vd. tài khoản quản trị). */
+  asSuperuser(sql: string, params?: readonly unknown[]): Promise<void>;
   /** Đóng CSDL. */
   close(): Promise<void>;
 }
@@ -67,6 +69,11 @@ export async function withTestDb(): Promise<TestDb> {
       current = "superuser";
       const r = await db.query<{ id: string }>("select maint.create_school($1) as id", [name]);
       return r.rows[0]?.id ?? "";
+    },
+    async asSuperuser(sql, params) {
+      await db.exec("reset role; reset search_path");
+      current = "superuser";
+      await db.query(sql, params ? [...params] : undefined);
     },
     close: () => db.close(),
   };

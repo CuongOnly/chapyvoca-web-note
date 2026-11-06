@@ -8,7 +8,9 @@
  */
 export { defineContract, ERROR_KEYS, eventPayloadSchema, none } from "./contract";
 export type { ApiContract, ErrorKey, HttpMethod, RateGroup } from "./contract";
+export * from "./admin";
 export * from "./classes";
 export * from "./health";
+export * from "./public";
 export * from "./reports";
 export * from "./sessions";

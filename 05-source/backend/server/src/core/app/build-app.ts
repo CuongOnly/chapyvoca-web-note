@@ -12,6 +12,7 @@ import { authPlugin } from "../auth/auth-plugin";
 import { authRoutes } from "../auth/auth-routes";
 import { errorBody } from "../http/error-body";
 import { mapDbError } from "../http/error-map";
+import { HttpError } from "../http/http-error";
 import { loggerOptions } from "../observability/logger";
 import { correlationIdPlugin, genCorrelationId } from "../security/correlation-id";
 import { corsPlugin } from "../security/cors";
@@ -33,6 +34,7 @@ const NOT_FOUND = 404;
 
 /** Bộ xử lý lỗi duy nhất: lỗi CSDL → mã ổn định; lỗi khác → error.internal; log bản đã che kèm cùng id. */
 function onError(err: FastifyError, req: { readonly id: string; readonly log: FastifyInstance["log"] }): { status: number; body: ReturnType<typeof errorBody> } {
+  if (err instanceof HttpError) return { status: err.status, body: errorBody(err.errorKey, req.id) };
   const status = err.statusCode ?? 0;
   if (status >= CLIENT_ERROR_MIN && status <= CLIENT_ERROR_MAX) return { status, body: errorBody(status === TOO_MANY ? "error.rateLimited" : "error.validation", req.id) };
   const mapped = mapDbError(err);

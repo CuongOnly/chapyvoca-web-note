@@ -16,7 +16,7 @@ export type HttpMethod = "GET" | "POST";
 
 /** Khoá lỗi ổn định gửi cho trình duyệt (ERROR-CODES.md) — không bao giờ là thông điệp nội bộ. */
 export const ERROR_KEYS = ["error.notFound", "error.points.positiveOnly", "error.events.appendOnly", "error.validation",
-  "error.input.tooLarge", "error.auth.required", "error.rateLimited", "error.forbiddenOrigin", "error.internal"] as const;
+  "error.input.tooLarge", "error.auth.required", "error.rateLimited", "error.forbiddenOrigin", "error.forbidden", "error.setting.invalid", "error.unavailable", "error.internal"] as const;
 
 /** Một khoá lỗi. */
 export type ErrorKey = (typeof ERROR_KEYS)[number];
@@ -26,7 +26,7 @@ export interface ApiContract<P extends z.ZodType = z.ZodType, Q extends z.ZodTyp
   readonly action: string;
   readonly method: HttpMethod;
   readonly path: string;
-  readonly auth: "teacher" | "public";
+  readonly auth: "teacher" | "admin" | "public";
   readonly status: 200 | 201;
   /** Nhóm giới hạn tần suất (mặc định "default"). */
   readonly rate?: RateGroup;

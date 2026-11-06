@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/http/route-from-contract.ts
  * @purpose Dựng route Fastify từ hợp đồng dùng chung: kiểm params/query/body bằng Zod (sai → 400), đòi đăng nhập theo contract.auth, kiểm phản hồi
- * @exports RouteInput, RouteDef, teacherRoute, publicRoute, routeFromContract
+ * @exports RouteInput, RouteDef, teacherRoute, adminRoute, publicRoute, routeFromContract
  * @reuses core/auth/require-teacher, core/http/serialize-response, core/http/error-body
  * @standards SEC-01, SEC-04, TS-03 (dữ liệu vào luôn qua Zod)
  * @change openspec/changes/server-core
@@ -11,6 +11,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { z } from "zod";
 import type { AppDeps } from "../app/app-deps";
 import type { AuthUser } from "../auth/auth-plugin";
+import { requireAdmin } from "../auth/require-admin";
 import { requireTeacher } from "../auth/require-teacher";
 import { RATE_LIMITS } from "../security/rate-limit";
 import { errorBody } from "./error-body";
@@ -38,6 +39,9 @@ export function teacherRoute<C extends ApiContract>(contract: C, run: (input: Ro
   return { contract, run: (input, deps, user) => { if (!user) throw new Error("teacherRoute without user"); return typed(input, deps, user); } };
 }
 
+/** Route chỉ cho platform_admin (giống teacherRoute; preHandler requireAdmin). */
+export const adminRoute = teacherRoute;
+
 /** Route công khai (không cần đăng nhập). */
 export function publicRoute<C extends ApiContract>(contract: C, run: (input: RouteInput<C>, deps: AppDeps) => Reply<C>): RouteDef {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- như trên
@@ -63,7 +67,7 @@ export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: Rout
     method: c.method,
     url: c.path,
     config: { rateLimit: RATE_LIMITS[c.rate ?? "default"] },
-    ...(c.auth === "teacher" ? { preHandler: requireTeacher } : {}),
+    ...(c.auth === "teacher" ? { preHandler: requireTeacher } : c.auth === "admin" ? { preHandler: requireAdmin } : {}),
     handler: async (req: FastifyRequest, reply: FastifyReply) => {
       const input = parseInput(c, req);
       if (!input) return reply.code(BAD_REQUEST).send(errorBody("error.validation", req.id));

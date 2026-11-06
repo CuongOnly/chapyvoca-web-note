@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/db/with-request.ts
  * @purpose BEGIN → api.begin_request(school, user) → fn(tx) → COMMIT/ROLLBACK; từ chối chạy khi thiếu trường hoặc người dùng
- * @exports RequestContext, Tx, withRequest, isRequestContext
+ * @exports RequestContext, Tx, withRequest, withAdminRequest, withPublicRequest, isRequestContext
  * @reuses core/db/pool (PoolLike)
  * @standards SQL-03, SEC-04 (ngữ cảnh trường mỗi yêu cầu), SEC-22, rule 12 (begin_request đầu tiên)
  * @change openspec/changes/db-data-layer
@@ -24,14 +24,13 @@ export function isRequestContext(ctx: Partial<RequestContext> | null | undefined
     && typeof ctx.userId === "string" && ctx.userId.length > 0 && ctx.userId.length <= MAX_USER_ID;
 }
 
-/** Chạy fn trong MỘT giao dịch đã gọi api.begin_request; lỗi → ROLLBACK và ném lại. */
-export async function withRequest<T>(pool: PoolLike, ctx: RequestContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
-  if (!isRequestContext(ctx)) throw new Error("withRequest: missing school or user"); // lỗi lập trình, không phải lỗi người dùng
+/** BEGIN → câu mở ngữ cảnh → fn(tx) → COMMIT; lỗi → ROLLBACK và ném lại. */
+async function inTransaction<T>(pool: PoolLike, begin: string, args: readonly unknown[], fn: (tx: Tx) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   let broken = false;
   try {
     await client.query("begin");
-    await client.query("select api.begin_request($1::uuid, $2::text)", [ctx.schoolId, ctx.userId]);
+    await client.query(begin, args);
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- gắn nhãn Tx cho kết nối đã có ngữ cảnh
     const result = await fn(client as unknown as Tx);
     await client.query("commit");
@@ -42,4 +41,20 @@ export async function withRequest<T>(pool: PoolLike, ctx: RequestContext, fn: (t
   } finally {
     client.release(broken);
   }
+}
+
+/** Chạy fn trong MỘT giao dịch đã gọi api.begin_request; lỗi → ROLLBACK và ném lại. */
+export async function withRequest<T>(pool: PoolLike, ctx: RequestContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  if (!isRequestContext(ctx)) throw new Error("withRequest: missing school or user"); // lỗi lập trình, không phải lỗi người dùng
+  return inTransaction(pool, "select api.begin_request($1::uuid, $2::text)", [ctx.schoolId, ctx.userId], fn);
+}
+
+/** Chạy fn trong giao dịch đã gọi api.begin_admin_request(user) — CSDL tự kiểm vai trò platform_admin. */
+export async function withAdminRequest<T>(pool: PoolLike, userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return inTransaction(pool, "select api.begin_admin_request($1::text)", [userId], fn);
+}
+
+/** Chạy fn trong giao dịch công khai (api.begin_public_request: không trường, không người dùng). */
+export async function withPublicRequest<T>(pool: PoolLike, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return inTransaction(pool, "select api.begin_public_request()", [], fn);
 }
