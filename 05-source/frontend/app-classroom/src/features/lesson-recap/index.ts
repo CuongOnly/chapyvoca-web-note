@@ -1,10 +1,10 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/lesson-recap/index.ts
  * @purpose Public surface of feature lesson-recap
- * @exports View, create*Model
- * @reuses ./model, ./view
+ * @exports buildRecap, Recap, RecapRow, RecapTag, RecapDialog
+ * @reuses lesson-recap/model, lesson-recap/view
  * @standards TS-07, CC-01
- * @change openspec/changes/volunteer-answers  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @change openspec/changes/volunteer-answers
  */
-export {};
+export { buildRecap, type Recap, type RecapRow, type RecapTag } from "./model";
+export { RecapDialog } from "./view";

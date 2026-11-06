@@ -88,3 +88,26 @@ describe("Lesson never blocks on the teacher", () => {
     run.dispose();
   });
 });
+
+describe("Volunteers (volunteer-answers)", () => {
+  it("a volunteer tile plus Next logs exactly one hand.raised and one answer.judged(correct), judging at once (no reveal)", () => {
+    const { log, run } = setup(5_000); // màn hồi hộp dài: lượt xung phong phải bỏ qua
+    run.volunteer(sid("s1"));
+    expect(run.getSnapshot().phase).toBe("judging"); // đồng bộ: không có khoảng hở để Next lọt xuống game
+    run.send({ type: "CORRECT" });
+    const types = log.all().map((e) => e.type);
+    expect(types.filter((x) => x === "hand.raised")).toHaveLength(1);
+    expect(log.all().flatMap((e) => (e.type === "answer.judged" ? [e.payload.verdict] : []))).toEqual(["correct"]);
+    run.dispose();
+  });
+
+  it("tiles put the least-called students first", async () => {
+    const { log, run, draw } = setup();
+    expect(run.getSnapshot().volunteers.map((s) => s.displayName)).toEqual(["An", "Bình"]);
+    log.append("draw.made", { studentId: sid("s1"), mode: "balanced", probabilityPpm: 500_000 }); // game ghi lần bốc thăm
+    run.onDraw(draw("s1", 1));
+    await tick(5);
+    expect(run.getSnapshot().volunteers.map((s) => s.displayName)).toEqual(["Bình", "An"]);
+    run.dispose();
+  });
+});
