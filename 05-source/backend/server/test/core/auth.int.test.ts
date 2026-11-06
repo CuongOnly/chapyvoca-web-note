@@ -13,6 +13,7 @@ import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/core/app/build-app";
 import { createAuth, type ChapyAuth } from "../../src/core/auth/better-auth";
+import { createPlatformAdmin } from "../../src/core/auth/create-platform-admin";
 import { createTeacher } from "../../src/core/auth/create-teacher";
 import { sessionResolver } from "../../src/core/auth/session-resolver";
 import { loadConfig } from "../../src/core/config/load-config";
@@ -155,5 +156,11 @@ describe("accounts (Better Auth)", () => {
       const r = await post(url, { email: "tam@example.test", password: PW });
       expect([401, 404]).toContain(r.statusCode); // bị khoá (route chuẩn) hoặc bị từ chối (đường dẫn chưa chuẩn hoá) — không bao giờ 200
     }
+  });
+
+  it("the first platform admin can be bootstrapped once, never twice", async () => {
+    const first = await createPlatformAdmin(auth, { name: "Quản Trị", email: "qt@example.test", password: PW }, Date.now());
+    expect(first.enrollmentCode).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    await expect(createPlatformAdmin(auth, { name: "Khác", email: "qt2@example.test", password: PW }, Date.now())).rejects.toThrow(/already exists/);
   });
 });
