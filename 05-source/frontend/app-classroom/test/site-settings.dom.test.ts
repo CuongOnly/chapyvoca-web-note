@@ -3,7 +3,7 @@
 import { createMemoryPreferenceStore } from "@classplay/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadShellState } from "../src/app/shell-state";
-import { gameEnabled, readCachedSettings, siteDefaults, SITE_DEFAULTS, writeCachedSettings } from "../src/app/site-settings";
+import { gameEnabled, I18N_DEFAULTS, readCachedI18n, readCachedSettings, siteDefaults, SITE_DEFAULTS, writeCachedSettings } from "../src/app/site-settings";
 import { refreshSiteSettings } from "../src/app/site-settings-refresh";
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
@@ -36,12 +36,13 @@ describe("site settings in the classroom", () => {
     const prefs = createMemoryPreferenceStore();
     await writeCachedSettings(prefs, { version: 7, values: {} });
     const calls: string[] = [];
-    vi.stubGlobal("fetch", vi.fn((url: string) => { calls.push(url); return Promise.resolve(json(url.endsWith("/version") ? { settings: 7 } : { values: {} })); }));
-    expect(await refreshSiteSettings(prefs, await readCachedSettings(prefs))).toBeNull();
+    vi.stubGlobal("fetch", vi.fn((url: string) => { calls.push(url); return Promise.resolve(json(url.endsWith("/version") ? { settings: 7, i18n: -1 } : { values: {} })); }));
+    expect(await refreshSiteSettings(prefs, await readCachedSettings(prefs), I18N_DEFAULTS)).toEqual({ settings: null, i18n: null });
     expect(calls).toEqual(["/api/public/version"]);
-    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(json(url.endsWith("/version") ? { settings: 9 } : { values: { "look.defaultLocale": "en" } }))));
-    const next = await refreshSiteSettings(prefs, await readCachedSettings(prefs));
-    expect(next?.version).toBe(9);
+    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(json(url.endsWith("/version") ? { settings: 9, i18n: 3 } : url.endsWith("/i18n") ? { en: { "classroom.next": "Next!" } } : { values: { "look.defaultLocale": "en" } }))));
+    const next = await refreshSiteSettings(prefs, await readCachedSettings(prefs), I18N_DEFAULTS);
+    expect(next.settings?.version).toBe(9);
+    expect((await readCachedI18n(prefs)).en).toEqual({ "classroom.next": "Next!" });
     expect((await readCachedSettings(prefs)).values["look.defaultLocale"]).toBe("en");
   });
 });

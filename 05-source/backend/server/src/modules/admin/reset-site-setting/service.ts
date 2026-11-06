@@ -10,11 +10,15 @@ import type { AppDeps } from "../../../core/app/app-deps";
 import type { AuthUser } from "../../../core/auth/auth-plugin";
 import { withAdminRequest } from "../../../core/db/with-request";
 import type { RouteInput } from "../../../core/http/route-from-contract";
-import type { resetSiteSettingContract } from "@classplay/schemas";
+import { settingDef, type resetSiteSettingContract } from "@classplay/schemas";
+import { HttpError } from "../../../core/http/http-error";
 import { query } from "./db";
+
+const BAD_REQUEST = 400;
 
 /** Chạy `reset-site-setting`. */
 export async function run(input: RouteInput<typeof resetSiteSettingContract>, deps: AppDeps, user: AuthUser) {
+  if (!settingDef(input.params.key)) throw new HttpError(BAD_REQUEST, "error.setting.invalid"); // khoá lạ: không ghi nhật ký rác
   await withAdminRequest(deps.pool, user.id, (tx) => query(tx, { key: input.params.key }));
   return { ok: true as const };
 }

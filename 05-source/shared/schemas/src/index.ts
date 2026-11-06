@@ -23,3 +23,5 @@ export type { ClassRecord, ClassSummary, StoredStudent } from "./class.schema";
 export * from "./api";
 export { HARD_LIMITS, parseSettingValue, resolveSettings, SETTING_GROUPS, SETTINGS, settingDef } from "./settings/registry";
 export type { SettingDef, SettingGroup, SiteSettings } from "./settings/registry";
+export { checkTranslation, paramsOf } from "./i18n/message-check";
+export type { TranslationProblem } from "./i18n/message-check";

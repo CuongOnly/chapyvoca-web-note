@@ -87,4 +87,15 @@ describe("admin console API", () => {
     const r = await post("/api/admin/teachers", { name: "X", email: "x@example.test", password: "mat-khau-thu-nghiem-01", schoolId: school }, "teacher");
     expect(r.statusCode).toBe(403);
   });
+
+  it("review fixes: unknown school leaves no account, admins cannot be reissued, unknown keys are refused, audit holds ids not emails", async () => {
+    const bad = await post("/api/admin/teachers", { name: "Cô Lạc", email: "lac@example.test", password: "mat-khau-thu-nghiem-01", schoolId: "6f1c7a3e-0000-4000-8000-0000000000aa" });
+    expect(bad.statusCode).toBe(400);
+    const again = await post("/api/admin/teachers", { name: "Cô Lạc", email: "lac@example.test", password: "mat-khau-thu-nghiem-01", schoolId: school });
+    expect(again.statusCode).toBe(201); // email trống lại: tài khoản lần trước đã được xoá
+    expect((await post("/api/admin/teachers/adm-1/enrollment-code", {})).statusCode).toBe(404);
+    expect((await post("/api/admin/settings/look.nope/reset", {})).statusCode).toBe(400);
+    const audit = (await get("/api/admin/audit")).body;
+    expect(audit).not.toContain("@example.test");
+  });
 });

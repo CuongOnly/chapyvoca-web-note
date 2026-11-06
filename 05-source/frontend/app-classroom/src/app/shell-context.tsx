@@ -21,6 +21,7 @@ interface ShellValue {
   readonly update: (patch: Partial<ShellState>) => void;
 }
 
+import { useI18nOverrides } from "./site-settings-context";
 const ShellContext = createContext<ShellValue | null>(null);
 const CATALOG = { vi, en };
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
@@ -78,10 +79,12 @@ export function ShellProvider(props: {
   useRestore(props.restore, setState);
   useDocumentSync(state);
   usePersist(props.prefs, state);
+  const overrides = useI18nOverrides();
   const t = useMemo<Localizer["t"]>(() => {
-    const localizer = createLocalizer(state.locale, { catalog: CATALOG }); // rebuilt only when the language changes
+    // dựng lại khi đổi ngôn ngữ hoặc khi quản trị xuất bản bản dịch mới (ADR-0013 §3: bản đóng gói → bản xuất bản phủ lên)
+    const localizer = createLocalizer(state.locale, { catalog: CATALOG, overrides: { en: overrides } });
     return (key, params) => localizer.t(key, params);
-  }, [state.locale]);
+  }, [state.locale, overrides]);
   const value = useMemo<ShellValue>(() => ({
     state,
     t,

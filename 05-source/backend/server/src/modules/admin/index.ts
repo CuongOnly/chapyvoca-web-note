@@ -10,11 +10,16 @@ import type { RouteDef } from "../../core/http/route-from-contract";
 import { route as adminCreateSchool } from "./admin-create-school/route";
 import { route as adminCreateTeacher } from "./admin-create-teacher/route";
 import { route as adminReissueEnrollment } from "./admin-reissue-enrollment/route";
+import { route as exportMessages } from "./export-messages/route";
 import { route as getAdminAudit } from "./get-admin-audit/route";
 import { route as getAdminSchools } from "./get-admin-schools/route";
 import { route as getAdminSettings } from "./get-admin-settings/route";
+import { route as getMessages } from "./get-messages/route";
+import { route as importMessagesApply } from "./import-messages-apply/route";
+import { route as importMessagesPreview } from "./import-messages-preview/route";
 import { route as resetSiteSetting } from "./reset-site-setting/route";
+import { route as setMessageEn } from "./set-message-en/route";
 import { route as setSiteSetting } from "./set-site-setting/route";
 
 /** Route của nhóm admin. */
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, getAdminAudit, getAdminSchools, getAdminSettings, resetSiteSetting, setSiteSetting];
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting];

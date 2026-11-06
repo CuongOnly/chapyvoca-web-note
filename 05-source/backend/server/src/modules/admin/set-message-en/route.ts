@@ -1,0 +1,14 @@
+/**
+ * @file 05-source/backend/server/src/modules/admin/set-message-en/route.ts
+ * @purpose POST /api/admin/messages/:key — adminRoute(setMessageEnContract) → service. Chỉ HTTP.
+ * @exports route
+ * @reuses core/http/route-from-contract
+ * @standards SEC-01, SEC-04, TS-03
+ * @change openspec/changes/add-translation-manager
+ */
+import { setMessageEnContract } from "@classplay/schemas";
+import { adminRoute } from "../../../core/http/route-from-contract";
+import { run } from "./service";
+
+/** Route. */
+export const route = adminRoute(setMessageEnContract, run);

@@ -28,7 +28,15 @@ try {
   const name = await ask("Họ tên quản trị: ");
   const email = await ask("Email đăng nhập: ");
   const password = await askHidden("Mật khẩu (ít nhất 12 ký tự, không hiện): ");
-  const created = await createPlatformAdmin(auth, { name, email, password }, Date.now());
+  const lock = await pool.connect(); // khoá tư vấn: hai lần chạy cùng lúc không thể cùng tạo quản trị đầu tiên
+  let created;
+  try {
+    await lock.query("select pg_advisory_lock(hashtext('chapyvoca.bootstrap-admin'))");
+    created = await createPlatformAdmin(auth, { name, email, password }, Date.now());
+  } finally {
+    await lock.query("select pg_advisory_unlock(hashtext('chapyvoca.bootstrap-admin'))").catch(() => undefined);
+    lock.release();
+  }
   say(NL + "Đã tạo tài khoản quản trị.");
   say("MÃ GHI DANH (dùng một lần, hết hạn sau 24 giờ): " + created.enrollmentCode);
   say("Mở /admin/, đăng nhập bằng email + mật khẩu, nhập mã này rồi thêm khoá vào ứng dụng xác thực.");

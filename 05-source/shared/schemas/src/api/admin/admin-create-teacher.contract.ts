@@ -11,7 +11,7 @@ import { defineContract, none } from "../contract";
 
 /** POST /api/admin/teachers. */
 export const adminCreateTeacherContract = defineContract({
-  action: "admin-create-teacher", method: "POST", path: "/api/admin/teachers", auth: "admin", status: 201,
+  action: "admin-create-teacher", method: "POST", path: "/api/admin/teachers", auth: "admin", status: 201, rate: "reset",
   params: none,
   query: none,
   body: z.object({

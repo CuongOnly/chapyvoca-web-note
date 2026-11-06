@@ -60,6 +60,14 @@ function parseInput(c: ApiContract, req: FastifyRequest): RouteInput<ApiContract
   return { params: params.data, query: query.data, body: body.data };
 }
 
+/** Gửi tệp đã kiểm bằng hợp đồng (tên tệp an toàn, tải về — không hiển thị trong trình duyệt). */
+function sendFile(reply: FastifyReply, out: unknown): FastifyReply {
+  if (typeof out !== "object" || out === null || !("body" in out) || !(out.body instanceof Uint8Array)) throw new Error("binary response without body");
+  const name = "filename" in out && typeof out.filename === "string" ? out.filename : "download.bin";
+  const type = "contentType" in out && typeof out.contentType === "string" ? out.contentType : "application/octet-stream";
+  return reply.header("content-type", type).header("content-disposition", "attachment; filename=\"" + name + "\"").send(Buffer.from(out.body));
+}
+
 /** Đăng ký một route. */
 export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: RouteDef): void {
   const c = def.contract;
@@ -72,7 +80,8 @@ export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: Rout
       const input = parseInput(c, req);
       if (!input) return reply.code(BAD_REQUEST).send(errorBody("error.validation", req.id));
       const data = await def.run(input, deps, req.user);
-      return reply.code(c.status).send(serializeResponse(c, data));
+      const out = serializeResponse(c, data);
+      return c.binary ? sendFile(reply, out) : reply.code(c.status).send(out);
     },
   });
 }

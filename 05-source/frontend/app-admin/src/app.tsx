@@ -7,16 +7,27 @@
  * @change openspec/changes/add-admin-console
  */
 import { getAdminSettings, signOut } from "@classplay/api-client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AuditPage } from "./audit/audit-page";
 import { t } from "./i18n/t";
 import { PeoplePage } from "./people/people-page";
 import { SettingsPage } from "./settings/settings-page";
 import { SignIn } from "./sign-in/sign-in";
+import { TranslationsPage } from "./translations/translations-page";
 
 type Gate = "checking" | "signedOut" | "notAdmin" | "admin";
-type Tab = "settings" | "people" | "audit";
-const TABS: readonly Tab[] = ["settings", "people", "audit"];
+type Tab = "settings" | "people" | "translations" | "audit";
+const TABS: readonly Tab[] = ["settings", "people", "translations", "audit"];
+
+/** Trang của một thẻ. */
+function Page({ tab }: { readonly tab: Tab }): ReactNode {
+  switch (tab) {
+    case "settings": return <SettingsPage />;
+    case "people": return <PeoplePage />;
+    case "translations": return <TranslationsPage />;
+    case "audit": return <AuditPage />;
+  }
+}
 const FORBIDDEN = 403;
 
 /** Ứng dụng quản trị. */
@@ -41,7 +52,7 @@ export function App() {
           <nav className="ad-tabs" aria-label={t("admin.title")}>
             {TABS.map((x) => <button key={x} type="button" className="cp-button" aria-current={tab === x ? "page" : undefined} onClick={() => { setTab(x); }}>{t("admin.tab." + x)}</button>)}
           </nav>
-          <main className="ad-main">{tab === "settings" ? <SettingsPage /> : tab === "people" ? <PeoplePage /> : <AuditPage />}</main>
+          <main className="ad-main"><Page tab={tab} /></main>
         </>
       )}
     </div>
