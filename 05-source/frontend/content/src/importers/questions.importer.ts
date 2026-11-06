@@ -29,7 +29,10 @@ export const QUESTION_ALIASES: ReadonlyMap<string, readonly string[]> = new Map(
   ...LETTERS.map((l): [string, readonly string[]] => [l, [l, `dapan${l}`, `phuongan${l}`, `option${l}`]]),
 ]);
 
-const KINDS = new Map([["tracnghiem", "mcq"], ["mcq", "mcq"], ["tn", "mcq"], ["dien", "short"], ["short", "short"], ["traloingan", "short"], ["tuluan", "short"], ["dungsai", "truefalse"], ["truefalse", "truefalse"], ["ds", "truefalse"]]);
+const KINDS = new Map([["tracnghiem", "mcq"], ["mcq", "mcq"], ["tn", "mcq"], ["dien", "short"], ["short", "short"], ["traloingan", "short"], ["tuluan", "short"], ["dungsai", "truefalse"], ["truefalse", "truefalse"], ["ds", "truefalse"], ["ghepcap", "pairs"], ["ghep", "pairs"], ["noi", "pairs"], ["pairs", "pairs"], ["matching", "pairs"]]);
+/** Dấu tách vế trái/phải của một cặp (" = " phải có khoảng trắng để không cắt công thức $x=2$). */
+const PAIR_SEPARATORS = ["=>", "→", " = "] as const;
+const MAX_PAIRS = 12;
 const TRUE = new Set(["dung", "d", "true", "t", "co", "yes", "x"]);
 const FALSE = new Set(["sai", "s", "false", "f", "khong", "no"]);
 const SUBJECTS = new Map<string, Subject>([["toan", "math"], ["math", "math"], ["van", "literature"], ["nguvan", "literature"], ["tiengviet", "literature"], ["anh", "english"], ["tienganh", "english"], ["english", "english"], ["su", "history"], ["lichsu", "history"], ["ly", "physics"], ["vatly", "physics"], ["hoa", "chemistry"], ["hoahoc", "chemistry"]]);
@@ -49,6 +52,21 @@ function kindOf(r: FieldRecord): string {
   return TRUE.has(a) || FALSE.has(a) ? "truefalse" : "short";
 }
 
+/** "H2O = Nước; NaCl = Muối ăn" → cặp trái/phải; null khi có cặp không tách được hoặc < 2 / > 12 cặp. */
+function pairsOf(answer: string): Record<string, unknown> | null {
+  const parts = answer.split(/[;\n]/u).map((x) => x.trim()).filter((x) => x !== "");
+  const pairs = parts.map((part) => {
+    const sep = PAIR_SEPARATORS.find((x) => part.includes(x));
+    if (!sep) return null;
+    const i = part.indexOf(sep);
+    const left = part.slice(0, i).trim();
+    const right = part.slice(i + sep.length).trim();
+    return left && right ? { left: text(left), right: text(right) } : null;
+  });
+  if (pairs.length < 2 || pairs.length > MAX_PAIRS || pairs.some((x) => x === null)) return null;
+  return { kind: "pairs", pairs };
+}
+
 /** Phần riêng theo loại; null = đáp án không hợp lệ. */
 function answerPart(kind: string, r: FieldRecord): Record<string, unknown> | null {
   const answer = r.get("answer");
@@ -56,6 +74,7 @@ function answerPart(kind: string, r: FieldRecord): Record<string, unknown> | nul
     const options = LETTERS.filter((l) => r.get(l) !== "").map((id) => ({ id, text: text(r.get(id)) }));
     return { kind, options, correctOptionIds: answer.toLowerCase().split(/[\s,;]+/u).filter((x) => x !== "") };
   }
+  if (kind === "pairs") return pairsOf(answer);
   if (kind === "truefalse") {
     const a = headerKey(answer);
     return TRUE.has(a) ? { kind, answer: true } : FALSE.has(a) ? { kind, answer: false } : null;

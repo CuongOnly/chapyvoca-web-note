@@ -1,0 +1,14 @@
+{
+  "game.alchemistMatch.title": "Ghép cặp giả kim",
+  "game.alchemistMatch.newRound": "Bàn mới",
+  "game.alchemistMatch.hint": "Chạm một lọ bên trái, rồi chạm lọ hợp với nó bên phải.",
+  "game.alchemistMatch.turn": "Lượt của {team}",
+  "game.alchemistMatch.practice": "Cả lớp cùng ghép",
+  "game.alchemistMatch.progress": "Đã ghép {done}/{total}",
+  "game.alchemistMatch.done": "Hoàn thành! +{points} cho {team}",
+  "game.alchemistMatch.donePractice": "Hoàn thành!",
+  "game.alchemistMatch.tryAgain": "Chưa khớp — thử lọ khác nhé!",
+  "game.alchemistMatch.empty": "Chưa có câu ghép cặp. Nhập tệp câu hỏi có loại \"ghép cặp\" (ví dụ: H2O = Nước; NaCl = Muối ăn).",
+  "game.alchemistMatch.leftLabel": "Nguyên liệu",
+  "game.alchemistMatch.rightLabel": "Thành phẩm"
+}

@@ -1,0 +1,14 @@
+{
+  "game.alchemistMatch.title": "Alchemist Match",
+  "game.alchemistMatch.newRound": "New board",
+  "game.alchemistMatch.hint": "Tap a flask on the left, then the flask that matches it on the right.",
+  "game.alchemistMatch.turn": "{team}'s turn",
+  "game.alchemistMatch.practice": "Whole class together",
+  "game.alchemistMatch.progress": "Matched {done}/{total}",
+  "game.alchemistMatch.done": "Done! +{points} for {team}",
+  "game.alchemistMatch.donePractice": "Done!",
+  "game.alchemistMatch.tryAgain": "Not a match — try another flask!",
+  "game.alchemistMatch.empty": "No matching questions yet. Import a question file with the type \"pairs\" (e.g. H2O = Water; NaCl = Table salt).",
+  "game.alchemistMatch.leftLabel": "Ingredients",
+  "game.alchemistMatch.rightLabel": "Results"
+}

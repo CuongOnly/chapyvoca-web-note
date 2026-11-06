@@ -31,6 +31,10 @@ export const GAMES: readonly GameEntry[] = [
     id: "radar-spotlight", titleKey: "game.radarSpotlight.title", icon: "🔦",
     load: async () => { const m = await import("@classplay/game-radar-spotlight"); return { plugin: m.default, messages: m.messages }; },
   },
+  {
+    id: "alchemist-match", titleKey: "game.alchemistMatch.title", icon: "⚗️",
+    load: async () => { const m = await import("@classplay/game-alchemist-match"); return { plugin: m.default, messages: m.messages }; },
+  },
 ];
 
 /** Tìm game theo id. */

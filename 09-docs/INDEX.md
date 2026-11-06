@@ -177,6 +177,7 @@
 - [dev-toolchain Specification](../openspec/specs/dev-toolchain/spec.md)
 - [domain-core Specification](../openspec/specs/domain-core/spec.md)
 - [engine-core Specification](../openspec/specs/engine-core/spec.md)
+- [game-alchemist-match Specification](../openspec/specs/game-alchemist-match/spec.md)
 - [game-host Specification](../openspec/specs/game-host/spec.md)
 - [game-magic-wheel Specification](../openspec/specs/game-magic-wheel/spec.md)
 - [game-radar-spotlight Specification](../openspec/specs/game-radar-spotlight/spec.md)
