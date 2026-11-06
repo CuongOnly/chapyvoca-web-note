@@ -30,6 +30,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: game-alchemist-match shipped — game 3 (pairs questions from the bank, tap-tap matching, team turns, +10 per board); host QuestionProvider; perf review BLOCK → fixed → PASS.
 - 2026-11-05: volunteer-answers shipped — volunteer tiles (least-called first), tile + Next = one judged turn, 30-second recap with positive tags.
 - 2026-11-05: sync-v1 shipped — teacher-triggered classroom sync (sign-in, class + roster + sessions mapped, batches idempotent, full-jitter retry); V0002 client keys; review PASS + 6 Medium fixed.
 - 2026-11-05: admin console + translation manager shipped — /admin/ app (settings, schools, teachers, audit, translations), Excel round-trip with streamed zip-bomb guard, classroom applies settings + published English offline-first; first versioned migration V0001.

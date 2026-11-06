@@ -93,7 +93,7 @@ export function createMatchView(container: HTMLElement, t: (k: string, p?: Reado
       btn.dataset["state"] = state;
       btn.disabled = state === "matched";
     },
-    showEmpty(text) { board.replaceChildren(); prompt.textContent = ""; status.textContent = text; newRound.disabled = true; },
+    showEmpty(text) { board.replaceChildren(); prompt.textContent = ""; status.textContent = text; }, // nút "Bàn mới" vẫn bấm được: ngân hàng câu hỏi có thể về sau
   };
   return view;
 }

@@ -20,5 +20,5 @@
 - [x] test · 2026-11-05
 - [x] build · 2026-11-05
 - [x] verify · 2026-11-05 · pnpm check 368, test:devices 72, size 32 KB/45 KB, screenshots fixed overlay overlap + projector scale
-- [ ] review · perf-reviewer BLOCK → fixed (low tier skips choreo, no permanent will-change, gsap context reset per board, fuse measured with offsets before DOM writes, bank preloaded in parallel with a 1.5 s cap)
-- [ ] ship
+- [x] review · 2026-11-05 · perf-reviewer BLOCK → fixed (low tier skips choreo, no permanent will-change, gsap context reset per board, fuse measured with offsets before DOM writes, bank preloaded in parallel with a 1.5 s cap) → re-review PASS; Low fixed (New board stays enabled after a slow bank)
+- [x] ship · 2026-11-05 · merged
