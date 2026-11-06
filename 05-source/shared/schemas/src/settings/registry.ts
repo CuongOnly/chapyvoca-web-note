@@ -1,0 +1,72 @@
+/**
+ * @file 05-source/shared/schemas/src/settings/registry.ts
+ * @purpose Bộ đăng ký cài đặt toàn trang (ADR-0013): mỗi cài đặt = khoá, nhóm, khoá nhãn i18n, schema Zod, mặc định; giới hạn nhập không vượt trần cứng trong code
+ * @exports SETTING_GROUPS, SettingGroup, SettingDef, SETTINGS, HARD_LIMITS, settingDef, parseSettingValue, resolveSettings, SiteSettings
+ * @reuses zod, result
+ * @standards TS-03 (mọi giá trị qua Zod), SEC-24, ADR-0013 §1, §7 (không cài đặt bảo mật)
+ * @change openspec/changes/add-admin-console
+ */
+import { z } from "zod";
+import { err, ok, type Result } from "../result";
+
+/** Nhóm cài đặt (owner chọn). */
+export const SETTING_GROUPS = ["look", "games", "content", "limits"] as const;
+/** Một nhóm. */
+export type SettingGroup = (typeof SETTING_GROUPS)[number];
+
+/** Định nghĩa một cài đặt. */
+export interface SettingDef {
+  readonly key: string;
+  readonly group: SettingGroup;
+  readonly labelKey: string;
+  readonly schema: z.ZodType;
+  readonly defaultValue: unknown;
+}
+
+/** Trần cứng trong code — quản trị chỉ đặt thấp hơn (khớp content/pipeline/limits). */
+export const HARD_LIMITS = { importMaxRows: 2000, importMaxBytes: 2_000_000, thinkSecondsMax: 120, textMax: 300 } as const;
+
+const def = (key: string, group: SettingGroup, schema: z.ZodType, defaultValue: unknown): SettingDef =>
+  ({ key, group, labelKey: "admin.setting." + key, schema, defaultValue });
+
+/** Mọi cài đặt (thêm cài đặt mới = thêm một dòng ở đây). */
+export const SETTINGS: readonly SettingDef[] = [
+  def("look.defaultLocale", "look", z.enum(["vi", "en"]), "vi"),
+  def("look.englishEnabled", "look", z.boolean(), true),
+  def("look.defaultTheme", "look", z.enum(["preschool", "g1-2", "g3-5", "g6-9", "g10-11"]), "g3-5"),
+  def("look.effects", "look", z.enum(["full", "light", "off"]), "full"),
+  def("look.quietByDefault", "look", z.boolean(), false),
+  def("games.magicWheel.enabled", "games", z.boolean(), true),
+  def("games.radarSpotlight.enabled", "games", z.boolean(), true),
+  def("games.thinkSeconds", "games", z.number().int().min(0).max(HARD_LIMITS.thinkSecondsMax), 10),
+  def("content.maintenanceBanner", "content", z.string().trim().max(HARD_LIMITS.textMax), ""),
+  def("content.supportContact", "content", z.string().trim().max(HARD_LIMITS.textMax), ""),
+  def("limits.importMaxRows", "limits", z.number().int().min(1).max(HARD_LIMITS.importMaxRows), HARD_LIMITS.importMaxRows),
+  def("limits.importMaxBytes", "limits", z.number().int().min(1024).max(HARD_LIMITS.importMaxBytes), HARD_LIMITS.importMaxBytes),
+];
+
+const BY_KEY: ReadonlyMap<string, SettingDef> = new Map(SETTINGS.map((s) => [s.key, s]));
+
+/** Định nghĩa theo khoá (undefined = khoá lạ). */
+export function settingDef(key: string): SettingDef | undefined {
+  return BY_KEY.get(key);
+}
+
+/** Kiểm một giá trị cho một khoá. */
+export function parseSettingValue(key: string, value: unknown): Result<unknown, "unknown_setting" | "invalid_value"> {
+  const d = BY_KEY.get(key);
+  if (!d) return err("unknown_setting");
+  const r = d.schema.safeParse(value);
+  return r.success ? ok(r.data) : err("invalid_value");
+}
+
+/** Cài đặt đã áp dụng: khoá → giá trị. */
+export type SiteSettings = Readonly<Record<string, unknown>>;
+
+/** Gộp các dòng đã lưu với mặc định; dòng lạ hoặc sai bị bỏ qua (dùng mặc định). */
+export function resolveSettings(stored: Readonly<Record<string, unknown>>): SiteSettings {
+  return Object.fromEntries(SETTINGS.map((d) => {
+    const r = d.schema.safeParse(stored[d.key]);
+    return [d.key, d.key in stored && r.success ? r.data : d.defaultValue];
+  }));
+}

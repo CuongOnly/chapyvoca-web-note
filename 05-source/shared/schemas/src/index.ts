@@ -21,3 +21,5 @@ export type { ClassEvent, EventType, PayloadOf } from "./event.schema";
 export { classBackupSchema, classRecordSchema, MAX_STUDENTS, MAX_TEAMS, storedStudentSchema } from "./class.schema";
 export type { ClassRecord, ClassSummary, StoredStudent } from "./class.schema";
 export * from "./api";
+export { HARD_LIMITS, parseSettingValue, resolveSettings, SETTING_GROUPS, SETTINGS, settingDef } from "./settings/registry";
+export type { SettingDef, SettingGroup, SiteSettings } from "./settings/registry";

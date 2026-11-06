@@ -1,0 +1,10 @@
+/**
+ * @file 05-source/shared/schemas/src/api/public/index.ts
+ * @purpose Barrel hợp đồng nhóm public
+ * @exports every *.contract.ts in this folder
+ * @reuses -
+ * @standards TS-07 (public surface only), CC-01
+ * @change openspec/changes/add-admin-console
+ */
+export { getPublicVersionContract } from "./get-public-version.contract";
+export { getSiteSettingsContract } from "./get-site-settings.contract";

@@ -13,3 +13,7 @@ extended_capitalisation_policy = lower
 capitalisation_policy = lower
 [sqlfluff:rules:capitalisation.types]
 extended_capitalisation_policy = lower
+
+[sqlfluff:rules:references.quoting]
+# "user" is a PostgreSQL reserved word (Better Auth table name) - quoting is required
+ignore_words = user
