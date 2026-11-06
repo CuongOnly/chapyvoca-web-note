@@ -1,0 +1,24 @@
+/* @file 05-source/frontend/games/alchemist-match/src/scene/match.css · @purpose Bàn ghép cặp: hai cột lọ, màu thương hiệu (không nền trắng), container query cho điện thoại/bảng, ô ≥ 56 px, đã ghép có ✓ (không chỉ màu) · @change game-alchemist-match */
+.am { position: relative; container-type: inline-size; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; block-size: 100%; padding: clamp(52px, 7cqi, 72px) clamp(10px, 2cqi, 22px) clamp(10px, 2cqi, 22px); /* trên: chừa chỗ cho bảng điểm tổ của host */ box-sizing: border-box; overflow: auto;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--color-accent) 22%, var(--color-surface)), var(--color-surface) 70%); color: var(--color-on-surface); }
+.am-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.am-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.am-new { min-block-size: 56px; }
+.am-turn { margin: 0; font-family: var(--font-display); font-size: clamp(1.1rem, 3.4cqi, 2.6rem); font-weight: 800; }
+.am-prompt { margin: 0; font-size: clamp(1rem, 2.6cqi, 2.2rem); font-weight: 600; text-align: center; }
+.am-board { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 3cqi, 40px); align-content: center; min-block-size: 0; }
+.am-col { display: grid; gap: clamp(8px, 1.4cqi, 18px); grid-auto-rows: minmax(56px, 140px); align-content: center; } /* màn lớn: lọ cao hơn để đọc từ cuối lớp */
+.am-flask {
+  min-block-size: 56px; padding: 10px 14px; border-radius: 999px 999px 18px 18px; font: inherit; font-size: clamp(1rem, 3cqi, 2.6rem); font-weight: 700;
+  color: var(--color-on-surface); background: linear-gradient(180deg, var(--color-surface-raised), color-mix(in oklab, var(--color-primary) 16%, var(--color-surface-raised)));
+  border: 3px solid color-mix(in oklab, var(--color-primary) 55%, transparent); box-shadow: 0 4px 0 color-mix(in oklab, var(--color-primary) 40%, transparent);
+  block-size: 100%; cursor: pointer; overflow-wrap: anywhere; touch-action: manipulation; /* không will-change thường trực: GSAP tự nâng layer khi chạy */
+}
+.am-col--right .am-flask { border-color: color-mix(in oklab, var(--color-accent) 70%, transparent); box-shadow: 0 4px 0 color-mix(in oklab, var(--color-accent) 50%, transparent); }
+.am-flask[aria-pressed="true"] { outline: 4px solid var(--color-focus); outline-offset: 2px; background: color-mix(in oklab, var(--color-accent) 30%, var(--color-surface-raised)); }
+.am-flask[data-state="matched"] { background: color-mix(in oklab, var(--color-success) 25%, var(--color-surface-raised)); border-color: var(--color-success); cursor: default; }
+.am-flask[data-state="matched"]::after { content: " ✓"; }
+.am-flask:focus-visible { outline: 4px solid var(--color-focus); outline-offset: 2px; }
+.am-status { margin: 0; min-block-size: 1.4em; font-weight: 700; font-size: clamp(1rem, 2.4cqi, 1.5rem); }
+.am-fx { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+@container (max-width: 420px) { .am-flask { font-size: 1rem; padding: 8px 10px; } .am-board { gap: 10px; } }

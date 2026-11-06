@@ -28,6 +28,8 @@ export interface HostDeps {
   readonly audio?: AudioPort;
   /** Báo host mỗi lần game bốc thăm (bắt đầu một lượt — turn-flow). */
   readonly onDraw?: (result: DrawResult) => void;
+  /** Câu hỏi từ ngân hàng (không có = game chạy không cần câu hỏi). */
+  readonly questions?: QuestionProvider;
 }
 
 /** Âm thanh im lặng (engine-audio sẽ thay); mỗi cue vẫn có tín hiệu hình ảnh trong game (rule 13). */
@@ -82,7 +84,7 @@ export function createGameContext(deps: HostDeps): GameContext {
     signal: deps.signal,
     students,
     teams: deps.teams,
-    questions: noQuestions,
+    questions: deps.questions ?? noQuestions,
     selection: withDrawHook(createSelectionService({ rng: deps.rng, log: deps.log, present: () => present }), deps.onDraw),
     scores: createScores(deps),
     rng: deps.rng,

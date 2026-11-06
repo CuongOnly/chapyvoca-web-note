@@ -185,5 +185,6 @@
   "volunteer.tag.correct": "Answered correctly",
   "volunteer.tag.first-time": "First time speaking",
   "volunteer.notCalled": "Next time, call on",
-  "volunteer.close": "Close"
+  "volunteer.close": "Close",
+  "game.alchemistMatch.title": "Alchemist Match"
 }

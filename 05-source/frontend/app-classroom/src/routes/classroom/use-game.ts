@@ -6,7 +6,8 @@
  * @standards rule 2 (game mệnh lệnh), rule 4, UX-01 (không mất phiên khi đổi cài đặt), SEC-16 (seed từ crypto; RNG game không dùng cho bảo mật)
  * @change openspec/changes/turn-flow
  */
-import type { DrawResult, GameContext, GameEvent, GameManifest, Localizer, StudentPublic, TeamPublic } from "@classplay/contracts";
+import { createHostQuestions, type HostQuestions } from "../../host/question-provider";
+import type { DrawResult, GameContext, GameEvent, GameManifest, Localizer, Question, StudentPublic, TeamPublic } from "@classplay/contracts";
 import { createEventLog, createSeededRng, expandSeed, type EventLog } from "@classplay/domain";
 import { createLocalizer, createQualityGovernor, createSynthAudio, mergeDictionaries, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -67,27 +68,39 @@ function hostDeps(el: HTMLElement, roster: Roster, shell: ShellRef, extra: { rea
 const REVEAL_MS = new Map<GameManifest["suspense"], number>([["full", 6000], ["light", 2500], ["none", 0]]);
 
 /** Lưu bền mỗi sự kiện vào IndexedDB và nạp ngân hàng câu hỏi cho phiên (kho nạp lười; lỗi lưu không làm dừng tiết học). */
-function persist(log: EventLog, lesson: LessonRun, classId: string | undefined): () => void {
+function persist(log: EventLog, lesson: LessonRun, opts: { readonly classId: string | undefined; readonly bank: HostQuestions; readonly gameAsks: boolean; readonly questions: Promise<readonly Question[]> }): { readonly stop: () => void; readonly ready: Promise<void> } {
   const repos = import("../../app/repos").then((m) => m.appRepos());
+  const { classId, bank, gameAsks } = opts;
   let recorded = classId === undefined; // ghi "tiết này thuộc lớp nào" một lần, ở sự kiện đầu tiên (sync-v1)
-  void repos.then((r) => r.questions.list()).then((qs) => { lesson.setQuestions(qs); }, () => undefined);
-  return log.subscribe((e) => {
+  const ready = opts.questions.then((qs) => { if (!gameAsks) lesson.setQuestions(qs); bank.set(qs); }, () => undefined); // game tự hỏi (requiresKinds) → lớp phủ không hỏi thêm; game cần câu hỏi chờ cái này
+  const stop = log.subscribe((e) => {
     if (!recorded && classId !== undefined) { recorded = true; void repos.then((r) => r.sync.recordLesson({ sessionId: e.sessionId, classId, startedAt: e.hlc.wallMs })).catch(() => undefined); }
     void repos.then((r) => r.events.append([e])).catch(() => undefined);
   });
+  return { stop, ready };
+}
+
+/** Chờ tối đa ngân hàng câu hỏi trước khi gắn game cần câu hỏi. */
+const BANK_WAIT_MS = 1500;
+const delay = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
+
+/** Đọc ngân hàng câu hỏi (IndexedDB, kho nạp lười); lỗi → rỗng. */
+function loadQuestionBank(): Promise<readonly Question[]> {
+  return import("../../app/repos").then((m) => m.appRepos().questions.list()).catch(() => []);
 }
 
 /** Một phiên chơi: phụ thuộc host + lượt học + lưu bền; trả về hàm dừng. */
-function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Roster; readonly shell: ShellRef; readonly quality: ReturnType<typeof createQualityGovernor>; readonly onEvent: (e: GameEvent) => void }) {
+function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Roster; readonly shell: ShellRef; readonly quality: ReturnType<typeof createQualityGovernor>; readonly onEvent: (e: GameEvent) => void; readonly questions: Promise<readonly Question[]> }) {
   const { roster, shell, quality, onEvent } = ctx;
   const base = hostDeps(el, roster, shell, { quality, onEvent, messages: g.messages });
   const reduced = (): boolean => base.theme.reducedMotion;
   const lesson = createLessonRun({ log: base.log, students: roster.students, teams: roster.teams, revealMs: () => (reduced() ? 0 : REVEAL_MS.get(g.plugin.manifest.suspense) ?? 0) });
-  const stopPersist = persist(base.log, lesson, roster.classId);
+  const bank = createHostQuestions();
+  const persisted = persist(base.log, lesson, { classId: roster.classId, bank, gameAsks: g.plugin.manifest.requiresKinds.length > 0, questions: ctx.questions });
   const audio = createSynthAudio({ silent: () => shell.current.quiet }); // một AudioContext cho cả phiên; yên tĩnh = im lặng
   const stopCheer = base.log.subscribe((e) => { if (e.type === "points.awarded") audio.play(e.payload.verdict === "correct" ? "correct" : "ui-tap"); });
-  const stop = (): void => { stopCheer(); stopPersist(); lesson.dispose(); audio.dispose(); };
-  return { deps: { ...base, audio, onDraw: (r: DrawResult) => { lesson.onDraw(r); } }, lesson, stop };
+  const stop = (): void => { stopCheer(); persisted.stop(); lesson.dispose(); audio.dispose(); };
+  return { deps: { ...base, audio, questions: bank.provider, onDraw: (r: DrawResult) => { lesson.onDraw(r); } }, lesson, stop, ready: persisted.ready };
 }
 
 /** Trạng thái vùng game + lượt học của phiên đang chạy. */
@@ -111,9 +124,11 @@ export function useGame(container: RefObject<HTMLElement | null>, gameId: string
     const stopSampling = sharedFrameLoop().add((dt, now) => { quality.sample(dt, now); });
     const onEvent = (e: GameEvent): void => { if (e.type === "game.error" && !e.recoverable) setStatus("error"); };
     const aborted = (): boolean => ctrl.signal.aborted; // đọc lại sau mỗi await (TS không biết signal đổi)
+    const questions = loadQuestionBank(); // song song với tải chunk game (PERF §3)
     void entry.load().then(async (g) => {
       if (aborted()) return;
-      const session = startSession(g, el, { roster, shell, quality, onEvent });
+      const session = startSession(g, el, { roster, shell, quality, onEvent, questions });
+      if (g.plugin.manifest.requiresKinds.length > 0) await Promise.race([session.ready, delay(BANK_WAIT_MS)]); // game cần câu hỏi: chờ ngân hàng, tối đa 1,5 s
       const r = await mountGame(g.plugin, session.deps, { signal: ctrl.signal });
       if (!r.ok || aborted()) { if (r.ok) r.value.destroy(); session.stop(); if (!r.ok && r.error !== "aborted") setStatus("error"); return; }
       destroy = () => { r.value.destroy(); session.stop(); };

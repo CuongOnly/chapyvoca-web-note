@@ -15,6 +15,7 @@
     "@classplay/contracts": "workspace:*",
     "@classplay/domain": "workspace:*",
     "@classplay/engine-kit": "workspace:*",
+    "@classplay/game-alchemist-match": "workspace:*",
     "@classplay/game-magic-wheel": "workspace:*",
     "@classplay/game-radar-spotlight": "workspace:*",
     "@classplay/schemas": "workspace:*",

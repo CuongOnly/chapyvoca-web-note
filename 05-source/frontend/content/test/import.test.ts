@@ -99,3 +99,22 @@ describe("Roster import and template", () => {
     expect(importQuestions(table(parseCsv(tpl)), defaults, ids()).errors).toEqual([]);
   });
 });
+
+describe("Pairs questions (alchemist-match)", () => {
+  it("reads 'ghép cặp' rows: = with spaces, => and →; a broken row becomes a row error", () => {
+    const rows = [
+      ["Câu hỏi", "Loại", "Đáp án", "Giải thích"],
+      ["Ghép công thức với tên chất", "ghép cặp", "H2O = Nước; NaCl = Muối ăn; $x=2$ → nghiệm", "Ký hiệu hoá học"],
+      ["Ghép từ", "ghep", "cat => con mèo; dog => con chó", "Từ vựng"],
+      ["Ghép lỗi", "ghép cặp", "chỉ một vế", "x"],
+    ];
+    const r = importQuestions(table(parseCsv(csv(rows))), defaults, ids());
+    const first = r.items[0];
+    expect(first?.kind).toBe("pairs");
+    if (first?.kind !== "pairs") return;
+    expect(first.pairs.map((p) => [p.left.text, p.right.text])).toEqual([["H2O", "Nước"], ["NaCl", "Muối ăn"], ["$x=2$", "nghiệm"]]);
+    expect(first.pairs[2]?.left.format).toBe("tex");
+    expect(r.items).toHaveLength(2);
+    expect(r.errors.map((e) => e.row)).toEqual([4]);
+  });
+});
