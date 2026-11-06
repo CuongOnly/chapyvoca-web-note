@@ -1,7 +1,8 @@
 -- @file 05-source/database/50-views/report/session-timeline.sql
--- @purpose Read view for action `get-session-timeline`
+-- @purpose View đọc cho hành động `get-session-timeline`: dòng thời gian sự kiện của tiết học
 -- @sql-object report.session_timeline
--- @source openspec/changes/db-data-layer/draft/0003_report.sql
--- @standards SQL-10, SQL-14
+-- @standards SQL-09
 -- @change openspec/changes/db-data-layer
--- STATUS: skeleton — copy the definition from the source when the change is built.
+create or replace view report.session_timeline as
+select session_id, occurred_at, device_id, seq, type, payload
+from report.active_events order by session_id, occurred_at, device_id, seq;

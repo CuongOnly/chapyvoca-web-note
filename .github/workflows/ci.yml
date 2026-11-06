@@ -69,25 +69,24 @@ jobs:
         run: pnpm security:scan-bundle
 
   db:
-    # Turns on when change db-data-layer adds versioned migrations. PostgreSQL 18 as a service.
-    if: ${{ hashFiles('05-source/database/70-migrations/V*.sql') != '' }}
+    # PostgreSQL 18 thật (service) — cùng bộ test SQL chạy cục bộ trên PGlite. CSDL test riêng, tên có chữ "test".
     runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:18
-        env: { POSTGRES_PASSWORD: ci-only-not-a-secret }
+        env: { POSTGRES_PASSWORD: ci-only-not-a-secret, POSTGRES_DB: chapy_test }
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready" --health-interval 5s --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres:ci-only-not-a-secret@localhost:5432/postgres
+      TEST_DATABASE_URL: postgres://postgres:ci-only-not-a-secret@localhost:5432/chapy_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pipx install sqlfluff && sqlfluff lint 05-source/database
-      - run: pnpm db:apply && pnpm test:db
+      - run: pipx install sqlfluff==4.5.0 && sqlfluff lint 05-source/database
+      - run: pnpm test:db
 
   devices:
     # Phone/tablet matrix for the Console and remote (MOB-*); turns on with the scaffold.

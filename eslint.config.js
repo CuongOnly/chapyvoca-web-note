@@ -5,7 +5,7 @@ import security from "eslint-plugin-security";
 import noSecrets from "eslint-plugin-no-secrets";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", ".claude/**", ".agents/**", ".codex/**", ".antigravity/**", ".rulesync/**",
+  { ignores: ["**/*.d.mts", "**/dist/**", "**/node_modules/**", ".claude/**", ".agents/**", ".codex/**", ".antigravity/**", ".rulesync/**",
     "openspec/**", "10-other/**", "01-design/**/prototypes/**", "06-testing/40-fixtures/**", "**/*.{js,mjs,cjs}"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,

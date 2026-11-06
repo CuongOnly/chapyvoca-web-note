@@ -1,7 +1,9 @@
 -- @file 05-source/database/20-tables/schools.sql
--- @purpose Table app.schools (+ its indexes and constraints)
+-- @purpose Bảng app.schools (một trường = một tenant)
 -- @sql-object app.schools
--- @source openspec/changes/db-data-layer/draft/0001_core.sql
--- @standards SQL-03, SQL-06, SQL-11, SQL-14
+-- @standards SQL-03, SQL-06
 -- @change openspec/changes/db-data-layer
--- STATUS: skeleton — copy the definition from the source when the change is built.
+create table app.schools (
+  id   uuid primary key default gen_random_uuid(),
+  name text not null check (length(name) between 1 and 200)
+);

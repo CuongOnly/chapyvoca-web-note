@@ -1,7 +1,12 @@
 -- @file 05-source/database/50-views/report/active-events.sql
--- @purpose Events minus those cancelled by override.applied (base for other views)
+-- @purpose Sự kiện trừ những cái đã bị override.applied huỷ (nền cho các view khác)
 -- @sql-object report.active_events
--- @source openspec/changes/db-data-layer/draft/0003_report.sql
--- @standards SQL-10, SQL-14
+-- @standards SQL-09
 -- @change openspec/changes/db-data-layer
--- STATUS: skeleton — copy the definition from the source when the change is built.
+create or replace view report.active_events as
+select e.id, e.school_id, e.session_id, e.device_id, e.seq, e.type, e.payload, e.occurred_at, e.recorded_at
+from app.events as e
+where not exists (
+  select 1 from app.events as o
+  where o.type = 'override.applied' and o.session_id = e.session_id
+    and o.payload->'target'->>'deviceId' = e.device_id and (o.payload->'target'->>'seq')::bigint = e.seq);

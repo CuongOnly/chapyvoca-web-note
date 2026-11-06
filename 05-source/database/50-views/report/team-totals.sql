@@ -1,7 +1,13 @@
 -- @file 05-source/database/50-views/report/team-totals.sql
--- @purpose Read view for action `get-team-totals`
+-- @purpose View đọc cho hành động `get-team-totals`: tổng điểm mỗi tổ mỗi tiết (đã trừ sự kiện bị hoàn tác)
 -- @sql-object report.team_totals
--- @source openspec/changes/db-data-layer/draft/0003_report.sql
--- @standards SQL-10, SQL-14
+-- @standards SQL-09
 -- @change openspec/changes/db-data-layer
--- STATUS: skeleton — copy the definition from the source when the change is built.
+create or replace view report.team_totals as
+select s.class_id, e.session_id, t.id as team_id, t.name as team_name,
+       sum((e.payload->>'points')::int)::int as points
+from report.active_events as e
+inner join app.class_sessions as s on e.session_id = s.id
+inner join app.teams as t on t.id = (e.payload->>'teamId')::uuid
+where e.type = 'points.awarded'
+group by 1, 2, 3, 4;

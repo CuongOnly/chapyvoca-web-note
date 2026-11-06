@@ -1,7 +1,14 @@
 -- @file 05-source/database/40-functions/api/begin-request.sql
--- @purpose Set app.school_id / app.user_id for this transaction
+-- @purpose Đặt app.school_id / app.user_id cho giao dịch hiện tại — gọi ĐẦU TIÊN trong mọi yêu cầu (sau khi Better Auth đã xác thực)
 -- @sql-object api.begin_request
--- @source openspec/changes/db-data-layer/draft/0002_api.sql
--- @standards SQL-01..09, SQL-12
+-- @standards SQL-05, SEC-04
 -- @change openspec/changes/db-data-layer
--- STATUS: skeleton — copy the definition from the source when the change is built.
+create or replace function api.begin_request(p_school uuid, p_user text) returns void
+language plpgsql security definer set search_path = pg_catalog, app as $$
+begin
+  if p_school is null or p_user is null or length(p_user) not between 1 and 64 then
+    raise exception 'no request context' using errcode = '42501';
+  end if;
+  perform set_config('app.school_id', p_school::text, true);
+  perform set_config('app.user_id', p_user, true);
+end $$;

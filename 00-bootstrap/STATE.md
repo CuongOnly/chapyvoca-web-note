@@ -20,8 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Next: DB (needs .env + DB user) → db-data-layer → server-core → server-auth → admin console + translation manager (ADR-0013 accepted); rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
-0. OpenSpec change `db-data-layer` (phase 3, ready): SQL drafts + 15 checks already green on PostgreSQL 16.
+- Next: live DB (needs .env: pnpm db:ping → pnpm db:apply --roles --seed) → server-core → server-auth → admin console + translation manager (ADR-0013 accepted); rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
 3. content: Excel/CSV importer with hostile fixtures.
 
 ## Open risks
@@ -30,6 +29,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: db-data-layer shipped — SQL one object per file, db:apply (sha256 ledger), test:db 38 checks on PG 18 (PGlite locally, postgres:18 in CI), core/db wrappers (begin_request first, constant SQL only).
 - 2026-11-05: audio-synth shipped — Web Audio cues (tick, whoosh, chime, celebrate) in both games, quiet = silent; full media pipeline still needs ffmpeg.
 - 2026-11-05: brand-palette-mobile shipped — themes from the logo palette (no white), phone/tablet stage frames, overlays never cover games; db:ping tool (port 5432 reachable, waiting for .env).
 - 2026-11-05: rich-text-katex shipped — formulas (KaTeX + mhchem, lazy, trust:false) in questions; JS budget gate on built chunks (192 KB/250).
