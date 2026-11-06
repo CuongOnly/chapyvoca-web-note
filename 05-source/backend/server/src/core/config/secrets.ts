@@ -11,18 +11,30 @@
 export interface Secrets {
   readonly databaseUrl: string;
   readonly authSecret: string | null;
+  /** Kết nối vai trò classplay_auth (schema auth); bắt buộc khi có BETTER_AUTH_SECRET. */
+  readonly authDatabaseUrl: string | null;
 }
 
 const MIN_AUTH_SECRET = 32;
+const POSTGRES_URL = /^postgres(ql)?:\/\//;
+
+/** Bí mật đăng nhập: BETTER_AUTH_SECRET (≥ 32 ký tự, bắt buộc ở production) + AUTH_DATABASE_URL đi kèm. */
+function authSecrets(env: Readonly<Record<string, string | undefined>>): Pick<Secrets, "authSecret" | "authDatabaseUrl"> {
+  const authSecret = env["BETTER_AUTH_SECRET"] ?? null;
+  if (authSecret === null && env["NODE_ENV"] === "production") throw new Error("BETTER_AUTH_SECRET is required in production");
+  if (authSecret === null) return { authSecret: null, authDatabaseUrl: null };
+  if (authSecret.length < MIN_AUTH_SECRET) throw new Error("BETTER_AUTH_SECRET must be at least 32 characters");
+  const authDatabaseUrl = env["AUTH_DATABASE_URL"] ?? "";
+  if (!POSTGRES_URL.test(authDatabaseUrl)) throw new Error("AUTH_DATABASE_URL missing or not a postgres:// URL");
+  return { authSecret, authDatabaseUrl };
+}
 
 /** Đọc và kiểm bí mật; thiếu DATABASE_URL → dừng khởi động (thông báo không chứa giá trị). */
 export function loadSecrets(env: Readonly<Record<string, string | undefined>>): Secrets {
   const databaseUrl = env["DATABASE_URL"] ?? "";
   if (!/^postgres(ql)?:\/\//.test(databaseUrl)) throw new Error("DATABASE_URL missing or not a postgres:// URL");
-  const auth = env["BETTER_AUTH_SECRET"] ?? null;
-  if (auth === null && env["NODE_ENV"] === "production") throw new Error("BETTER_AUTH_SECRET is required in production");
-  if (auth !== null && auth.length < MIN_AUTH_SECRET) throw new Error("BETTER_AUTH_SECRET must be at least 32 characters");
-  const s: Secrets = { databaseUrl, authSecret: auth };
+  const { authSecret, authDatabaseUrl } = authSecrets(env);
+  const s: Secrets = { databaseUrl, authSecret, authDatabaseUrl };
   Object.defineProperty(s, "toJSON", { value: () => "[secrets]", enumerable: false });
   Object.defineProperty(s, Symbol.for("nodejs.util.inspect.custom"), { value: () => "[secrets]", enumerable: false });
   return Object.freeze(s);

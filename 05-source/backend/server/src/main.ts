@@ -1,13 +1,16 @@
 /**
  * @file 05-source/backend/server/src/main.ts
- * @purpose Khởi động server từ môi trường: cấu hình + bí mật → pool (vai trò classplay_app) → buildApp → listen; tắt êm khi SIGINT/SIGTERM
+ * @purpose Khởi động server từ môi trường: cấu hình + bí mật → pool app (classplay_app) [+ pool auth (classplay_auth) + Better Auth khi có BETTER_AUTH_SECRET] → buildApp → listen; tắt êm
  * @exports -
- * @reuses core/config/*, core/db/pool, core/app/build-app, core/auth/auth-plugin (denyAll tới khi server-auth cắm Better Auth)
+ * @reuses core/config/*, core/db/pool, core/auth/*, core/app/build-app
  * @standards CC-04, CC-08, SEC-11 (bí mật chỉ từ env), SEC-22 (không superuser lúc chạy), SEC-23
- * @change openspec/changes/server-core
+ * @change openspec/changes/server-auth
  */
 import { buildApp } from "./core/app/build-app";
 import { denyAll } from "./core/auth/auth-plugin";
+import { createAuthPool } from "./core/auth/auth-pool";
+import { createAuth } from "./core/auth/better-auth";
+import { sessionResolver } from "./core/auth/session-resolver";
 import { loadConfig } from "./core/config/load-config";
 import { loadSecrets } from "./core/config/secrets";
 import { createPool, ping } from "./core/db/pool";
@@ -15,12 +18,21 @@ import { createPool, ping } from "./core/db/pool";
 const config = loadConfig(process.env);
 const secrets = loadSecrets(process.env);
 const pool = createPool({ connectionString: secrets.databaseUrl });
-const app = await buildApp(config, { pool, auth: denyAll, ping: () => ping(pool) });
+const authPool = secrets.authSecret && secrets.authDatabaseUrl ? createAuthPool(secrets.authDatabaseUrl) : null;
+const auth = authPool && secrets.authSecret
+  ? createAuth({ pool: authPool, secret: secrets.authSecret, baseURL: config.publicUrl, origins: config.allowedOrigins, production: config.env === "production" })
+  : null;
+const app = await buildApp(config, {
+  pool, ping: () => ping(pool),
+  auth: auth ? sessionResolver(auth) : denyAll, // chưa cấu hình đăng nhập = không ai đăng nhập (đóng mặc định)
+  ...(auth ? { authApi: { auth, baseURL: config.publicUrl } } : {}),
+});
 
-/** Đóng app rồi pool (một lần). */
+/** Đóng app rồi các pool (một lần). */
 async function shutdown(): Promise<void> {
   await app.close();
   await pool.end();
+  await authPool?.end();
 }
 process.once("SIGINT", () => { void shutdown(); });
 process.once("SIGTERM", () => { void shutdown(); });

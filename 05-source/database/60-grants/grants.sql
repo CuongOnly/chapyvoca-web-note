@@ -1,5 +1,5 @@
 -- @file 05-source/database/60-grants/grants.sql
--- @purpose Quyền: app chỉ EXECUTE api.* + SELECT report.*; maint chỉ maint.*; trợ giúp ngữ cảnh cho app (RLS kiểm tra bằng vai trò gọi)
+-- @purpose Quyền: app chỉ EXECUTE api.* + SELECT report.*; maint chỉ maint.*; auth chỉ bảng schema auth; trợ giúp ngữ cảnh cho app (RLS kiểm tra bằng vai trò gọi)
 -- @sql-object grants
 -- @standards SEC-03, SEC-04, SQL-05
 -- @change openspec/changes/db-data-layer
@@ -17,3 +17,7 @@ grant execute on function maint.create_school(text) to classplay_maint;
 alter default privileges in schema api revoke execute on functions from public;
 alter default privileges in schema app revoke execute on functions from public;
 alter default privileges in schema maint revoke execute on functions from public;
+-- Better Auth (server-auth): classplay_auth chỉ đọc/ghi bảng của schema auth; app/maint không có quyền gì ở đó.
+grant usage on schema auth to classplay_auth;
+grant select, insert, update, delete on all tables in schema auth to classplay_auth;
+revoke all on all tables in schema auth from public;

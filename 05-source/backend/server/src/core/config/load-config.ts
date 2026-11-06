@@ -18,6 +18,7 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   ALLOWED_ORIGINS: z.string().default("http://localhost:5173"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug"]).default("info"),
+  PUBLIC_URL: z.url().default("http://localhost:8787"),
   TRUST_PROXY: z.coerce.number().int().min(0).max(MAX_HOPS).default(0),
 });
 
@@ -30,15 +31,18 @@ export interface ServerConfig {
   readonly logLevel: "fatal" | "error" | "warn" | "info" | "debug";
   /** Số tầng proxy tin cậy trước server (0 = không tin X-Forwarded-For). */
   readonly trustProxy: number;
+  /** URL công khai của server (Better Auth baseURL). */
+  readonly publicUrl: string;
 }
 
 /** Đọc cấu hình từ env; origin phải là http(s)://host[:port] chính xác, không '*'. */
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ServerConfig {
   const e = schema.parse(env);
+  if (e.NODE_ENV === "production" && !e.PUBLIC_URL.startsWith("https://")) throw new Error("PUBLIC_URL must be https:// in production");
   const origins = e.ALLOWED_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean);
   for (const o of origins) {
     const u = new URL(o);
     if (u.origin !== o) throw new Error("ALLOWED_ORIGINS: exact origins only (" + o + ")");
   }
-  return { port: e.PORT, host: e.HOST, env: e.NODE_ENV, allowedOrigins: origins, logLevel: e.LOG_LEVEL, trustProxy: e.TRUST_PROXY };
+  return { port: e.PORT, host: e.HOST, env: e.NODE_ENV, allowedOrigins: origins, logLevel: e.LOG_LEVEL, trustProxy: e.TRUST_PROXY, publicUrl: e.PUBLIC_URL };
 }
