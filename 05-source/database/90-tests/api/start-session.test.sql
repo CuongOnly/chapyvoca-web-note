@@ -13,3 +13,8 @@ begin;
 select api.begin_request(pg_temp.v('ss_school')::uuid, 'intruder');
 select pg_temp.expect_error(format('select api.start_session(%L, %L)', pg_temp.v('ss_class'), 'math'), '42501', 'non-teacher in same school is refused');
 commit;
+begin;
+select api.begin_request(pg_temp.v('ss_school')::uuid, 'teacher-ss');
+select pg_temp.check(api.start_session(pg_temp.v('ss_class')::uuid, 'math', 'local-1') = api.start_session(pg_temp.v('ss_class')::uuid, 'math', 'local-1'), 'same client key returns the same session (no duplicate on retry)');
+select pg_temp.check(api.create_class('4D', 'g3-5', 'lop-4d') = api.create_class('4D', 'g3-5', 'lop-4d'), 'same client key returns the same class');
+commit;

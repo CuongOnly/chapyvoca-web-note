@@ -21,7 +21,7 @@ import vi from "../../i18n/vi.json";
 export type GameStatus = "idle" | "loading" | "running" | "error";
 
 /** Học sinh và tổ được đưa vào game (chỉ StudentPublic, SEC-03). Người gọi phải memo object này. */
-export interface Roster { readonly students: readonly StudentPublic[]; readonly teams: readonly TeamPublic[] }
+export interface Roster { readonly students: readonly StudentPublic[]; readonly teams: readonly TeamPublic[]; readonly classId?: string }
 type Shell = ReturnType<typeof useShell>["state"];
 type ShellRef = { readonly current: Shell };
 
@@ -67,10 +67,14 @@ function hostDeps(el: HTMLElement, roster: Roster, shell: ShellRef, extra: { rea
 const REVEAL_MS = new Map<GameManifest["suspense"], number>([["full", 6000], ["light", 2500], ["none", 0]]);
 
 /** Lưu bền mỗi sự kiện vào IndexedDB và nạp ngân hàng câu hỏi cho phiên (kho nạp lười; lỗi lưu không làm dừng tiết học). */
-function persist(log: EventLog, lesson: LessonRun): () => void {
+function persist(log: EventLog, lesson: LessonRun, classId: string | undefined): () => void {
   const repos = import("../../app/repos").then((m) => m.appRepos());
+  let recorded = classId === undefined; // ghi "tiết này thuộc lớp nào" một lần, ở sự kiện đầu tiên (sync-v1)
   void repos.then((r) => r.questions.list()).then((qs) => { lesson.setQuestions(qs); }, () => undefined);
-  return log.subscribe((e) => { void repos.then((r) => r.events.append([e])).catch(() => undefined); });
+  return log.subscribe((e) => {
+    if (!recorded && classId !== undefined) { recorded = true; void repos.then((r) => r.sync.recordLesson({ sessionId: e.sessionId, classId, startedAt: e.hlc.wallMs })).catch(() => undefined); }
+    void repos.then((r) => r.events.append([e])).catch(() => undefined);
+  });
 }
 
 /** Một phiên chơi: phụ thuộc host + lượt học + lưu bền; trả về hàm dừng. */
@@ -79,7 +83,7 @@ function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Ro
   const base = hostDeps(el, roster, shell, { quality, onEvent, messages: g.messages });
   const reduced = (): boolean => base.theme.reducedMotion;
   const lesson = createLessonRun({ log: base.log, students: roster.students, teams: roster.teams, revealMs: () => (reduced() ? 0 : REVEAL_MS.get(g.plugin.manifest.suspense) ?? 0) });
-  const stopPersist = persist(base.log, lesson);
+  const stopPersist = persist(base.log, lesson, roster.classId);
   const audio = createSynthAudio({ silent: () => shell.current.quiet }); // một AudioContext cho cả phiên; yên tĩnh = im lặng
   const stopCheer = base.log.subscribe((e) => { if (e.type === "points.awarded") audio.play(e.payload.verdict === "correct" ? "correct" : "ui-tap"); });
   const stop = (): void => { stopCheer(); stopPersist(); lesson.dispose(); audio.dispose(); };

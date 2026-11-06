@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Next: owner runs pnpm db:setup-env + pnpm admin:bootstrap (DB schema already applied on 127.0.0.1/ChapySync, PG 18.6) → sync-v1 (classroom sign-in + event sync); rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
+- Next: owner runs pnpm db:setup-env + pnpm admin:bootstrap (DB schema already applied on 127.0.0.1/ChapySync, PG 18.6) → volunteer-answers → phone-remote (needs transport decision) → more games; rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
 3. content: Excel/CSV importer with hostile fixtures.
 
 ## Open risks
@@ -30,6 +30,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: sync-v1 shipped — teacher-triggered classroom sync (sign-in, class + roster + sessions mapped, batches idempotent, full-jitter retry); V0002 client keys; review PASS + 6 Medium fixed.
 - 2026-11-05: admin console + translation manager shipped — /admin/ app (settings, schools, teachers, audit, translations), Excel round-trip with streamed zip-bomb guard, classroom applies settings + published English offline-first; first versioned migration V0001.
 - 2026-11-05: live DB — PostgreSQL 18.6 local (pg_hba: localhost only), schema applied to ChapySync (no seed), 53 SQL checks on chapysync_test. Admin console parts 1–2 merged (API + separate /admin/ app); db:setup-env + admin:bootstrap tools.
 - 2026-11-05: server-auth shipped — Better Auth 1.7.12 (Argon2id, no sign-up, TOTP enforced + admin enrollment code, per-account lockout, token only in httpOnly cookie), schema auth + role classplay_auth. Review BLOCK → fixed → PASS.

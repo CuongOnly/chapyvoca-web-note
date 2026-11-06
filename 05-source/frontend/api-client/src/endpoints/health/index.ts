@@ -1,10 +1,9 @@
 /**
  * @file 05-source/frontend/api-client/src/endpoints/health/index.ts
- * @purpose Barrel for health API calls
- * @exports every *.api.ts in this folder
+ * @purpose Barrel lời gọi nhóm health
+ * @exports getHealth
  * @reuses -
- * @standards TS-07 (public surface only), CC-01
- * @change openspec/changes/sync-v1  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @standards TS-07, CC-01
+ * @change openspec/changes/sync-v1
  */
-export {};
+export { getHealth } from "./get-health.api";

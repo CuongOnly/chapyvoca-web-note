@@ -154,3 +154,15 @@
   .lr-score__chip { padding: 1px 6px; gap: 4px; border-width: 1.5px; }
   .lr-score__chip::before { inline-size: .7em; block-size: .7em; }
 }
+
+/* Thẻ đồng bộ (sync-v1): ô nhập ≥ 48 px, nút xếp hàng, lỗi có biểu tượng (không chỉ màu) */
+.sync-field { display: grid; gap: 4px; font-weight: 600; }
+.sync-field input {
+  min-block-size: var(--target-min, 48px); padding: 8px 12px; border-radius: var(--radius-button); font: inherit;
+  border: 2px solid color-mix(in oklab, var(--color-on-surface) 25%, transparent); background: var(--color-surface-raised); color: var(--color-on-surface);
+}
+.sync-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sync-key code { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.sync-error { color: var(--color-danger); margin: 0; min-block-size: 1.2em; }
+.sync-error:not(:empty)::before { content: "⚠ "; }
+.sync-busy { margin: 0; color: var(--color-muted); }

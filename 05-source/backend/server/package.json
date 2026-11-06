@@ -26,6 +26,8 @@
   },
   "devDependencies": {
     "@better-auth/utils": "0.5.0",
+    "@classplay/api-client": "workspace:*",
+    "@classplay/storage": "workspace:*",
     "@classplay/testing": "workspace:*",
     "@electric-sql/pglite": "0.5.11",
     "@types/pg": "8.23.1",

@@ -123,6 +123,12 @@ importers:
       '@better-auth/utils':
         specifier: 0.5.0
         version: 0.5.0
+      '@classplay/api-client':
+        specifier: workspace:*
+        version: link:../../frontend/api-client
+      '@classplay/storage':
+        specifier: workspace:*
+        version: link:../../frontend/storage
       '@classplay/testing':
         specifier: workspace:*
         version: link:../../shared/testing

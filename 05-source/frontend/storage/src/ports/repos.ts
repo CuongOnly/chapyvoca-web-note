@@ -9,6 +9,7 @@
 import type { ClassRepo } from "./class-repo";
 import type { EventRepo } from "./event-repo";
 import type { QuestionRepo } from "./question-repo";
+import type { SyncRepo } from "./sync-repo";
 
 /** Bộ ba kho mà app dùng. */
-export interface Repos { readonly classes: ClassRepo; readonly events: EventRepo; readonly questions: QuestionRepo }
+export interface Repos { readonly classes: ClassRepo; readonly events: EventRepo; readonly questions: QuestionRepo; readonly sync: SyncRepo }

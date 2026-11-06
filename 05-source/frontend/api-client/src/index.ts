@@ -7,8 +7,14 @@
  * @change openspec/changes/add-admin-console
  */
 export * from "./endpoints/admin";
+export * from "./endpoints/classes";
+export * from "./endpoints/health";
+export * from "./endpoints/reports";
+export * from "./endpoints/sessions";
 export * from "./endpoints/auth";
 export * from "./endpoints/public";
 export { toUserMessageKey } from "./http/error-map";
 export { buildUrl, request, type RequestInput, type RequestOptions } from "./http/request";
 export type { ApiError, ApiResult } from "./http/result";
+export { DEFAULT_RETRY, isRetryable, withRetry, type RetryPolicy } from "./http/retry";
+export { flushOutbox, type SyncDeps, type SyncReport } from "./sync/outbox";
