@@ -12,5 +12,6 @@ export * from "./admin";
 export * from "./classes";
 export * from "./health";
 export * from "./public";
+export * from "./remote";
 export * from "./reports";
 export * from "./sessions";

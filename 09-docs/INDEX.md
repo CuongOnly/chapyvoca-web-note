@@ -181,6 +181,7 @@
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
 - [lesson-questions Specification](../openspec/specs/lesson-questions/spec.md)
+- [phone-remote Specification](../openspec/specs/phone-remote/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)
 - [pwa-offline Specification](../openspec/specs/pwa-offline/spec.md)
 - [rich-text-katex Specification](../openspec/specs/rich-text-katex/spec.md)

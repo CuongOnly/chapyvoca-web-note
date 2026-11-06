@@ -17,6 +17,7 @@ import { I18N_DEFAULTS, SITE_DEFAULTS, type CachedI18n, type CachedSettings } fr
 
 const LandingPage = lazy(() => import("../routes/landing/landing-page").then((m) => ({ default: m.LandingPage })));
 const ClassroomPage = lazy(() => import("../routes/classroom/classroom-page").then((m) => ({ default: m.ClassroomPage })));
+const RemotePage = lazy(() => import("../routes/remote/remote-page").then((m) => ({ default: m.RemotePage })));
 
 /** Root of the web app. `restore` (optional) applies saved preferences after hydration of a prerendered page. */
 export function App(props: { readonly prefs: PreferenceStore; readonly initial: ShellState; readonly restore?: () => Promise<ShellState>; readonly site?: CachedSettings; readonly i18n?: CachedI18n }): ReactNode {
@@ -24,7 +25,7 @@ export function App(props: { readonly prefs: PreferenceStore; readonly initial: 
   useEffect(() => {
     if (isAlias(location.pathname)) history.replaceState(null, "", CLASSROOM_PATH); // /console, /stage, /app → /lop-hoc
   }, [route]);
-  const Page = route === "classroom" ? ClassroomPage : LandingPage;
+  const Page = route === "classroom" ? ClassroomPage : route === "remote" ? RemotePage : LandingPage;
   return (
     <SiteSettingsProvider prefs={props.prefs} initial={props.site ?? SITE_DEFAULTS} i18n={props.i18n ?? I18N_DEFAULTS}>
       <ShellProvider prefs={props.prefs} initial={props.initial} {...(props.restore ? { restore: props.restore } : {})}>
