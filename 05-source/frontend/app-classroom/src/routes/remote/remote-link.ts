@@ -13,7 +13,7 @@ import { keepAwake } from "./wake-lock";
 /** Trạng thái của điện thoại. */
 export type PhoneState =
   | { readonly kind: "code"; readonly error?: "notFound" | "taken" | "rejected" | "closed" | "network" }
-  | { readonly kind: "waiting" } | { readonly kind: "ready"; readonly lesson: RemoteState | null; readonly awake: boolean };
+  | { readonly kind: "waiting"; readonly confirm: string } | { readonly kind: "ready"; readonly lesson: RemoteState | null; readonly awake: boolean };
 
 /** Điện thoại điều khiển. */
 export interface RemoteClient {
@@ -32,26 +32,32 @@ export function createRemoteLink(): RemoteClient {
   let state: PhoneState = { kind: "code" };
   let room: { code: string; key: string; ctrl: AbortController; release: () => void } | null = null;
   const listeners = new Set<() => void>();
+  let generation = 0; // tăng khi stop(): bỏ lời hồi đáp join đến muộn
+  let joining = false;
   const set = (s: PhoneState): void => { state = s; for (const l of listeners) l(); };
   const end = (error: "rejected" | "closed" | "network"): void => { room?.ctrl.abort(); room?.release(); room = null; set({ kind: "code", error }); };
   const onEvent = (type: string, data: unknown): void => {
     if (!room) return;
-    if (type === "approved") void keepAwake().then((w) => { if (room) room.release = w.release; else w.release(); set({ kind: "ready", lesson: null, awake: w.supported }); });
+    if (type === "approved" && state.kind === "waiting") void keepAwake().then((w) => { if (room) { room.release(); room.release = w.release; set({ kind: "ready", lesson: null, awake: w.supported }); } else w.release(); });
     else if (type === "rejected" || type === "closed") end(type);
     else if (type === "message" && state.kind === "ready") { const s = remoteStateSchema.safeParse(data); if (s.success) set({ ...state, lesson: s.data }); }
   };
   return {
     join(code) {
-      if (room) return;
+      if (room || joining) return;
+      joining = true;
+      const gen = generation;
       void joinRemoteRoom({ params: { code } }).then((r) => {
+        joining = false;
+        if (gen !== generation) return; // đã dừng trong lúc chờ: server tự bỏ chỗ chờ sau 60 s
         if (!r.ok) { set({ kind: "code", error: r.error.status === NOT_FOUND ? "notFound" : r.error.status === TAKEN ? "taken" : "network" }); return; }
         room = { code, key: r.value.phoneKey, ctrl: new AbortController(), release: () => undefined };
-        set({ kind: "waiting" });
+        set({ kind: "waiting", confirm: r.value.confirm });
         void openRemoteEvents(code, room.key, (e) => { onEvent(e.type, e.data); }, room.ctrl.signal).then((ok) => { if (room && !room.ctrl.signal.aborted && !ok) end("network"); });
       });
     },
     send(c) { if (room && state.kind === "ready") void sendRemote({ params: { code: room.code }, body: { key: room.key, message: c } }); },
-    stop() { room?.ctrl.abort(); room?.release(); room = null; },
+    stop() { generation += 1; room?.ctrl.abort(); room?.release(); room = null; },
     subscribe(l) { listeners.add(l); return () => { listeners.delete(l); }; },
     getSnapshot: () => state,
   };

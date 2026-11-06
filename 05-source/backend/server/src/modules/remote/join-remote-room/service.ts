@@ -13,5 +13,5 @@ import { roomsOf, unwrapRoom } from "../../../core/remote/room-error";
 
 /** Chạy `join-remote-room`. */
 export function run(input: RouteInput<typeof joinRemoteRoomContract>, deps: AppDeps) {
-  return Promise.resolve(unwrapRoom(roomsOf(deps).join(input.params.code, Date.now())));
+  return Promise.resolve(unwrapRoom(roomsOf(deps).join(input.params.code, Date.now(), input.client)));
 }

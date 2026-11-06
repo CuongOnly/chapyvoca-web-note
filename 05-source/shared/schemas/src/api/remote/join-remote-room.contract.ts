@@ -13,5 +13,5 @@ import { defineContract, none } from "../contract";
 export const joinRemoteRoomContract = defineContract({
   action: "join-remote-room", method: "POST", path: "/api/remote/rooms/:code/join", auth: "public", status: 200, rate: "login",
   params: z.object({ code: z.string().regex(/^[0-9]{6}$/) }).strict(), query: none, body: none,
-  response: z.object({ phoneKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict(),
+  response: z.object({ phoneKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/), confirm: z.string().regex(/^[0-9]{3}$/) }).strict(),
 });

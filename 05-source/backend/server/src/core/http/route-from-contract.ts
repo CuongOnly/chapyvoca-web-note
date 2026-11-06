@@ -22,6 +22,8 @@ export interface RouteInput<C extends ApiContract> {
   readonly params: z.output<C["params"]>;
   readonly query: z.output<C["query"]>;
   readonly body: z.output<C["body"]>;
+  /** IP thật của client (sau trustProxy) — chỉ để giới hạn tài nguyên, không log. */
+  readonly client: string;
 }
 
 type Reply<C extends ApiContract> = Promise<z.input<C["response"]>>;
@@ -57,7 +59,7 @@ function parseInput(c: ApiContract, req: FastifyRequest): RouteInput<ApiContract
   const query = c.query.safeParse(req.query ?? {});
   const body = c.body.safeParse(c.method === "GET" ? {} : (req.body ?? {}));
   if (!params.success || !query.success || !body.success) return null;
-  return { params: params.data, query: query.data, body: body.data };
+  return { params: params.data, query: query.data, body: body.data, client: req.ip };
 }
 
 /** Gửi tệp đã kiểm bằng hợp đồng (tên tệp an toàn, tải về — không hiển thị trong trình duyệt). */

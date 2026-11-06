@@ -12,7 +12,7 @@ import { remoteCommandSchema, type RemoteCommand, type RemoteState } from "@clas
 /** Trạng thái kết nối của máy chiếu. */
 export type RemoteHostState =
   | { readonly kind: "off" } | { readonly kind: "opening" } | { readonly kind: "error" }
-  | { readonly kind: "waiting"; readonly code: string } | { readonly kind: "asking"; readonly code: string } | { readonly kind: "connected"; readonly code: string };
+  | { readonly kind: "waiting"; readonly code: string } | { readonly kind: "asking"; readonly code: string; readonly confirm: string } | { readonly kind: "connected"; readonly code: string };
 
 /** Máy chiếu làm chủ phòng. */
 export interface RemoteHost {
@@ -26,6 +26,9 @@ export interface RemoteHost {
 
 const PUBLISH_GAP_MS = 250;
 
+/** 3 số xác nhận trong sự kiện joined ("" nếu thiếu). */
+const confirmOf = (data: unknown): string => (typeof data === "object" && data !== null && "confirm" in data && typeof data.confirm === "string" ? data.confirm : "");
+
 /** Cài đặt. */
 class Host implements RemoteHost {
   private state: RemoteHostState = { kind: "off" };
@@ -33,15 +36,19 @@ class Host implements RemoteHost {
   private pending: RemoteState | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly listeners = new Set<() => void>();
+  /** Tăng mỗi lần dừng: lời hồi đáp của lần start() cũ bị bỏ (không mở luồng trên host đã dừng). */
+  private generation = 0;
 
   /** Tạo với bộ nhận lệnh. */
   constructor(private readonly onCommand: (c: RemoteCommand) => void) {}
 
   /** Mở phòng và nghe sự kiện. */
   start(): void {
-    if (this.room) return;
+    if (this.room || this.state.kind === "opening") return;
+    const gen = this.generation;
     this.set({ kind: "opening" });
     void createRemoteRoom().then((r) => {
+      if (gen !== this.generation) { if (r.ok) void closeRemoteRoom({ params: { code: r.value.code }, body: { key: r.value.hostKey } }); return; }
       if (!r.ok) { this.set({ kind: "error" }); return; }
       const room = { code: r.value.code, key: r.value.hostKey, ctrl: new AbortController() };
       this.room = room;
@@ -54,7 +61,8 @@ class Host implements RemoteHost {
   approve(ok: boolean): void {
     const room = this.room;
     if (!room) return;
-    void approveRemote({ params: { code: room.code }, body: { key: room.key, approve: ok } }).then((r) => { this.set(r.ok && ok ? { kind: "connected", code: room.code } : { kind: "waiting", code: room.code }); });
+    const gen = this.generation;
+    void approveRemote({ params: { code: room.code }, body: { key: room.key, approve: ok } }).then((r) => { if (gen === this.generation) this.set(r.ok && ok ? { kind: "connected", code: room.code } : { kind: "waiting", code: room.code }); });
   }
 
   /** Gửi trạng thái (gộp các thay đổi dồn dập). */
@@ -65,12 +73,8 @@ class Host implements RemoteHost {
 
   /** Tắt: dừng timer, đóng luồng và phòng. */
   stop(): void {
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
-    const room = this.room;
-    if (room) { room.ctrl.abort(); void closeRemoteRoom({ params: { code: room.code }, body: { key: room.key } }); }
-    this.room = null;
-    this.set({ kind: "off" });
+    const room = this.teardown();
+    if (room) void closeRemoteRoom({ params: { code: room.code }, body: { key: room.key } });
   }
 
   /** Đăng ký nghe thay đổi. */
@@ -80,6 +84,19 @@ class Host implements RemoteHost {
   getSnapshot(): RemoteHostState { return this.state; }
 
   private set(s: RemoteHostState): void { this.state = s; for (const l of this.listeners) l(); }
+
+  /** Dừng timer + luồng, quên phòng; trả phòng cũ (nếu có) để đóng trên server. */
+  private teardown(): { readonly code: string; readonly key: string } | null {
+    this.generation += 1;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.pending = null;
+    const room = this.room;
+    room?.ctrl.abort();
+    this.room = null;
+    this.set({ kind: "off" });
+    return room;
+  }
 
   private flush(): void {
     this.timer = null;
@@ -93,8 +110,8 @@ class Host implements RemoteHost {
   private onEvent(type: string, data: unknown): void {
     const room = this.room;
     if (!room) return;
-    if (type === "joined") this.set({ kind: "asking", code: room.code });
-    else if (type === "closed") { this.room = null; this.set({ kind: "off" }); }
+    if (type === "joined") this.set({ kind: "asking", code: room.code, confirm: confirmOf(data) });
+    else if (type === "closed") this.teardown();
     else if (type === "message") { const c = remoteCommandSchema.safeParse(data); if (c.success) this.onCommand(c.data); }
   }
 }

@@ -212,5 +212,7 @@
   "remote.phone.error.taken": "Lớp này đã có một điện thoại điều khiển.",
   "remote.phone.error.rejected": "Màn hình lớp đã từ chối kết nối.",
   "remote.phone.error.closed": "Màn hình lớp đã tắt điều khiển.",
-  "remote.phone.error.network": "Mất kết nối — nhập lại mã để nối tiếp."
+  "remote.phone.error.network": "Mất kết nối — nhập lại mã để nối tiếp.",
+  "remote.host.confirm": "Số xác nhận trên điện thoại:",
+  "remote.phone.confirm": "Số xác nhận (phải khớp với màn hình lớp):"
 }

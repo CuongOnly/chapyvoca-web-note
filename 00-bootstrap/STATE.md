@@ -30,6 +30,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-06: phone-remote shipped (restored by owner) — server relay SSE + POST, host approval + 3-digit confirm, phone /remote (judge, volunteers, quiet, wake lock); security + perf BLOCK → fixed → PASS.
 - 2026-11-05: phone-remote dropped by owner — the web app already works on phones; presenter clicker covers walking around.
 - 2026-11-05: game-alchemist-match shipped — game 3 (pairs questions from the bank, tap-tap matching, team turns, +10 per board); host QuestionProvider; perf review BLOCK → fixed → PASS.
 - 2026-11-05: volunteer-answers shipped — volunteer tiles (least-called first), tile + Next = one judged turn, 30-second recap with positive tags.

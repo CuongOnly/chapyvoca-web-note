@@ -19,4 +19,4 @@
 .rm-big:active, .rm-tile:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .rm-big:active, .rm-tile:active { transform: none; } }
 @media (orientation: landscape) and (max-height: 500px) { .rm-controls { min-block-size: 0; } .rm-student strong { font-size: 2rem; } }
-.rh-code strong { font-family: var(--font-mono); font-size: 1.8rem; letter-spacing: .2em; }
+.rm-confirm { font-family: var(--font-mono); font-size: 1.6rem; letter-spacing: .15em; color: var(--color-primary); white-space: nowrap; }

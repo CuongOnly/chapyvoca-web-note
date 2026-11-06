@@ -97,7 +97,7 @@ export function RemotePage(): ReactNode {
   return (
     <main className="rm">
       {s.kind === "code" && <CodeForm client={client} error={s.error} />}
-      {s.kind === "waiting" && <p className="rm-card" role="status" data-testid="remote-waiting">{t("remote.phone.waiting")}</p>}
+      {s.kind === "waiting" && <p className="rm-card" role="status" data-testid="remote-waiting">{t("remote.phone.waiting")} {t("remote.phone.confirm")} <strong className="rm-confirm">{s.confirm}</strong></p>}
       {s.kind === "ready" && <Controls client={client} lesson={s.lesson} awake={s.awake} />}
     </main>
   );

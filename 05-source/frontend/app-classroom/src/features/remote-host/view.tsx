@@ -7,10 +7,11 @@
  * @change openspec/changes/phone-remote
  */
 import type { RemoteCommand, RemoteState } from "@classplay/schemas";
-import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useShell } from "../../app/shell-context";
 import type { LessonRun, LessonSnapshot } from "../lesson-run";
 import { createRemoteHost, type RemoteHost, type RemoteHostState } from "./model";
+import "./remote-host.css";
 
 /** Pha cho điện thoại. */
 const phaseOf = (snap: LessonSnapshot | null): RemoteState["phase"] => (snap?.phase === "judging" || snap?.phase === "revealing" ? snap.phase : "idle");
@@ -61,7 +62,7 @@ function RoomStatus({ s, host }: { readonly s: Extract<RemoteHostState, { code: 
       <p className="rh-code">{t("remote.host.code")} <strong data-testid="remote-code">{s.code}</strong> · <span>{location.host}/remote</span></p>
       {s.kind === "asking" && (
         <div className="sync-row" role="alert">
-          <span>{t("remote.host.asking")}</span>
+          <span>{t("remote.host.asking")} {t("remote.host.confirm")} <strong className="rh-confirm" data-testid="remote-confirm">{s.confirm}</strong></span>
           <button type="button" className="cp-button cp-button--primary" onClick={() => { host.approve(true); }} data-testid="remote-approve">{t("remote.host.allow")}</button>
           <button type="button" className="cp-button cp-button--quiet" onClick={() => { host.approve(false); }}>{t("remote.host.deny")}</button>
         </div>
@@ -76,10 +77,12 @@ function RoomStatus({ s, host }: { readonly s: Extract<RemoteHostState, { code: 
 export function RemoteHostCard({ lesson, game }: { readonly lesson: LessonRun | null; readonly game: string | null }): ReactNode {
   const { t, state: shell, update } = useShell();
   const lessonRef = useRef(lesson); // lượt học mới nhất cho bộ áp lệnh (không tạo lại phòng khi đổi game)
-  const host = useMemo(() => createRemoteHost((c) => { apply(c, { lesson: lessonRef.current, setQuiet: (on) => { update({ quiet: on }); } }); }), [update]);
+  const updateRef = useRef(update); // update đổi danh tính mỗi lần đổi shell → đọc qua ref, host tạo MỘT lần
+  const [host] = useState(() => createRemoteHost((c) => { apply(c, { lesson: lessonRef.current, setQuiet: (on) => { updateRef.current({ quiet: on }); } }); }));
   const s = useSyncExternalStore((l) => host.subscribe(l), () => host.getSnapshot());
   useEffect(() => () => { host.stop(); }, [host]);
   lessonRef.current = lesson;
+  updateRef.current = update;
   useEffect(() => {
     if (s.kind !== "connected") return undefined;
     const push = (): void => { host.publish(toRemoteState(lesson?.getSnapshot() ?? null, shell.quiet, game)); };

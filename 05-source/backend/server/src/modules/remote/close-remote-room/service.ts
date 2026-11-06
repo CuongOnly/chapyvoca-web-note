@@ -13,6 +13,6 @@ import { roomsOf, unwrapRoom } from "../../../core/remote/room-error";
 
 /** Chạy `close-remote-room`. */
 export function run(input: RouteInput<typeof closeRemoteRoomContract>, deps: AppDeps) {
-  unwrapRoom(roomsOf(deps).close(input.params.code, input.body.key));
+  unwrapRoom(roomsOf(deps).close(input.params.code, input.body.key, Date.now()));
   return Promise.resolve({ ok: true as const });
 }

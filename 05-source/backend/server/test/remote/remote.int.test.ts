@@ -68,7 +68,9 @@ describe("phone remote relay", () => {
     const host = await listen(code, hostKey);
     const join = await post(`/api/remote/rooms/${code}/join`);
     const phoneKey = String(join.json["phoneKey"]);
-    expect((await host.next())?.type).toBe("joined");
+    expect(join.json["confirm"]).toMatch(/^[0-9]{3}$/);
+    expect((await host.next())).toEqual({ type: "joined", data: { confirm: join.json["confirm"] } });
+    expect((await post(`/api/remote/rooms/${code}/join`)).status).toBe(409); // đang có điện thoại chờ duyệt
     const phone = await listen(code, phoneKey);
     expect((await post(`/api/remote/rooms/${code}/send`, { key: phoneKey, message: { type: "next" } })).status).toBe(403); // chưa duyệt
     expect((await post(`/api/remote/rooms/${code}/approve`, { key: hostKey, approve: true })).status).toBe(200);

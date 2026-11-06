@@ -212,5 +212,7 @@
   "remote.phone.error.taken": "This class already has a phone remote.",
   "remote.phone.error.rejected": "The classroom screen declined the connection.",
   "remote.phone.error.closed": "The classroom screen turned the remote off.",
-  "remote.phone.error.network": "Connection lost — enter the code again to reconnect."
+  "remote.phone.error.network": "Connection lost — enter the code again to reconnect.",
+  "remote.host.confirm": "Confirmation number on the phone:",
+  "remote.phone.confirm": "Confirmation number (must match the classroom screen):"
 }

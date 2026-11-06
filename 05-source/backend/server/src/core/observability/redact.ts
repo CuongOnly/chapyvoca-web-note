@@ -9,7 +9,7 @@
 
 /** Đường dẫn pino cần che (req/res của Fastify + lỗi). */
 export const REDACT_PATHS: readonly string[] = [
-  "req.headers.cookie", "req.headers.authorization", "req.headers[\"x-api-key\"]", "res.headers[\"set-cookie\"]",
+  "req.headers.cookie", "req.headers.authorization", "req.headers[\"x-api-key\"]", "req.headers[\"x-remote-key\"]", "*.key", "*.hostKey", "*.phoneKey", "res.headers[\"set-cookie\"]",
   "*.password", "*.newPassword", "*.currentPassword", "*.token", "*.accessToken", "*.refreshToken", "*.secret",
   "*.totp", "*.email", "*.pin", "*.databaseUrl", "*.connectionString", "err.detail", "err.where", "err.internalQuery",
 ];
@@ -18,7 +18,7 @@ export const REDACT_PATHS: readonly string[] = [
 export const CENSOR = "[redacted]";
 
 const KEYS = new Set(["password", "newpassword", "currentpassword", "token", "accesstoken", "refreshtoken", "secret", "totp",
-  "email", "pin", "cookie", "authorization", "databaseurl", "connectionstring", "set-cookie"]);
+  "email", "pin", "cookie", "authorization", "databaseurl", "connectionstring", "set-cookie", "key", "hostkey", "phonekey", "x-remote-key"]);
 const MAX_DEPTH = 6;
 
 /** Bản sao đã che của một giá trị bất kỳ (khoá nhạy cảm → [redacted]); dùng khi log ngoài pino. */

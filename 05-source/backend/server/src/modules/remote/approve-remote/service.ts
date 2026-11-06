@@ -13,6 +13,6 @@ import { roomsOf, unwrapRoom } from "../../../core/remote/room-error";
 
 /** Chạy `approve-remote`. */
 export function run(input: RouteInput<typeof approveRemoteContract>, deps: AppDeps) {
-  unwrapRoom(roomsOf(deps).approve(input.params.code, input.body.key, input.body.approve));
+  unwrapRoom(roomsOf(deps).approve(input.params.code, input.body.key, input.body.approve, Date.now()));
   return Promise.resolve({ ok: true as const });
 }

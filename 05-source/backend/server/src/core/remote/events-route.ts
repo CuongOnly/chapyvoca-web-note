@@ -15,6 +15,7 @@ import type { RemoteEvent, RoomStore } from "./room-store";
 
 const HEARTBEAT_MS = 25_000;
 const NOT_FOUND = 404;
+const UNAVAILABLE = 503;
 const OK = 200;
 const KEY = /^[A-Za-z0-9_-]{43}$/;
 
@@ -28,12 +29,13 @@ function stream(store: RoomStore, req: FastifyRequest, reply: FastifyReply): Fas
   const key = req.headers["x-remote-key"];
   if (!REMOTE_CODE.test(code) || typeof key !== "string" || !KEY.test(key)) return reply.code(NOT_FOUND).send(errorBody("error.notFound", req.id));
   const res = reply.raw;
-  const unsub = store.listen(code, key, Date.now(), (e) => { res.write(frame(e)); if (e.type === "closed" || e.type === "rejected") res.end(); });
+  const unsub = store.listen(code, key, Date.now(), (e) => { if (res.writableEnded) return; res.write(frame(e)); if (e.type === "closed" || e.type === "rejected") res.end(); });
+  if (unsub === "busy") return reply.code(UNAVAILABLE).send(errorBody("error.unavailable", req.id));
   if (typeof unsub === "string") return reply.code(NOT_FOUND).send(errorBody("error.notFound", req.id));
   reply.hijack();
   res.writeHead(OK, { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", connection: "keep-alive", "x-accel-buffering": "no", "x-content-type-options": "nosniff" });
   res.write(": ok\n\n");
-  const beat = setInterval(() => { res.write(": ping\n\n"); }, HEARTBEAT_MS);
+  const beat = setInterval(() => { if (!res.writableEnded) res.write(": ping\n\n"); }, HEARTBEAT_MS);
   req.raw.on("close", () => { clearInterval(beat); unsub(); });
   return undefined;
 }

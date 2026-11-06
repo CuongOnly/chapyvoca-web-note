@@ -17,9 +17,10 @@ const BAD_REQUEST = 400;
 /** Chạy `send-remote`. */
 export function run(input: RouteInput<typeof sendRemoteContract>, deps: AppDeps) {
   const rooms = roomsOf(deps);
-  const role = unwrapRoom(rooms.roleOf(input.params.code, input.body.key));
+  const now = Date.now();
+  const role = unwrapRoom(rooms.roleOf(input.params.code, input.body.key, now));
   const isCommand = "type" in input.body.message;
   if ((role === "phone") !== isCommand) throw new HttpError(BAD_REQUEST, "error.validation"); // sai vai trò
-  unwrapRoom(rooms.send(input.params.code, input.body.key, role, input.body.message));
+  unwrapRoom(rooms.send(input.params.code, input.body.key, { from: role, message: input.body.message }, now));
   return Promise.resolve({ ok: true as const });
 }

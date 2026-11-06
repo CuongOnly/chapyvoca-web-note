@@ -20,5 +20,5 @@
 - [x] test · 2026-11-05
 - [x] build · 2026-11-05
 - [x] verify · 2026-11-05 · pnpm check 371, test:devices 73; 320 @200% fixed (input overflow, word breaks, team score format)
-- [ ] review
-- [ ] ship
+- [x] review · 2026-11-06 · security BLOCK (stale listeners, approval race, DoS caps) + perf BLOCK (host rebuilt on quiet, start/join/wake-lock races) → fixed (keyed listeners, pending = taken + 3-digit confirm, per-IP caps, one SSE per key, generation guards) → both PASS; MEDs fixed (per-IP fail window, only unpaired rooms count). Follow-ups (Low): confirm in approve body, block denied IP 5 min, expiry sweep timer
+- [x] ship · 2026-11-06 · merged

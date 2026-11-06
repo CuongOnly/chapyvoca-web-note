@@ -1,4 +1,4 @@
-// @purpose Spec phone-remote đầu-cuối: máy chiếu (Chromium) + điện thoại (viewport 360, isMobile) qua server Fastify thật: bật điều khiển → nhập mã → Cho phép → "Tiếp" trên điện thoại quay tên → ✓ trên điện thoại = +10 cho tổ trên màn chiếu; điện thoại không tràn ngang, nút ≥ 56 px.
+// @purpose Spec phone-remote đầu-cuối: máy chiếu (Chromium) + điện thoại (viewport 360, isMobile) qua server Fastify thật: bật điều khiển → nhập mã → Cho phép → "Tiếp" trên điện thoại quay tên → ✓ trên điện thoại = +10 cho tổ trên màn chiếu; Yên tĩnh từ điện thoại không làm rớt kết nối; điện thoại không tràn ngang, nút ≥ 56 px.
 // @standards UX-01, MOB-01/04, SEC-12, CC-13 (tên giả)
 import { chromium, type Browser } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -57,6 +57,12 @@ describe("Phone remote", () => {
     await expect.poll(async () => phone.getByTestId("remote-main").textContent(), { timeout: 5000 }).toMatch(/Chính xác/);
     await phone.getByTestId("remote-main").click(); // ✓
     await expect.poll(async () => (await projector.locator("[data-testid=scoreboard] .lr-score__num").allTextContents()).map(Number).reduce((a, b) => a + b, 0), { timeout: 5000 }).toBe(10);
+
+    await phone.getByRole("button", { name: /Yên tĩnh/ }).click(); // đổi shell trên máy chiếu KHÔNG được làm rớt điện thoại
+    await expect.poll(async () => phone.getByRole("button", { name: /Yên tĩnh/ }).getAttribute("aria-pressed"), { timeout: 5000 }).toBe("true"); // vòng: máy chiếu đổi → trạng thái về điện thoại
+    await phone.waitForTimeout(600);
+    expect(await phone.getByTestId("remote-controls").isVisible()).toBe(true);
+    expect(await projector.getByTestId("remote-start").count()).toBe(0);
 
     expect(await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
     const box = await phone.getByTestId("remote-main").boundingBox();

@@ -12,6 +12,6 @@ import type { RouteInput } from "../../../core/http/route-from-contract";
 import { roomsOf, unwrapRoom } from "../../../core/remote/room-error";
 
 /** Chạy `create-remote-room`. */
-export function run(_input: RouteInput<typeof createRemoteRoomContract>, deps: AppDeps) {
-  return Promise.resolve(unwrapRoom(roomsOf(deps).create(Date.now())));
+export function run(input: RouteInput<typeof createRemoteRoomContract>, deps: AppDeps) {
+  return Promise.resolve(unwrapRoom(roomsOf(deps).create(Date.now(), input.client)));
 }
