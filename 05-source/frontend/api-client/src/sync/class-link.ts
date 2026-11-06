@@ -50,16 +50,22 @@ async function mapIds(serverClassId: string, c: ClassRecord): Promise<ApiResult<
   return ok({ students, teams });
 }
 
+/** Id lớp trên máy chủ: có sẵn trong liên kết, hoặc tạo (khoá client = id cục bộ) và lưu liên kết ngay. */
+async function serverClassIdFor(c: ClassRecord, existing: ClassLink | undefined, sync: SyncRepo): Promise<ApiResult<string>> {
+  if (existing) return ok(existing.serverClassId);
+  const created = await withRetry(() => createClass({ body: { name: c.name, gradeBand: c.gradeBand, clientKey: c.id } })); // gửi lại không tạo lớp trùng
+  if (!created.ok) return created;
+  await sync.saveLink({ classId: c.id, serverClassId: created.value.classId, students: {}, teams: {}, sessions: {} }); // lỗi bước sau không làm tạo lại lớp
+  return ok(created.value.classId);
+}
+
 /** Liên kết đã đủ mọi học sinh của lớp cục bộ (tạo / cập nhật khi cần). */
 export async function ensureClassLink(c: ClassRecord, sync: SyncRepo): Promise<ApiResult<ClassLink>> {
   const existing = await sync.linkOf(c.id);
-  if (existing && c.students.every((s) => s.id in existing.students)) return ok(existing);
-  let serverClassId = existing?.serverClassId;
-  if (!serverClassId) {
-    const created = await createClass({ body: { name: c.name, gradeBand: c.gradeBand } });
-    if (!created.ok) return created;
-    serverClassId = created.value.classId;
-  }
+  if (existing && c.students.length > 0 && c.students.every((s) => s.id in existing.students)) return ok(existing);
+  const id = await serverClassIdFor(c, existing, sync);
+  if (!id.ok) return id;
+  const serverClassId = id.value;
   const pushed = await pushRoster(serverClassId, c);
   if (!pushed.ok) return pushed;
   const maps = await mapIds(serverClassId, c);

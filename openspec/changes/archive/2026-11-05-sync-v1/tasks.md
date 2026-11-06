@@ -1,6 +1,6 @@
 ## Files
 - 05-source/frontend/storage/src/{ports/sync-repo.ts,ports/repos.ts,memory/{sync.memory,repos.memory}.ts,dexie/{db,sync.dexie,repos.dexie}.ts,index.ts}, test/repo.contract.test.ts (Dexie v2: lessons, links)
-- 05-source/database/{50-views/report/class-roster.sql,apply-order.json,90-tests/api/import-roster.test.sql}
+- 05-source/database/{50-views/report/class-roster.sql,70-migrations/V0002__client-keys.sql,40-functions/api/{create-class,start-session}.sql,apply-order.json,90-tests/api/{import-roster,start-session}.test.sql}; contracts create-class/start-session (clientKey); server db.ts for both
 - 05-source/shared/schemas/src/api/classes/{get-class-roster.contract.ts,index.ts}; 05-source/backend/server/src/modules/classes/{get-class-roster/**,index.ts}
 - 05-source/frontend/api-client/src/{index.ts,http/retry.ts,sync/{outbox,class-link,to-server-event}.ts,endpoints/{classes,sessions,reports,health}/**} (removed unused skeletons sync/outbox-scheduler.ts, http/single-flight.ts)
 - 05-source/frontend/app-classroom/src/{features/cloud-sync/{index,view,sign-in-form}.ts(x),features/class-roster/model.ts,routes/classroom/{use-game.ts,classroom-page.tsx,setup-panel.tsx,classroom.css},i18n/{vi,en}.json}, vite.config.ts (dev proxy /api)
@@ -24,5 +24,5 @@
 - [x] test · 2026-11-05 · SyncRepo contract (memory + Dexie), outbox e2e on PGlite, SQL roster checks (62)
 - [x] build · 2026-11-05 · storage v2, api-client sync, server get-class-roster, classroom card
 - [x] verify · 2026-11-05 · pnpm check 359, test:devices 69, screenshots 360/390/1280 (no overflow, brand palette)
-- [ ] review
-- [ ] ship
+- [x] review · 2026-11-05 · security-reviewer PASS; fixed 6 Medium (no network until the teacher taps Connect; locked while a game runs or presents; no TOTP enrolment on the classroom screen → /admin/; client keys make create-class/start-session idempotent (V0002); link saved right after class creation; foreign class roster → 404) + 2 Low (view filters by school; password not trimmed/kept)
+- [x] ship · 2026-11-05 · merged; V0002 applied to ChapySync

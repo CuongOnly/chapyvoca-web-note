@@ -35,7 +35,7 @@ const MAX_ROUNDS = 40;
 async function serverSession(link: ClassLink, sessionId: string, deps: SyncDeps): Promise<ApiResult<string>> {
   const known = new Map(Object.entries(link.sessions)).get(sessionId);
   if (known) return ok(known);
-  const r = await withRetry(() => startSession({ body: { classId: link.serverClassId, subject: "math" } }));
+  const r = await withRetry(() => startSession({ body: { classId: link.serverClassId, subject: "math", clientKey: sessionId } }));
   if (!r.ok) return r;
   await deps.sync.saveLink({ ...link, sessions: { ...link.sessions, [sessionId]: r.value.sessionId } });
   return ok(r.value.sessionId);

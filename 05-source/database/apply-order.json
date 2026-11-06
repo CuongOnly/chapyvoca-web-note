@@ -23,6 +23,7 @@
     "30-security/admin-policies.sql",
     "30-security/i18n-policies.sql",
     "70-migrations/V0001__i18n-deploy-policy.sql",
+    "70-migrations/V0002__client-keys.sql",
     "40-functions/app/assert-platform-admin.sql",
     "40-functions/app/assert-teacher.sql",
     "40-functions/app/session-class.sql",

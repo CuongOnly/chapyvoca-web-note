@@ -158,8 +158,6 @@
   "sync.offline": "Chưa kết nối được máy chủ — lớp học vẫn chạy bình thường, dữ liệu được giữ trên máy này.",
   "sync.email": "Email",
   "sync.password": "Mật khẩu",
-  "sync.enrolCode": "Mã ghi danh (quản trị gửi, dạng XXXX-XXXX-XXXX)",
-  "sync.addKey": "Thêm khoá này vào ứng dụng xác thực rồi nhập mã 6 số:",
   "sync.totp": "Mã 6 số trong ứng dụng xác thực",
   "sync.signIn": "Đăng nhập",
   "sync.confirm": "Xác nhận",
@@ -175,5 +173,8 @@
   "error.validation": "Dữ liệu chưa hợp lệ.",
   "error.notFound": "Không tìm thấy.",
   "error.forbidden": "Bạn không có quyền làm việc này.",
-  "error.unavailable": "Máy chủ chưa bật đăng nhập."
+  "error.unavailable": "Máy chủ chưa bật đăng nhập.",
+  "sync.connect": "Kết nối máy chủ",
+  "sync.busy": "Đang chơi hoặc trình chiếu — đồng bộ sau khi kết thúc trò chơi.",
+  "sync.enrolElsewhere": "Tài khoản chưa bật xác thực hai lớp. Hãy mở trang /admin/ trên máy cá nhân (không chiếu lên màn hình), nhập mã ghi danh của quản trị, rồi quay lại đây."
 }

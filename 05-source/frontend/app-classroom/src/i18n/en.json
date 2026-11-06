@@ -158,8 +158,6 @@
   "sync.offline": "The server is not reachable — the classroom keeps working and data stays on this device.",
   "sync.email": "Email",
   "sync.password": "Password",
-  "sync.enrolCode": "Enrollment code (from your admin, XXXX-XXXX-XXXX)",
-  "sync.addKey": "Add this key to your authenticator app, then enter the 6-digit code:",
   "sync.totp": "6-digit code from your authenticator app",
   "sync.signIn": "Sign in",
   "sync.confirm": "Confirm",
@@ -175,5 +173,8 @@
   "error.validation": "Please check the data.",
   "error.notFound": "Not found.",
   "error.forbidden": "You are not allowed to do this.",
-  "error.unavailable": "Sign-in is not enabled on the server."
+  "error.unavailable": "Sign-in is not enabled on the server.",
+  "sync.connect": "Connect to the server",
+  "sync.busy": "A game is running or presenting — sync after the game ends.",
+  "sync.enrolElsewhere": "Two-factor sign-in is not set up yet. Open /admin/ on a personal device (not on the projector), enter your enrollment code, then come back here."
 }

@@ -39,3 +39,11 @@ describe("POST /api/classes/:classId/roster", () => {
     expect(r.body).not.toMatch(/select|forbidden|app\./i);
   });
 });
+
+describe("GET /api/classes/:classId/roster", () => {
+  it("404 for a class the caller does not teach", async () => {
+    const classId = await newClass("teacher-a", t.schoolA);
+    const r = await t.app.inject({ method: "GET", url: "/api/classes/" + classId + "/roster", headers: as("teacher-other", t.schoolA) });
+    expect(r.statusCode).toBe(404);
+  });
+});

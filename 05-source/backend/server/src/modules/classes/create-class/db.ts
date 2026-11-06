@@ -11,6 +11,6 @@ import { callFunction } from "../../../core/db/call-function";
 import type { Tx } from "../../../core/db/with-request";
 
 /** Gọi api.create_class. */
-export function query(tx: Tx, input: { readonly name: string; readonly gradeBand: string }): Promise<string> {
-  return callFunction(tx, "select api.create_class($1, $2) as v", [input.name, input.gradeBand], z.uuid());
+export function query(tx: Tx, input: { readonly name: string; readonly gradeBand: string; readonly clientKey?: string | undefined }): Promise<string> {
+  return callFunction(tx, "select api.create_class($1, $2, $3) as v", [input.name, input.gradeBand, input.clientKey ?? null], z.uuid());
 }

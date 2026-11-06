@@ -11,6 +11,6 @@ import { callFunction } from "../../../core/db/call-function";
 import type { Tx } from "../../../core/db/with-request";
 
 /** Gọi api.start_session. */
-export function query(tx: Tx, input: { readonly classId: string; readonly subject: string }): Promise<string> {
-  return callFunction(tx, "select api.start_session($1, $2) as v", [input.classId, input.subject], z.uuid());
+export function query(tx: Tx, input: { readonly classId: string; readonly subject: string; readonly clientKey?: string | undefined }): Promise<string> {
+  return callFunction(tx, "select api.start_session($1, $2, $3) as v", [input.classId, input.subject, input.clientKey ?? null], z.uuid());
 }
