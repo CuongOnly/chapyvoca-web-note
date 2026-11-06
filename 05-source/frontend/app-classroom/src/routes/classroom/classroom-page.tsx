@@ -12,6 +12,7 @@ import type { RosterView } from "../../features/class-roster";
 import { LocaleSwitch } from "../shared/locale-switch";
 import { UpdateChip } from "../shared/update-chip";
 import "./classroom.css";
+import { VolunteerCard } from "../../features/lesson-run";
 import { usePresentation } from "./presentation";
 import { SetupPanel } from "./setup-panel";
 import { StageArea } from "./stage-area";
@@ -64,7 +65,8 @@ export function ClassroomPage(): ReactNode {
       <main className="cr-main">
         <StageArea ref={area} gameBox={gameBox} status={status} lesson={lesson} presenting={active} onExit={toggle} />
         <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>}
-          questions={<Suspense fallback={null}><QuestionCard /></Suspense>} sync={<Suspense fallback={null}><SyncCard busy={active || gameId !== null} /></Suspense>} />
+          questions={<Suspense fallback={null}><QuestionCard /></Suspense>} sync={<Suspense fallback={null}><SyncCard busy={active || gameId !== null} /></Suspense>}
+          volunteers={lesson ? <VolunteerCard lesson={lesson} /> : null} />
       </main>
     </div>
   );

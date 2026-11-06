@@ -176,5 +176,14 @@
   "error.unavailable": "Sign-in is not enabled on the server.",
   "sync.connect": "Connect to the server",
   "sync.busy": "A game is running or presenting — sync after the game ends.",
-  "sync.enrolElsewhere": "Two-factor sign-in is not set up yet. Open /admin/ on a personal device (not on the projector), enter your enrollment code, then come back here."
+  "sync.enrolElsewhere": "Two-factor sign-in is not set up yet. Open /admin/ on a personal device (not on the projector), enter your enrollment code, then come back here.",
+  "volunteer.title": "Volunteers",
+  "volunteer.hint": "Who raised a hand? Tap the name, then ✓ (or Next on the clicker).",
+  "volunteer.recap": "Lesson recap",
+  "volunteer.called": "called {n} times",
+  "volunteer.tag.volunteer": "Volunteered",
+  "volunteer.tag.correct": "Answered correctly",
+  "volunteer.tag.first-time": "First time speaking",
+  "volunteer.notCalled": "Next time, call on",
+  "volunteer.close": "Close"
 }

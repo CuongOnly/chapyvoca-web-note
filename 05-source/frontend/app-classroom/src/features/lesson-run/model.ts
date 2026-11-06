@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-classroom/src/features/lesson-run/model.ts
  * @purpose Chạy máy trạng thái lượt (domain) cho một phiên game: lượt mở khi game bốc thăm, chấm → answer.judged + points.awarded (checkAward, mã câu hỏi đang hiện), điểm tổ cộng dồn tăng dần, bộ câu hỏi "hỏi trước – gọi tên sau"; snapshot ổn định cho useSyncExternalStore
  * @exports LessonPhase, QuestionSnap, LessonSnapshot, LessonRun, LessonDeps, createLessonRun
- * @reuses domain (createTurnRunner, checkAward, totalsFold, EventLog), schemas (parseWith, questionIdSchema), ./question-deck
+ * @reuses lesson-run/participation, domain (createTurnRunner, checkAward, totalsFold, EventLog), schemas (parseWith, questionIdSchema), ./question-deck
  * @standards rule 1, rule 6 (chỉ cộng), UX-01..03, ALG (fold tăng dần, không tính lại cả nhật ký), SEC-03 (chỉ StudentPublic)
  * @change openspec/changes/lesson-questions
  */
@@ -11,6 +11,8 @@ import { checkAward, createTurnRunner, totalsFold, type EventLog, type Judgement
 import { parseWith, questionIdSchema } from "@classplay/schemas";
 import { createQuestionDeck, type QuestionDeck, type QuestionView } from "./question-deck";
 
+import { buildRecap, type Recap } from "../lesson-recap/model";
+import { createParticipation, pickVolunteers } from "./participation";
 /** Giai đoạn của lượt. */
 export type LessonPhase = TurnPhase;
 
@@ -27,11 +29,17 @@ export interface LessonSnapshot {
   readonly question: QuestionSnap | null;
   /** Số câu chưa hỏi (0 khi chưa có ngân hàng câu hỏi). */
   readonly questionsLeft: number;
+  /** Ô xung phong: học sinh ít được gọi nhất trước (volunteer-answers). */
+  readonly volunteers: readonly StudentPublic[];
 }
 
 /** Lượt học của một phiên game. */
 export interface LessonRun {
   onDraw(result: DrawResult): void;
+  /** Học sinh xung phong (giáo viên chạm ô): ghi hand.raised và mở lượt ngay, không màn hồi hộp. */
+  volunteer(studentId: StudentPublic["id"]): void;
+  /** Tổng kết tiết (điểm tổ, ai được gọi, nhãn tích cực, ai chưa được gọi). */
+  recap(): Recap;
   send(event: Exclude<TurnEvent, { readonly type: "DRAWN" }>): void;
   setQuestions(questions: readonly Question[]): void;
   nextQuestion(): void;
@@ -85,6 +93,13 @@ function createTally(log: EventLog, onChange: () => void) {
   return { state: s, stop };
 }
 
+/** Học sinh xung phong: ghi hand.raised rồi mở lượt (id lượt = thiết bị:seq của sự kiện). */
+function raiseHand(log: EventLog, s: StudentPublic, runner: ReturnType<typeof createTurnRunner>): void {
+  const e = log.append("hand.raised", { studentId: s.id });
+  runner.send({ type: "DRAWN", drawId: e.deviceId + ":" + String(e.seq), studentId: s.id, ...(s.teamId ? { teamId: s.teamId } : {}) });
+  runner.send({ type: "REVEALED" }); // không có màn hồi hộp: vào bước chấm ngay (Next không thể lọt xuống game)
+}
+
 /** Tạo lượt học trên nhật ký `deps.log`. */
 export function createLessonRun(deps: LessonDeps): LessonRun {
   const byId = new Map(deps.students.map((s) => [s.id, s]));
@@ -93,25 +108,30 @@ export function createLessonRun(deps: LessonDeps): LessonRun {
   const notify = (): void => { snap = build(); for (const l of listeners) l(); };
   let deck = createQuestionDeck([], deps.log, notify);
   const tally = createTally(deps.log, notify);
+  const people = createParticipation(deps.log, notify);
   const onJudged = (j: Judgement): void => { record(deps.log, j, teamOf, deck.current()?.id); deck.reveal(); };
   const runner = createTurnRunner({ revealMs: deps.revealMs, judgeMs: deps.judgeMs ?? JUDGE_MS, onJudged });
+  const teamPoints = (): LessonSnapshot["teams"] => deps.teams.map((team) => ({ team, points: tally.state.totals.teams.get(team.id) ?? 0 }));
   function build(): LessonSnapshot {
     const turn = runner.turn();
     return {
       phase: runner.phase(), student: turn ? (byId.get(turn.studentId) ?? null) : null, last: tally.state.last,
-      teams: deps.teams.map((team) => ({ team, points: tally.state.totals.teams.get(team.id) ?? 0 })), question: questionSnap(deck), questionsLeft: deck.remaining(),
+      teams: teamPoints(), question: questionSnap(deck), questionsLeft: deck.remaining(),
+      volunteers: pickVolunteers(deps.students, people.counts()),
     };
   }
   let snap = build();
   const unsubRunner = runner.subscribe(notify);
   return {
     onDraw(r) { const s = byId.get(r.studentId); if (s) runner.send({ type: "DRAWN", drawId: r.drawId, studentId: s.id, ...(s.teamId ? { teamId: s.teamId } : {}) }); },
+    volunteer(id) { const s = byId.get(id); if (s) raiseHand(deps.log, s, runner); },
+    recap: () => buildRecap(deps.students, teamPoints(), people.counts()),
     send(e) { runner.send(e); },
     setQuestions(list) { deck = createQuestionDeck(list, deps.log, notify); notify(); },
     nextQuestion() { deck.next(); },
     collapseQuestion() { deck.collapse(); },
     subscribe(l) { listeners.add(l); return () => { listeners.delete(l); }; },
     getSnapshot: () => snap,
-    dispose() { unsubRunner(); tally.stop(); runner.stop(); listeners.clear(); },
+    dispose() { unsubRunner(); tally.stop(); people.stop(); runner.stop(); listeners.clear(); },
   };
 }

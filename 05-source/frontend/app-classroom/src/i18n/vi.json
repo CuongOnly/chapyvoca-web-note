@@ -176,5 +176,14 @@
   "error.unavailable": "Máy chủ chưa bật đăng nhập.",
   "sync.connect": "Kết nối máy chủ",
   "sync.busy": "Đang chơi hoặc trình chiếu — đồng bộ sau khi kết thúc trò chơi.",
-  "sync.enrolElsewhere": "Tài khoản chưa bật xác thực hai lớp. Hãy mở trang /admin/ trên máy cá nhân (không chiếu lên màn hình), nhập mã ghi danh của quản trị, rồi quay lại đây."
+  "sync.enrolElsewhere": "Tài khoản chưa bật xác thực hai lớp. Hãy mở trang /admin/ trên máy cá nhân (không chiếu lên màn hình), nhập mã ghi danh của quản trị, rồi quay lại đây.",
+  "volunteer.title": "Xung phong",
+  "volunteer.hint": "Bạn nào giơ tay? Chạm tên rồi bấm ✓ (hoặc Next trên bút trình chiếu).",
+  "volunteer.recap": "Tổng kết tiết",
+  "volunteer.called": "được gọi {n} lần",
+  "volunteer.tag.volunteer": "Xung phong",
+  "volunteer.tag.correct": "Trả lời đúng",
+  "volunteer.tag.first-time": "Lần đầu phát biểu",
+  "volunteer.notCalled": "Lần sau ưu tiên",
+  "volunteer.close": "Đóng"
 }
