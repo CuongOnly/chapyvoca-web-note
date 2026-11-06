@@ -20,7 +20,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Next: owner runs pnpm db:setup-env + pnpm admin:bootstrap (DB schema already applied on 127.0.0.1/ChapySync, PG 18.6) → phone-remote (needs transport decision) → more games; rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
+- Next: owner runs pnpm db:setup-env + pnpm admin:bootstrap (DB schema already applied on 127.0.0.1/ChapySync, PG 18.6) → more games (Hex Conquest next) → ui-stage-components, testing-kit; rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
 3. content: Excel/CSV importer with hostile fixtures.
 
 ## Open risks
@@ -30,6 +30,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-05: phone-remote dropped by owner — the web app already works on phones; presenter clicker covers walking around.
 - 2026-11-05: game-alchemist-match shipped — game 3 (pairs questions from the bank, tap-tap matching, team turns, +10 per board); host QuestionProvider; perf review BLOCK → fixed → PASS.
 - 2026-11-05: volunteer-answers shipped — volunteer tiles (least-called first), tile + Next = one judged turn, 30-second recap with positive tags.
 - 2026-11-05: sync-v1 shipped — teacher-triggered classroom sync (sign-in, class + roster + sessions mapped, batches idempotent, full-jitter retry); V0002 client keys; review PASS + 6 Medium fixed.
