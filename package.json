@@ -35,9 +35,12 @@
     "dev": "pnpm --filter @classplay/classroom dev",
     "preview": "pnpm --filter @classplay/classroom preview",
     "security:scan-bundle": "node 00-bootstrap/30-tools/security/scan-bundle.mjs",
-    "db:ping": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/db-ping.mjs"
+    "db:ping": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/db-ping.mjs",
+    "db:apply": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/apply.mjs",
+    "test:db": "node 00-bootstrap/30-tools/db/run-sql-tests.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.11",
     "@eslint/js": "10.0.1",
     "@fission-ai/openspec": "1.14.3",
     "@playwright/test": "1.63.0",

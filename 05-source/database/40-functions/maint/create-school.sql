@@ -1,7 +1,13 @@
 -- @file 05-source/database/40-functions/maint/create-school.sql
--- @purpose Maintenance routine maint.create_school (classplay_maint only)
+-- @purpose Thủ tục bảo trì maint.create_school: đưa một trường lên nền tảng (chỉ classplay_maint)
 -- @sql-object maint.create_school
--- @source openspec/changes/db-data-layer/draft/0004_maint_grants.sql
--- @standards SQL-01..09, SQL-12
+-- @standards SQL-05, SEC-04
 -- @change openspec/changes/db-data-layer
--- STATUS: skeleton — copy the definition from the source when the change is built.
+create or replace function maint.create_school(p_name text) returns uuid
+language plpgsql security definer set search_path = pg_catalog, app as $$
+declare v_id uuid := gen_random_uuid();
+begin
+  perform set_config('app.school_id', v_id::text, true);
+  insert into app.schools (id, name) values (v_id, btrim(p_name));
+  return v_id;
+end $$;

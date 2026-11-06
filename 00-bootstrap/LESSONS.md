@@ -21,3 +21,5 @@
 - 2026-11-05 · device tests · `isMobile: true` widens the layout viewport to fit overflowing content · `scrollWidth > innerWidth` never fired · compare with the configured device width.
 - 2026-11-05 · XState tests · One `SimulatedClock.increment(total)` for chained delays (reveal → judge) · timers created during the increment do not fire in the same call · increment step by step (one call per delay).
 - 2026-11-05 · size gate · size-limit "entry + route chunks" re-bundles built dist and follows every dynamic import · optional lazy chunks (KaTeX 77 KB) counted as if always loaded · sum gzip of each built chunk (js-budget.mjs) and measure optional libs in their own entries.
+- 2026-11-05 (db-data-layer): no psql/Docker on the dev box → PGlite 0.5.11 (= PostgreSQL 18.6, roles + RLS work) runs the real SQL tests in-process; keep tests free of psql meta-commands (gset) so the same files run on PGlite and postgres:18.
+- 2026-11-05 (db-data-layer): sqlfluff crashes on a non-ASCII comment in .sqlfluff on Windows (cp1252) — keep that file ASCII.

@@ -1,4 +1,9 @@
-## ADDED Requirements
+# data-layer Specification
+
+## Purpose
+PostgreSQL data layer (ADR-0006): tables in `app` with forced row-level security per school, writes only through `api.*` SECURITY DEFINER functions, reads through `report.*` views, append-only events with idempotent device sync, positive-only points and term-end purge via `maint.*`.
+
+## Requirements
 
 ### Requirement: The application reaches data only through the data API
 The application database role SHALL have EXECUTE on `api.*` functions and SELECT on `report.*` views only, and SHALL have no privileges on tables.
@@ -23,7 +28,7 @@ Each request transaction SHALL call `api.begin_request(school_id, user_id)` firs
 - **THEN** the call SHALL raise 42501
 
 ### Requirement: Events are append-only and sync is idempotent
-`app.events` SHALL reject UPDATE, DELETE and TRUNCATE except inside `maint.purge_class`, and SHALL ignore events whose `(device_id, seq)` already exists.
+`app.events` SHALL reject UPDATE, DELETE and TRUNCATE except inside `maint.purge_class`, and SHALL ignore events whose `(school_id, device_id, seq)` already exists (the same device id in another school never collides).
 
 #### Scenario: Re-sending a batch
 - **WHEN** a device sends the same batch of events twice

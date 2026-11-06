@@ -1,7 +1,19 @@
 -- @file 05-source/database/60-grants/grants.sql
--- @purpose EXECUTE api.* + SELECT report.* to app; maint.* to maint; context helpers to app
+-- @purpose Quyền: app chỉ EXECUTE api.* + SELECT report.*; maint chỉ maint.*; trợ giúp ngữ cảnh cho app (RLS kiểm tra bằng vai trò gọi)
 -- @sql-object grants
--- @source openspec/changes/db-data-layer/draft/0004_maint_grants.sql
--- @standards SQL-03, SEC-22
+-- @standards SEC-03, SEC-04, SQL-05
 -- @change openspec/changes/db-data-layer
--- STATUS: skeleton — copy the definition from the source when the change is built.
+revoke execute on all functions in schema api, app, maint from public;
+revoke execute on all procedures in schema maint from public;
+revoke all on all tables in schema app from public;
+grant usage on schema api, report to classplay_app;
+grant execute on all functions in schema api to classplay_app;
+grant select on all tables in schema report to classplay_app;
+grant usage on schema app to classplay_app;
+grant execute on function app.current_school(), app.current_user_id() to classplay_app;
+grant usage on schema maint to classplay_maint;
+grant execute on procedure maint.purge_class(uuid, uuid) to classplay_maint;
+grant execute on function maint.create_school(text) to classplay_maint;
+alter default privileges in schema api revoke execute on functions from public;
+alter default privileges in schema app revoke execute on functions from public;
+alter default privileges in schema maint revoke execute on functions from public;
