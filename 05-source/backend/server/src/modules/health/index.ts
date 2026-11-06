@@ -1,10 +1,13 @@
 /**
  * @file 05-source/backend/server/src/modules/health/index.ts
- * @purpose Register the health routes (one line per action)
+ * @purpose Danh sách route của nhóm health (một dòng mỗi hành động)
  * @exports healthModule
  * @reuses core/app/register-modules
  * @standards TS-07 (public surface only), CC-01
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @change openspec/changes/server-core
  */
-export {};
+import type { RouteDef } from "../../core/http/route-from-contract";
+import { route as getHealth } from "./get-health/route";
+
+/** Route của nhóm health. */
+export const healthModule: readonly RouteDef[] = [getHealth];

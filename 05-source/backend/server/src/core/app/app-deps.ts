@@ -1,0 +1,18 @@
+/**
+ * @file 05-source/backend/server/src/core/app/app-deps.ts
+ * @purpose Phụ thuộc dùng chung mà service nhận (pool CSDL, resolver đăng nhập) — tiêm vào buildApp, test thay bằng bản giả/PGlite
+ * @exports AppDeps
+ * @reuses core/db/pool, core/auth/auth-plugin
+ * @standards CC-04 (tiêm phụ thuộc), CC-08
+ * @change openspec/changes/server-core
+ */
+import type { AuthResolver } from "../auth/auth-plugin";
+import type { PoolLike } from "../db/pool";
+
+/** Phụ thuộc của ứng dụng. */
+export interface AppDeps {
+  readonly pool: PoolLike;
+  readonly auth: AuthResolver;
+  /** Kiểm CSDL còn sống (health). */
+  readonly ping: () => Promise<boolean>;
+}

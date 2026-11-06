@@ -1,10 +1,19 @@
 /**
  * @file 05-source/shared/schemas/src/api/health/get-health.contract.ts
- * @purpose HTTP contract for `get-health`: GET /health — method, path, params, body and response Zod schemas, error keys
- * @exports get_healthContract
- * @reuses event/roster/question schemas
- * @standards SEC-01 (.strict() response), TS-03
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Hợp đồng HTTP của `get-health`: GET /api/health — công khai, chỉ trạng thái (không phiên bản, không chi tiết nội bộ)
+ * @exports getHealthContract
+ * @reuses api/contract
+ * @standards SEC-01, TS-03
+ * @change openspec/changes/server-core
  */
-export {};
+import { z } from "zod";
+import { defineContract, none } from "../contract";
+
+/** GET /api/health → ping CSDL. */
+export const getHealthContract = defineContract({
+  action: "get-health", method: "GET", path: "/api/health", auth: "public", status: 200,
+  params: none,
+  query: none,
+  body: none,
+  response: z.object({ status: z.enum(["ok", "degraded"]) }).strict(),
+});

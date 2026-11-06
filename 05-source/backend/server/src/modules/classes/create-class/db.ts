@@ -1,10 +1,16 @@
 /**
  * @file 05-source/backend/server/src/modules/classes/create-class/db.ts
- * @purpose Calls exactly api.create_class via core/db/call-function. Nothing else.
- * @exports query(tx, input)
+ * @purpose Gọi đúng MỘT api.create_class qua core/db/call-function. Không gì khác.
+ * @exports query
  * @reuses core/db/call-function
  * @standards SQL-09, CC-12 (exactly one api.* / report.* call)
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @change openspec/changes/server-core
  */
-export {};
+import { z } from "zod";
+import { callFunction } from "../../../core/db/call-function";
+import type { Tx } from "../../../core/db/with-request";
+
+/** Gọi api.create_class. */
+export function query(tx: Tx, input: { readonly name: string; readonly gradeBand: string }): Promise<string> {
+  return callFunction(tx, "select api.create_class($1, $2) as v", [input.name, input.gradeBand], z.uuid());
+}

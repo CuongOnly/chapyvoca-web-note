@@ -1,10 +1,44 @@
 /**
  * @file 05-source/backend/server/src/core/config/load-config.ts
- * @purpose Env → typed config (Zod); fail fast on missing values
- * @exports loadConfig()
- * @reuses -
- * @standards SEC-11
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @purpose Biến môi trường (KHÔNG bí mật) → cấu hình có kiểu (Zod); thiếu/sai thì dừng ngay khi khởi động
+ * @exports ServerConfig, loadConfig
+ * @reuses zod
+ * @standards SEC-11 (bí mật tách riêng ở secrets.ts), SEC-13 (danh sách origin chính xác)
+ * @change openspec/changes/server-core
  */
-export {};
+import { z } from "zod";
+
+const DEFAULT_PORT = 8787;
+const MAX_PORT = 65_535;
+const MAX_HOPS = 5;
+
+const schema = z.object({
+  PORT: z.coerce.number().int().min(1).max(MAX_PORT).default(DEFAULT_PORT),
+  HOST: z.string().min(1).default("127.0.0.1"),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  ALLOWED_ORIGINS: z.string().default("http://localhost:5173"),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug"]).default("info"),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(MAX_HOPS).default(0),
+});
+
+/** Cấu hình server (không chứa bí mật). */
+export interface ServerConfig {
+  readonly port: number;
+  readonly host: string;
+  readonly env: "development" | "test" | "production";
+  readonly allowedOrigins: readonly string[];
+  readonly logLevel: "fatal" | "error" | "warn" | "info" | "debug";
+  /** Số tầng proxy tin cậy trước server (0 = không tin X-Forwarded-For). */
+  readonly trustProxy: number;
+}
+
+/** Đọc cấu hình từ env; origin phải là http(s)://host[:port] chính xác, không '*'. */
+export function loadConfig(env: Readonly<Record<string, string | undefined>>): ServerConfig {
+  const e = schema.parse(env);
+  const origins = e.ALLOWED_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean);
+  for (const o of origins) {
+    const u = new URL(o);
+    if (u.origin !== o) throw new Error("ALLOWED_ORIGINS: exact origins only (" + o + ")");
+  }
+  return { port: e.PORT, host: e.HOST, env: e.NODE_ENV, allowedOrigins: origins, logLevel: e.LOG_LEVEL, trustProxy: e.TRUST_PROXY };
+}

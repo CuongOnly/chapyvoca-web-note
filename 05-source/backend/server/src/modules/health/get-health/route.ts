@@ -1,10 +1,14 @@
 /**
  * @file 05-source/backend/server/src/modules/health/get-health/route.ts
- * @purpose GET /health — routeFromContract(contract `get-health`) → service. HTTP only.
+ * @purpose GET /api/health — publicRoute(getHealthContract) → service. Chỉ HTTP.
  * @exports route
- * @reuses core/http/route-from-contract, shared contract
- * @standards SEC-01, SEC-04, TS-03, CC-12
- * @change openspec/changes/server-core  (implement there; keep this header up to date)
- * STATUS: skeleton — no implementation yet.
+ * @reuses core/http/route-from-contract
+ * @standards SEC-01, TS-03, CC-12
+ * @change openspec/changes/server-core
  */
-export {};
+import { getHealthContract } from "@classplay/schemas";
+import { publicRoute } from "../../../core/http/route-from-contract";
+import { run } from "./service";
+
+/** Route `get-health`. */
+export const route = publicRoute(getHealthContract, run);
