@@ -18,6 +18,11 @@ select pg_temp.expect_error($q$select api.admin_set_word('老虎', 'lǎohǔ', 'c
 commit;
 begin;
 select api.begin_public_request();
+select pg_temp.expect_error($q$select api.admin_set_word('老虎', 'lǎohǔ', 'con hổ', '', '')$q$, '42501', 'public request cannot add words');
+select pg_temp.expect_error($q$insert into app.zh_words (zh, pinyin, meaning, updated_by) values ('老虎', 'lǎohǔ', 'con hổ', 'x')$q$, '42501', 'app role cannot write the table directly');
+commit;
+begin;
+select api.begin_public_request();
 select pg_temp.check((select meaning from report.zh_words where zh = '熊猫') = 'gấu trúc (con vật)', 'public reads the latest word');
 commit;
 begin;

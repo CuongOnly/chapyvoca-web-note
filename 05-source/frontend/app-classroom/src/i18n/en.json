@@ -326,5 +326,6 @@
   "speak.missing": "missed",
   "speak.toneTip": "{n} character(s) had the wrong tone — press Listen, follow the pitch and try again.",
   "gloss.unknown": "Not in the dictionary yet — an admin can add it",
-  "gloss.hint": "Hover or tap a word to see its meaning, pinyin and word type."
+  "gloss.hint": "Hover or tap a word to see its meaning, pinyin and word type.",
+  "speak.privacyShort": "Your voice is sent by the browser to its vendor's speech service; ChapyVoca stores no audio."
 }

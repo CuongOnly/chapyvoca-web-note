@@ -11,10 +11,12 @@ import type { AppDeps } from "../../../core/app/app-deps";
 import type { AuthUser } from "../../../core/auth/auth-plugin";
 import { withAdminRequest } from "../../../core/db/with-request";
 import type { RouteInput } from "../../../core/http/route-from-contract";
+import { invalidateZhWords } from "../../../core/cache/zh-words-cache";
 import { query } from "./db";
 
 /** Chạy `admin-delete-word`. */
 export async function run(input: RouteInput<typeof adminDeleteWordContract>, deps: AppDeps, user: AuthUser) {
   await withAdminRequest(deps.pool, user.id, (tx) => query(tx, input.body));
+  invalidateZhWords(); // danh sách công khai thấy ngay
   return { ok: true as const };
 }

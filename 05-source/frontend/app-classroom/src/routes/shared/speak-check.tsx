@@ -87,7 +87,7 @@ export function SpeakCheck({ target, compact = false }: { readonly target: strin
       <Buttons target={target} listening={listening} onMic={listening ? stop : start} />
       {s.kind === "error" && <p className="sk-msg" role="alert">{t(`speak.error.${s.error}`)}</p>}
       {s.kind === "done" && <Marks check={s.check} />}
-      {!compact && <p className="hm-note sk-note">{t("speak.privacy")}</p>}
+      <p className="hm-note sk-note">{t(compact ? "speak.privacyShort" : "speak.privacy")}</p>
     </div>
   );
 }
