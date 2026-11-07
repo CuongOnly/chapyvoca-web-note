@@ -33,7 +33,7 @@ function groupBy(rows, keyOf) {
 function pack(file, entry, body) {
   const json = JSON.stringify(body);
   const ids = (body.rows ?? body.items ?? []).map((r) => (Array.isArray(r) ? r[0] : r.id));
-  if (ids.length && entry.kind !== "vocab-detail") Object.assign(entry, { minId: Math.min(...ids), maxId: Math.max(...ids) }); // dải id: tính tiến độ theo góc mà không cần nạp gói
+  if (ids.length && ids.every(Number.isInteger) && entry.kind !== "vocab-detail") Object.assign(entry, { minId: Math.min(...ids), maxId: Math.max(...ids) }); // dải id: tính tiến độ theo góc mà không cần nạp gói
   const sha256 = createHash("sha256").update(json).digest("hex");
   return { file, json, entry: { file, ...entry, sha256 } };
 }
@@ -76,6 +76,18 @@ function readingPack(rows) {
   return pack("readings.json", { kind: "readings", count: items.length }, { v: 1, kind: "readings", items });
 }
 
+/** Từ điển gọn cho tra từ trong câu: [chữ Hán, pinyin, nghĩa, loại từ, Hán Việt], mỗi chữ Hán một dòng (ưu tiên bộ từ vựng chính, cấp thấp). */
+function lexiconPack(vocabulary) {
+  const order = (r) => DECKS.indexOf(r.deck) * 10 + LEVELS.indexOf(levelOf(r.hsk_level) ?? "7-9");
+  const seen = new Map();
+  for (const r of [...vocabulary].sort((a, b) => order(a) - order(b) || a.id - b.id)) {
+    const zh = s(r.chinese);
+    if (zh && !seen.has(zh)) seen.set(zh, [zh, s(r.pinyin), s(r.meaning_vi), s(r.word_type), s(r.sino_vietnamese)]);
+  }
+  const rows = [...seen.values()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return pack("lexicon.json", { kind: "lexicon", count: rows.length }, { v: 1, kind: "lexicon", rows });
+}
+
 /** Toàn bộ gói + manifest từ bản xuất. */
 export function buildPacks({ vocabulary, sentences, grammar, readings }) {
   const files = [];
@@ -83,6 +95,7 @@ export function buildPacks({ vocabulary, sentences, grammar, readings }) {
     const levels = groupBy(vocabulary.filter((r) => r.deck === deck), (r) => levelOf(r.hsk_level));
     for (const level of LEVELS) if (levels.has(level)) files.push(...vocabPacks(deck, level, levels.get(level)));
   }
+  files.push(lexiconPack(vocabulary));
   files.push(...levelPacks("sentences", sentences, (r) => [r.id, s(r.chinese), s(r.pinyin), s(r.meaning_vi), s(r.topic)]));
   files.push(...levelPacks("grammar", grammar, (r) => [r.id, s(r.title), s(r.explanation_vi), s(r.examples)]));
   files.push(readingPack(readings));

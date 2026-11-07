@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/content/src/zh/zh-model.ts
  * @purpose Kiểu dữ liệu tiếng Trung dùng trong app (đối tượng có tên trường rõ ràng) + chuyển từ hàng mảng gọn của gói sang đối tượng
- * @exports ZhVocab, ZhVocabDetail, ZhSentence, ZhGrammar, ZhReading, vocabFromIndex, sentencesFrom, grammarFrom
+ * @exports ZhWord, ZhVocab, ZhVocabDetail, ZhSentence, ZhGrammar, ZhReading, vocabFromIndex, sentencesFrom, grammarFrom
  * @reuses schemas (zh-pack: ZhVocabIndexPack, ZhSentencePack, ZhGrammarPack, ZhReadingPack, ZH_DETAIL_CHUNK)
  * @standards TS-02 (kiểu đọc-chỉ), CC-01, ADR-0015
  * @change openspec/changes/zh-content
@@ -19,6 +19,9 @@ export interface ZhVocabDetail { readonly example: string; readonly usage: strin
 export interface ZhSentence { readonly id: number; readonly level: ZhLevel; readonly zh: string; readonly pinyin: string; readonly meaning: string; readonly topic: string }
 /** Một điểm ngữ pháp. */
 export interface ZhGrammar { readonly id: number; readonly level: ZhLevel; readonly title: string; readonly explanation: string; readonly examples: string }
+/** Một mục từ điển tra từ. */
+export interface ZhWord { readonly zh: string; readonly pinyin: string; readonly meaning: string; readonly wordType: string; readonly hanViet: string }
+
 /** Một bài đọc. */
 export type ZhReading = ZhReadingPack["items"][number];
 

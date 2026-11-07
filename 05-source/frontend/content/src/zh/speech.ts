@@ -7,4 +7,5 @@
  * @change openspec/changes/zh-learning-plus
  */
 export { bestOf, checkSpeech, hanChars } from "./speech-check";
+export { pinyinOf } from "./pinyin-of";
 export type { SpeechCheck, SpeechMark, SpeechStatus } from "./speech-check";

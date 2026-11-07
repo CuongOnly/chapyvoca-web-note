@@ -92,5 +92,19 @@
   "admin.i18n.problem.unknown_key": "unknown key",
   "admin.i18n.apply": "Apply {count} valid rows",
   "admin.i18n.applied": "Applied {applied} rows, skipped {rejected}",
-  "error.file.invalid": "Invalid file (too large, wrong layout, formulas or not .xlsx)."
+  "error.file.invalid": "Invalid file (too large, wrong layout, formulas or not .xlsx).",
+  "admin.tab.words": "Chinese dictionary",
+  "admin.words.hint": "Words added here join the lookup dictionary: hovering/tapping a word in a sentence shows its meaning, pinyin and word type.",
+  "admin.words.add": "Add word",
+  "admin.words.edit": "Edit word",
+  "admin.words.zh": "Characters",
+  "admin.words.pinyin": "Pinyin",
+  "admin.words.meaning": "Vietnamese meaning",
+  "admin.words.wordType": "Word type",
+  "admin.words.hanViet": "Sino-Vietnamese",
+  "admin.words.save": "Save word",
+  "admin.words.search": "Search",
+  "admin.words.count": "{n} words",
+  "admin.words.editBtn": "Edit",
+  "admin.words.delete": "Delete"
 }

@@ -116,3 +116,14 @@ describe("speech check (soát lỗi phát âm, pinyin-pro)", () => {
     expect(checkSpeech("中国", "").correct).toBe(0);
   });
 });
+
+describe("segmentZh (tách từ theo từ điển)", () => {
+  it("takes the longest dictionary word first; unknown characters stand alone; punctuation passes through", async () => {
+    const { segmentZh } = await import("../src/zh");
+    const dict = new Set(["我们", "明天", "银行", "办理", "业务", "去"]);
+    const tokens = segmentZh("我们明天去银行办理业务吧！", (w) => dict.has(w));
+    expect(tokens.map((t) => t.text)).toEqual(["我们", "明天", "去", "银行", "办理", "业务", "吧", "！"]);
+    expect(tokens.map((t) => t.word)).toEqual([true, true, true, true, true, true, true, false]);
+    expect(segmentZh("Hi 你好", () => false).map((t) => t.text)).toEqual(["Hi ", "你", "好"]);
+  });
+});

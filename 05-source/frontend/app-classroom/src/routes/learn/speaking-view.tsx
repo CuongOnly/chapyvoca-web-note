@@ -11,6 +11,7 @@ import type { ZhLevel } from "@classplay/schemas";
 import { useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { newRng } from "../review/review-model";
+import { Glossed } from "../shared/glossed";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Toggle } from "./learn-bits";
@@ -48,7 +49,8 @@ function Drill({ items }: { readonly items: readonly ZhSentence[] }): ReactNode 
       </div>
       {s && (
         <article className="sk-card" data-testid="speak-card">
-          <p className="sk-zh" lang="zh">{s.zh}</p>
+          <p className="sk-zh"><Glossed text={s.zh} /></p>
+          <p className="hm-note sk-hint">{t("gloss.hint")}</p>
           {showPinyin && <p className="hm-pinyin sk-py">{s.pinyin}</p>}
           <p className="sk-vi">{s.meaning}</p>
           <SpeakCheck target={s.zh} />

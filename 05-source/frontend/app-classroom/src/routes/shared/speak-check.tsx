@@ -6,7 +6,7 @@
  * @standards rule 6 (chỉ khen phần đúng, không chữ chê), rule 8 (đúng/sai có dấu ✓/○ + chữ, không chỉ màu), rule 13, MOB (≥ 48 px), SEC (ghi chú gửi âm thanh)
  * @change openspec/changes/zh-learning-plus
  */
-import { bestOf, type SpeechCheck } from "@classplay/content/zh-speech";
+import type { SpeechCheck } from "@classplay/content/zh-speech";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { awardXp } from "../../app/learner";
 import { useT } from "../../app/shell-context";
@@ -53,9 +53,11 @@ function useSpeakRun(target: string): { readonly s: State; readonly start: () =>
     setS({ kind: "listening" });
     run.current = listenZh((r) => {
       if (!r.ok) { setS({ kind: "error", error: r.error }); return; }
-      const check = bestOf(target, r.texts);
-      setS({ kind: "done", check });
-      void awardXp("speaking", t("speak.logLine"), check.total > 0 && check.correct / check.total >= PASS ? XP_GOOD : XP_TRY);
+      void import("@classplay/content/zh-speech").then(({ bestOf }) => { // từ điển pinyin chỉ tải khi thật sự soát (chunk riêng)
+        const check = bestOf(target, r.texts);
+        setS({ kind: "done", check });
+        void awardXp("speaking", t("speak.logLine"), check.total > 0 && check.correct / check.total >= PASS ? XP_GOOD : XP_TRY);
+      }, () => { setS({ kind: "error", error: "failed" }); });
     });
   };
   return { s, start, stop: () => { run.current?.stop(); setS({ kind: "idle" }); } };

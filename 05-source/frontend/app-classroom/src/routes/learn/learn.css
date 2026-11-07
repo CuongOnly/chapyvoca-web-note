@@ -114,3 +114,23 @@
 }
 @keyframes sk-pulse { 50% { transform: scale(1.5); opacity: .6; } }
 @keyframes sk-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* tra từ trong câu (zh-learning-plus): từ gạch chấm, rê/chạm/Tab → bong bóng nghĩa + pinyin + loại từ */
+.gl { display: inline; }
+.gl-wrap { position: relative; display: inline-block; }
+.gl-w { padding: 0 1px; border: 0; border-block-end: 2px dotted color-mix(in srgb, var(--sun-orange) 70%, transparent); background: none; color: inherit; font: inherit; cursor: help; border-radius: 4px; }
+.gl-w:hover, .gl-w.is-open, .gl-w:focus-visible { background: var(--sun-soft); outline: none; }
+.gl-tip {
+  position: absolute; z-index: 30; inset-block-end: calc(100% + 8px); inset-inline-start: 50%; translate: -50% 0; display: grid; gap: 2px; justify-items: center;
+  min-inline-size: 9rem; max-inline-size: min(18rem, 80vw); padding: 10px 12px; border-radius: 16px; background: var(--color-surface-raised); color: var(--color-on-surface);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--sun-shadow, #000) 30%, transparent); border: 2px solid var(--sun-strong); font-size: 1rem; line-height: 1.35; text-align: center; white-space: normal;
+}
+.gl-tip::after { content: ""; position: absolute; inset-block-start: 100%; inset-inline-start: 50%; translate: -50% 0; border: 8px solid transparent; border-block-start-color: var(--sun-strong); }
+.gl-tip__zh { font-size: 1.6rem; font-weight: 700; }
+.gl-tip__py { color: var(--color-accent); font-weight: 700; }
+.gl-tip__mean { font-weight: 700; font-family: var(--font-body); }
+.gl-tip__type, .gl-tip__none { color: var(--color-muted); font-size: .82rem; font-family: var(--font-body); }
+.gl-tip__say { margin-block-start: 4px; min-block-size: 40px; padding-inline: 10px; border: 0; border-radius: 12px; background: var(--sun-bg); color: var(--sun-on); font: 700 .85rem/1 var(--font-body); cursor: pointer; }
+.sk-hint { margin: 0; }
+@media (prefers-reduced-motion: no-preference) { [data-motion="full"] .gl-tip { animation: gl-in .16s ease-out; } }
+@keyframes gl-in { from { opacity: 0; transform: translateY(4px); } }

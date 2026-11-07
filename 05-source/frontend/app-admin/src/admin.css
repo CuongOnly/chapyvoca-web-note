@@ -42,3 +42,10 @@
 .ad-messages td { vertical-align: top; }
 .ad-messages td:first-child { max-inline-size: 260px; overflow-wrap: anywhere; }
 .ad-tabs .cp-button[aria-pressed="true"], .ad-inline .cp-button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+/* từ điển tiếng Trung (zh-learning-plus) */
+.ad-stack { display: grid; gap: 14px; }
+.ad-card { padding: 16px; border-radius: var(--radius-card); background: var(--color-surface-raised); }
+.ad-field { display: grid; gap: 4px; font-weight: 600; }
+.ad-field input { min-block-size: 44px; padding-inline: 10px; border-radius: 10px; border: 2px solid color-mix(in oklab, var(--color-on-surface) 20%, transparent); background: var(--color-surface); color: var(--color-on-surface); font: inherit; }
+.ad-muted { margin: 0; color: var(--color-muted); }
+.ad-row-actions { display: flex; gap: 6px; justify-content: flex-end; }

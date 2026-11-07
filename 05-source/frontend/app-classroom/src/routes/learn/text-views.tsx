@@ -10,6 +10,7 @@ import { foldQuery, keyMatches, parseExamples, searchKey, type ZhGrammar, type Z
 import type { ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
+import { Glossed } from "../shared/glossed";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
@@ -68,7 +69,7 @@ function SentenceRow({ x, open, onPractice }: { readonly x: ZhSentence; readonly
   const t = useT();
   return (
     <li className="ln-sent">
-      <span className="ln-sent__zh" lang="zh">{x.zh}</span><span className="hm-pinyin">{x.pinyin}</span><span>{x.meaning}</span>
+      <span className="ln-sent__zh"><Glossed text={x.zh} /></span><span className="hm-pinyin">{x.pinyin}</span><span>{x.meaning}</span>
       <span className="ln-sent__btns"><SpeakBtn text={x.zh} /><button type="button" className="ln-star" aria-pressed={open} aria-label={t("speak.mic")} onClick={onPractice}><span aria-hidden="true">🎤</span></button></span>
       {open && <div className="ln-sent__practice"><SpeakCheck target={x.zh} compact /></div>}
     </li>
@@ -119,7 +120,7 @@ export function ReadingView(): ReactNode {
       {data.value.map((r) => (
         <article key={r.id} className="ln-read">
           <h2 className="hm-title">{r.title} {r.level && <span className="ln-chip ln-chip--static">HSK {r.level}</span>}</h2>
-          <p className="ln-read__zh" lang="zh">{r.zh}<SpeakBtn text={r.zh} /></p>
+          <p className="ln-read__zh"><Glossed text={r.zh} /><SpeakBtn text={r.zh} /></p>
           {pinyin && <p className="ln-pre hm-pinyin">{r.pinyin}</p>}
           {vi && <p className="ln-pre">{r.vi}</p>}
           <h3 className="ln-h3">{t("learn.glossary")}</h3>
