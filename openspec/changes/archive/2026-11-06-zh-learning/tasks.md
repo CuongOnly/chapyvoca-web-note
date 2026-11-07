@@ -21,3 +21,5 @@
 - [x] build · 2026-11-06
 - [x] verify · 2026-11-06 · pnpm check 401, test:devices 79; checkboxes → 48 px toggles; corner nav wraps
 - [x] review · 2026-11-06 · security PASS (+Mediums fixed: activity cap 5,000, validated reads, real dates, schedule XP once, fixed log label, storage errors → Result); perf BLOCK (search 43–60 ms/keystroke, full-table read per answer) → fixed: precomputed search keys + deferred query (< 20 ms gate on the real 7-9 pack), progressGet by key, busy guard, shared totals cache, detail prefetch, perspective on stage
+- [x] review(2) · 2026-11-06 · perf re-review High (activity cap lowered XP) → persisted rollup snapshot (Dexie v2 meta) → PASS; security PASS
+- [x] ship · 2026-11-06 · merged
