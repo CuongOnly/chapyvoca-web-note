@@ -57,7 +57,7 @@ function preludeTimeline(view: WheelView, seconds: number, onDone: () => void): 
     .to(dim, { opacity: 1, duration: 0.35, ease: "power1.out" })
     .fromTo(beamA, { opacity: 0, rotation: SWEEP_DEG }, { opacity: 1, rotation: -SWEEP_DEG, duration: half, ease: "sine.inOut", yoyo: true, repeat: 1 }, "<0.05")
     .fromTo(beamB, { opacity: 0, rotation: -SWEEP_DEG }, { opacity: 1, rotation: SWEEP_DEG, duration: half, ease: "sine.inOut", yoyo: true, repeat: 1 }, "<")
-    .to(view.disc, { rotation: "-=3", duration: TREMBLE_S, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.round(seconds / TREMBLE_S)) }, "<")
+    .to(view.disc, { rotation: "-=3", duration: TREMBLE_S, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, 2 * Math.round(seconds / (2 * TREMBLE_S)) - 1) }, "<") // số lẻ lần lặp → số chẵn nửa nhịp: đĩa về đúng góc
     .to(beamA, { rotation: -AIM_DEG, duration: 0.3, ease: "power2.out" })
     .to(beamB, { rotation: AIM_DEG, duration: 0.3, ease: "power2.out" }, "<");
 }
@@ -94,6 +94,7 @@ export function createChoreo(view: WheelView, scope: Scope, play: (cue: AudioCue
     spin(plan, onDone) {
       stopIdle();
       play("whoosh");
+      gctx.add(() => keep(gsap.to([view.spot.beamA, view.spot.beamB], { opacity: 0, duration: 0.3, ease: "power1.out" }))); // đèn tắt khi quay (chỉ giữ lớp tối) — không hoà trộn lớp lớn suốt lượt quay
       let last = sliceAt(this.rotation(), plan.n);
       const tick = (): void => { const s = sliceAt(Number(gsap.getProperty(view.disc, "rotation")), plan.n); if (s !== last) { last = s; kick(); } };
       gctx.add(() => keep(spinTimeline(view.disc, plan, tick, onDone)));

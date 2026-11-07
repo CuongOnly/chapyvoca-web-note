@@ -11,3 +11,5 @@
 - [x] design · 2026-11-06
 - [x] build · 2026-11-06
 - [x] verify · 2026-11-06 · fixed: wheel z-index covered the "next question" button → isolation on .mw
+- [x] review · 2026-11-06 · perf PASS; MED fixed (beams fade at spin start, only the dim stays), tremble ends on angle. Follow-ups (Low): drumroll length vs prelude, tier drop mid-prelude
+- [x] ship · 2026-11-06 · merged

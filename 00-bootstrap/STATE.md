@@ -21,7 +21,7 @@
 - ADR-0003 (accepted): rulesync (one rule source) + OpenSpec (spec-first changes) + superpowers skills + lefthook/CI gates.
 
 ## Next
-- Next: owner runs pnpm db:setup-env + pnpm admin:bootstrap (DB schema already applied on 127.0.0.1/ChapySync, PG 18.6) → more games (Hex Conquest next) → ui-stage-components, testing-kit; rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
+- Next: home-board mini pack, VirtualList, Hex Conquest, learner data sync (later ADR), AI chat (needs ADR); owner runs pnpm db:setup-env + pnpm admin:bootstrap (DB schema already applied on 127.0.0.1/ChapySync, PG 18.6) → more games (Hex Conquest next) → ui-stage-components, testing-kit; rerun reviewers; ui-stage-components (rest); engine-audio media pipeline (needs ffmpeg).
 3. content: Excel/CSV importer with hostile fixtures.
 
 ## Open risks
@@ -31,6 +31,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-06: wheel-showtime shipped — magic wheel suspense prelude (dim stage, sweeping spotlights, drumroll, converge), winner highlighted; perf PASS.
 - 2026-11-06: zh-games shipped — Khu trò chơi /tro-choi: ghép thẻ, đua xe, xếp pinyin, bong bóng (positive-only XP, decided first, leak-free Kit); perf PASS.
 - 2026-11-06: zh-learning shipped — Góc học tập (decks, grammar, sentences, reading; toneless search), SRS review (1/4/14/30/90), study plan, XP/streak in IndexedDB; security PASS, perf BLOCK×2 → fixed → PASS.
 - 2026-11-06: ui-sunny-shell shipped (ADR-0015) — sunny public frame (header, rail, bottom bar, footer sitemap), home = learning map + game arena + interactive Chinese board; perf BLOCK → fixed → PASS.
@@ -56,5 +57,4 @@
 - 2026-11-05: game-magic-wheel shipped — first game: decide first, GSAP cartoon spin (wind-up, squash, flapper, overshoot), name pop + confetti, reduced = instant; 33.8 KB gzip. Next: turn-flow.
 - 2026-11-05: roster-editor shipped — paste a class list, even teams, class picker feeds games (StudentPublic only), JSON export/import; stage overflow < 391 px fixed. Next: game-magic-wheel (GSAP).
 - 2026-11-05: storage-local shipped — class/event/question repos (memory + Dexie `classplay-data`, one contract suite), validated writes, versioned class backup (conflict-safe). Next: roster-editor.
-- 2026-11-05: game-host shipped — registry (lazy chunk per game), one GameContext factory, mountGame (own root + AbortSignal, leak-free); settings changes never remount. Next: storage-local + roster.
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
