@@ -73,3 +73,12 @@ describe("zh text helpers", () => {
     expect(matchesQuery(["中国", "Zhōngguó", "Trung Quốc"], "mei")).toBe(false);
   });
 });
+
+describe("zh pack loader limits", () => {
+  it("rejects a pack by Content-Length before reading the body", async () => {
+    let read = false;
+    const packs = createZhPacks(() => Promise.resolve({ ok: true, headers: { get: () => "99999999" }, text: () => { read = true; return Promise.resolve("{}"); } }));
+    expect(await packs.vocab("luong_tu", "1")).toEqual({ ok: false, error: "too_large" });
+    expect(read).toBe(false);
+  });
+});

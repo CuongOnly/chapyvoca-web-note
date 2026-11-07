@@ -17,3 +17,6 @@
 - [x] design · 2026-11-06 · index + detail chunks of 500
 - [x] test · 2026-11-06
 - [x] build · 2026-11-06
+- [x] verify · 2026-11-06 · pnpm check 386; repo gate: totals 12,567/6,500/519/1, sha256 + parseWith on all 77 packs
+- [x] review · 2026-11-06 · security PASS; Lows fixed (SW rule same-origin + 200 only + 30-day max age, Content-Length early reject, regex line cap, SEC IDs, gate uses parseWith)
+- [x] ship · 2026-11-06 · merged

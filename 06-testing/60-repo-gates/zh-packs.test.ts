@@ -1,5 +1,5 @@
 // @purpose Gói nội dung tiếng Trung: bộ dựng thuần (cấp HSK chuẩn hoá, khúc 500 từ, cùng đầu vào → cùng byte) + gói thật trong public/packs/zh (tổng số khớp bản xuất SyncLearn, sha256 khớp, mọi tệp qua Zod).
-// @standards ADR-0015, SEC-07
+// @standards ADR-0015, SEC-24
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -10,8 +10,17 @@ import { describe, expect, it } from "vitest";
 import { buildPacks, DETAIL_CHUNK, levelOf } from "../../00-bootstrap/30-tools/content/zh-packs-lib.mjs";
 
 const PACKS = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom/public/packs/zh");
-const SCHEMAS = { "vocab-index": zhVocabIndexSchema, "vocab-detail": zhVocabDetailSchema, sentences: zhSentencePackSchema, grammar: zhGrammarPackSchema, readings: zhReadingPackSchema } as const;
-const isKind = (k: string): k is keyof typeof SCHEMAS => k in SCHEMAS;
+/** Kiểm một gói đúng như lúc chạy (parseWith: khoá độc, độ sâu, số nút + Zod). */
+function valid(kind: string, raw: unknown): boolean {
+  switch (kind) {
+    case "vocab-index": return parseWith(zhVocabIndexSchema, raw).ok;
+    case "vocab-detail": return parseWith(zhVocabDetailSchema, raw).ok;
+    case "sentences": return parseWith(zhSentencePackSchema, raw).ok;
+    case "grammar": return parseWith(zhGrammarPackSchema, raw).ok;
+    case "readings": return parseWith(zhReadingPackSchema, raw).ok;
+    default: return false;
+  }
+}
 
 const word = (id: number, level: string) => ({ id, deck: "tu_vung_mau", hsk_level: level, chinese: "字" + String(id), pinyin: "zì", sino_vietnamese: "Tự", meaning_vi: "chữ", example: null, usage_context: "", word_type: "Danh từ", lesson: "Bài 1" });
 
@@ -43,9 +52,7 @@ describe("shipped zh packs", () => {
     for (const p of manifest.value.packs) {
       const text = readFileSync(resolve(PACKS, p.file), "utf8");
       expect(createHash("sha256").update(text).digest("hex"), p.file).toBe(p.sha256);
-      if (!isKind(p.kind)) throw new Error(p.kind);
-      const schema: { safeParse: (v: unknown) => { success: boolean } } = SCHEMAS[p.kind];
-      expect(schema.safeParse(JSON.parse(text)).success, p.file).toBe(true);
+      expect(valid(p.kind, JSON.parse(text)), p.file).toBe(true);
     }
   });
 });

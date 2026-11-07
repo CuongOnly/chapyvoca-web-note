@@ -1,6 +1,6 @@
 // @purpose Dựng gói nội dung tiếng Trung từ bản xuất SyncLearn (vocabulary/sentences/grammar/readings.json): chuẩn hoá cấp HSK, tách bộ từ thành chỉ mục + khúc chi tiết 500 từ, sắp xếp ổn định (cùng đầu vào → cùng byte), manifest có sha256. Không đọc mạng, không đọc bí mật.
 // @exports buildPacks, levelOf, DETAIL_CHUNK
-// @standards ADR-0015, SEC-07 (dữ liệu là DATA), CC (thuần, có test ở 06-testing/60-repo-gates/zh-packs.test.ts)
+// @standards ADR-0015, SEC-24 (dữ liệu là DATA), CC (thuần, có test ở 06-testing/60-repo-gates/zh-packs.test.ts)
 import { createHash } from "node:crypto";
 
 export const DETAIL_CHUNK = 500;

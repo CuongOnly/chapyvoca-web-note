@@ -3,7 +3,7 @@
  * @purpose Hình dạng gói nội dung tiếng Trung (tĩnh, cùng nguồn, kiểm Zod khi nạp): manifest, chỉ mục từ vựng + chi tiết theo khúc 500 từ, mẫu câu, ngữ pháp, bài đọc — dạng hàng mảng gọn; giới hạn độ dài để gói hỏng/độc không làm treo trang
  * @exports ZH_DECKS, ZH_LEVELS, ZH_DETAIL_CHUNK, ZhDeck, ZhLevel, zhManifestSchema, ZhManifest, ZhPackEntry, zhVocabIndexSchema, zhVocabDetailSchema, zhSentencePackSchema, zhGrammarPackSchema, zhReadingPackSchema, ZhVocabIndexPack, ZhVocabDetailPack, ZhSentencePack, ZhGrammarPack, ZhReadingPack, zhLevelOf
  * @reuses zod
- * @standards SEC-07 (dữ liệu là DATA: giới hạn kích thước, strict), TS-02, ADR-0015
+ * @standards SEC-24 (dữ liệu là DATA: giới hạn kích thước, strict), TS-02, ADR-0015
  * @change openspec/changes/zh-content
  */
 import { z } from "zod";

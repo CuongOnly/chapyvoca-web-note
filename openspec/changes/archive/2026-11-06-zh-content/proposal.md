@@ -19,5 +19,5 @@ The owner wants SyncLearn's Chinese learning content inside ChapyVoca (ADR-0015)
 - **PWA:** runtime cache (StaleWhileRevalidate) for `/packs/`.
 
 ## Impact
-- Standards: SEC-07, CC-05, ALG (LRU), PERFORMANCE §8 (separate barrel, no Excel reader in the home chunk).
+- Standards: SEC-24, CC-05, ALG (LRU), PERFORMANCE §8 (separate barrel, no Excel reader in the home chunk).
 - ADR-0015.

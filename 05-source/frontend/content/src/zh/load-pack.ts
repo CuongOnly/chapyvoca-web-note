@@ -3,7 +3,7 @@
  * @purpose Nạp gói tiếng Trung cùng nguồn (/packs/zh/…): giới hạn kích thước → JSON → parseWith (chặn khoá độc, quá sâu) → Zod; bộ nhớ đệm có trần (LRU nhỏ) để mở lại tab không tải lại; lỗi dự kiến trả Result
  * @exports ZhLoadError, ZhFetch, ZhPacks, createZhPacks, ZH_PACK_BASE
  * @reuses schemas (parseWith, zh-pack schemas, Result), zh/zh-model
- * @standards SEC-07 (gói là DATA), CC-05 (Result), ALG (LRU có trần), rule 5 (chỉ cùng nguồn, không gọi mạng ngoài)
+ * @standards SEC-24 (gói là DATA), CC-05 (Result), ALG (LRU có trần), rule 5 (chỉ cùng nguồn, không gọi mạng ngoài)
  * @change openspec/changes/zh-content
  */
 import {
@@ -16,11 +16,13 @@ import { grammarFrom, sentencesFrom, vocabFromIndex, type ZhGrammar, type ZhRead
 /** Lỗi nạp gói. */
 export type ZhLoadError = "network" | "too_large" | "invalid";
 /** Hàm tải (mặc định fetch cùng nguồn; test truyền giả). */
-export type ZhFetch = (url: string) => Promise<{ readonly ok: boolean; readonly text: () => Promise<string> }>;
+export type ZhFetch = (url: string) => Promise<{ readonly ok: boolean; readonly text: () => Promise<string>; readonly headers?: { get(name: string): string | null } }>;
 
 /** Thư mục gói trên web. */
 export const ZH_PACK_BASE = "/packs/zh/";
 const MAX_CHARS = 4_000_000;
+/** Byte tối đa theo Content-Length (UTF-8: ≤ 4 byte/ký tự) — chặn trước khi đọc thân. */
+const MAX_BYTES = MAX_CHARS * 4;
 const CACHE_FILES = 16;
 
 /** Bộ nạp gói. */
@@ -39,6 +41,7 @@ async function fetchPack<T>(fetcher: ZhFetch, file: string, schema: z.ZodType<T>
   try {
     const res = await fetcher(ZH_PACK_BASE + file);
     if (!res.ok) return err("network");
+    if (Number(res.headers?.get("content-length") ?? 0) > MAX_BYTES) return err("too_large");
     text = await res.text();
   } catch {
     return err("network");

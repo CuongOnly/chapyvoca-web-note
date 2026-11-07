@@ -1,7 +1,8 @@
 """@purpose Xuất bảng NỘI DUNG SyncLearn (từ vựng, mẫu câu, ngữ pháp, bài đọc, hội thoại — không dữ liệu người dùng) ra JSON cho `pnpm content:zh`.
 Chạy TRONG dự án OfficeSync+ (thư mục backend, bằng venv của nó): cấu hình kết nối do chính backend nạp — script không đọc/in bí mật.
 Dùng: cd "C:/duan/OfficeSync+/backend" && .venv/Scripts/python.exe <đường dẫn tới tệp này> <thư mục ra>
-@standards ADR-0015, SEC-01 (không in bí mật)"""
+Thư mục ra phải NGOÀI repo (bản xuất thô không commit); nên chạy bằng tài khoản DB chỉ-đọc.
+@standards ADR-0015, SEC-11, SEC-23 (không in bí mật)"""
 import asyncio, json, sys
 from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")

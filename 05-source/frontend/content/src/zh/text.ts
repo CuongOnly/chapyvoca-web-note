@@ -13,6 +13,8 @@ export interface ZhExample { readonly tag: string; readonly zh: string; readonly
 const HAN = /\p{Script=Han}/u;
 const TAGGED = /^\[([^\]]{1,20})\]\s*(.+?)\s*\(([^)]*)\)\s*[-–]\s*(.+)$/u;
 const MARKS = /\p{M}/gu;
+/** Dòng dài hơn thế không thử mẫu [nhãn] (giữ regex trong giới hạn thời gian dù schema đổi). */
+const MAX_TAGGED_LINE = 500;
 
 /** Pinyin/chuỗi → chữ thường không dấu (ǎ → a, ü → u) để so khớp tìm kiếm. */
 export function toneless(s: string): string {
@@ -42,7 +44,7 @@ export function parseExamples(text: string): ZhExample[] {
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/^\s*[•·\-*]\s*/u, "").trim();
     if (!line) continue;
-    const tagged = TAGGED.exec(line);
+    const tagged = line.length <= MAX_TAGGED_LINE ? TAGGED.exec(line) : null;
     if (tagged) out.push({ tag: tagged[1] ?? "", zh: tagged[2] ?? "", pinyin: tagged[3] ?? "", vi: tagged[4] ?? "" });
     else {
       const merged = merge(out.at(-1), line);
