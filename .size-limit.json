@@ -6,6 +6,12 @@
     "gzip": true
   },
   {
+    "name": "pinyin-pro (lazy: only on speaking practice screens, ADR-0016)",
+    "path": "05-source/frontend/content/node_modules/pinyin-pro/dist/esm/index.mjs",
+    "limit": "150 KB",
+    "gzip": true
+  },
+  {
     "name": "game magic-wheel (without engine)",
     "path": "05-source/frontend/games/magic-wheel/src/index.ts",
     "limit": "45 KB",

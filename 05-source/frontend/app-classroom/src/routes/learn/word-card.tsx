@@ -9,6 +9,7 @@
 import { parseExamples, type ZhExample, type ZhVocab } from "@classplay/content/zh";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
+import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LoadState, SpeakBtn, StarBtn } from "./learn-bits";
 
@@ -58,6 +59,7 @@ export function WordCard({ word, starred, onStar, onClose }: { readonly word: Zh
       <p className="ln-pin">{word.pinyin}</p>
       <p className="ln-meaning">{word.meaning}</p>
       <p className="hm-note">{t("home.board.hanViet")}: {word.hanViet || "—"} · {word.wordType} · HSK {word.level}</p>
+      <SpeakCheck target={word.zh} />
       <Detail word={word} />
     </dialog>
   );

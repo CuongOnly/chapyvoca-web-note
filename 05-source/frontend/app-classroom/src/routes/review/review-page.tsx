@@ -1,37 +1,45 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/review/review-page.tsx
- * @purpose Trang Ôn tập (/on-tap): chọn bộ từ + cấp + số thẻ (+ chỉ từ có sao) → thẻ lật (mặt trước chữ Hán, lật xem pinyin/nghĩa/ví dụ) → "Chưa nhớ" (+2) / "Nhớ rồi" (+10) → tổng kết có Chapy; phím: Cách = lật, ← / → = chấm
+ * @purpose Trang Ôn tập (/on-tap): chọn nguồn (4 bộ từ, mẫu câu, ngữ pháp) + cấp + số thẻ (+ chỉ từ có sao) → thẻ lật (mặt trước chữ Hán, lật xem pinyin/nghĩa/ví dụ) → "Chưa nhớ" (+2) / "Nhớ rồi" (+10) → tổng kết có Chapy; phím: Cách = lật, ← / → = chấm
  * @exports ReviewPage
  * @reuses review/review-model, learn/{learn-tabs,learn-bits}, shared/zh-store, site/site-layout, shell-context, @classplay/content/zh
  * @standards UX-01 (một thao tác/thẻ, phím tắt), rule 6 (không chữ chê), rule 8 (lật = xoay 3D, giảm chuyển động = đổi ngay), MOB
  * @change openspec/changes/zh-learning
  */
-import { parseExamples, type ZhVocab } from "@classplay/content/zh";
-import type { ZhDeck, ZhLevel } from "@classplay/schemas";
+import { parseExamples, type ZhExample } from "@classplay/content/zh";
+import { ok, type ZhLevel } from "@classplay/schemas";
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { LevelChips, LoadState, SpeakBtn, Toggle } from "../learn/learn-bits";
-import { LEARN_TABS, levelsFor } from "../learn/learn-tabs";
+import { levelsFor, type LearnTab } from "../learn/learn-tabs";
+import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLayout } from "../site/site-layout";
 import { SiteLink } from "../site/site-link";
+import { kindOf, loadCards, REVIEW_SOURCES, type ReviewCard } from "./review-cards";
 import { answer, finishSession, REVIEW_SIZES, startSession, type ReviewSession } from "./review-model";
 import "../home/home.css";
 import "../learn/learn.css";
 import "./review.css";
 
-const DECKS = LEARN_TABS.flatMap((t) => (t.view === "deck" ? [t] : []));
 
-/** Mặt sau của thẻ: pinyin, nghĩa, Hán Việt, ví dụ đầu. */
-function Back({ card, shown }: { readonly card: ZhVocab; readonly shown: boolean }): ReactNode {
-  const detail = useLoad(`rv-${String(card.id)}`, () => zhPacks().detail(card));
-  const ex = detail.state === "ready" ? parseExamples(detail.value.example)[0] : undefined;
+/** Ví dụ của thẻ: từ vựng → nạp khúc chi tiết; nguồn khác → đã có sẵn. */
+function useExample(card: ReviewCard): ZhExample | null {
+  const vocab = card.vocab;
+  const detail = useLoad(`rv-${card.kind}-${String(card.id)}`, () => (vocab ? zhPacks().detail(vocab) : Promise.resolve(ok({ example: "", usage: "" }))));
+  if (!vocab) return card.example;
+  return detail.state === "ready" ? (parseExamples(detail.value.example)[0] ?? null) : null;
+}
+
+/** Mặt sau của thẻ: pinyin, nghĩa, ghi chú (Hán Việt / chủ đề), ví dụ đầu. */
+function Back({ card, shown }: { readonly card: ReviewCard; readonly shown: boolean }): ReactNode {
+  const ex = useExample(card);
   return (
     <div className="rv-face rv-face--back" aria-hidden={!shown} aria-live={shown ? "polite" : "off"}>
-      <p className="rv-zh" lang="zh">{card.zh}</p>
+      <p className={card.frontZh ? "rv-zh" : "rv-rule"} lang={card.frontZh ? "zh" : undefined}>{card.front}</p>
       <p className="ln-pin">{card.pinyin}</p>
       <p className="ln-meaning">{card.meaning}</p>
-      {card.hanViet && <p className="hm-note">{card.hanViet}</p>}
+      {card.note && <p className="hm-note">{card.note}</p>}
       {ex && <p className="rv-ex"><span lang="zh">{ex.zh}</span><span className="hm-pinyin">{ex.pinyin}</span><span>{ex.vi}</span></p>}
     </div>
   );
@@ -51,18 +59,19 @@ function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (
     return () => { removeEventListener("keydown", key); };
   }, [flipped, onAnswer]);
   const next = s.cards.at(s.index + 1);
-  useEffect(() => { if (next) void zhPacks().detail(next); }, [next]); // tải trước ví dụ của thẻ KẾ TIẾP (không chồng lên lúc lật/vào)
+  useEffect(() => { if (next?.vocab) void zhPacks().detail(next.vocab); }, [next]); // tải trước ví dụ của thẻ KẾ TIẾP (không chồng lên lúc lật/vào)
   if (!card) return null;
   return (
     <div className="rv-stage">
       <p className="hm-note" role="status">{t("review.progress", { n: s.index + 1, total: s.cards.length })}</p>
       <progress className="rv-bar" value={s.index} max={s.cards.length} aria-hidden="true" />
       <button type="button" className={flipped ? "rv-card is-flipped" : "rv-card"} onClick={() => { setFlipped(!flipped); }} aria-label={t("review.flip")} data-testid="review-card">
-        <span className="rv-face rv-face--front"><span className="ln-big" lang="zh">{card.zh}</span><span className="hm-note">{t("review.tapToFlip")}</span></span>
+        <span className="rv-face rv-face--front"><span className={card.frontZh ? "ln-big" : "rv-rule"} lang={card.frontZh ? "zh" : undefined}>{card.front}</span><span className="hm-note">{t("review.tapToFlip")}</span></span>
         <Back card={card} shown={flipped} />
       </button>
+      {flipped && card.frontZh && <SpeakCheck target={card.front} compact />}
       <div className="rv-actions">
-        <SpeakBtn text={card.zh} />
+        <SpeakBtn text={card.frontZh ? card.front : (card.example?.zh ?? "")} />
         <button type="button" className="cp-button rv-btn" disabled={!flipped} onClick={() => { onAnswer(false); }} data-testid="review-again">{t("review.again")} (+2)</button>
         <button type="button" className="cp-button cp-button--primary rv-btn" disabled={!flipped} onClick={() => { onAnswer(true); }} data-testid="review-good">{t("review.good")} (+10)</button>
       </div>
@@ -84,24 +93,24 @@ function Summary({ s, onAgain }: { readonly s: ReviewSession; readonly onAgain: 
 }
 
 /** Chọn bộ từ / cấp / số thẻ. */
-function Setup({ onStart }: { readonly onStart: (deck: ZhDeck, level: ZhLevel, size: number, starred: boolean) => void }): ReactNode {
+function Setup({ onStart }: { readonly onStart: (tab: LearnTab, level: ZhLevel, size: number, starred: boolean) => void }): ReactNode {
   const t = useT();
   const manifest = useLoad("manifest", () => zhPacks().manifest());
   const [deckIdx, setDeckIdx] = useState(0);
   const [level, setLevel] = useState<ZhLevel | null>(null);
   const [size, setSize] = useState<number>(REVIEW_SIZES[0]);
   const [starred, setStarred] = useState(false);
-  const tab = DECKS.at(deckIdx) ?? DECKS.at(0);
+  const tab = REVIEW_SOURCES.at(deckIdx) ?? REVIEW_SOURCES.at(0);
   if (manifest.state !== "ready" || !tab) return <LoadState data={manifest} />;
   const levels = levelsFor(manifest.value, tab);
   const lv = level && levels.includes(level) ? level : (levels[0] ?? "1");
   return (
     <div className="rv-setup">
-      <div className="ln-chips" role="radiogroup" aria-label={t("review.deck")}>{DECKS.map((d, i) => <button key={d.slug} type="button" role="radio" aria-checked={i === deckIdx} className="ln-chip" onClick={() => { setDeckIdx(i); }}>{t(d.key)}</button>)}</div>
+      <div className="ln-chips" role="radiogroup" aria-label={t("review.deck")}>{REVIEW_SOURCES.map((d, i) => <button key={d.slug} type="button" role="radio" aria-checked={i === deckIdx} className="ln-chip" onClick={() => { setDeckIdx(i); }}>{t(d.key)}</button>)}</div>
       <LevelChips levels={levels} value={lv} onChange={setLevel} />
       <div className="ln-chips" role="radiogroup" aria-label={t("review.size")}>{REVIEW_SIZES.map((n) => <button key={n} type="button" role="radio" aria-checked={n === size} className="ln-chip" onClick={() => { setSize(n); }}>{t("review.cards", { n })}</button>)}</div>
       <Toggle on={starred} onChange={setStarred} label={t("learn.starredOnly")} />
-      <button type="button" className="hm-play hm-play--big" onClick={() => { onStart(tab.deck, lv, size, starred); }} data-testid="review-start">{t("review.start")}</button>
+      <button type="button" className="hm-play hm-play--big" onClick={() => { onStart(tab, lv, size, starred); }} data-testid="review-start">{t("review.start")}</button>
     </div>
   );
 }
@@ -111,8 +120,8 @@ export function ReviewPage(): ReactNode {
   const t = useT();
   const [s, setS] = useState<ReviewSession | null>(null);
   const [empty, setEmpty] = useState(false);
-  const start = (deck: ZhDeck, level: ZhLevel, size: number, starred: boolean): void => {
-    void zhPacks().vocab(deck, level).then(async (r) => { const next = r.ok ? await startSession(r.value, size, starred) : null; setEmpty(!next?.cards.length); setS(next?.cards.length ? next : null); });
+  const start = (tab: LearnTab, level: ZhLevel, size: number, starred: boolean): void => {
+    void loadCards(tab, level).then(async (r) => { const next = r.ok ? await startSession(r.value, kindOf(tab), size, starred) : null; setEmpty(!next?.cards.length); setS(next?.cards.length ? next : null); });
   };
   const [busy, setBusy] = useState(false);
   const onAnswer = (remembered: boolean): void => {

@@ -2,7 +2,7 @@
 /**
  * @file 00-bootstrap/30-tools/web/js-budget.mjs
  * @purpose Gate ngân sách JS của web app (PERFORMANCE §3: ≤ 250 KB gzip): cộng gzip từng chunk JS ĐÃ BUILD (không bundle lại → không đếm trùng),
- *   gồm shell + mọi game; trừ chunk chỉ tải khi cần có mục đo riêng (KaTeX/mhchem) và Worker nhập file.  pnpm size (sau size-limit)
+ *   gồm shell + mọi game; trừ chunk chỉ tải khi cần có mục đo riêng (KaTeX/mhchem, từ điển pinyin) và Worker nhập file.  pnpm size (sau size-limit)
  * @exports -
  * @reuses node:zlib
  * @standards PERFORMANCE §3, rule 3 (ngân sách là test)
@@ -14,7 +14,7 @@ import { gzipSync } from "node:zlib";
 
 const DIR = "05-source/frontend/app-classroom/dist/assets";
 const LIMIT_KB = 250;
-const EXCLUDE = [/^katex-/u, /^mhchem-/u, /^import\.worker-/u];
+const EXCLUDE = [/^katex-/u, /^mhchem-/u, /^import\.worker-/u, /^pinyin-/u]; // pinyin: từ điển chỉ tải ở màn luyện nói (ADR-0016), có mục size-limit riêng
 
 const files = readdirSync(DIR).filter((f) => f.endsWith(".js") && !EXCLUDE.some((re) => re.test(f)));
 if (files.length === 0) { console.error("js-budget: no built chunks — run pnpm build first"); process.exit(1); }

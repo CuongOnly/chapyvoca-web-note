@@ -18,6 +18,10 @@
 .ln-corner--0 { background: var(--sun-sky); } .ln-corner--1 { background: var(--sun-coral); } .ln-corner--2 { background: var(--sun-orange); } .ln-corner--3 { background: var(--sun-grass); }
 .ln-corner__name { font: 700 1.25rem/1.2 var(--font-display); }
 .ln-corner__n { opacity: .9; }
+.ln-corner__progress { display: grid; gap: 4px; margin-block-start: 4px; }
+.ln-corner__bar { appearance: none; inline-size: 100%; block-size: 10px; border: 0; border-radius: 99px; overflow: hidden; background: rgb(255 255 255 / .35); }
+.ln-corner__bar::-webkit-progress-bar { background: rgb(255 255 255 / .35); } .ln-corner__bar::-webkit-progress-value { background: #FFF8EC; border-radius: 99px; } .ln-corner__bar::-moz-progress-bar { background: #FFF8EC; border-radius: 99px; }
+.ln-corner__stat { font-size: .85rem; font-weight: 700; }
 
 .ln-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 12px; }
 .ln-chip { min-block-size: 48px; padding-inline: 14px; border: 2px solid var(--sun-strong); border-radius: 99px; background: var(--color-surface-raised); color: var(--color-on-surface); font-weight: 700; cursor: pointer; }
@@ -64,7 +68,8 @@
 .ln-gram__title { min-block-size: 52px; padding: 12px 16px; font-weight: 700; cursor: pointer; list-style-position: inside; }
 .ln-gram__body { padding: 0 16px 14px; }
 .ln-sent { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "zh speak" "py speak" "vi speak"; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 16px; background: var(--color-surface); }
-.ln-sent__zh { grid-area: zh; font-size: 1.2rem; } .ln-sent .hm-pinyin { grid-area: py; } .ln-sent > span:nth-of-type(3) { grid-area: vi; } .ln-sent .hm-speak { grid-area: speak; }
+.ln-sent__zh { grid-area: zh; font-size: 1.2rem; } .ln-sent .hm-pinyin { grid-area: py; } .ln-sent > span:nth-of-type(3) { grid-area: vi; } .ln-sent__btns { grid-area: speak; display: flex; gap: 8px; }
+.ln-sent { grid-template-areas: "zh speak" "py speak" "vi speak" "pr pr"; } .ln-sent__practice { grid-area: pr; }
 .ln-read__zh { display: flex; gap: 10px; align-items: flex-start; font-size: 1.35rem; line-height: 1.8; white-space: pre-line; }
 
 /* lịch học */
@@ -79,3 +84,33 @@
 .sc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; min-block-size: 52px; padding: 6px 12px; border-radius: 14px; background: var(--color-surface); }
 .sc-row.is-done .ln-toggle { text-decoration: line-through; color: var(--color-muted); }
 .sc-xp { font-weight: 700; color: var(--sun-grass); }
+
+/* luyện nói (zh-learning-plus): mic có chấm đỏ nhịp khi đang nghe; chữ đúng ✓ xanh, chữ cần sửa ○ + pinyin (không chỉ màu) */
+.sk { display: grid; gap: 10px; margin-block: 10px; padding: 12px; border-radius: 18px; background: var(--color-surface); border: 2px dashed var(--sun-soft); }
+.sk--compact { margin-block: 6px; }
+.sk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sk-btn { min-block-size: 48px; }
+.sk-mic__dot { inline-size: 12px; block-size: 12px; border-radius: 50%; background: currentColor; opacity: .7; }
+.sk-mic.is-on .sk-mic__dot { background: #FF6B6B; opacity: 1; }
+.sk-result { display: grid; gap: 6px; }
+.sk-verdict { margin: 0; font-weight: 700; color: var(--color-warn); }
+.sk-verdict.is-good { color: var(--color-success); }
+.sk-marks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.sk-ch { display: grid; justify-items: center; min-inline-size: 2.6rem; padding: 4px 6px; border-radius: 12px; border: 2px solid var(--sun-grass); background: color-mix(in srgb, var(--sun-grass) 10%, var(--color-surface-raised)); }
+.sk-ch.is-tone, .sk-ch.is-missing { border-color: var(--sun-orange); border-style: dashed; background: color-mix(in srgb, var(--sun-orange) 10%, var(--color-surface-raised)); }
+.sk-ch__han { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.sk-ch__mark { font-size: .8rem; font-weight: 900; color: var(--color-success); }
+.sk-ch.is-tone .sk-ch__mark, .sk-ch.is-missing .sk-ch__mark { color: var(--color-warn); font-size: .72rem; }
+.sk-ch__py { font-size: .8rem; color: var(--color-accent); font-weight: 700; }
+.sk-msg { margin: 0; color: var(--color-warn); font-weight: 600; }
+.sk-note { margin: 0; font-size: .82rem; }
+.sk-card { display: grid; gap: 6px; padding: clamp(14px, 3vw, 26px); border-radius: 24px; background: var(--color-surface); text-align: center; }
+.sk-zh { margin: 0; font-size: clamp(1.8rem, 1.2rem + 2.5vw, 3rem); font-weight: 700; line-height: 1.3; }
+.sk-py { margin: 0; font-size: 1.15rem; } .sk-vi { margin: 0; font-size: 1.1rem; }
+.sk-card .sk { text-align: start; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .sk-mic.is-on .sk-mic__dot { animation: sk-pulse 1s ease-in-out infinite; }
+  [data-motion="full"] .sk-ch { animation: sk-in .25s ease-out backwards; }
+}
+@keyframes sk-pulse { 50% { transform: scale(1.5); opacity: .6; } }
+@keyframes sk-in { from { opacity: 0; transform: translateY(6px); } }

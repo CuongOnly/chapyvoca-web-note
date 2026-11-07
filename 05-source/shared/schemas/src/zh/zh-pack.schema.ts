@@ -40,6 +40,8 @@ const packEntry = z.object({
   file, kind: z.enum(["vocab-index", "vocab-detail", "sentences", "grammar", "readings"]),
   deck: deck.optional(), level: level.optional(), part: z.number().int().nonnegative().optional(),
   count: z.number().int().nonnegative(), sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  /** Dải id trong gói (tiến độ theo góc không cần nạp gói). */
+  minId: id.optional(), maxId: id.optional(),
 }).strict();
 
 /** manifest.json: danh sách gói + tổng số. */

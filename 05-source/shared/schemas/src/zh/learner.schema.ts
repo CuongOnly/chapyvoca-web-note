@@ -44,7 +44,7 @@ export const learnProgressSchema = z.object({
 export const activitySchema = z.object({
   at: ms,
   day: dayKey,
-  kind: z.enum(["review", "game", "schedule", "reading"]),
+  kind: z.enum(["review", "game", "schedule", "reading", "speaking"]),
   detail: z.string().max(200),
   xp: z.number().int().min(0).max(MAX_ACTIVITY_XP),
 }).strict();

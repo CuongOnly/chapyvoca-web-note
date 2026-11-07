@@ -14,34 +14,49 @@ import { useLoad, zhPacks } from "../shared/zh-store";
 import { Icon } from "../site/site-icons";
 import { SiteLayout } from "../site/site-layout";
 import { SiteLink } from "../site/site-link";
+import { cornerProgress, useCornerProgress, type CornerProgress } from "./corner-progress";
 import { DeckView } from "./deck-view";
 import { LoadState } from "./learn-bits";
-import { LEARN_TABS, levelsFor, tabOfPath, type LearnTab } from "./learn-tabs";
+import { LEARN_TABS, levelsFor, packKindOf, tabOfPath, type LearnTab } from "./learn-tabs";
+import { SpeakingView } from "./speaking-view";
 import { GrammarView, ReadingView, SentencesView } from "./text-views";
 import "../home/home.css";
 import "./learn.css";
 
 /** Số mục của một góc. */
 function countOf(m: ZhManifest, tab: LearnTab): number {
-  const kind = tab.view === "deck" ? "vocab-index" : tab.view;
+  const kind = packKindOf(tab);
   return m.packs.filter((p) => p.kind === kind && (tab.view !== "deck" || p.deck === tab.deck)).reduce((n, p) => n + p.count, 0);
 }
 
 /** Trang tổng quan: thẻ mỗi góc. */
 function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
   const t = useT();
+  const all = useCornerProgress();
   return (
     <ul className="ln-corners">
       {LEARN_TABS.map((tab, i) => (
         <li key={tab.slug}>
           <SiteLink href={`/hoc/${tab.slug}`} className={`ln-corner ln-corner--${String(i % 4)}`}>
-            <Icon name={tab.view === "sentences" ? "chat" : "book"} size={32} />
+            <Icon name={tab.view === "speaking" ? "speak" : tab.view === "sentences" ? "chat" : "book"} size={32} />
             <span className="ln-corner__name">{t(tab.key)}</span>
             <span className="ln-corner__n">{t("learn.items", { n: countOf(m, tab) })}</span>
+            {all && tab.view !== "reading" && tab.view !== "speaking" && <CornerBar total={countOf(m, tab)} p={cornerProgress(m, tab, all)} />}
           </SiteLink>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Thanh tiến độ của một góc (đã thuộc / đã học / tổng — có chữ, không chỉ màu). */
+function CornerBar({ total, p }: { readonly total: number; readonly p: CornerProgress }): ReactNode {
+  const t = useT();
+  return (
+    <span className="ln-corner__progress">
+      <progress className="ln-corner__bar" value={p.learned} max={Math.max(1, total)} aria-hidden="true" />
+      <span className="ln-corner__stat">{t("learn.progress", { learned: p.learned, memorized: p.memorized })}</span>
+    </span>
   );
 }
 
@@ -53,6 +68,7 @@ function Corner({ tab, m }: { readonly tab: LearnTab; readonly m: ZhManifest }):
     case "grammar": return <GrammarView levels={levels} />;
     case "sentences": return <SentencesView levels={levels} />;
     case "reading": return <ReadingView />;
+    case "speaking": return <SpeakingView levels={levels} />;
   }
 }
 

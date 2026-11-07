@@ -10,6 +10,7 @@ import { foldQuery, keyMatches, parseExamples, searchKey, type ZhGrammar, type Z
 import type { ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
+import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
 
@@ -62,6 +63,18 @@ export function GrammarView({ levels }: { readonly levels: readonly ZhLevel[] })
 
 const sentenceFields = (x: ZhSentence): readonly string[] => [x.zh, x.pinyin, x.meaning];
 
+/** Một mẫu câu: nghe + nút mic mở ô luyện nói ngay dưới câu. */
+function SentenceRow({ x, open, onPractice }: { readonly x: ZhSentence; readonly open: boolean; readonly onPractice: () => void }): ReactNode {
+  const t = useT();
+  return (
+    <li className="ln-sent">
+      <span className="ln-sent__zh" lang="zh">{x.zh}</span><span className="hm-pinyin">{x.pinyin}</span><span>{x.meaning}</span>
+      <span className="ln-sent__btns"><SpeakBtn text={x.zh} /><button type="button" className="ln-star" aria-pressed={open} aria-label={t("speak.mic")} onClick={onPractice}><span aria-hidden="true">🎤</span></button></span>
+      {open && <div className="ln-sent__practice"><SpeakCheck target={x.zh} compact /></div>}
+    </li>
+  );
+}
+
 /** Danh sách mẫu câu đã nạp (lọc theo chủ đề). */
 function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): ReactNode {
   const t = useT();
@@ -69,6 +82,7 @@ function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): Rea
   const [topic, setTopic] = useState("");
   const byTopic = useMemo(() => (x: ZhSentence) => !topic || x.topic === topic, [topic]);
   const s = useListState(items, sentenceFields, byTopic);
+  const [practice, setPractice] = useState<number | null>(null);
   return (
     <>
       <div className="ln-tools">
@@ -76,7 +90,7 @@ function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): Rea
         <label className="ln-select">{t("learn.topic")} <select value={topic} onChange={(e) => { setTopic(e.target.value); s.setPage(0); }}><option value="">{t("learn.allTopics")}</option>{topics.map((x) => <option key={x}>{x}</option>)}</select></label>
         <span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span>
       </div>
-      <ul className="ln-sents">{s.view.rows.map((x) => <li key={x.id} className="ln-sent"><span className="ln-sent__zh" lang="zh">{x.zh}</span><span className="hm-pinyin">{x.pinyin}</span><span>{x.meaning}</span><SpeakBtn text={x.zh} /></li>)}</ul>
+      <ul className="ln-sents">{s.view.rows.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>
       <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />
     </>
   );

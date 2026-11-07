@@ -32,6 +32,8 @@ function groupBy(rows, keyOf) {
 /** Một tệp gói: tên, nội dung JSON (một dòng), mục manifest. */
 function pack(file, entry, body) {
   const json = JSON.stringify(body);
+  const ids = (body.rows ?? body.items ?? []).map((r) => (Array.isArray(r) ? r[0] : r.id));
+  if (ids.length && entry.kind !== "vocab-detail") Object.assign(entry, { minId: Math.min(...ids), maxId: Math.max(...ids) }); // dải id: tính tiến độ theo góc mà không cần nạp gói
   const sha256 = createHash("sha256").update(json).digest("hex");
   return { file, json, entry: { file, ...entry, sha256 } };
 }
