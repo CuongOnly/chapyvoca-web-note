@@ -113,7 +113,7 @@
 .hm-game { position: relative; }
 .hm-play {
   justify-self: center; display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; min-inline-size: min(7.5rem, 100%); max-inline-size: 100%; padding-inline: 12px; text-align: center; white-space: nowrap;
-  border-radius: 99px; background: var(--color-primary); color: var(--color-on-primary); font: 700 1.05rem/1 var(--font-display); text-decoration: none;
+  border-radius: var(--radius-button); background: var(--color-primary); color: var(--color-on-primary); font: 700 .98rem/1 var(--font-display); text-decoration: none; letter-spacing: .01em;
   box-shadow: 0 4px 0 color-mix(in srgb, var(--color-primary) 60%, black);
 }
 .site a.hm-play { color: var(--color-on-primary); }
@@ -182,9 +182,14 @@
 
 /* ── dải giáo viên + sơ đồ trang ───────────────────────── */
 .hm-teach { margin-block-start: clamp(24px, 4vw, 44px); padding: clamp(16px, 3vw, 28px); border-radius: 28px; background: var(--color-surface-raised); }
-.hm-teach__head { display: grid; gap: 8px; justify-items: start; }
+.hm-teach__head { display: grid; gap: 10px; justify-items: start; }
 .hm-teach .lp-section { padding-block: 16px 0; }
 .hm-teach .lp-section > h2 { font-size: 1.2rem; text-align: start; margin-block-end: 12px; }
+.hm-teach__head .hm-play { margin-block-start: 6px; justify-self: start; }
+.hm-teach .lp-step { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: center; padding: 18px 20px; }
+.hm-teach .lp-step__num { position: static; inline-size: 40px; block-size: 40px; font: 700 1.1rem/1 var(--font-display); box-shadow: 0 3px 0 color-mix(in srgb, var(--color-primary) 55%, black); }
+.hm-teach .lp-step h3 { margin: 0; font-size: 1.1rem; }
+.hm-teach .lp-step p { grid-column: 1 / -1; }
 .hm-sitemap { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .hm-sitemap .hm-card { padding: 16px; border-radius: 24px; background: var(--color-surface-raised); }
 .hm-sitemap__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -208,7 +213,6 @@
   [data-motion="full"] .hm-game { transition: transform var(--motion-quick) var(--ease-out); }
   [data-motion="full"] .hm-game:hover { transform: translateY(-5px) rotate(-.6deg); }
   [data-motion="full"] .hm-game:hover .hm-game__art { animation: hm-bob 1.2s ease-in-out 2; }
-  [data-motion="full"] .hm-play:active, [data-motion="full"] .hm-speak:active { transform: translateY(3px); box-shadow: none; }
   [data-motion="full"] .hm-row:not(.hm-row--skel) { animation: hm-rise .35s var(--ease-out) backwards; }
   [data-motion="full"] .hm-row:nth-child(2) { animation-delay: .05s; } [data-motion="full"] .hm-row:nth-child(3) { animation-delay: .1s; }
   [data-motion="full"] .hm-row:nth-child(4) { animation-delay: .15s; } [data-motion="full"] .hm-row:nth-child(5) { animation-delay: .2s; }
