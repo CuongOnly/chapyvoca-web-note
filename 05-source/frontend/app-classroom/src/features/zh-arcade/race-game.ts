@@ -18,7 +18,7 @@ const NEXT_MS = 900;
 class RaceGame implements ArcadeGame {
   private readonly kit: Kit;
   private readonly root = h("div", "za-race");
-  private readonly car = h("div", "za-car", "🏎");
+  private readonly car = h("div", "za-car"); // xe vẽ bằng CSS (emoji hiện rất nhỏ trên Windows)
   private readonly prompt = h("p", "za-prompt");
   private readonly options = h("div", "za-options");
   private readonly feedback = h("p", "za-feedback");

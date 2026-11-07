@@ -24,15 +24,19 @@ const start = async (game: string, width = 1280): Promise<Page> => {
   return page;
 };
 
-/** Ghép thẻ: thử từng cặp chỉ số cho tới khi xong (luật đã quyết định trước, test chỉ bấm). */
+/** Ghép thẻ: thử lần lượt từng cặp chỉ số (thẻ đã ghép bị bỏ qua) — luật đã quyết định trước, test chỉ bấm. */
 async function playMatch(page: Page): Promise<void> {
-  for (let guard = 0; guard < 200 && (await page.getByTestId("arcade-done").count()) === 0; guard += 1) {
-    const closed = page.locator('[data-testid="match-card"]:not(.is-open)');
-    if ((await closed.count()) < 2) { await page.waitForTimeout(100); continue; }
-    await closed.nth(0).click();
-    const n = guard % Math.max(1, (await closed.count()) - 1);
-    await closed.nth(Math.min(n, (await closed.count()) - 1)).click();
-    await page.waitForTimeout(950);
+  const cards = page.getByTestId("match-card");
+  const total = await cards.count();
+  for (let i = 0; i < total; i += 1) {
+    for (let j = i + 1; j < total; j += 1) {
+      if ((await page.getByTestId("arcade-done").count()) > 0) return;
+      if (await cards.nth(i).evaluate((el) => el.classList.contains("is-matched"))) break;
+      if (await cards.nth(j).evaluate((el) => el.classList.contains("is-matched"))) continue;
+      await cards.nth(i).click();
+      await cards.nth(j).click();
+      await page.waitForTimeout(850);
+    }
   }
 }
 
@@ -51,7 +55,7 @@ describe("Word games", () => {
     await playMatch(page);
     await page.getByTestId("arcade-done").waitFor({ timeout: 5000 });
     await page.close();
-  });
+  }, 150_000);
 
   it("pinyin: rounds can be played to the end (wrong orders cost nothing)", async () => {
     const page = await start("pinyin");
