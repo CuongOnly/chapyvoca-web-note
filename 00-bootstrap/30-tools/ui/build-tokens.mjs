@@ -21,6 +21,13 @@ const vars = (prefix, obj, unit = "") => Object.entries(obj).map(([k, v]) => `  
 const themeVars = (t) => [...vars("color", t.color), `  --target: ${t.targetPx}px;`,
   `  --font-display: var(--font-${t.display === "playful" ? "display-playful" : "body"});`];
 
+/** Bảng màu trang công khai (ADR-0015): `data-site="sunny"` trên khung trang; bản tối theo `data-scheme` của <html>. */
+function siteBlocks(tk) {
+  if (!tk.site) return [];
+  const block = (sel, p) => `${sel} {\n${[...vars("color", p.color), ...vars("sun", p.sun)].join("\n")}\n}`;
+  return [block('[data-site="sunny"]', tk.site.sunny), block('[data-scheme="dark"] [data-site="sunny"]', tk.site["sunny-dark"])];
+}
+
 function buildCss(tk) {
   const motionZero = Object.keys(tk.motion).map((k) => `  --motion-${k}: 1ms;`);
   const blocks = [
@@ -30,6 +37,7 @@ function buildCss(tk) {
       `  --font-mono: ${tk.font.mono};`, "  --target-min: 48px;", ...themeVars(tk.themes["g1-2"])].join("\n")}\n}`,
     ...Object.entries(tk.themes).map(([id, t]) => `[data-theme="${id}"] {\n${themeVars(t).join("\n")}\n}`),
     `[data-scheme="dark"] {\n${vars("color", tk.dark).join("\n")}\n  color-scheme: dark;\n}`,
+    ...siteBlocks(tk),
     `[data-motion="reduced"] {\n${motionZero.join("\n")}\n}`,
     `@media (prefers-reduced-motion: reduce) {\n  :root {\n${motionZero.map((l) => `  ${l}`).join("\n")}\n  }\n}`,
   ];

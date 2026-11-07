@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/router.tsx
- * @purpose Tiny History-API router: / (landing) and /lop-hoc (single-page classroom); /app, /console, /stage are old aliases
- * @exports RouteId, CLASSROOM_PATH, routeOf, isAlias, navigate, useRoute
+ * @purpose Tiny History-API router: / (trang chủ), /lop-hoc (lớp học một trang), /remote, /so-do-trang; /app, /console, /stage are old aliases; navigate() cho mọi đường dẫn nội bộ
+ * @exports RouteId, CLASSROOM_PATH, routeOf, isAlias, navigate, useRoute, usePath
  * @reuses -
  * @standards CC-12, MOB-*, rule 11 (no router library), ADR-0014
  * @change openspec/changes/single-page-classroom
@@ -9,13 +9,13 @@
 import { useSyncExternalStore } from "react";
 
 /** Screens of the web app. */
-export type RouteId = "home" | "classroom" | "remote";
+export type RouteId = "home" | "classroom" | "remote" | "sitemap";
 
 /** Canonical path of the classroom app. */
 export const CLASSROOM_PATH = "/lop-hoc";
 
 const ROUTES: ReadonlyMap<string, RouteId> = new Map([
-  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
+  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
 ]);
 
 const normalise = (pathname: string): string => pathname.toLowerCase().replace(/(.)\/$/, "$1");
@@ -32,11 +32,13 @@ export function isAlias(pathname: string): boolean {
 
 const NAV_EVENT = "classplay:navigate";
 
-/** Client-side navigation within the app. */
-export function navigate(path: "/" | typeof CLASSROOM_PATH): void {
-  if (location.pathname === path) return;
+/** Chuyển trang trong app (chỉ đường dẫn nội bộ bắt đầu bằng "/"); lên đầu trang như trang mới. */
+export function navigate(path: string): void {
+  if (!path.startsWith("/") || path.startsWith("//")) return;
+  if (location.pathname + location.search === path) return;
   history.pushState(null, "", path);
   dispatchEvent(new Event(NAV_EVENT));
+  scrollTo({ top: 0 });
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -46,6 +48,11 @@ function subscribe(onChange: () => void): () => void {
     removeEventListener("popstate", onChange);
     removeEventListener(NAV_EVENT, onChange);
   };
+}
+
+/** Đường dẫn hiện tại (chữ thường, bỏ "/" cuối); vẽ lại khi đổi trang. */
+export function usePath(): string {
+  return useSyncExternalStore(subscribe, () => normalise(location.pathname), () => "/");
 }
 
 /** Current route; re-renders on back/forward and navigate(). */
