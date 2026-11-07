@@ -30,6 +30,7 @@ class BubbleGame implements ArcadeGame {
   private correct = 0;
   private left = BUBBLE_SECONDS;
   private flying = 0;
+  private rises: Animation[] = [];
 
   /** Dựng bầu trời + câu đầu + đồng hồ. */
   constructor(container: HTMLElement, private readonly o: ArcadeOptions) {
@@ -59,27 +60,32 @@ class BubbleGame implements ArcadeGame {
     this.o.speak(q.word.zh);
     const at = this.index;
     this.flying = q.options.length;
-    this.sky.replaceChildren(...q.options.map((text, i) => this.bubble(text, i, q, at)));
+    for (const a of this.rises) a.cancel(); // bong bóng câu trước thôi bay (không chạy ngầm trên nút đã gỡ)
+    this.rises = [];
+    const lift = this.sky.clientHeight + BUBBLE_ROOM; // đọc bố cục một lần mỗi câu
+    this.sky.replaceChildren(...q.options.map((text, i) => this.bubble({ text, i, q, at, lift })));
   }
 
-  private bubble(text: string, i: number, q: Choice, at: number): HTMLButtonElement {
-    const b = h("button", `za-bubble za-bubble--${String(i)}`, text);
+  private bubble(p: { readonly text: string; readonly i: number; readonly q: Choice; readonly at: number; readonly lift: number }): HTMLButtonElement {
+    const b = h("button", `za-bubble za-bubble--${String(p.i)}`, p.text);
     b.type = "button";
-    b.dataset["testid"] = i === q.answer ? "bubble-right" : "bubble";
-    this.kit.on(b, "click", () => { this.hit(b, i === q.answer, at); });
-    const lift = this.sky.clientHeight + BUBBLE_ROOM; // quãng bay tính bằng px lúc tạo (bầu trời co theo màn)
-    const rise = this.kit.animate(b, [{ transform: "translateY(0)" }, { transform: `translateY(${String(-lift)}px)` }], { duration: RISE_MS, delay: i * STAGGER_MS, easing: "linear", fill: "forwards" });
-    rise?.addEventListener("finish", () => { this.gone(at); });
+    b.dataset["testid"] = p.i === p.q.answer ? "bubble-right" : "bubble";
+    const rise = this.kit.animate(b, [{ transform: "translateY(0)" }, { transform: `translateY(${String(-p.lift)}px)` }], { duration: RISE_MS, delay: p.i * STAGGER_MS, easing: "linear", fill: "forwards" });
+    if (rise) { this.rises.push(rise); rise.addEventListener("finish", () => { this.gone(p.at); }); }
+    this.kit.on(b, "click", () => { this.hit(b, p.i === p.q.answer, p.at, rise); });
     return b;
   }
 
-  private hit(b: HTMLButtonElement, ok: boolean, at: number): void {
+  private hit(b: HTMLButtonElement, ok: boolean, at: number, rise: Animation | null): void {
     if (at !== this.index || b.disabled) return;
     b.toggleAttribute("disabled", true);
     if (!ok) { b.classList.add("is-miss"); this.kit.animate(b, [{ opacity: 1 }, { opacity: 0.35 }], { duration: 300, fill: "forwards" }); return; }
     this.correct += 1;
     this.paintClock();
     b.classList.add("is-pop");
+    const from = getComputedStyle(b).transform; // nổ tại chỗ: dừng bay rồi phóng to + mờ
+    rise?.cancel();
+    this.kit.animate(b, [{ transform: from, opacity: 1 }, { transform: `${from === "none" ? "" : from} scale(1.4)`, opacity: 0 }], { duration: 250, fill: "forwards" });
     this.next();
   }
 

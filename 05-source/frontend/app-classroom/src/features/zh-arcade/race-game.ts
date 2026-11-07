@@ -28,6 +28,7 @@ class RaceGame implements ArcadeGame {
   private correct = 0;
   private streak = 0;
   private locked = false;
+  private bar: Animation | null = null;
 
   /** Dựng đường đua + câu đầu. */
   constructor(container: HTMLElement, private readonly o: ArcadeOptions) {
@@ -50,9 +51,8 @@ class RaceGame implements ArcadeGame {
     this.feedback.textContent = this.o.t("arcade.race.question", { n: this.index + 1, total: this.qs.length });
     this.options.replaceChildren(...q.options.map((text, i) => this.optionEl(text, i, q)));
     this.o.speak(q.word.zh);
-    this.timer.classList.remove("is-running");
-    this.timer.getBoundingClientRect(); // đọc bố cục để khởi động lại thanh thời gian CSS
-    this.timer.classList.add("is-running");
+    this.bar?.cancel();
+    this.bar = this.kit.animate(this.timer, [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: QUESTION_MS, fill: "forwards" }); // WAAPI: không reflow, dừng theo tab ẩn
     const at = this.index;
     this.kit.after(QUESTION_MS, () => { if (this.index === at && !this.locked) this.answer(-1, q); });
   }
@@ -68,7 +68,7 @@ class RaceGame implements ArcadeGame {
   private answer(i: number, q: Choice): void {
     if (this.locked) return;
     this.locked = true;
-    this.timer.classList.remove("is-running");
+    this.bar?.pause();
     const ok = i === q.answer;
     this.options.querySelectorAll("button").forEach((b, k) => { b.toggleAttribute("disabled", true); if (k === q.answer) b.classList.add("is-right"); });
     if (ok) { this.correct += 1; this.streak += 1; this.moveCar(); } else this.streak = 0;
@@ -84,7 +84,7 @@ class RaceGame implements ArcadeGame {
   }
 
   private finish(): void {
-    this.timer.classList.remove("is-running");
+    this.bar?.cancel();
     this.o.onFinish({ correct: this.correct, total: this.qs.length, xp: this.correct * ARCADE_XP });
   }
 

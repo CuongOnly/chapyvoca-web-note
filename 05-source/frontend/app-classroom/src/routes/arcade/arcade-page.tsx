@@ -15,7 +15,7 @@ import { ArenaArt } from "../home/arena-art";
 import { LevelChips, LoadState } from "../learn/learn-bits";
 import { LEARN_TABS, levelsFor } from "../learn/learn-tabs";
 import { newRng } from "../review/review-model";
-import { speakZh } from "../shared/speak";
+import { speakZh, stopSpeaking } from "../shared/speak";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLayout } from "../site/site-layout";
 import "../home/home.css";
@@ -37,9 +37,9 @@ function Stage({ game, deck, level, onDone }: { readonly game: ArcadeGameId; rea
   useEffect(() => {
     const host = box.current;
     if (!host || words.state !== "ready") return undefined;
-    const reduced = quiet || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = quiet || document.documentElement.dataset["motion"] === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const g = mountArcade(game, host, { words: words.value, rng: newRng(), reduced, t, speak: quiet ? () => undefined : speakZh, onFinish: onDone });
-    return () => { g.destroy(); };
+    return () => { g.destroy(); stopSpeaking(); }; // rời/đổi trò: dừng cả giọng đọc
   }, [game, words, quiet]); // t/onDone ổn định trong một ván
   return words.state === "ready" ? <div ref={box} className="za-stage" data-testid="arcade-stage" /> : <LoadState data={words} />;
 }

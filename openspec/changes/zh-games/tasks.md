@@ -15,3 +15,5 @@
 - [x] test · 2026-11-06
 - [x] build · 2026-11-06
 - [x] verify · 2026-11-06 · pnpm check 408, test:devices 84; CSS car (emoji too small on Windows), bubble clock repaint on hit
+- [x] review · 2026-11-06 · perf PASS; Mediums fixed (speech stops on leave, Kit pauses timers + WAAPI when the tab is hidden, quiet mode = static bubbles/no car transition), Lows fixed (pop from current position, old rises cancelled, timer bar WAAPI without reflow, one layout read per question)
+- [x] ship · 2026-11-06 · merged
