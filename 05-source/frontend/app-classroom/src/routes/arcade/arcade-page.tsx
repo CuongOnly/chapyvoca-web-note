@@ -1,0 +1,111 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/arcade/arcade-page.tsx
+ * @purpose Khu trò chơi (/tro-choi?game=…): chọn trò (thẻ có ảnh SVG), bộ từ + cấp → "Chơi" gắn module trò chơi vào sân (destroy khi rời/đổi), kết thúc → bảng kết quả có Chapy + ghi XP (chỉ cộng); chơi lại / đổi trò
+ * @exports ArcadePage
+ * @reuses features/zh-arcade (GAMES, mount), home/arena-art, learn/{learn-tabs,learn-bits}, shared/{zh-store,speak}, app/learner, site/site-layout, shell-context
+ * @standards rule 2 (trò chơi là module mệnh lệnh), rule 4 (destroy khi rời), rule 6, rule 8 (giảm chuyển động/yên tĩnh truyền vào), MOB
+ * @change openspec/changes/zh-games
+ */
+import type { ZhDeck, ZhLevel } from "@classplay/schemas";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { awardXp } from "../../app/learner";
+import { useShell, useT } from "../../app/shell-context";
+import { ARCADE_GAMES, mountArcade, type ArcadeGameId, type ArcadeResult } from "../../features/zh-arcade";
+import { ArenaArt } from "../home/arena-art";
+import { LevelChips, LoadState } from "../learn/learn-bits";
+import { LEARN_TABS, levelsFor } from "../learn/learn-tabs";
+import { newRng } from "../review/review-model";
+import { speakZh } from "../shared/speak";
+import { useLoad, zhPacks } from "../shared/zh-store";
+import { SiteLayout } from "../site/site-layout";
+import "../home/home.css";
+import "../learn/learn.css";
+import "./arcade.css";
+
+const DECKS = LEARN_TABS.flatMap((t) => (t.view === "deck" ? [t] : []));
+
+/** Trò được chọn từ ?game=… (mặc định trò đầu). */
+const gameFromUrl = (): ArcadeGameId => ARCADE_GAMES.find((g) => typeof location !== "undefined" && new URLSearchParams(location.search).get("game") === g.id)?.id ?? "bubbles";
+
+/** Sân chơi: gắn module, gỡ khi đổi/rời. */
+function Stage({ game, deck, level, onDone }: { readonly game: ArcadeGameId; readonly deck: ZhDeck; readonly level: ZhLevel; readonly onDone: (r: ArcadeResult) => void }): ReactNode {
+  const t = useT();
+  const { state } = useShell();
+  const box = useRef<HTMLDivElement>(null);
+  const words = useLoad(`arc-${deck}-${level}`, () => zhPacks().vocab(deck, level));
+  const quiet = state.quiet;
+  useEffect(() => {
+    const host = box.current;
+    if (!host || words.state !== "ready") return undefined;
+    const reduced = quiet || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const g = mountArcade(game, host, { words: words.value, rng: newRng(), reduced, t, speak: quiet ? () => undefined : speakZh, onFinish: onDone });
+    return () => { g.destroy(); };
+  }, [game, words, quiet]); // t/onDone ổn định trong một ván
+  return words.state === "ready" ? <div ref={box} className="za-stage" data-testid="arcade-stage" /> : <LoadState data={words} />;
+}
+
+/** Kết quả một ván. */
+function Result({ r, onAgain }: { readonly r: ArcadeResult; readonly onAgain: () => void }): ReactNode {
+  const t = useT();
+  return (
+    <div className="rv-done" role="status" data-testid="arcade-done">
+      <img src="/brand/chapy-256.webp" width="150" height="150" alt={t("stage.mascotAlt")} className="za-chapy" />
+      <h2 className="hm-title">{t("arcade.doneTitle")}</h2>
+      <p>{t("arcade.doneBody", { n: r.correct, total: r.total, xp: r.xp })}</p>
+      <button type="button" className="hm-play hm-play--big" onClick={onAgain} data-testid="arcade-again">{t("arcade.again")}</button>
+    </div>
+  );
+}
+
+/** Chọn trò. */
+function Picker({ game, onPick }: { readonly game: ArcadeGameId; readonly onPick: (g: ArcadeGameId) => void }): ReactNode {
+  const t = useT();
+  return (
+    <div className="za-pick" role="radiogroup" aria-label={t("site.nav.games")}>
+      {ARCADE_GAMES.map((g) => (
+        <button key={g.id} type="button" role="radio" aria-checked={g.id === game} className="za-pick__card" onClick={() => { onPick(g.id); }} data-testid={`pick-${g.id}`}>
+          <ArenaArt id={g.art} /><span className="hm-game__name">{t(`home.arena.${g.id}.name`)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Bộ từ + cấp + nút chơi. */
+function Setup({ onPlay }: { readonly onPlay: (deck: ZhDeck, level: ZhLevel) => void }): ReactNode {
+  const t = useT();
+  const manifest = useLoad("manifest", () => zhPacks().manifest());
+  const [deckIdx, setDeckIdx] = useState(0);
+  const [level, setLevel] = useState<ZhLevel | null>(null);
+  const tab = DECKS.at(deckIdx) ?? DECKS.at(0);
+  if (manifest.state !== "ready" || !tab) return <LoadState data={manifest} />;
+  const levels = levelsFor(manifest.value, tab);
+  const lv = level && levels.includes(level) ? level : (levels.at(0) ?? "1");
+  return (
+    <div className="rv-setup">
+      <div className="ln-chips" role="radiogroup" aria-label={t("review.deck")}>{DECKS.map((d, i) => <button key={d.slug} type="button" role="radio" aria-checked={i === deckIdx} className="ln-chip" onClick={() => { setDeckIdx(i); }}>{t(d.key)}</button>)}</div>
+      <LevelChips levels={levels} value={lv} onChange={setLevel} />
+      <button type="button" className="hm-play hm-play--big" onClick={() => { onPlay(tab.deck, lv); }} data-testid="arcade-play">{t("home.arena.play")}</button>
+    </div>
+  );
+}
+
+/** Khu trò chơi. */
+export function ArcadePage(): ReactNode {
+  const t = useT();
+  const [game, setGame] = useState<ArcadeGameId>(gameFromUrl);
+  const [run, setRun] = useState<{ readonly deck: ZhDeck; readonly level: ZhLevel; readonly n: number } | null>(null);
+  const [result, setResult] = useState<ArcadeResult | null>(null);
+  const done = (r: ArcadeResult): void => { setResult(r); void awardXp("game", t(`home.arena.${game}.name`), r.xp); };
+  return (
+    <SiteLayout testId="arcade-ready">
+      <div className="hm-hello"><h1 className="hm-h1">{t("site.nav.games")}</h1><p className="hm-lead">{t("arcade.lead")}</p></div>
+      <Picker game={game} onPick={(g) => { setGame(g); setRun(null); setResult(null); }} />
+      <section className="ln-panel">
+        {!run && <Setup onPlay={(deck, level) => { setResult(null); setRun({ deck, level, n: 1 }); }} />}
+        {run && !result && <Stage key={`${game}-${String(run.n)}`} game={game} deck={run.deck} level={run.level} onDone={done} />}
+        {run && result && <Result r={result} onAgain={() => { setResult(null); setRun({ ...run, n: run.n + 1 }); }} />}
+      </section>
+    </SiteLayout>
+  );
+}

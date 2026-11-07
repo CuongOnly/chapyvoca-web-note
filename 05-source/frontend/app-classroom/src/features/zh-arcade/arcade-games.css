@@ -1,0 +1,60 @@
+/* @file 05-source/frontend/app-classroom/src/features/zh-arcade/arcade-games.css
+ * @purpose Giao diện 4 trò chơi học từ (sunny): thẻ lật ghép cặp, đường đua + xe, chip pinyin + ô xếp, bầu trời bong bóng; đúng/sai luôn có chữ + viền (không chỉ màu); chuyển động chỉ transform/opacity, tắt khi giảm chuyển động
+ * @standards MOB (≥ 56 px), rule 8, PERFORMANCE §4, ADR-0015
+ * @change openspec/changes/zh-games */
+.za-stage { position: relative; min-block-size: 22rem; }
+.za-status, .za-feedback, .za-clock { margin: 0 0 10px; text-align: center; font-weight: 700; color: var(--color-muted); }
+.za-prompt { margin: 6px 0 2px; text-align: center; font-size: clamp(2.6rem, 2rem + 3vw, 4.2rem); font-weight: 700; line-height: 1.1; }
+.za-meaning { margin: 0 0 12px; text-align: center; color: var(--color-accent); font-weight: 700; font-size: 1.15rem; }
+
+/* ghép thẻ */
+.za-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); perspective: 900px; }
+.za-card {
+  min-block-size: 96px; padding: 10px; border: 4px solid var(--sun-strong); border-radius: 18px; cursor: pointer; font: 700 1.1rem/1.25 var(--font-body);
+  color: var(--sun-on-tab); background: repeating-linear-gradient(45deg, var(--sun-orange) 0 12px, color-mix(in srgb, var(--sun-orange) 85%, white) 12px 24px);
+}
+.za-card.is-open { background: var(--color-surface-raised); color: var(--color-on-surface); }
+.za-card--zh.is-open { font-size: 2rem; }
+.za-card.is-matched { border-color: var(--sun-grass); background: color-mix(in srgb, var(--sun-grass) 14%, var(--color-surface-raised)); }
+.za-card.is-matched::after { content: " ✓"; color: var(--sun-grass); }
+.za-card:focus-visible, .za-option:focus-visible, .za-chip:focus-visible, .za-bubble:focus-visible, .za-slot:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+/* đua xe */
+.za-track {
+  position: relative; block-size: 72px; margin-block-end: 10px; border-radius: 36px; overflow: hidden;
+  background: linear-gradient(transparent 46%, var(--sun-on-tab) 46% 54%, transparent 54%) 0 0 / 40px 100% repeat-x, #5f6273;
+}
+.za-car { position: absolute; inset-block-start: 10px; inset-inline-start: 8px; font-size: 44px; line-height: 1; translate: calc(var(--za-pos, 0) * (min(100cqi, 100vw) - 100px) / 100) 0; transition: translate .6s var(--ease-out); }
+.za-race { container-type: inline-size; }
+.za-flag { position: absolute; inset-inline-end: 10px; inset-block-start: 14px; font-size: 38px; }
+.za-timer { block-size: 8px; border-radius: 99px; background: var(--sun-soft); transform-origin: left; margin-block-end: 6px; }
+.za-timer.is-running { background: var(--sun-sky); animation: za-time 10s linear forwards; }
+@keyframes za-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.za-options { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.za-option { min-block-size: 64px; padding: 10px 14px; border: 3px solid var(--sun-strong); border-radius: 18px; background: var(--color-surface-raised); color: var(--color-on-surface); font: 700 1.05rem/1.3 var(--font-body); cursor: pointer; }
+.za-option.is-right { border-color: var(--sun-grass); background: color-mix(in srgb, var(--sun-grass) 16%, var(--color-surface-raised)); }
+.za-option.is-right::before { content: "✓ "; color: var(--sun-grass); }
+
+/* xếp pinyin */
+.za-slots, .za-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-block: 10px; }
+.za-slot { min-inline-size: 5.5rem; min-block-size: 56px; border: 3px dashed var(--sun-strong); border-radius: 16px; background: var(--color-surface); color: var(--color-accent); font: 700 1.2rem/1 var(--font-body); }
+.za-slot.is-filled { border-style: solid; background: var(--sun-soft); cursor: pointer; }
+.za-chip { min-inline-size: 5.5rem; min-block-size: 56px; padding-inline: 14px; border: 0; border-radius: 16px; background: var(--sun-sky); color: var(--sun-on-tab); font: 700 1.2rem/1 var(--font-body); cursor: pointer; box-shadow: 0 4px 0 color-mix(in srgb, var(--sun-sky) 60%, black); }
+.za-chip:disabled { opacity: .35; box-shadow: none; }
+
+/* bong bóng */
+.za-sky { position: relative; block-size: clamp(18rem, 50vh, 26rem); overflow: hidden; border-radius: 24px; background: linear-gradient(var(--art-sky-a, #BFE6FF), var(--art-sky-b, #EAF8FF)); }
+.za-bubble {
+  position: absolute; inset-block-end: -120px; inline-size: min(9.5rem, 44%); aspect-ratio: 1; padding: 12px; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--color-on-surface); font: 700 .95rem/1.25 var(--font-body); box-shadow: inset -8px -10px 0 rgb(0 0 0 / .08), inset 8px 8px 0 rgb(255 255 255 / .55);
+}
+.za-bubble--0 { inset-inline-start: 2%; background: #FFB3C9; } .za-bubble--1 { inset-inline-start: 27%; background: #A7DDF8; }
+.za-bubble--2 { inset-inline-start: 52%; background: #C6EBA3; } .za-bubble--3 { inset-inline-start: 76%; inline-size: min(9.5rem, 22%); background: #FFD98A; }
+.za-bubble.is-miss { filter: grayscale(.6); }
+.za-bubble.is-pop { opacity: 0; transform: scale(1.4); transition: opacity .25s, transform .25s; }
+[data-motion="reduced"] .za-bubble, .za-bubbles .za-sky:has(.za-bubble:only-child) .za-bubble { inset-block-end: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .za-sky { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; block-size: auto; }
+  .za-bubble { position: static; inline-size: auto; }
+  .za-car { transition: none; }
+}

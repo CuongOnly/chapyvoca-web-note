@@ -19,12 +19,13 @@ const HomePage = lazy(() => import("../routes/home/home-page").then((m) => ({ de
 const SitemapPage = lazy(() => import("../routes/sitemap/sitemap-page").then((m) => ({ default: m.SitemapPage })));
 const LearnPage = lazy(() => import("../routes/learn/learn-page").then((m) => ({ default: m.LearnPage })));
 const ReviewPage = lazy(() => import("../routes/review/review-page").then((m) => ({ default: m.ReviewPage })));
+const ArcadePage = lazy(() => import("../routes/arcade/arcade-page").then((m) => ({ default: m.ArcadePage })));
 const SchedulePage = lazy(() => import("../routes/schedule/schedule-page").then((m) => ({ default: m.SchedulePage })));
 const ClassroomPage = lazy(() => import("../routes/classroom/classroom-page").then((m) => ({ default: m.ClassroomPage })));
 const RemotePage = lazy(() => import("../routes/remote/remote-page").then((m) => ({ default: m.RemotePage })));
 
 /** Trang theo route (mỗi trang một chunk nạp lười). */
-const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["classroom", ClassroomPage], ["remote", RemotePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["review", ReviewPage], ["schedule", SchedulePage]]);
+const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["classroom", ClassroomPage], ["remote", RemotePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["review", ReviewPage], ["schedule", SchedulePage], ["arcade", ArcadePage]]);
 
 /** Root of the web app. `restore` (optional) applies saved preferences after hydration of a prerendered page. */
 export function App(props: { readonly prefs: PreferenceStore; readonly initial: ShellState; readonly restore?: () => Promise<ShellState>; readonly site?: CachedSettings; readonly i18n?: CachedI18n }): ReactNode {
