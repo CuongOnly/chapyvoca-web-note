@@ -1,0 +1,75 @@
+/**
+ * @file 05-source/frontend/content/test/zh-content.test.ts
+ * @purpose Nội dung tiếng Trung: bộ nạp gói (đúng, sai schema, quá lớn, lỗi mạng, khoá độc, tải một lần, chi tiết theo khúc), tách ví dụ ("•" ba dòng, [Ghép]/[Tách]), tìm kiếm không dấu
+ * @exports -
+ * @reuses content/zh
+ * @standards SEC-07, CC-05, TS-03 (dữ liệu giả)
+ * @change openspec/changes/zh-content
+ */
+import { describe, expect, it } from "vitest";
+import { createZhPacks, matchesQuery, parseExamples, toneless, type ZhFetch } from "../src/zh";
+
+const vocabIndex = { v: 1, kind: "vocab-index", deck: "luong_tu", level: "1", rows: [[7, "个", "gè", "Cá", "cái, chiếc", "Lượng từ", "Lượng từ"], [8, "本", "běn", "Bản", "quyển", "Lượng từ", "Lượng từ"]] };
+const detail = { v: 1, kind: "vocab-detail", deck: "luong_tu", level: "1", part: 0, rows: [[7, "• 一个人。\n• Yí gè rén.\n• Một người.", "Dùng cho người"], [8, "", ""]] };
+
+/** Fetch giả theo bảng tệp; đếm số lần gọi. */
+function fakeFetch(files: Record<string, string>): { fetcher: ZhFetch; calls: string[] } {
+  const calls: string[] = [];
+  const fetcher: ZhFetch = (url) => {
+    calls.push(url);
+    const body = files[url.replace("/packs/zh/", "")];
+    return Promise.resolve(body === undefined ? { ok: false, text: () => Promise.resolve("") } : { ok: true, text: () => Promise.resolve(body) });
+  };
+  return { fetcher, calls };
+}
+
+describe("zh pack loader", () => {
+  it("loads a vocab index once and its detail chunk on demand", async () => {
+    const { fetcher, calls } = fakeFetch({ "vocab-luong_tu-1.json": JSON.stringify(vocabIndex), "vocab-luong_tu-1-d0.json": JSON.stringify(detail) });
+    const packs = createZhPacks(fetcher);
+    const [a, b] = await Promise.all([packs.vocab("luong_tu", "1"), packs.vocab("luong_tu", "1")]);
+    expect(a.ok && b.ok).toBe(true);
+    expect(calls).toHaveLength(1);
+    if (!a.ok) return;
+    expect(a.value[0]).toMatchObject({ id: 7, zh: "个", pinyin: "gè", hanViet: "Cá", meaning: "cái, chiếc", part: 0 });
+    const first = a.value[0];
+    if (!first) return;
+    const d = await packs.detail(first);
+    expect(d.ok && d.value.usage).toBe("Dùng cho người");
+  });
+
+  it("rejects bad shapes, poison keys, huge files and network errors with a Result", async () => {
+    const bad = { ...vocabIndex, rows: [[1, "x"]] };
+    const poison = `{"v":1,"kind":"vocab-index","deck":"luong_tu","level":"2","rows":[],"__proto__":{"x":1}}`;
+    const { fetcher } = fakeFetch({ "vocab-luong_tu-1.json": JSON.stringify(bad), "vocab-luong_tu-2.json": poison, "vocab-luong_tu-3.json": "x".repeat(4_000_001), "vocab-luong_tu-4.json": "{not json" });
+    const packs = createZhPacks(fetcher);
+    expect(await packs.vocab("luong_tu", "1")).toEqual({ ok: false, error: "invalid" });
+    expect(await packs.vocab("luong_tu", "2")).toEqual({ ok: false, error: "invalid" });
+    expect(await packs.vocab("luong_tu", "3")).toEqual({ ok: false, error: "too_large" });
+    expect(await packs.vocab("luong_tu", "4")).toEqual({ ok: false, error: "invalid" });
+    expect(await packs.vocab("luong_tu", "5")).toEqual({ ok: false, error: "network" });
+  });
+});
+
+describe("zh text helpers", () => {
+  it("splits bullet examples into zh / pinyin / meaning", () => {
+    expect(parseExamples("• 我爱我的家人。\n• Wǒ ài wǒ de jiārén。\n• Tôi yêu gia đình của tôi。\n• 他很爱看书。\n• Tā hěn ài kànshū。\n• Anh ấy rất thích đọc sách。")).toEqual([
+      { tag: "", zh: "我爱我的家人。", pinyin: "Wǒ ài wǒ de jiārén。", vi: "Tôi yêu gia đình của tôi。" },
+      { tag: "", zh: "他很爱看书。", pinyin: "Tā hěn ài kànshū。", vi: "Anh ấy rất thích đọc sách。" },
+    ]);
+  });
+
+  it("reads separable-verb examples with [Ghép]/[Tách] tags", () => {
+    const out = parseExamples("[Ghép] 爸爸每天八点上班。(Bàba měitiān bā diǎn shàngbān.) - Bố đi làm lúc 8 giờ.\n[Tách] 我今天上了八个小时班。(Wǒ jīntiān shàng le bā gè xiǎoshí bān.) - Hôm nay tôi đã đi làm 8 tiếng.");
+    expect(out.map((e) => e.tag)).toEqual(["Ghép", "Tách"]);
+    expect(out[1]).toMatchObject({ zh: "我今天上了八个小时班。", vi: "Hôm nay tôi đã đi làm 8 tiếng." });
+  });
+
+  it("searches without tone marks or Vietnamese diacritics", () => {
+    expect(toneless("Zhōngguó")).toBe("zhongguo");
+    expect(matchesQuery(["中国", "Zhōngguó", "Trung Quốc"], "zhong guo")).toBe(true);
+    expect(matchesQuery(["中国", "Zhōngguó", "Trung Quốc"], "trung quoc")).toBe(true);
+    expect(matchesQuery(["中国", "Zhōngguó", "Trung Quốc"], "中")).toBe(true);
+    expect(matchesQuery(["中国", "Zhōngguó", "Trung Quốc"], "mei")).toBe(false);
+  });
+});

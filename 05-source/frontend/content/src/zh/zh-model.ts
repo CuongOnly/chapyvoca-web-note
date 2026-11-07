@@ -1,0 +1,40 @@
+/**
+ * @file 05-source/frontend/content/src/zh/zh-model.ts
+ * @purpose Kiểu dữ liệu tiếng Trung dùng trong app (đối tượng có tên trường rõ ràng) + chuyển từ hàng mảng gọn của gói sang đối tượng
+ * @exports ZhVocab, ZhVocabDetail, ZhSentence, ZhGrammar, ZhReading, vocabFromIndex, sentencesFrom, grammarFrom
+ * @reuses schemas (zh-pack: ZhVocabIndexPack, ZhSentencePack, ZhGrammarPack, ZhReadingPack, ZH_DETAIL_CHUNK)
+ * @standards TS-02 (kiểu đọc-chỉ), CC-01, ADR-0015
+ * @change openspec/changes/zh-content
+ */
+import { ZH_DETAIL_CHUNK, type ZhDeck, type ZhGrammarPack, type ZhLevel, type ZhReadingPack, type ZhSentencePack, type ZhVocabIndexPack } from "@classplay/schemas";
+
+/** Một từ (trong danh sách). `part` = khúc chi tiết chứa ví dụ của từ. */
+export interface ZhVocab {
+  readonly id: number; readonly deck: ZhDeck; readonly level: ZhLevel; readonly part: number;
+  readonly zh: string; readonly pinyin: string; readonly hanViet: string; readonly meaning: string; readonly wordType: string; readonly lesson: string;
+}
+/** Ví dụ + cách dùng của một từ (nạp khi mở thẻ). */
+export interface ZhVocabDetail { readonly example: string; readonly usage: string }
+/** Một mẫu câu giao tiếp. */
+export interface ZhSentence { readonly id: number; readonly level: ZhLevel; readonly zh: string; readonly pinyin: string; readonly meaning: string; readonly topic: string }
+/** Một điểm ngữ pháp. */
+export interface ZhGrammar { readonly id: number; readonly level: ZhLevel; readonly title: string; readonly explanation: string; readonly examples: string }
+/** Một bài đọc. */
+export type ZhReading = ZhReadingPack["items"][number];
+
+/** Hàng chỉ mục → từ (khúc tính theo vị trí, cùng thứ tự với gói chi tiết). */
+export function vocabFromIndex(p: ZhVocabIndexPack): ZhVocab[] {
+  return p.rows.map(([id, zh, pinyin, hanViet, meaning, wordType, lesson], i) => ({
+    id, deck: p.deck, level: p.level, part: Math.floor(i / ZH_DETAIL_CHUNK), zh, pinyin, hanViet, meaning, wordType, lesson,
+  }));
+}
+
+/** Hàng mẫu câu → đối tượng. */
+export function sentencesFrom(p: ZhSentencePack): ZhSentence[] {
+  return p.rows.map(([id, zh, pinyin, meaning, topic]) => ({ id, level: p.level, zh, pinyin, meaning, topic }));
+}
+
+/** Hàng ngữ pháp → đối tượng. */
+export function grammarFrom(p: ZhGrammarPack): ZhGrammar[] {
+  return p.rows.map(([id, title, explanation, examples]) => ({ id, level: p.level, title, explanation, examples }));
+}

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./zh": "./src/zh/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
@@ -14,6 +15,7 @@
     "@classplay/domain": "workspace:*",
     "@classplay/schemas": "workspace:*",
     "read-excel-file": "9.3.12",
-    "fflate": "0.8.3"
+    "fflate": "0.8.3",
+    "zod": "4.6.7"
   }
 }

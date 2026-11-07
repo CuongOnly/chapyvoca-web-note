@@ -3,7 +3,7 @@
  * @purpose Barrel for every Zod schema and the shared Result / parse helpers
  * @exports Result, ok, err, parseWith (THE entry point: always parse untrusted input through it, never schema.parse directly),
  *          ValidationError, ValidationIssue, id schemas, richTextSchema, questionSchema,
- *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType, PayloadOf, HTTP contracts (api/*: ApiContract, ERROR_KEYS, *Contract)
+ *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType, PayloadOf, HTTP contracts (api/*: ApiContract, ERROR_KEYS, *Contract), zh content packs (ZH_*, zh*Schema)
  * @reuses -
  * @standards TS-07 (public surface only), CC-01
  * @change openspec/changes/schemas-v1
@@ -27,3 +27,7 @@ export { checkTranslation, paramsOf } from "./i18n/message-check";
 export type { TranslationProblem } from "./i18n/message-check";
 export { REMOTE_CODE, remoteCommandSchema, remoteStateSchema } from "./remote/messages";
 export type { RemoteCommand, RemoteState } from "./remote/messages";
+export {
+  ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, zhGrammarPackSchema, zhLevelOf, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
+} from "./zh/zh-pack.schema";
+export type { ZhDeck, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";

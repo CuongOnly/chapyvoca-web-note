@@ -1,0 +1,90 @@
+// @purpose Dựng gói nội dung tiếng Trung từ bản xuất SyncLearn (vocabulary/sentences/grammar/readings.json): chuẩn hoá cấp HSK, tách bộ từ thành chỉ mục + khúc chi tiết 500 từ, sắp xếp ổn định (cùng đầu vào → cùng byte), manifest có sha256. Không đọc mạng, không đọc bí mật.
+// @exports buildPacks, levelOf, DETAIL_CHUNK
+// @standards ADR-0015, SEC-07 (dữ liệu là DATA), CC (thuần, có test ở 06-testing/60-repo-gates/zh-packs.test.ts)
+import { createHash } from "node:crypto";
+
+export const DETAIL_CHUNK = 500;
+const LEVELS = ["1", "2", "3", "4", "5", "6", "7-9"];
+const DECKS = ["tu_vung_mau", "luong_tu", "dong_tu_ly_hop", "tu_thuong_mai"];
+
+/** "HSK 3" → "3"; "HSK 7–9" / "HSK 8" → "7-9"; không có số → null. */
+export function levelOf(raw) {
+  const m = /([1-9])/.exec(raw ?? "");
+  if (!m) return null;
+  return LEVELS.includes(m[1]) ? m[1] : "7-9";
+}
+
+const s = (v) => (v == null ? "" : String(v).trim());
+const byId = (a, b) => a.id - b.id;
+
+/** Nhóm theo khoá, giữ thứ tự khoá đã cho. */
+function groupBy(rows, keyOf) {
+  const out = new Map();
+  for (const r of rows) {
+    const k = keyOf(r);
+    if (k == null) continue;
+    if (!out.has(k)) out.set(k, []);
+    out.get(k).push(r);
+  }
+  return out;
+}
+
+/** Một tệp gói: tên, nội dung JSON (một dòng), mục manifest. */
+function pack(file, entry, body) {
+  const json = JSON.stringify(body);
+  const sha256 = createHash("sha256").update(json).digest("hex");
+  return { file, json, entry: { file, ...entry, sha256 } };
+}
+
+/** Gói từ vựng của một bộ + cấp: chỉ mục + các khúc chi tiết. */
+function vocabPacks(deck, level, rows) {
+  const sorted = [...rows].sort(byId);
+  const base = `vocab-${deck}-${level}`;
+  const index = sorted.map((r) => [r.id, s(r.chinese), s(r.pinyin), s(r.sino_vietnamese), s(r.meaning_vi), s(r.word_type), s(r.lesson)]);
+  const out = [pack(`${base}.json`, { kind: "vocab-index", deck, level, count: index.length }, { v: 1, kind: "vocab-index", deck, level, rows: index })];
+  for (let part = 0; part * DETAIL_CHUNK < sorted.length; part += 1) {
+    const chunk = sorted.slice(part * DETAIL_CHUNK, (part + 1) * DETAIL_CHUNK).map((r) => [r.id, s(r.example), s(r.usage_context)]);
+    out.push(pack(`${base}-d${part}.json`, { kind: "vocab-detail", deck, level, part, count: chunk.length }, { v: 1, kind: "vocab-detail", deck, level, part, rows: chunk }));
+  }
+  return out;
+}
+
+/** Gói theo cấp cho mẫu câu và ngữ pháp. */
+function levelPacks(kind, rows, toRow) {
+  const groups = groupBy(rows, (r) => levelOf(r.hsk_level));
+  return LEVELS.filter((l) => groups.has(l)).map((level) => {
+    const out = groups.get(level).sort(byId).map(toRow);
+    return pack(`${kind}-${level}.json`, { kind, level, count: out.length }, { v: 1, kind, level, rows: out });
+  });
+}
+
+/** Danh sách từ trong bài đọc (chuỗi JSON gốc) → [{word, pinyin, meaning}]. */
+function glossaryOf(raw) {
+  try {
+    const list = JSON.parse(raw ?? "[]");
+    return Array.isArray(list) ? list.map((g) => ({ word: s(g.word), pinyin: s(g.pinyin), meaning: s(g.meaning_vi) })) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Gói bài đọc. */
+function readingPack(rows) {
+  const items = [...rows].sort(byId).map((r) => ({ id: r.id, title: s(r.title_vi), level: levelOf(r.hsk_level), zh: s(r.passage_zh), pinyin: s(r.passage_pinyin), vi: s(r.translation_vi), glossary: glossaryOf(r.vocab_glossary) }));
+  return pack("readings.json", { kind: "readings", count: items.length }, { v: 1, kind: "readings", items });
+}
+
+/** Toàn bộ gói + manifest từ bản xuất. */
+export function buildPacks({ vocabulary, sentences, grammar, readings }) {
+  const files = [];
+  for (const deck of DECKS) {
+    const levels = groupBy(vocabulary.filter((r) => r.deck === deck), (r) => levelOf(r.hsk_level));
+    for (const level of LEVELS) if (levels.has(level)) files.push(...vocabPacks(deck, level, levels.get(level)));
+  }
+  files.push(...levelPacks("sentences", sentences, (r) => [r.id, s(r.chinese), s(r.pinyin), s(r.meaning_vi), s(r.topic)]));
+  files.push(...levelPacks("grammar", grammar, (r) => [r.id, s(r.title), s(r.explanation_vi), s(r.examples)]));
+  files.push(readingPack(readings));
+  const count = (kind) => files.filter((f) => f.entry.kind === kind).reduce((n, f) => n + f.entry.count, 0);
+  const manifest = { v: 1, totals: { vocab: count("vocab-index"), sentences: count("sentences"), grammar: count("grammar"), readings: count("readings") }, packs: files.map((f) => f.entry) };
+  return { files, manifest };
+}
