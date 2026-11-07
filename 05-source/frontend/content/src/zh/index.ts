@@ -9,5 +9,5 @@
 export { createZhPacks, ZH_PACK_BASE } from "./load-pack";
 export type { ZhFetch, ZhLoadError, ZhPacks } from "./load-pack";
 export type { ZhGrammar, ZhReading, ZhSentence, ZhVocab, ZhVocabDetail } from "./zh-model";
-export { matchesQuery, parseExamples, toneless } from "./text";
+export { foldQuery, keyMatches, matchesQuery, parseExamples, searchKey, toneless } from "./text";
 export type { ZhExample } from "./text";

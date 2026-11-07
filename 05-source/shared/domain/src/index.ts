@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/domain/src/index.ts
  * @purpose Barrel: the public domain use-cases (pure, deterministic; inject Rng/Clock)
- * @exports fixed-point, clock, rng, selection, events, scoring, turn (machine + policy) (answers/search/timing → domain-answers)
+ * @exports fixed-point, clock, rng, selection, events, scoring, turn (machine + policy), srs (thang ôn + hàng đợi) (answers/search/timing → domain-answers)
  * @reuses -
  * @standards TS-07 (public surface only), CC-01
  * @change openspec/changes/domain-core
@@ -38,3 +38,8 @@ export { turnMachine } from "./turn/turn-machine";
 export type { TurnEvent, TurnInput } from "./turn/turn-machine";
 export { createTurnRunner } from "./turn/turn-runner";
 export type { TurnPhase, TurnRunner, TurnRunnerOptions } from "./turn/turn-runner";
+export { isDue, MEMORIZED_DAYS, NEW_PROGRESS, nextInterval, recordReview, REVIEW_XP, SRS_LADDER_DAYS, toggleFlag } from "./srs/srs-ladder";
+export type { SrsProgress, SrsStatus } from "./srs/srs-ladder";
+export { reviewQueue, TIER, tierOf } from "./srs/review-queue";
+export type { QueueContext, SrsTier } from "./srs/review-queue";
+export { previousDay, streakDays } from "./srs/streak";

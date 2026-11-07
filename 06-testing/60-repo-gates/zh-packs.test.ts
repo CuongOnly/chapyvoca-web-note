@@ -56,3 +56,22 @@ describe("shipped zh packs", () => {
     }
   });
 });
+
+describe("search speed on the largest real pack (PERFORMANCE §3)", () => {
+  it("filters 5,636 HSK 7-9 words with precomputed keys in well under 20 ms per keystroke", async () => {
+    const { foldQuery, keyMatches, searchKey } = await import("../../05-source/frontend/content/src/zh/text");
+    const pack = parseWith(zhVocabIndexSchema, JSON.parse(readFileSync(resolve(PACKS, "vocab-tu_vung_mau-7-9.json"), "utf8")));
+    if (!pack.ok) throw new Error("pack invalid");
+    const keys = pack.value.rows.map(([, zh, py, hv, mean]) => searchKey([zh, py, mean, hv]));
+    const median = (q: string): { ms: number; n: number } => {
+      const folded = foldQuery(q);
+      const times: number[] = [];
+      let n = 0;
+      for (let i = 0; i < 5; i += 1) { const t0 = performance.now(); n = keys.filter((k) => keyMatches(k, folded)).length; times.push(performance.now() - t0); }
+      return { ms: times.sort((a, b) => a - b)[2] ?? 0, n };
+    };
+    const runs = ["x", "xu", "xue", "học", "hoc tap", "学"].map(median);
+    expect(runs.every((r) => r.n > 0)).toBe(true);
+    expect(Math.max(...runs.map((r) => r.ms))).toBeLessThan(20);
+  });
+});

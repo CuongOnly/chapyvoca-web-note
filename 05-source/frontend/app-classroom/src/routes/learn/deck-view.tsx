@@ -1,0 +1,75 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/learn/deck-view.tsx
+ * @purpose Một bộ từ (Từ vựng HSK, Động từ ly hợp, Lượng từ, Thương mại): chọn cấp, tìm kiếm (chữ Hán/pinyin không dấu/tiếng Việt), chỉ hiện từ có sao, danh sách phân trang, mở thẻ chi tiết
+ * @exports DeckView
+ * @reuses @classplay/content/zh (matchesQuery, ZhVocab), shared/zh-store, learn/{learn-bits,learn-tabs,use-progress,word-card}, shell-context
+ * @standards ALG-16 (≤ 50 dòng), ALG-19 (truy vấn trễ), PERF §3 (khoá tính sẵn: lọc ≤ vài ms), rule 7, MOB
+ * @change openspec/changes/zh-learning
+ */
+import { foldQuery, keyMatches, searchKey, type ZhVocab } from "@classplay/content/zh";
+import type { ZhDeck, ZhLevel } from "@classplay/schemas";
+import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
+import { useT } from "../../app/shell-context";
+import { useLoad, zhPacks } from "../shared/zh-store";
+import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
+import { useProgress, type ProgressApi } from "./use-progress";
+import { WordCard } from "./word-card";
+
+/** Một dòng từ. */
+function WordRow({ w, progress, onOpen }: { readonly w: ZhVocab; readonly progress: ProgressApi; readonly onOpen: () => void }): ReactNode {
+  const status = progress.of(w.id)?.status ?? "new";
+  return (
+    <li className={`ln-word ln-word--${status}`}>
+      <button type="button" className="ln-word__main" onClick={onOpen} data-testid="word-row">
+        <span className="ln-word__zh" lang="zh">{w.zh}</span>
+        <span className="ln-word__text"><span className="hm-pinyin">{w.pinyin}</span><span className="ln-word__mean">{w.meaning}</span><span className="hm-note">{w.hanViet}</span></span>
+      </button>
+      <SpeakBtn text={w.zh} />
+      <StarBtn on={progress.of(w.id)?.flagged ?? false} onToggle={() => { progress.toggleStar(w.id); }} />
+    </li>
+  );
+}
+
+/** Bộ lọc: khoá tìm kiếm tính một lần mỗi bộ; mỗi phím chỉ `includes` trên truy vấn trễ (gõ không bị giật). */
+function useFiltered(words: readonly ZhVocab[], query: string, starredOnly: boolean, progress: ProgressApi): readonly ZhVocab[] {
+  const q = foldQuery(useDeferredValue(query));
+  const searching = q !== "";
+  const keys = useMemo(() => (searching ? words.map((w) => searchKey([w.zh, w.pinyin, w.meaning, w.hanViet])) : []), [words, searching]); // chỉ dựng khi bắt đầu tìm
+  return useMemo(() => words.filter((w, i) => (!starredOnly || progress.of(w.id)?.flagged) && (!searching || keyMatches(keys.at(i) ?? "", q))), [words, keys, q, searching, starredOnly, progress]);
+}
+
+/** Danh sách đã nạp. */
+function WordList({ words }: { readonly words: readonly ZhVocab[] }): ReactNode {
+  const t = useT();
+  const progress = useProgress("vocab");
+  const [query, setQuery] = useState("");
+  const [starredOnly, setStarredOnly] = useState(false);
+  const [page, setPage] = useState(0);
+  const [open, setOpen] = useState<ZhVocab | null>(null);
+  const filtered = useFiltered(words, query, starredOnly, progress);
+  const view = pageOf(filtered, page);
+  return (
+    <>
+      <div className="ln-tools">
+        <SearchBox value={query} onChange={(v) => { setQuery(v); setPage(0); }} />
+        <Toggle on={starredOnly} onChange={(v) => { setStarredOnly(v); setPage(0); }} label={t("learn.starredOnly")} />
+        <span className="hm-note" role="status">{t("learn.count", { n: filtered.length })}</span>
+      </div>
+      <ul className="ln-words">{view.rows.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => { setOpen(w); }} />)}</ul>
+      <Pager page={view.page} pages={view.pages} onChange={(p) => { setPage(p); scrollTo({ top: 0 }); }} />
+      {open && <WordCard word={open} starred={progress.of(open.id)?.flagged ?? false} onStar={() => { progress.toggleStar(open.id); }} onClose={() => { setOpen(null); }} />}
+    </>
+  );
+}
+
+/** Một bộ từ với chọn cấp. */
+export function DeckView({ deck, levels }: { readonly deck: ZhDeck; readonly levels: readonly ZhLevel[] }): ReactNode {
+  const [level, setLevel] = useState<ZhLevel>(levels[0] ?? "1");
+  const data = useLoad(`${deck}-${level}`, () => zhPacks().vocab(deck, level));
+  return (
+    <>
+      <LevelChips levels={levels} value={level} onChange={setLevel} />
+      {data.state === "ready" ? <WordList key={`${deck}-${level}`} words={data.value} /> : <LoadState data={data} />}
+    </>
+  );
+}

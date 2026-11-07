@@ -9,20 +9,21 @@
 import { useSyncExternalStore } from "react";
 
 /** Screens of the web app. */
-export type RouteId = "home" | "classroom" | "remote" | "sitemap";
+export type RouteId = "home" | "classroom" | "remote" | "sitemap" | "learn" | "review" | "schedule";
 
 /** Canonical path of the classroom app. */
 export const CLASSROOM_PATH = "/lop-hoc";
 
 const ROUTES: ReadonlyMap<string, RouteId> = new Map([
-  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
+  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
 ]);
 
 const normalise = (pathname: string): string => pathname.toLowerCase().replace(/(.)\/$/, "$1");
 
 /** Exact, case-insensitive match after dropping one trailing slash; anything else → home. */
 export function routeOf(pathname: string): RouteId {
-  return ROUTES.get(normalise(pathname)) ?? "home";
+  const p = normalise(pathname);
+  return ROUTES.get(p) ?? (p.startsWith("/hoc/") ? "learn" : "home");
 }
 
 /** True when the path is an old or alternate spelling that should be replaced by the canonical one. */

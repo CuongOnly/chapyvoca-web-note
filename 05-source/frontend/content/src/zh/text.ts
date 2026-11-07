@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/content/src/zh/text.ts
  * @purpose Xử lý chữ tiếng Trung thuần (không DOM): bỏ dấu thanh pinyin để tìm kiếm, khoá tìm kiếm của một từ, tách khối ví dụ ("• chữ Hán / • pinyin / • nghĩa", "[Ghép] … (pinyin) - nghĩa") thành từng ví dụ
- * @exports toneless, matchesQuery, ZhExample, parseExamples
+ * @exports toneless, matchesQuery, searchKey, foldQuery, keyMatches, ZhExample, parseExamples
  * @reuses -
  * @standards CC-01 (hàm thuần), ADR-0015
  * @change openspec/changes/zh-content
@@ -53,4 +53,22 @@ export function parseExamples(text: string): ZhExample[] {
     }
   }
   return out;
+}
+
+const SEP = "\u0001";
+
+/** Khoá tìm kiếm tính SẴN một lần cho mỗi mục (bỏ dấu, chữ thường; thêm bản bỏ khoảng trắng) — lọc theo từng phím chỉ còn `includes`. */
+export function searchKey(fields: readonly string[]): string {
+  const folded = fields.map(toneless);
+  return [...folded, ...folded.map((f) => f.replace(/ /g, ""))].join(SEP);
+}
+
+/** Truy vấn đã chuẩn hoá (gọi một lần mỗi phím). */
+export function foldQuery(query: string): string {
+  return toneless(query);
+}
+
+/** Khoá có khớp truy vấn đã chuẩn hoá? (rỗng = khớp) */
+export function keyMatches(key: string, folded: string): boolean {
+  return !folded || key.includes(folded) || key.includes(folded.replace(/ /g, ""));
 }

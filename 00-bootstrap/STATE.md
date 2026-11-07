@@ -31,6 +31,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-06: zh-learning shipped — Góc học tập (decks, grammar, sentences, reading; toneless search), SRS review (1/4/14/30/90), study plan, XP/streak in IndexedDB; security PASS, perf BLOCK×2 → fixed → PASS.
 - 2026-11-06: ui-sunny-shell shipped (ADR-0015) — sunny public frame (header, rail, bottom bar, footer sitemap), home = learning map + game arena + interactive Chinese board; perf BLOCK → fixed → PASS.
 - 2026-11-06: zh-content shipped (ADR-0015) — SyncLearn Chinese content as 77 static packs (12,567 words, 6,500 sentences, 519 grammar, 1 reading), Zod loader, SW runtime cache; security PASS.
 - 2026-11-06: phone-remote shipped (restored by owner) — server relay SSE + POST, host approval + 3-digit confirm, phone /remote (judge, volunteers, quiet, wake lock); security + perf BLOCK → fixed → PASS.
@@ -56,6 +57,4 @@
 - 2026-11-05: storage-local shipped — class/event/question repos (memory + Dexie `classplay-data`, one contract suite), validated writes, versioned class backup (conflict-safe). Next: roster-editor.
 - 2026-11-05: game-host shipped — registry (lazy chunk per game), one GameContext factory, mountGame (own root + AbortSignal, leak-free); settings changes never remount. Next: storage-local + roster.
 - 2026-11-04: engine-core shipped — scope, one frame loop, quality governor (p95/quickselect), WAAPI motion + presets, SoA particles (2.8 KB). Next: game-host.
-- 2026-11-04: single-page-classroom shipped — /lop-hoc one tab (setup + stage area, Trình chiếu = Fullscreen API); /console /stage redirect. Comments now Vietnamese (rule).
-- 2026-11-04: host-shell shipped — `pnpm dev` opens ChapyVoca (/, /console, /stage), Stage follows Console (lang/theme/quiet) over BroadcastChannel,
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
