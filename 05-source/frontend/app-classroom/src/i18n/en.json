@@ -338,5 +338,8 @@
   "arcade.pinyin.round": "Round {n}/{total}: tap the syllables in order",
   "arcade.pinyin.right": "✓ Right!",
   "arcade.pinyin.answer": "Right order: {text}",
-  "arcade.bubbles.clock": "⏱ {s} s · ✓ {n}"
+  "arcade.bubbles.clock": "⏱ {s} s · ✓ {n}",
+  "attendance.title": "Today's attendance",
+  "attendance.count": "Present {n}/{total} — tap an absent student",
+  "attendance.absent": "absent"
 }

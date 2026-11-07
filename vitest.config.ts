@@ -27,8 +27,8 @@ export default defineConfig({
     // Token-lean output for agents: only failures are printed in full.
     reporters: process.env["CI"] ? ["default"] : ["dot"],
     projects: [
-      { test: { name: "unit", include: ["05-source/**/test/**/*.test.ts", "05-source/frontend/games/_conformance/**/*.test.ts"], exclude: [...base, "**/*.dom.test.ts", "**/*.int.test.ts"], environment: "node" } },
-      { test: { name: "dom", include: ["05-source/**/test/**/*.dom.test.ts"], exclude: base, environment: "happy-dom" } },
+      { test: { name: "unit", include: ["05-source/**/test/**/*.test.ts"], exclude: [...base, "**/*.dom.test.ts", "**/*.int.test.ts"], environment: "node" } },
+      { test: { name: "dom", include: ["05-source/**/test/**/*.dom.test.ts", "06-testing/10-conformance/**/*.dom.test.ts"], exclude: base, environment: "happy-dom" } },
       { test: { name: "repo", include: ["06-testing/60-repo-gates/**/*.test.ts"], environment: "node", testTimeout: 60_000 } },
       { test: { name: "devices", include: ["06-testing/50-devices/**/*.devices.test.ts", "06-testing/20-e2e/**/*.devices.test.ts"], environment: "node", testTimeout: 60_000, hookTimeout: 60_000 } },
       { test: { name: "server", include: ["05-source/backend/**/test/**/*.int.test.ts"], exclude: base, environment: "node" } },

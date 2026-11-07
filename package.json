@@ -21,7 +21,7 @@
     "lint": "eslint . --max-warnings 0",
     "boundaries": "depcruise --config .dependency-cruiser.cjs 05-source",
     "test": "vitest run --project unit --project dom --project repo --project server",
-    "test:conformance": "vitest run --passWithNoTests 05-source/frontend/games",
+    "test:conformance": "vitest run --passWithNoTests 05-source/frontend/games 06-testing/10-conformance",
     "size": "size-limit && node 00-bootstrap/30-tools/web/js-budget.mjs",
     "repo:map": "node 00-bootstrap/30-tools/repo-map.mjs",
     "new": "node 00-bootstrap/30-tools/new.mjs",

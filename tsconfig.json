@@ -9,7 +9,6 @@
     "06-testing/**/*.ts",
     "00-bootstrap/30-tools/**/*.ts",
     "05-source/backend/jobs/**/*.ts",
-    "05-source/frontend/games/_conformance/**/*.ts",
     "vitest.config.ts"
   ],
   "exclude": [

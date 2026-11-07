@@ -338,5 +338,8 @@
   "arcade.pinyin.round": "Vòng {n}/{total}: chạm âm tiết theo đúng thứ tự",
   "arcade.pinyin.right": "✓ Đúng rồi!",
   "arcade.pinyin.answer": "Thứ tự đúng: {text}",
-  "arcade.bubbles.clock": "⏱ {s} giây · ✓ {n}"
+  "arcade.bubbles.clock": "⏱ {s} giây · ✓ {n}",
+  "attendance.title": "Điểm danh hôm nay",
+  "attendance.count": "Có mặt {n}/{total} — chạm tên bạn vắng",
+  "attendance.absent": "vắng"
 }

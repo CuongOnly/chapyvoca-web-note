@@ -42,12 +42,13 @@ function DisplayOptions(): ReactNode {
 }
 
 /** Bảng thiết lập (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
-export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode; readonly questions?: ReactNode; readonly sync?: ReactNode; readonly volunteers?: ReactNode; readonly remote?: ReactNode }): ReactNode {
+export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode; readonly questions?: ReactNode; readonly sync?: ReactNode; readonly volunteers?: ReactNode; readonly remote?: ReactNode; readonly attendance?: ReactNode }): ReactNode {
   const { t } = useShell();
   const site = useSiteSettings();
   const games = GAMES.filter((g) => gameEnabled(site, g.id)); // quản trị có thể tắt từng trò chơi
   return (
     <aside className="cr-panel cp-stack" aria-label={t("classroom.setup")}>
+      {props.attendance}
       {props.volunteers}
       {props.remote}
       {props.roster}

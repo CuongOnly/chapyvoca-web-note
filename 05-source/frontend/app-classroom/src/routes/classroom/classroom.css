@@ -186,3 +186,9 @@
 .vol-dot[data-tone="warn"] { background: var(--color-warn); }
 .vol-dot[data-tone="decor"] { background: var(--color-decor); }
 .vol-rows .lp-badge { white-space: nowrap; display: inline-block; margin-block: 2px; }
+/* điểm danh (change attendance): chạm tên = vắng; vắng có gạch + chữ "vắng" (không chỉ màu) */
+.att-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
+.att-chip { inline-size: 100%; justify-content: space-between; }
+.att-chip.is-away { background: var(--color-surface); border-style: dashed; }
+.att-chip.is-away .att-name { text-decoration: line-through; color: var(--color-muted); }
+.att-tag { font-size: .8rem; font-weight: 700; color: var(--color-warn); }
