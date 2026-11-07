@@ -8,7 +8,7 @@
  */
 import type { ZhVocab } from "@classplay/content/zh";
 import { createSeededRng, expandSeed, recordReview, REVIEW_XP, reviewQueue } from "@classplay/domain";
-import { awardXp, learner, notifyLearner } from "../../app/learner";
+import { awardXp, learner } from "../../app/learner";
 
 /** Số thẻ mỗi phiên. */
 export const REVIEW_SIZES = [10, 20, 30] as const;
@@ -36,7 +36,7 @@ export async function startSession(words: readonly ZhVocab[], size: number, star
 export async function answer(s: ReviewSession, remembered: boolean): Promise<ReviewSession> {
   const card = s.cards.at(s.index);
   if (!card) return s;
-  const old = (await learner().progressOf("vocab")).get(card.id) ?? null;
+  const old = (await learner().progressGet("vocab", card.id)) ?? null;
   await learner().saveProgress("vocab", card.id, recordReview(old, remembered, Date.now()));
   const gain = remembered ? REVIEW_XP.remembered : REVIEW_XP.practised;
   return { ...s, index: s.index + 1, remembered: s.remembered + (remembered ? 1 : 0), xp: s.xp + gain };
@@ -46,5 +46,4 @@ export async function answer(s: ReviewSession, remembered: boolean): Promise<Rev
 export async function finishSession(s: ReviewSession, label: string): Promise<void> {
   if (s.index === 0) return;
   await awardXp("review", label, s.xp);
-  notifyLearner();
 }

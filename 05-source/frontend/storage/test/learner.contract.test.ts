@@ -25,6 +25,8 @@ describe.each(stores)("LearnerRepo (%s)", (_name, make) => {
     expect((await repo.saveProgress("vocab", 7, p)).ok).toBe(true);
     expect((await repo.saveProgress("grammar", 7, recordReview(null, false, T0))).ok).toBe(true);
     expect((await repo.progressOf("vocab")).get(7)?.status).toBe("memorized");
+    expect((await repo.progressGet("vocab", 7))?.status).toBe("memorized");
+    expect(await repo.progressGet("vocab", 8)).toBeUndefined();
     expect((await repo.progressOf("grammar")).get(7)?.status).toBe("needs_review");
     expect(await repo.totals()).toMatchObject({ memorized: 1, reviewed: 2 });
   });
@@ -41,11 +43,20 @@ describe.each(stores)("LearnerRepo (%s)", (_name, make) => {
 
   it("schedule sorted by date; delete removes", async () => {
     const repo = make();
-    await repo.saveSchedule({ id: "b", date: "2026-11-08", plan: "Ôn HSK 2", done: false });
-    await repo.saveSchedule({ id: "a", date: "2026-11-07", plan: "Học 10 từ mới", done: true });
-    expect((await repo.saveSchedule({ id: "c", date: "x", plan: "", done: false })).ok).toBe(false);
+    await repo.saveSchedule({ id: "b", date: "2026-11-08", plan: "Ôn HSK 2", done: false, awarded: false });
+    await repo.saveSchedule({ id: "a", date: "2026-11-07", plan: "Học 10 từ mới", done: true, awarded: true });
+    expect((await repo.saveSchedule({ id: "c", date: "2026-13-45", plan: "x", done: false, awarded: false })).ok).toBe(false);
     expect((await repo.schedule()).map((s) => s.id)).toEqual(["a", "b"]);
     await repo.deleteSchedule("a");
     expect((await repo.schedule()).map((s) => s.id)).toEqual(["b"]);
   });
+});
+
+describe.each(stores)("LearnerRepo limits (%s)", (_name, make) => {
+  it("keeps only the newest activity rows", async () => {
+    const { MAX_ACTIVITY_ROWS } = await import("../src/index");
+    const repo = make();
+    for (let i = 0; i < MAX_ACTIVITY_ROWS + 3; i += 1) await repo.logActivity({ at: T0 + i, day: "2026-11-06", kind: "game", detail: "g", xp: 1 });
+    expect((await repo.totals()).xp).toBe(MAX_ACTIVITY_ROWS);
+  }, 60_000);
 });

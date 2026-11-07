@@ -324,5 +324,6 @@
   "schedule.delete": "Xoá",
   "schedule.empty": "Chưa có kế hoạch nào — thêm việc đầu tiên nhé!",
   "schedule.recent": "Hoạt động gần đây",
-  "schedule.noActivity": "Chưa có hoạt động — ôn vài thẻ là có ngay."
+  "schedule.noActivity": "Chưa có hoạt động — ôn vài thẻ là có ngay.",
+  "schedule.logLine": "Hoàn thành một việc trong lịch học"
 }

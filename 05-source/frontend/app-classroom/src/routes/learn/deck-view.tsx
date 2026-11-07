@@ -3,12 +3,12 @@
  * @purpose Một bộ từ (Từ vựng HSK, Động từ ly hợp, Lượng từ, Thương mại): chọn cấp, tìm kiếm (chữ Hán/pinyin không dấu/tiếng Việt), chỉ hiện từ có sao, danh sách phân trang, mở thẻ chi tiết
  * @exports DeckView
  * @reuses @classplay/content/zh (matchesQuery, ZhVocab), shared/zh-store, learn/{learn-bits,learn-tabs,use-progress,word-card}, shell-context
- * @standards ALG-16 (≤ 50 dòng), rule 7, MOB
+ * @standards ALG-16 (≤ 50 dòng), ALG-19 (truy vấn trễ), PERF §3 (khoá tính sẵn: lọc ≤ vài ms), rule 7, MOB
  * @change openspec/changes/zh-learning
  */
-import { matchesQuery, type ZhVocab } from "@classplay/content/zh";
+import { foldQuery, keyMatches, searchKey, type ZhVocab } from "@classplay/content/zh";
 import type { ZhDeck, ZhLevel } from "@classplay/schemas";
-import { useMemo, useState, type ReactNode } from "react";
+import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
@@ -30,9 +30,11 @@ function WordRow({ w, progress, onOpen }: { readonly w: ZhVocab; readonly progre
   );
 }
 
-/** Bộ lọc: truy vấn + chỉ sao. */
+/** Bộ lọc: khoá tìm kiếm tính một lần mỗi bộ; mỗi phím chỉ `includes` trên truy vấn trễ (gõ không bị giật). */
 function useFiltered(words: readonly ZhVocab[], query: string, starredOnly: boolean, progress: ProgressApi): readonly ZhVocab[] {
-  return useMemo(() => words.filter((w) => (!starredOnly || progress.of(w.id)?.flagged) && matchesQuery([w.zh, w.pinyin, w.meaning, w.hanViet], query)), [words, query, starredOnly, progress]);
+  const keys = useMemo(() => words.map((w) => searchKey([w.zh, w.pinyin, w.meaning, w.hanViet])), [words]);
+  const q = foldQuery(useDeferredValue(query));
+  return useMemo(() => words.filter((w, i) => (!starredOnly || progress.of(w.id)?.flagged) && keyMatches(keys.at(i) ?? "", q)), [words, keys, q, starredOnly, progress]);
 }
 
 /** Danh sách đã nạp. */

@@ -8,7 +8,7 @@
  */
 import type { ActivityRow, ScheduleRow } from "@classplay/schemas";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { awardXp, learner, notifyLearner, todayKey, useLearnerTotals } from "../../app/learner";
+import { awardXp, learner, todayKey, useLearnerTotals } from "../../app/learner";
 import { useT } from "../../app/shell-context";
 import { Toggle } from "../learn/learn-bits";
 import { SiteLayout } from "../site/site-layout";
@@ -65,9 +65,11 @@ function usePlans(): { readonly plans: readonly ScheduleRow[]; readonly recent: 
 export function SchedulePage(): ReactNode {
   const t = useT();
   const { plans, recent, reload } = usePlans();
-  const add = (date: string, plan: string): void => { void learner().saveSchedule({ id: `p-${String(Date.now())}`, date, plan, done: false }).then(reload); };
+  const add = (date: string, plan: string): void => { void learner().saveSchedule({ id: `p-${String(Date.now())}`, date, plan, done: false, awarded: false }).then(reload, reload); };
   const toggle = (row: ScheduleRow): void => {
-    void learner().saveSchedule({ ...row, done: !row.done }).then(async () => { if (!row.done) await awardXp("schedule", row.plan, DONE_XP); notifyLearner(); reload(); });
+    const first = !row.done && !row.awarded; // XP chỉ cho lần hoàn thành đầu
+    void learner().saveSchedule({ ...row, done: !row.done, awarded: row.awarded || first })
+      .then(async () => { if (first) await awardXp("schedule", t("schedule.logLine"), DONE_XP); reload(); }, reload);
   };
   return (
     <SiteLayout testId="schedule-ready">

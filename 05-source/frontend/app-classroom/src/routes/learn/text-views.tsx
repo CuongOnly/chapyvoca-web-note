@@ -6,9 +6,9 @@
  * @standards ALG-16 (≤ 50 dòng), rule 7 (lang="zh"), rule 13, WCAG (<details>, nhãn)
  * @change openspec/changes/zh-learning
  */
-import { matchesQuery, parseExamples, type ZhGrammar, type ZhSentence } from "@classplay/content/zh";
+import { foldQuery, keyMatches, parseExamples, searchKey, type ZhGrammar, type ZhSentence } from "@classplay/content/zh";
 import type { ZhLevel } from "@classplay/schemas";
-import { useMemo, useState, type ReactNode } from "react";
+import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
@@ -17,7 +17,9 @@ import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } fro
 function useListState<T>(items: readonly T[], fields: (x: T) => readonly string[], extra: (x: T) => boolean = () => true) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
-  const filtered = useMemo(() => items.filter((x) => extra(x) && matchesQuery(fields(x), query)), [items, query, fields, extra]);
+  const keys = useMemo(() => items.map((x) => searchKey(fields(x))), [items, fields]);
+  const q = foldQuery(useDeferredValue(query));
+  const filtered = useMemo(() => items.filter((x, i) => extra(x) && keyMatches(keys.at(i) ?? "", q)), [items, keys, q, extra]);
   return { query, setQuery: (q: string) => { setQuery(q); setPage(0); }, view: pageOf(filtered, page), count: filtered.length, setPage };
 }
 

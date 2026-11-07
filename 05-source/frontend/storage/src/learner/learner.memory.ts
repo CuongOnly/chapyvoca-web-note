@@ -7,9 +7,9 @@
  * @change openspec/changes/zh-learning
  */
 import { ok, type ActivityRow, type LearnProgressRow, type ScheduleRow } from "@classplay/schemas";
-import type { LearnerRepo } from "../ports/learner-repo";
+import { MAX_ACTIVITY_ROWS, type LearnerRepo } from "../ports/learner-repo";
 import { clampLimit } from "../validate";
-import { checkActivity, checkProgress, checkSchedule, totalsOf } from "./learner-common";
+import { checkActivity, checkProgress, checkSchedule, progressKey, totalsOf } from "./learner-common";
 
 /** Tạo kho bộ nhớ. */
 export function createMemoryLearnerRepo(): LearnerRepo {
@@ -18,6 +18,7 @@ export function createMemoryLearnerRepo(): LearnerRepo {
   const schedule = new Map<string, ScheduleRow>();
   return {
     progressOf: (kind) => Promise.resolve(new Map([...progress.values()].filter((p) => p.kind === kind).map((p) => [p.itemId, p.progress]))),
+    progressGet: (kind, itemId) => Promise.resolve(progress.get(progressKey(kind, itemId))?.progress),
     saveProgress: (kind, itemId, p) => {
       const r = checkProgress(kind, itemId, p);
       if (r.ok) progress.set(r.value.key, r.value);
@@ -25,7 +26,7 @@ export function createMemoryLearnerRepo(): LearnerRepo {
     },
     logActivity: (row) => {
       const r = checkActivity(row);
-      if (r.ok) activity.push(r.value);
+      if (r.ok) { activity.push(r.value); if (activity.length > MAX_ACTIVITY_ROWS) activity.splice(0, activity.length - MAX_ACTIVITY_ROWS); }
       return Promise.resolve(r.ok ? ok(undefined) : r);
     },
     recentActivity: (limit) => Promise.resolve([...activity].sort((a, b) => b.at - a.at).slice(0, clampLimit(limit))),

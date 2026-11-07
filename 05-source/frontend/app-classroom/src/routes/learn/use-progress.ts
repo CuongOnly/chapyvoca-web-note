@@ -1,15 +1,15 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/learn/use-progress.ts
- * @purpose Tiến độ + sao của một loại mục cho Góc học tập: đọc từ kho người học, bật/tắt sao (ghi ngay, báo cập nhật)
+ * @purpose Tiến độ + sao của một loại mục cho Góc học tập: đọc từ kho người học một lần, bật/tắt sao (ghi ngay, một lần — không trong hàm cập nhật state); API ổn định để useMemo của danh sách không bị phá
  * @exports useProgress, ProgressApi
  * @reuses app/learner, domain (toggleFlag, SrsProgress), schemas (LearnKind)
- * @standards rule 4 (bỏ kết quả khi đã rời trang), ADR-0015
+ * @standards rule 4 (bỏ kết quả khi đã rời trang), ALG-10, ADR-0015
  * @change openspec/changes/zh-learning
  */
 import { toggleFlag, type SrsProgress } from "@classplay/domain";
 import type { LearnKind } from "@classplay/schemas";
-import { useCallback, useEffect, useState } from "react";
-import { learner, notifyLearner } from "../../app/learner";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { learner } from "../../app/learner";
 
 /** Tiến độ của một loại mục. */
 export interface ProgressApi {
@@ -20,17 +20,19 @@ export interface ProgressApi {
 /** Hook tiến độ cho `kind`. */
 export function useProgress(kind: LearnKind): ProgressApi {
   const [map, setMap] = useState<ReadonlyMap<number, SrsProgress>>(new Map());
+  const latest = useRef(map);
+  latest.current = map;
   useEffect(() => {
     let live = true;
-    void learner().progressOf(kind).then((m) => { if (live) setMap(m); });
+    void learner().progressOf(kind).then((m) => { if (live) setMap(m); }, () => undefined);
     return () => { live = false; };
   }, [kind]);
-  const toggleStar = useCallback((id: number) => {
-    setMap((old) => {
-      const next = toggleFlag(old.get(id) ?? null);
-      void learner().saveProgress(kind, id, next).then(() => { notifyLearner(); });
-      return new Map(old).set(id, next);
-    });
-  }, [kind]);
-  return { of: (id) => map.get(id), toggleStar };
+  return useMemo(() => ({
+    of: (id: number) => map.get(id),
+    toggleStar: (id: number) => {
+      const next = toggleFlag(latest.current.get(id) ?? null);
+      setMap(new Map(latest.current).set(id, next));
+      void learner().saveProgress(kind, id, next).catch(() => undefined); // sao không đổi số liệu tổng → không cần báo
+    },
+  }), [map, kind]);
 }

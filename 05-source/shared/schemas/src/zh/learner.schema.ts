@@ -16,6 +16,11 @@ export type LearnKind = (typeof LEARN_KINDS)[number];
 export const MAX_ACTIVITY_XP = 1000;
 
 const ms = z.number().int().nonnegative();
+/** "YYYY-MM-DD" là ngày có thật (không 2026-13-45). */
+const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => {
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().startsWith(d);
+}, "invalid_date");
 
 /** Tiến độ SRS (khớp domain SrsProgress). */
 export const srsProgressSchema = z.object({
@@ -33,12 +38,12 @@ export const learnProgressSchema = z.object({
   kind: z.enum(LEARN_KINDS),
   itemId: z.number().int().nonnegative(),
   progress: srsProgressSchema,
-}).strict();
+}).strict().refine((r) => r.key === `${r.kind}:${String(r.itemId)}`, "key_mismatch");
 
 /** Một dòng hoạt động (ôn tập, trò chơi, lịch, đọc). */
 export const activitySchema = z.object({
   at: ms,
-  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  day: dayKey,
   kind: z.enum(["review", "game", "schedule", "reading"]),
   detail: z.string().max(200),
   xp: z.number().int().min(0).max(MAX_ACTIVITY_XP),
@@ -47,9 +52,11 @@ export const activitySchema = z.object({
 /** Một mục lịch học. */
 export const scheduleSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,40}$/),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: dayKey,
   plan: z.string().trim().min(1).max(300),
   done: z.boolean(),
+  /** Đã cộng XP cho lần hoàn thành đầu (bật/tắt lại không cộng thêm). */
+  awarded: z.boolean(),
 }).strict();
 
 /** Kiểu đã kiểm. */

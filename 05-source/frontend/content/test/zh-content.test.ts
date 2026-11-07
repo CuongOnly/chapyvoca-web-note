@@ -82,3 +82,15 @@ describe("zh pack loader limits", () => {
     expect(read).toBe(false);
   });
 });
+
+describe("precomputed search keys", () => {
+  it("match like matchesQuery, without per-keystroke folding of every field", async () => {
+    const { foldQuery, keyMatches, searchKey } = await import("../src/zh");
+    const key = searchKey(["中国", "Zhōngguó", "Trung Quốc"]);
+    expect(keyMatches(key, foldQuery("zhong guo"))).toBe(true);
+    expect(keyMatches(key, foldQuery("trung quoc"))).toBe(true);
+    expect(keyMatches(key, foldQuery("中"))).toBe(true);
+    expect(keyMatches(key, foldQuery("mei"))).toBe(false);
+    expect(keyMatches(key, foldQuery(""))).toBe(true);
+  });
+});

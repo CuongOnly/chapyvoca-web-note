@@ -3,12 +3,12 @@
  * @standards rule 8, PERFORMANCE §4 (transform/opacity), MOB (≥ 56 px nút chấm), ADR-0015
  * @change openspec/changes/zh-learning */
 .rv-setup { display: grid; gap: 8px; justify-items: start; }
-.rv-stage { display: grid; gap: 12px; justify-items: center; }
+.rv-stage { display: grid; gap: 12px; justify-items: center; perspective: 1200px; }
 .rv-bar { appearance: none; inline-size: min(100%, 28rem); block-size: 10px; border: 0; border-radius: 99px; overflow: hidden; background: var(--sun-soft); }
 .rv-bar::-webkit-progress-bar { background: var(--sun-soft); } .rv-bar::-webkit-progress-value { background: var(--sun-grass); } .rv-bar::-moz-progress-bar { background: var(--sun-grass); }
 .rv-card {
   position: relative; display: grid; inline-size: min(100%, 28rem); min-block-size: 16rem; padding: 0; border: 6px solid var(--sun-orange); border-radius: 28px;
-  background: var(--color-surface); color: var(--color-on-surface); cursor: pointer; font: inherit; transform-style: preserve-3d; perspective: 1200px;
+  background: var(--color-surface); color: var(--color-on-surface); cursor: pointer; font: inherit; transform-style: preserve-3d;
   box-shadow: 0 8px 0 color-mix(in srgb, var(--sun-shadow) 40%, transparent);
 }
 .rv-card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }

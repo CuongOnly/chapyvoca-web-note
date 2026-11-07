@@ -324,5 +324,6 @@
   "schedule.delete": "Delete",
   "schedule.empty": "No plans yet — add the first one!",
   "schedule.recent": "Recent activity",
-  "schedule.noActivity": "No activity yet — review a few cards to start."
+  "schedule.noActivity": "No activity yet — review a few cards to start.",
+  "schedule.logLine": "Finished a study-plan task"
 }

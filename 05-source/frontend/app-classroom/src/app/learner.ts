@@ -1,17 +1,23 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/learner.ts
- * @purpose Kho người tự học dùng chung cả app (IndexedDB `classplay-learner`; trình duyệt chặn IndexedDB → bộ nhớ) + thông báo khi đổi để thẻ học viên/bản đồ tự cập nhật; khoá ngày địa phương; ghi XP (chỉ cộng)
- * @exports learner, todayKey, useLearnerTotals, awardXp, notifyLearner
- * @reuses storage (createDexieLearnerRepo, createMemoryLearnerRepo, LearnerTotals), domain (streakDays)
- * @standards rule 6 (XP ≥ 0), SEC-12 (không S1), ADR-0015
+ * @purpose Kho người tự học dùng chung cả app (IndexedDB `classplay-learner`; trình duyệt chặn IndexedDB → bộ nhớ) + MỘT bộ đệm số liệu tổng dùng chung (đọc lại một lần mỗi lần dữ liệu đổi, không mỗi thành phần một lần); khoá ngày địa phương; ghi XP (chỉ cộng, kẹp trần)
+ * @exports learner, todayKey, useLearnerTotals, awardXp, notifyLearner, LearnerStats
+ * @reuses storage (createDexieLearnerRepo, createMemoryLearnerRepo, LearnerTotals), domain (streakDays), schemas (MAX_ACTIVITY_XP)
+ * @standards rule 6 (XP ≥ 0), SEC-12 (không S1), ALG-10 (không quét lại theo từng thành phần), CC-05, ADR-0015
  * @change openspec/changes/zh-learning
  */
 import { streakDays } from "@classplay/domain";
-import type { ActivityRow } from "@classplay/schemas";
+import { MAX_ACTIVITY_XP, type ActivityRow } from "@classplay/schemas";
 import { createDexieLearnerRepo, createMemoryLearnerRepo, type LearnerRepo, type LearnerTotals } from "@classplay/storage";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+/** Số liệu tổng + chuỗi ngày. */
+export type LearnerStats = LearnerTotals & { readonly streak: number };
 
 let repo: LearnerRepo | null = null;
+let stats: LearnerStats | null = null;
+let loading = false;
+let stale = false;
 const listeners = new Set<() => void>();
 
 /** Kho người học (tạo khi cần; không có IndexedDB → bộ nhớ). */
@@ -20,33 +26,45 @@ export function learner(): LearnerRepo {
   return repo;
 }
 
-/** Báo các thành phần đang hiển thị số liệu rằng dữ liệu đã đổi. */
-export function notifyLearner(): void {
-  for (const l of listeners) l();
-}
-
 /** Khoá ngày "YYYY-MM-DD" theo giờ máy. */
 export function todayKey(now: Date = new Date()): string {
   const pad = (n: number): string => String(n).padStart(2, "0");
   return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-/** Ghi một hoạt động có XP rồi báo cập nhật. */
-export async function awardXp(kind: ActivityRow["kind"], detail: string, xp: number): Promise<void> {
-  const now = new Date();
-  await learner().logActivity({ at: now.getTime(), day: todayKey(now), kind, detail: detail.slice(0, 200), xp: Math.max(0, Math.round(xp)) });
-  notifyLearner();
+/** Đọc lại số liệu MỘT lần (gộp các yêu cầu chồng nhau) rồi báo mọi người nghe. */
+function refresh(): void {
+  if (loading) { stale = true; return; }
+  loading = true;
+  void learner().totals().then((t) => { stats = { ...t, streak: streakDays(t.days, todayKey()) }; }, () => undefined).finally(() => {
+    loading = false;
+    for (const l of listeners) l();
+    if (stale) { stale = false; refresh(); }
+  });
 }
 
-/** Số liệu tổng + chuỗi ngày; null khi chưa đọc xong (prerender: luôn null). */
-export function useLearnerTotals(): (LearnerTotals & { readonly streak: number }) | null {
-  const [t, setT] = useState<(LearnerTotals & { readonly streak: number }) | null>(null);
-  useEffect(() => {
-    let live = true;
-    const load = (): void => { void learner().totals().then((x) => { if (live) setT({ ...x, streak: streakDays(x.days, todayKey()) }); }); };
-    listeners.add(load);
-    load();
-    return () => { live = false; listeners.delete(load); };
-  }, []);
-  return t;
+/** Báo dữ liệu đã đổi (đọc lại số liệu một lần). */
+export function notifyLearner(): void {
+  refresh();
+}
+
+/** Ghi một hoạt động có XP (kẹp 0..trần) rồi báo cập nhật; lỗi lưu trữ không làm vỡ trang. */
+export async function awardXp(kind: ActivityRow["kind"], detail: string, xp: number): Promise<boolean> {
+  const now = new Date();
+  const safe = Math.min(MAX_ACTIVITY_XP, Math.max(0, Math.round(xp)));
+  const r = await learner().logActivity({ at: now.getTime(), day: todayKey(now), kind, detail: detail.slice(0, 200), xp: safe }).catch(() => null);
+  notifyLearner();
+  return r?.ok ?? false;
+}
+
+/** Đăng ký nghe; người nghe đầu tiên kích hoạt lần đọc đầu. */
+function subscribe(l: () => void): () => void {
+  listeners.add(l);
+  if (!stats && !loading) refresh();
+  return () => { listeners.delete(l); };
+}
+
+/** Số liệu tổng (null khi chưa đọc xong; prerender luôn null). */
+export function useLearnerTotals(): LearnerStats | null {
+  return useSyncExternalStore(subscribe, () => stats, () => null);
 }

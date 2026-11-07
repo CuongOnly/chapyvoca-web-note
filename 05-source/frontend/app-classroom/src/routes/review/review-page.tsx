@@ -44,11 +44,13 @@ function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (
   const card = s.cards.at(s.index);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
+      if (e.repeat) return; // giữ phím không trả lời liên tục
       if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); } else if (flipped && e.key === "ArrowRight") onAnswer(true); else if (flipped && e.key === "ArrowLeft") onAnswer(false);
     };
     addEventListener("keydown", key);
     return () => { removeEventListener("keydown", key); };
   }, [flipped, onAnswer]);
+  useEffect(() => { if (card) void zhPacks().detail(card); }, [card]); // tải trước ví dụ khi thẻ hiện (không tải giữa lúc lật)
   if (!card) return null;
   return (
     <div className="rv-stage">
@@ -56,7 +58,7 @@ function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (
       <progress className="rv-bar" value={s.index} max={s.cards.length} aria-hidden="true" />
       <button type="button" className={flipped ? "rv-card is-flipped" : "rv-card"} onClick={() => { setFlipped(!flipped); }} aria-label={t("review.flip")} data-testid="review-card">
         <span className="rv-face rv-face--front"><span className="ln-big" lang="zh">{card.zh}</span><span className="hm-note">{t("review.tapToFlip")}</span></span>
-        {flipped && <Back card={card} />}
+        <Back card={card} />
       </button>
       <div className="rv-actions">
         <SpeakBtn text={card.zh} />
@@ -111,7 +113,12 @@ export function ReviewPage(): ReactNode {
   const start = (deck: ZhDeck, level: ZhLevel, size: number, starred: boolean): void => {
     void zhPacks().vocab(deck, level).then(async (r) => { const next = r.ok ? await startSession(r.value, size, starred) : null; setEmpty(!next?.cards.length); setS(next?.cards.length ? next : null); });
   };
-  const onAnswer = (remembered: boolean): void => { if (s) void answer(s, remembered).then((n) => { setS(n); if (n.index >= n.cards.length) void finishSession(n, t("review.logLine", { n: n.index })); }); };
+  const [busy, setBusy] = useState(false);
+  const onAnswer = (remembered: boolean): void => {
+    if (!s || busy) return; // một câu trả lời mỗi thẻ (không chấm hai lần khi bấm nhanh)
+    setBusy(true);
+    void answer(s, remembered).then((n) => { setS(n); if (n.index >= n.cards.length) void finishSession(n, t("review.logLine", { n: n.index })); }, () => undefined).finally(() => { setBusy(false); });
+  };
   return (
     <SiteLayout testId="review-ready">
       <div className="hm-hello"><h1 className="hm-h1">{t("site.nav.review")}</h1><p className="hm-lead">{t("review.lead")}</p></div>
