@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/games/magic-wheel/src/game.ts
- * @purpose Vòng đời Vòng quay: bấm Quay → ctx.selection.draw() (đã ghi sự kiện) → MỚI quay tới ô đó → hiện tên + pháo giấy; reduced/quiet = hiện ngay
+ * @purpose Vòng đời Vòng quay: bấm Quay → ctx.selection.draw() (đã ghi sự kiện) → mở màn hồi hộp (đèn quét, trống) → MỚI quay tới ô đó → hiện tên + pháo giấy; reduced/quiet = hiện ngay
  * @exports createWheelGame
  * @reuses engine-kit (createScope, createConfetti), logic/wheel-math, scene/{wheel-view,choreo}
  * @standards rule 1 (quyết định trước, diễn sau), rule 2 (module mệnh lệnh), rule 4 (destroy giải phóng hết), rule 8 (reduced motion), UX-01 (một thao tác/lượt; bút trình chiếu)
@@ -25,6 +25,13 @@ function spinSeconds(theme: GameContext["theme"]): number {
   if (theme.intensity === "calm") return 3;
   if (theme.gradeBand === "preschool" || theme.gradeBand === "g1-2") return 4.6;
   return theme.gradeBand === "g10-11" ? 3.4 : 4.2;
+}
+
+/** Mở màn hồi hộp (giây): nhỏ tuổi lâu hơn; "calm" không mở màn. */
+function preludeSeconds(theme: GameContext["theme"]): number {
+  if (theme.intensity === "calm") return 0;
+  if (theme.gradeBand === "preschool" || theme.gradeBand === "g1-2") return 1.8;
+  return theme.gradeBand === "g10-11" ? 1 : 1.4;
 }
 
 /** Thẻ kết quả cho học sinh (tên gọi + tổ nếu có). */
@@ -87,7 +94,9 @@ export function createWheelGame(ctx: GameContext): GameInstance {
     const to = landingRotation(motion.rotation(), index, slices.length, { turns: MIN_TURNS + ctx.rng.int(EXTRA_TURNS), jitter: ctx.rng.next() });
     const win = { index, n: slices.length, rotation: to };
     if (reduced) { motion.place(to); finish(student, win, true); return; }
-    motion.spin({ to, overshoot: settleOvershoot(slices.length), durationS: spinSeconds(ctx.theme), n: slices.length }, () => { finish(student, win, false); });
+    const go = (): void => { motion.spin({ to, overshoot: settleOvershoot(slices.length), durationS: spinSeconds(ctx.theme), n: slices.length }, () => { motion.lightsOut(); finish(student, win, false); }); };
+    const suspense = ctx.quality.tier === "low" ? 0 : preludeSeconds(ctx.theme); // máy yếu: bỏ đèn (lớp blend lớn)
+    if (suspense > 0) motion.prelude(suspense, go); else go(); // quyết định đã xong ở trên — mở màn chỉ là diễn
   };
   bindControls(scope, view.spin, spin);
   const idleIfAllowed = (): void => { if (!busy && !syncReduced(ctx, view.root) && ctx.quality.tier !== "low") motion.idle(); else motion.stopIdle(); };
