@@ -1,26 +1,42 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/shared/glossed.tsx
- * @purpose Câu tiếng Trung tra được từng từ: tách từ theo từ điển dự án + từ quản trị thêm; rê chuột / chạm / Tab vào một từ → bong bóng hiện chữ Hán, pinyin, nghĩa, loại từ, Hán Việt và nút nghe; từ chưa có trong từ điển vẫn hiện pinyin (pinyin-pro)
+ * @purpose Câu tiếng Trung tra được từng từ: tách từ theo từ điển dự án + từ quản trị thêm (MỘT bản gộp dùng chung, nạp lúc rảnh); rê chuột / chạm / Tab vào một từ → bong bóng hiện chữ Hán, pinyin, nghĩa, loại từ, Hán Việt và nút nghe; chỉ từ đang mở/đóng vẽ lại; từ chưa có trong từ điển vẫn hiện pinyin (pinyin-pro nạp lười)
  * @exports Glossed, useLexicon
- * @reuses @classplay/content/zh (segmentZh, ZhWord), @classplay/content/zh-speech (pinyinOf), shared/{zh-store,speak}, app/zh-words, shell-context
- * @standards WCAG (nút có thể Tab, Esc đóng, aria-expanded), rule 7 (lang="zh"), MOB (chạm được), ADR-0015
+ * @reuses @classplay/content/zh (segmentZh, ZhWord), shared/{zh-store,speak}, app/zh-words, shell-context
+ * @standards WCAG (nút có thể Tab, Esc đóng, aria-expanded), rule 7 (lang="zh"), PERF §3/§4 (một Map dùng chung, memo theo câu, hover không vẽ lại cả đoạn), ADR-0015
  * @change openspec/changes/zh-learning-plus
  */
 import { segmentZh, type ZhWord } from "@classplay/content/zh";
-import { ok } from "@classplay/schemas";
-import { useEffect, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { adminWords } from "../../app/zh-words";
 import { canSpeak, speakZh } from "./speak";
-import { useLoad, zhPacks } from "./zh-store";
+import { zhPacks } from "./zh-store";
 
-/** Từ điển gộp: gói dự án + từ quản trị (quản trị ghi đè). */
-export function useLexicon(): ReadonlyMap<string, ZhWord> | null {
-  const data = useLoad("lexicon+admin", async () => {
-    const [base, extra] = await Promise.all([zhPacks().lexicon(), adminWords()]);
-    return ok(new Map([...(base.ok ? base.value : []), ...extra]));
+let lexP: Promise<ReadonlyMap<string, ZhWord>> | null = null;
+
+/** Từ điển gộp (gói dự án + từ quản trị ghi đè), dựng MỘT lần cho cả app. */
+function loadLexicon(): Promise<ReadonlyMap<string, ZhWord>> {
+  lexP ??= Promise.all([zhPacks().lexicon(), adminWords()]).then(([base, extra]) => {
+    const merged = new Map(base.ok ? base.value : []);
+    for (const [k, v] of extra) merged.set(k, v);
+    return merged;
   });
-  return data.state === "ready" ? data.value : null;
+  return lexP;
+}
+
+/** Từ điển gộp; nạp lúc trình duyệt rảnh (không chặn lần vẽ đầu). */
+export function useLexicon(): ReadonlyMap<string, ZhWord> | null {
+  const [lex, setLex] = useState<ReadonlyMap<string, ZhWord> | null>(null);
+  useEffect(() => {
+    let live = true;
+    const go = (): void => { void loadLexicon().then((m) => { if (live) setLex(m); }, () => undefined); };
+    const idle: unknown = Reflect.get(globalThis, "requestIdleCallback");
+    const id = typeof idle === "function" ? null : setTimeout(go, 0);
+    if (typeof idle === "function") Reflect.apply(idle, globalThis, [go]);
+    return () => { live = false; if (id !== null) clearTimeout(id); };
+  }, []);
+  return lex;
 }
 
 /** Pinyin của từ chưa có trong từ điển (từ điển pinyin nạp lười). */
@@ -50,20 +66,26 @@ function Bubble({ zh, entry }: { readonly zh: string; readonly entry: ZhWord | u
   );
 }
 
+/** Một từ (memo: chỉ vẽ lại khi chính nó mở/đóng). */
+const Word = memo(function Word({ i, text, open, entry, onOpen }: { readonly i: number; readonly text: string; readonly open: boolean; readonly entry: ZhWord | undefined; readonly onOpen: (i: number | null) => void }): ReactNode {
+  return (
+    <span className="gl-wrap" onMouseEnter={() => { onOpen(i); }} onMouseLeave={() => { onOpen(null); }}>
+      <button type="button" className={open ? "gl-w is-open" : "gl-w"} aria-expanded={open} onClick={() => { onOpen(open ? null : i); }} onFocus={() => { onOpen(i); }}>{text}</button>
+      {open && <Bubble zh={text} entry={entry} />}
+    </span>
+  );
+});
+
 /** Câu có thể tra từng từ. */
 export function Glossed({ text, className }: { readonly text: string; readonly className?: string }): ReactNode {
   const lex = useLexicon();
   const [open, setOpen] = useState<number | null>(null);
-  if (!lex) return <span className={className} lang="zh">{text}</span>;
-  const tokens = segmentZh(text, (w) => lex.has(w));
+  const onOpen = useCallback((i: number | null) => { setOpen(i); }, []);
+  const tokens = useMemo(() => (lex ? segmentZh(text, (w) => lex.has(w)) : null), [text, lex]);
+  if (!lex || !tokens) return <span className={className} lang="zh">{text}</span>;
   return (
     <span className={className ? `gl ${className}` : "gl"} lang="zh" onKeyDown={(e) => { if (e.key === "Escape") setOpen(null); }}>
-      {tokens.map((tok, i) => (tok.word ? (
-        <span key={i} className="gl-wrap" onMouseEnter={() => { setOpen(i); }} onMouseLeave={() => { setOpen(null); }}>
-          <button type="button" className={open === i ? "gl-w is-open" : "gl-w"} aria-expanded={open === i} onClick={() => { setOpen(open === i ? null : i); }} onFocus={() => { setOpen(i); }}>{tok.text}</button>
-          {open === i && <Bubble zh={tok.text} entry={lex.get(tok.text)} />}
-        </span>
-      ) : <span key={i}>{tok.text}</span>))}
+      {tokens.map((tok, i) => (tok.word ? <Word key={i} i={i} text={tok.text} open={open === i} entry={lex.get(tok.text)} onOpen={onOpen} /> : <span key={i}>{tok.text}</span>))}
     </span>
   );
 }

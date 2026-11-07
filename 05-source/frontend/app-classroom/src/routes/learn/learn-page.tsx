@@ -7,7 +7,7 @@
  * @change openspec/changes/zh-learning
  */
 import type { ZhManifest } from "@classplay/schemas";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { usePath } from "../../app/router";
 import { useT } from "../../app/shell-context";
 import { useLoad, zhPacks } from "../shared/zh-store";
@@ -33,6 +33,7 @@ function countOf(m: ZhManifest, tab: LearnTab): number {
 function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
   const t = useT();
   const all = useCornerProgress();
+  const progress = useMemo(() => (all ? new Map(LEARN_TABS.map((tab) => [tab.slug, cornerProgress(m, tab, all)])) : null), [m, all]); // tính một lần
   return (
     <ul className="ln-corners">
       {LEARN_TABS.map((tab, i) => (
@@ -41,7 +42,7 @@ function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
             <Icon name={tab.view === "speaking" ? "speak" : tab.view === "sentences" ? "chat" : "book"} size={32} />
             <span className="ln-corner__name">{t(tab.key)}</span>
             <span className="ln-corner__n">{t("learn.items", { n: countOf(m, tab) })}</span>
-            {all && tab.view !== "reading" && tab.view !== "speaking" && <CornerBar total={countOf(m, tab)} p={cornerProgress(m, tab, all)} />}
+            {progress && tab.view !== "reading" && tab.view !== "speaking" && <CornerBar total={countOf(m, tab)} p={progress.get(tab.slug) ?? { learned: 0, memorized: 0 }} />}
           </SiteLink>
         </li>
       ))}

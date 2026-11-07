@@ -47,13 +47,16 @@ function useSpeakRun(target: string): { readonly s: State; readonly start: () =>
   const t = useT();
   const [s, setS] = useState<State>({ kind: "idle" });
   const run = useRef<Listening | null>(null);
-  useEffect(() => () => { run.current?.stop(); }, []);
-  useEffect(() => { run.current?.stop(); setS({ kind: "idle" }); }, [target]);
+  const gen = useRef(0); // tăng khi đổi câu / rời màn: bỏ kết quả đến muộn
+  useEffect(() => () => { gen.current += 1; run.current?.stop(); }, []);
+  useEffect(() => { gen.current += 1; run.current?.stop(); setS({ kind: "idle" }); }, [target]);
   const start = (): void => {
+    const my = gen.current;
     setS({ kind: "listening" });
     run.current = listenZh((r) => {
       if (!r.ok) { setS({ kind: "error", error: r.error }); return; }
       void import("@classplay/content/zh-speech").then(({ bestOf }) => { // từ điển pinyin chỉ tải khi thật sự soát (chunk riêng)
+        if (my !== gen.current) return;
         const check = bestOf(target, r.texts);
         setS({ kind: "done", check });
         void awardXp("speaking", t("speak.logLine"), check.total > 0 && check.correct / check.total >= PASS ? XP_GOOD : XP_TRY);

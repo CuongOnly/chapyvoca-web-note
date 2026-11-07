@@ -14,7 +14,8 @@ export function levelOf(raw) {
   return LEVELS.includes(m[1]) ? m[1] : "7-9";
 }
 
-const s = (v) => (v == null ? "" : String(v).trim());
+const NA = /^không áp dụng$/i;
+const s = (v) => { const t = v == null ? "" : String(v).trim(); return NA.test(t) ? "" : t; }; // "Không áp dụng" = trống (pinyin dự phòng chạy)
 const byId = (a, b) => a.id - b.id;
 
 /** Nhóm theo khoá, giữ thứ tự khoá đã cho. */

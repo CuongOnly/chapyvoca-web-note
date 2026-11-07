@@ -81,6 +81,7 @@ export function createZhPacks(fetcher: ZhFetch = (url) => fetch(url)): ZhPacks {
     sentences: new PackCache(fetcher, zhSentencePackSchema), grammar: new PackCache(fetcher, zhGrammarPackSchema), readings: new PackCache(fetcher, zhReadingPackSchema),
     lexicon: new PackCache(fetcher, zhLexiconSchema),
   };
+  let lexMap: Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>> | null = null;
   return {
     manifest: () => c.manifest.get("manifest.json"),
     vocab: async (deck, level) => map(await c.index.get(`vocab-${deck}-${level}.json`), vocabFromIndex),
@@ -91,6 +92,6 @@ export function createZhPacks(fetcher: ZhFetch = (url) => fetch(url)): ZhPacks {
     sentences: async (level) => map(await c.sentences.get(`sentences-${level}.json`), sentencesFrom),
     grammar: async (level) => map(await c.grammar.get(`grammar-${level}.json`), grammarFrom),
     readings: async () => map(await c.readings.get("readings.json"), (p) => p.items),
-    lexicon: async () => map(await c.lexicon.get("lexicon.json"), (p) => new Map(p.rows.map(([zh, pinyin, meaning, wordType, hanViet]) => [zh, { zh, pinyin, meaning, wordType, hanViet }]))),
+    lexicon: () => { lexMap ??= c.lexicon.get("lexicon.json").then((r) => map(r, (p) => new Map(p.rows.map(([zh, pinyin, meaning, wordType, hanViet]) => [zh, { zh, pinyin, meaning, wordType, hanViet }])))); return lexMap; }, // dựng Map MỘT lần
   };
 }

@@ -16,7 +16,9 @@ const HAN = /\p{Script=Han}/u;
 
 /** Từ dài nhất bắt đầu tại `i` có trong từ điển (tối thiểu 1 chữ). */
 function longestAt(chars: readonly string[], i: number, has: (w: string) => boolean): number {
-  for (let n = Math.min(MAX_WORD, chars.length - i); n > 1; n -= 1) {
+  let run = 0;
+  while (run < MAX_WORD && i + run < chars.length && HAN.test(chars.at(i + run) ?? "")) run += 1; // ứng viên dừng ở ký tự không phải chữ Hán
+  for (let n = run; n > 1; n -= 1) {
     if (has(chars.slice(i, i + n).join(""))) return n;
   }
   return 1;
@@ -36,7 +38,7 @@ export function segmentZh(text: string, has: (w: string) => boolean): ZhToken[] 
       i = j;
       continue;
     }
-    const n = longestAt(chars, i, (w) => Array.from(w).every((x) => HAN.test(x)) && has(w));
+    const n = longestAt(chars, i, has);
     out.push({ text: chars.slice(i, i + n).join(""), word: true });
     i += n;
   }
