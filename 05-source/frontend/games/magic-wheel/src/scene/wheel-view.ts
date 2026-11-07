@@ -22,6 +22,8 @@ export interface WheelView {
   readonly card: HTMLElement;
   readonly spin: HTMLButtonElement;
   readonly canvas: HTMLCanvasElement;
+  /** Sân khấu hồi hộp: lớp tối + hai luồng đèn (chỉ transform/opacity). */
+  readonly spot: { readonly dim: HTMLElement; readonly beamA: HTMLElement; readonly beamB: HTMLElement };
   setSlices(labels: readonly string[]): void;
   setState(state: "idle" | "spinning" | "done"): void;
   showResult(r: ResultInfo): void;
@@ -78,6 +80,14 @@ function fillCard(card: HTMLElement, r: ResultInfo, t: Localizer["t"]): void {
   }
 }
 
+/** Lớp sân khấu hồi hộp: lớp tối + hai luồng đèn (trang trí, aria-hidden). */
+function buildSpot(): { readonly spot: WheelView["spot"]; readonly layer: HTMLElement } {
+  const spot = { dim: div("mw-dim"), beamA: div("mw-beam mw-beam--a"), beamB: div("mw-beam mw-beam--b") };
+  const layer = div("mw-spot", { "aria-hidden": "true" });
+  layer.append(spot.dim, spot.beamA, spot.beamB);
+  return { spot, layer };
+}
+
 /** Dựng giao diện trong `container`. */
 export function createWheelView(container: HTMLElement, t: Localizer["t"], labels: readonly string[]): WheelView {
   const root = div("mw", { "data-state": "idle" });
@@ -86,8 +96,7 @@ export function createWheelView(container: HTMLElement, t: Localizer["t"], label
   disc.append(buildDisc(labels));
   const pointer = div("mw-pointer");
   pointer.append(buildPointer());
-  const glow = div("mw-glow");
-  glow.hidden = true;
+  const glow = div("mw-glow", { hidden: "" });
   const hub = div("mw-hub", { "aria-hidden": "true" });
   hub.textContent = "?";
   stage.append(div("mw-shadow"), disc, glow, buildRim(), hub, pointer);
@@ -97,10 +106,11 @@ export function createWheelView(container: HTMLElement, t: Localizer["t"], label
   canvas.setAttribute("aria-hidden", "true");
   const body = div("mw-body"); // container query áp cho phần tử con, không cho chính container (.mw)
   body.append(stage, side);
-  root.append(body, canvas);
+  const { spot, layer } = buildSpot();
+  root.append(body, layer, canvas);
   container.append(root);
   return {
-    root, disc, pointer, hub, glow, card, spin, canvas,
+    root, disc, pointer, hub, glow, card, spin, canvas, spot,
     setSlices(next) { disc.replaceChildren(buildDisc(next)); },
     setState(state) { root.dataset["state"] = state; spin.textContent = t(state === "done" ? "game.magicWheel.again" : "game.magicWheel.spin"); },
     showResult(r) { fillCard(card, r, t); card.hidden = false; hub.textContent = r.name.at(0)?.toLocaleUpperCase() ?? "?"; },

@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/games/magic-wheel/src/scene/choreo.ts
- * @purpose Biên đạo GSAP kiểu hoạt hình: đung đưa chờ, lấy đà + nén, bung giãn, quay chậm dần, kim bật mỗi vạch (một tween dùng lại), vượt đà rồi lắc về, thẻ tên bật ra, ô thắng sáng nhịp (chỉ opacity); mọi tween thuộc một gsap.context do scope huỷ
+ * @purpose Biên đạo GSAP kiểu hoạt hình: mở màn hồi hộp (sân khấu tối, hai đèn quét, trống dồn, đĩa run, đèn hội tụ), đung đưa chờ, lấy đà + nén, bung giãn, quay chậm dần, kim bật mỗi vạch (một tween dùng lại), vượt đà rồi lắc về, thẻ tên bật ra, ô thắng sáng nhịp (chỉ opacity); mọi tween thuộc một gsap.context do scope huỷ
  * @exports SpinPlan, Choreo, createChoreo
  * @reuses gsap (ADR-0002), engine-kit (Scope), logic/wheel-math (sliceAt), scene/wheel-view
  * @standards rule 1 (chỉ diễn tới kết quả đã có), rule 4 (revert khi destroy), rule 8 (≤ 3 nháy/giây), MOTION-MEDIA §1–§2, PERFORMANCE §4 (chỉ transform/opacity, không tạo tween mỗi khung)
@@ -20,6 +20,10 @@ export interface Choreo {
   rotation(): number;
   idle(): void;
   stopIdle(): void;
+  /** Mở màn hồi hộp: tối dần, hai đèn quét, trống dồn, đĩa run — rồi đèn hội tụ vào vòng quay và gọi onDone. */
+  prelude(seconds: number, onDone: () => void): void;
+  /** Tắt đèn sân khấu (khi công bố). */
+  lightsOut(): void;
   spin(plan: SpinPlan, onDone: () => void): void;
   place(rotationDeg: number): void;
   reveal(): void;
@@ -38,6 +42,24 @@ function spinTimeline(disc: HTMLElement, plan: SpinPlan, tick: () => void, onDon
     .to(disc, { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1, 0.45)" }, ">")
     .to(disc, { rotation: plan.to + plan.overshoot, duration: plan.durationS, ease: "power4.out", onUpdate: tick }, "<")
     .to(disc, { rotation: plan.to, duration: 0.55, ease: "sine.inOut", onUpdate: tick });
+}
+
+/** Góc hội tụ của hai đèn (độ): đèn trái nghiêng sang phải, đèn phải nghiêng sang trái, cùng chiếu vào vòng quay. */
+const AIM_DEG = 18;
+const SWEEP_DEG = 34;
+const TREMBLE_S = 0.12;
+
+/** Timeline mở màn: lớp tối, hai đèn quét ngược chiều nhau (qua lại một lần), đĩa run nhẹ, rồi hai đèn hội tụ. */
+function preludeTimeline(view: WheelView, seconds: number, onDone: () => void): gsap.core.Timeline {
+  const { dim, beamA, beamB } = view.spot;
+  const half = seconds / 2;
+  return gsap.timeline({ onComplete: onDone })
+    .to(dim, { opacity: 1, duration: 0.35, ease: "power1.out" })
+    .fromTo(beamA, { opacity: 0, rotation: SWEEP_DEG }, { opacity: 1, rotation: -SWEEP_DEG, duration: half, ease: "sine.inOut", yoyo: true, repeat: 1 }, "<0.05")
+    .fromTo(beamB, { opacity: 0, rotation: -SWEEP_DEG }, { opacity: 1, rotation: SWEEP_DEG, duration: half, ease: "sine.inOut", yoyo: true, repeat: 1 }, "<")
+    .to(view.disc, { rotation: "-=3", duration: TREMBLE_S, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.round(seconds / TREMBLE_S)) }, "<")
+    .to(beamA, { rotation: -AIM_DEG, duration: 0.3, ease: "power2.out" })
+    .to(beamB, { rotation: AIM_DEG, duration: 0.3, ease: "power2.out" }, "<");
 }
 
 /** Timeline công bố: thẻ bật ra, chữ nén giãn, trục nảy, ô thắng sáng 3 nhịp (0,8 s/nhịp, chỉ opacity). */
@@ -75,6 +97,14 @@ export function createChoreo(view: WheelView, scope: Scope, play: (cue: AudioCue
       let last = sliceAt(this.rotation(), plan.n);
       const tick = (): void => { const s = sliceAt(Number(gsap.getProperty(view.disc, "rotation")), plan.n); if (s !== last) { last = s; kick(); } };
       gctx.add(() => keep(spinTimeline(view.disc, plan, tick, onDone)));
+    },
+    prelude(seconds, onDone) {
+      stopIdle();
+      play("drumroll");
+      gctx.add(() => keep(preludeTimeline(view, seconds, onDone)));
+    },
+    lightsOut() {
+      gctx.add(() => keep(gsap.to([view.spot.dim, view.spot.beamA, view.spot.beamB], { opacity: 0, duration: 0.45, ease: "power1.inOut" })));
     },
     place(rotationDeg) { stopIdle(); gsap.set(view.disc, { rotation: rotationDeg }); },
     reveal() { gctx.add(() => keep(revealTimeline(view))); },

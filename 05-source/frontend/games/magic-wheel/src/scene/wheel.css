@@ -3,7 +3,7 @@
  * @standards PERFORMANCE §4 (chỉ transform/opacity), rule 8, MOB-01, DESIGN-SYSTEM §2 (cỡ chữ chiếu)
  * @change openspec/changes/game-magic-wheel */
 .mw {
-  position: absolute; inset: 0; container-type: size;
+  position: absolute; inset: 0; container-type: size; isolation: isolate; /* z-index đèn/lớp tối chỉ có nghĩa bên trong game, không đè lớp phủ của trang */
   background:
     radial-gradient(circle at 30% 50%, color-mix(in srgb, var(--color-decor) 22%, transparent), transparent 62%),
     var(--color-surface);
@@ -77,7 +77,22 @@
 .mw-team--focus::before { background: var(--color-focus); }
 .mw-spin { min-block-size: max(56px, 12cqh); padding-inline: 6cqw; font-size: clamp(1.1rem, 5cqh, 2.6rem); font-family: var(--font-display); border-radius: var(--radius-chip); }
 .mw-hint { margin: 0; color: var(--color-muted); font-size: clamp(.8rem, 3cqh, 1.3rem); }
-.mw-confetti { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.mw-confetti { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; z-index: 6; }
+
+/* ── Sân khấu hồi hộp: lớp tối dưới vòng quay, hai luồng đèn trên vòng quay (GSAP chỉ đổi opacity/transform) ── */
+.mw-wheel { z-index: 4; }
+.mw-spot { position: absolute; inset: 0; pointer-events: none; }
+.mw-dim { position: absolute; inset: 0; z-index: 3; opacity: 0; background: radial-gradient(circle at 30% 50%, color-mix(in srgb, var(--color-on-surface) 30%, transparent), color-mix(in srgb, var(--color-on-surface) 72%, transparent) 70%); }
+.mw-beam {
+  position: absolute; z-index: 5; inset-block-start: -8%; inline-size: 34cqw; block-size: 120cqh; translate: -50% 0; transform-origin: 50% 0; opacity: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-surface-raised) 85%, transparent), color-mix(in srgb, var(--color-decor) 30%, transparent) 60%, transparent 92%);
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); mix-blend-mode: screen;
+}
+.mw-beam--a { inset-inline-start: 10%; }
+.mw-beam--b { inset-inline-start: 50%; }
+@container (max-aspect-ratio: 1/1) { .mw-beam--a { inset-inline-start: 18%; } .mw-beam--b { inset-inline-start: 82%; } }
+/* công bố: ô thắng nổi bật, các ô khác lùi lại (có viền + thẻ tên, không chỉ màu) */
+.mw[data-state="done"] .mw-slice:not(.is-winner) .mw-slice__fill { opacity: .5; }
 
 /* ── Chuyển động bậc 0 (CSS) — chỉ khi được phép ───────── */
 @media (prefers-reduced-motion: no-preference) {
