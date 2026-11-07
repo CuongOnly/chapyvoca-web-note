@@ -23,7 +23,9 @@
 .hm-lead { margin: 6px 0 0; color: var(--color-muted); max-inline-size: 60ch; }
 .hm-grid { display: grid; gap: clamp(16px, 2.4vw, 28px); align-items: start; }
 .hm-col { display: grid; gap: clamp(16px, 2.4vw, 28px); min-inline-size: 0; }
-@media (min-width: 1100px) { .hm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); } }
+/* như bản thiết kế: trái = bản đồ + đấu trường, phải = bảng học — từ 900 px (laptop phóng to 125% vẫn hai cột) */
+@media (min-width: 900px) { .hm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); } }
+.hm-map, .hm-arena, .hm-board { container-type: inline-size; } /* mỗi khối tự đổi bố cục theo độ rộng của chính nó */
 
 .hm-card { position: relative; min-inline-size: 0; }
 .hm-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 700 clamp(1.3rem, 1rem + 1.4vw, 1.9rem)/1.2 var(--font-display); color: var(--color-on-surface); }
@@ -64,7 +66,7 @@
 .hm-xp__bar::-webkit-progress-bar { background: var(--sun-soft); }
 .hm-xp__bar::-webkit-progress-value { background: var(--sun-sky); border-radius: 99px; }
 .hm-xp__bar::-moz-progress-bar { background: var(--sun-sky); border-radius: 99px; }
-.hm-xp__label { font: 700 1rem/1 var(--font-display); color: var(--sun-sky); }
+.hm-xp__label { font: 700 1rem/1 var(--font-display); color: var(--sun-sky); white-space: nowrap; }
 
 .hm-stations { list-style: none; margin: 0; padding: 0; }
 .hm-station { position: absolute; translate: -50% -50%; }
@@ -85,8 +87,8 @@
 .hm-map__chapy { position: absolute; inset-inline-start: -18px; inset-block-end: -24px; inline-size: clamp(84px, 16%, 140px); block-size: auto; z-index: 3; pointer-events: none; filter: drop-shadow(0 6px 6px rgb(0 0 0 / .18)); transform-origin: 50% 100%; }
 .hm-map__spark { position: absolute; inset-inline-end: -10px; inset-block-start: 22px; inline-size: 46px; z-index: 3; pointer-events: none; }
 
-/* điện thoại: trạm thành lưới dưới tranh */
-@media (max-width: 640px) {
+/* khung hẹp (điện thoại, cột trái máy tính bảng): trạm thành lưới dưới tranh */
+@container (max-width: 30rem) {
   .hm-map__frame { aspect-ratio: auto; display: grid; }
   .hm-map__art { position: relative; aspect-ratio: 16 / 10; block-size: auto; }
   .hm-stations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; background: var(--color-surface-raised); }
@@ -98,21 +100,24 @@
 
 /* ── đấu trường ────────────────────────────────────────── */
 .hm-games { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 700px) and (max-width: 1099.98px) { .hm-games { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 639.98px) { .hm-games { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); } } /* chữ 200% → một cột */
+@container (min-width: 26rem) { .hm-games { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } } /* một hàng thẻ gọn dưới bản đồ */
+@container (max-width: 17rem) { .hm-games { grid-template-columns: 1fr; } } /* chữ 200% → một cột */
+@container (max-width: 30rem) { .hm-games .hm-play { min-inline-size: 100%; font-size: .9rem; padding-inline: 6px; } }
 .hm-game {
-  display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 10px; border-radius: 22px; background: var(--color-surface-raised); text-align: center;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 6px; padding: 10px; border-radius: 22px; background: var(--color-surface-raised); text-align: center;
   box-shadow: 0 5px 0 color-mix(in srgb, var(--sun-shadow) 35%, transparent);
 }
 .hm-game__art { inline-size: 100%; block-size: auto; border-radius: 16px; display: block; }
-.hm-game__name { margin: 4px 0 0; font: 700 1.02rem/1.25 var(--font-display); }
-.hm-game__desc { margin: 0; color: var(--color-muted); font-size: .86rem; }
+.hm-game__name { margin: 4px 0 0; font: 700 clamp(.85rem, .7rem + .4vw, 1rem)/1.25 var(--font-display); }
+.hm-game__desc { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* như bản thiết kế: chỉ ảnh + tên + nút; mô tả vẫn đọc được bằng trình đọc màn hình */
+.hm-game { position: relative; }
 .hm-play {
-  justify-self: center; display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; min-inline-size: min(8.5rem, 100%); max-inline-size: 100%; padding-inline: 18px; text-align: center;
+  justify-self: center; display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; min-inline-size: min(7.5rem, 100%); max-inline-size: 100%; padding-inline: 12px; text-align: center; white-space: nowrap;
   border-radius: 99px; background: var(--color-primary); color: var(--color-on-primary); font: 700 1.05rem/1 var(--font-display); text-decoration: none;
   box-shadow: 0 4px 0 color-mix(in srgb, var(--color-primary) 60%, black);
 }
 .site a.hm-play { color: var(--color-on-primary); }
+.hm-game .hm-play { align-self: end; } /* nút thẳng hàng dù tên game một hay hai dòng */
 .hm-play:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .hm-play--big { min-block-size: 56px; font-size: 1.15rem; }
 .art-bubble { opacity: .92; } .art-bubble--a { fill: var(--art-bubble-a); } .art-bubble--b { fill: var(--art-bubble-b); } .art-bubble--c { fill: var(--art-bubble-c); } .art-bubble--d { fill: var(--art-bubble-d); }
@@ -162,7 +167,7 @@
 .hm-board__msg { padding: 18px; }
 .hm-more { display: inline-flex; align-items: center; min-block-size: 48px; padding-inline: 8px; margin-block-start: 6px; font-weight: 700; color: var(--color-primary); }
 .site a.hm-more { color: var(--color-primary); }
-@media (max-width: 640px) {
+@container (max-width: 34rem) {
   .hm-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .hm-table, .hm-table tbody, .hm-row, .hm-cell { display: block; inline-size: auto; }
   .hm-row { padding: 8px 0; border-block-end: 2px dashed color-mix(in srgb, var(--sun-shadow) 22%, transparent); }
