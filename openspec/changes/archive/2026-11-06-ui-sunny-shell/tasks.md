@@ -18,3 +18,5 @@
 - [x] test · 2026-11-06
 - [x] build · 2026-11-06
 - [x] verify · 2026-11-06 · pnpm check 388, test:devices 74; fixed: pop animation shrank targets, 200% arena overflow, long grammar titles
+- [x] review · 2026-11-06 · perf BLOCK (SVG-internal loops repaint, no low-tier/offscreen gating) → fixed (HTML cloud layer, tier-low static, IntersectionObserver pause, skeleton height, intro ≤ 0.6 s) → PASS. Follow-ups (Low): tiny home-board pack, set data-tier before hydrate, per-dot offscreen
+- [x] ship · 2026-11-06 · merged
