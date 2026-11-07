@@ -23,7 +23,7 @@ export const ARENA_GAMES: readonly { readonly id: string; readonly art: ArenaArt
 export function GameArena(): ReactNode {
   const t = useT();
   return (
-    <section className="hm-arena" aria-labelledby="hm-arena-h">
+    <section className="hm-arena" aria-labelledby="hm-arena-h" data-ambient>
       <h2 id="hm-arena-h" className="hm-title hm-title--shout">{t("home.arena.title")}</h2>
       <ul className="hm-games">
         {ARENA_GAMES.map((g) => (

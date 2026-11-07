@@ -40,7 +40,11 @@
 .art-mount { fill: var(--art-mount); } .art-hill-far { fill: var(--art-hill-far); } .art-hill { fill: var(--art-hill); } .art-hill-near { fill: var(--art-hill-near); }
 .art-river { fill: var(--art-river); } .art-bridge { fill: none; stroke: var(--art-trunk); stroke-width: 6; stroke-linecap: round; }
 .art-road { fill: none; stroke: var(--art-road); stroke-width: 22; stroke-linecap: round; }
-.art-road__dash { fill: none; stroke: var(--art-road-dash); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1.2 2.6; }
+.art-road__dash { fill: none; stroke: var(--art-road-dash); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 6 12; }
+.art-road__cover { fill: none; stroke: var(--art-road); stroke-width: 6; stroke-dasharray: 0 100; } /* tấm che vạch đường: chỉ dùng cho hiệu ứng vẽ dần */
+.hm-clouds { position: absolute; inset: 0; pointer-events: none; }
+.hm-cloud { position: absolute; inline-size: 13%; }
+.hm-cloud--a { inset-inline-start: 14%; inset-block-start: 6%; } .hm-cloud--b { inset-inline-start: 46%; inset-block-start: 3%; inline-size: 10%; } .hm-cloud--c { inset-inline-start: 78%; inset-block-start: 11%; inline-size: 9%; }
 .art-tree { fill: var(--art-tree); } .art-tree-hi { fill: var(--art-tree-hi); } .art-trunk { fill: var(--art-trunk); }
 .art-cloud__body { fill: var(--art-cloud); }
 .art-castle { fill: var(--art-castle); } .art-castle-tower { fill: var(--art-tower); } .art-roof { fill: var(--art-roof); } .art-door { fill: var(--art-door); } .art-flag { fill: var(--art-flag); }
@@ -154,7 +158,7 @@
   background: var(--sun-bg); color: var(--sun-on); box-shadow: 0 3px 0 var(--sun-strong);
 }
 .hm-speak:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.hm-row--skel td { block-size: 64px; background: linear-gradient(90deg, var(--sun-soft), var(--color-surface-raised), var(--sun-soft)); border-block-end: 6px solid var(--color-surface-raised); }
+.hm-row--skel td { block-size: 104px; background: var(--sun-soft); border-block-end: 6px solid var(--color-surface-raised); } /* cao bằng dòng thật: không xô trang khi dữ liệu về */
 .hm-board__msg { padding: 18px; }
 .hm-more { display: inline-flex; align-items: center; min-block-size: 48px; padding-inline: 8px; margin-block-start: 6px; font-weight: 700; color: var(--color-primary); }
 .site a.hm-more { color: var(--color-primary); }
@@ -182,35 +186,34 @@
 .hm-sitemap__link { display: flex; align-items: center; gap: 10px; min-block-size: 52px; padding-inline: 10px; border-radius: 14px; text-decoration: none; font-weight: 700; }
 .hm-sitemap__link:hover { background: var(--sun-soft); }
 
-/* ── chuyển động (bậc CSS; chỉ khi được phép) ──────────── */
+/* ── chuyển động (bậc CSS; chỉ khi được phép) ──────────────
+ * Vòng lặp trang trí chỉ chạy khi: không giảm chuyển động, không yên tĩnh, máy không yếu (data-tier ≠ low), vùng đang trên màn hình ([data-offscreen] dừng ở site.css).
+ * Vòng lặp chỉ transform/opacity trên phần tử HTML (không animate bên trong SVG mãi mãi). Phần mở đầu ≤ 0,6 s. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion="full"] .art-road__dash { stroke-dasharray: 100; stroke-dashoffset: 100; animation: hm-draw 2.6s .3s var(--ease-out) forwards; }
-  [data-motion="full"] .hm-station { animation: hm-pop .5s var(--ease-out) backwards; }
-  [data-motion="full"] .hm-station:nth-child(2) { animation-delay: .5s; } [data-motion="full"] .hm-station:nth-child(3) { animation-delay: .8s; }
-  [data-motion="full"] .hm-station:nth-child(4) { animation-delay: 1.1s; } [data-motion="full"] .hm-station:nth-child(5) { animation-delay: 1.4s; }
-  [data-motion="full"] .hm-station:nth-child(6) { animation-delay: 1.7s; } [data-motion="full"] .hm-station:nth-child(1) { animation-delay: .2s; }
-  [data-motion="full"] .art-cloud { animation: hm-drift 26s ease-in-out infinite alternate; }
-  [data-motion="full"] .art-cloud--slow { animation-duration: 38s; }
-  [data-motion="full"] .hm-map__chapy { animation: hm-breathe 4s ease-in-out infinite; }
-  [data-motion="full"] .hm-title__spark, [data-motion="full"] .hm-map__spark { animation: hm-twinkle 2.4s ease-in-out infinite; }
-  [data-motion="full"] .hm-chest { animation: hm-bob 3.2s ease-in-out infinite; }
+  [data-motion="full"] .art-road__cover { stroke-dasharray: 100 100; stroke-dashoffset: 0; animation: hm-uncover 1.8s .2s var(--ease-out) forwards; }
+  [data-motion="full"] .hm-station { animation: hm-pop .45s var(--ease-out) backwards; }
+  [data-motion="full"] .hm-station:nth-child(2) { animation-delay: .12s; } [data-motion="full"] .hm-station:nth-child(3) { animation-delay: .24s; }
+  [data-motion="full"] .hm-station:nth-child(4) { animation-delay: .36s; } [data-motion="full"] .hm-station:nth-child(5) { animation-delay: .48s; }
+  [data-motion="full"] .hm-station:nth-child(6) { animation-delay: .6s; }
+  [data-motion="full"]:not([data-tier="low"]) .hm-cloud { animation: hm-drift 26s ease-in-out infinite alternate; }
+  [data-motion="full"]:not([data-tier="low"]) .hm-cloud--b { animation-duration: 38s; }
+  [data-motion="full"]:not([data-tier="low"]) .hm-map__chapy { animation: hm-breathe 4s ease-in-out infinite; }
+  [data-motion="full"]:not([data-tier="low"]) .hm-title__spark, [data-motion="full"]:not([data-tier="low"]) .hm-map__spark { animation: hm-twinkle 2.4s ease-in-out infinite; }
+  [data-motion="full"]:not([data-tier="low"]) .hm-chest { animation: hm-bob 3.2s ease-in-out infinite; }
   [data-motion="full"] .hm-game { transition: transform var(--motion-quick) var(--ease-out); }
   [data-motion="full"] .hm-game:hover { transform: translateY(-5px) rotate(-.6deg); }
+  [data-motion="full"] .hm-game:hover .hm-game__art { animation: hm-bob 1.2s ease-in-out 2; }
   [data-motion="full"] .hm-play:active, [data-motion="full"] .hm-speak:active { transform: translateY(3px); box-shadow: none; }
   [data-motion="full"] .hm-row:not(.hm-row--skel) { animation: hm-rise .35s var(--ease-out) backwards; }
   [data-motion="full"] .hm-row:nth-child(2) { animation-delay: .05s; } [data-motion="full"] .hm-row:nth-child(3) { animation-delay: .1s; }
   [data-motion="full"] .hm-row:nth-child(4) { animation-delay: .15s; } [data-motion="full"] .hm-row:nth-child(5) { animation-delay: .2s; }
-  [data-motion="full"] .hm-row--skel td { background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
-  [data-motion="full"] .art-bubble-g { animation: hm-bob 3s ease-in-out infinite; }
-  [data-motion="full"] .art-bubble-g:nth-child(odd) { animation-delay: -1.5s; }
-  [data-motion="full"] .art-car-g { animation: hm-rev .9s ease-in-out infinite alternate; }
+  [data-motion="full"] .hm-row--skel { animation: hm-pulse 1.2s ease-in-out infinite alternate; }
 }
-@keyframes hm-draw { to { stroke-dashoffset: 0; } }
+@keyframes hm-uncover { to { stroke-dashoffset: -100; } }
 @keyframes hm-pop { from { opacity: 0; transform: translateY(14px); } 70% { transform: translateY(-3px); } } /* không co kích thước: vùng chạm luôn ≥ 48 px */
 @keyframes hm-drift { to { transform: translateX(40px); } }
 @keyframes hm-breathe { 50% { transform: scale(1.03) translateY(-4px); } }
 @keyframes hm-twinkle { 50% { opacity: .45; transform: scale(.82) rotate(12deg); } }
 @keyframes hm-bob { 50% { transform: translateY(-5px); } }
 @keyframes hm-rise { from { opacity: 0; transform: translateY(10px); } }
-@keyframes hm-shimmer { to { background-position: -200% 0; } }
-@keyframes hm-rev { to { transform: translate(104px, 94px); } }
+@keyframes hm-pulse { to { opacity: .55; } }

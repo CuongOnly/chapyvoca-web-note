@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/home/map-art.tsx
  * @purpose Tranh "Bản đồ học tập kỳ thú" vẽ bằng SVG nội tuyến (trời, mây trôi, núi, đồi, sông, cầu, con đường uốn lượn, cây, lâu đài, làng mái cong, thành phố, rương báu) — màu qua lớp CSS (home.css), không ảnh tải từ mạng
- * @exports MapArt, ChestArt
+ * @exports MapArt, MapClouds, ChestArt
  * @reuses -
  * @standards ADR-0015 (minh hoạ tự vẽ), rule 8 (trang trí: aria-hidden), PERFORMANCE §4 (chuyển động chỉ transform/opacity ở CSS)
  * @change openspec/changes/ui-sunny-shell
@@ -19,16 +19,18 @@ function Tree({ x, y, s = 1 }: { readonly x: number; readonly y: number; readonl
   );
 }
 
-/** Đám mây (trôi chậm bằng CSS). */
-function Cloud({ x, y, s = 1, slow = false }: { readonly x: number; readonly y: number; readonly s?: number; readonly slow?: boolean }): ReactNode {
+/** Mây là lớp HTML riêng phủ trên tranh (trôi bằng transform của phần tử HTML → GPU ghép lớp, không vẽ lại cả SVG mỗi khung). */
+export function MapClouds(): ReactNode {
   return (
-    <g className={slow ? "art-cloud art-cloud--slow" : "art-cloud"}>
-      <g transform={`translate(${String(x)} ${String(y)}) scale(${String(s)})`}>
-        <ellipse cx="0" cy="0" rx="34" ry="14" className="art-cloud__body" />
-        <circle cx="-12" cy="-8" r="13" className="art-cloud__body" />
-        <circle cx="10" cy="-11" r="16" className="art-cloud__body" />
-      </g>
-    </g>
+    <div className="hm-clouds" aria-hidden="true">
+      {["a", "b", "c"].map((id) => (
+        <svg key={id} className={`hm-cloud hm-cloud--${id}`} viewBox="-50 -30 100 50" focusable="false">
+          <ellipse cx="0" cy="0" rx="34" ry="14" className="art-cloud__body" />
+          <circle cx="-12" cy="-8" r="13" className="art-cloud__body" />
+          <circle cx="10" cy="-11" r="16" className="art-cloud__body" />
+        </svg>
+      ))}
+    </div>
   );
 }
 
@@ -53,7 +55,8 @@ function Road(): ReactNode {
   return (
     <g>
       <path d={d} className="art-road" />
-      <path d={d} className="art-road__dash" pathLength="100" />
+      <path d={d} className="art-road__dash" />
+      <path d={d} className="art-road__cover" pathLength="100" />
     </g>
   );
 }
@@ -115,7 +118,6 @@ export function MapArt(): ReactNode {
   return (
     <svg className="hm-map__art" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <Land />
-      <Cloud x={120} y={50} /><Cloud x={330} y={36} s={0.8} slow /><Cloud x={560} y={70} s={0.7} />
       <Road />
       <Castle /><Village /><City />
       <Tree x={250} y={215} /><Tree x={275} y={225} s={0.8} /><Tree x={232} y={232} s={0.9} />

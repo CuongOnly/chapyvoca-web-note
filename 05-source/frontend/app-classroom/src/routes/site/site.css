@@ -134,8 +134,9 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="full"] .sh-drop:not([hidden]) { animation: site-pop var(--motion-base) var(--ease-out); }
   [data-motion="full"] .bn-fab:active, [data-motion="full"] .sh-learner:active { transform: scale(.95); }
-  [data-motion="full"] .site-dot { animation: site-float 6s ease-in-out infinite alternate; }
-  [data-motion="full"] .site-dot:nth-child(even) { animation-duration: 8s; animation-delay: -3s; }
+  [data-motion="full"]:not([data-tier="low"]) .site-dot { animation: site-float 6s ease-in-out infinite alternate; }
+  [data-motion="full"]:not([data-tier="low"]) .site-dot:nth-child(even) { animation-duration: 8s; animation-delay: -3s; }
 }
 @keyframes site-pop { from { opacity: 0; transform: scale(.92) translateY(-6px); } }
 @keyframes site-float { to { transform: translateY(-14px); } }
+[data-offscreen], [data-offscreen] * { animation-play-state: paused !important; } /* vùng trang trí ngoài màn hình: dừng vòng lặp */

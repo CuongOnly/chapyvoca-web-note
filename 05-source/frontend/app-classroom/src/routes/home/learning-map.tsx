@@ -11,7 +11,7 @@ import { useT } from "../../app/shell-context";
 import { Icon } from "../site/site-icons";
 import { SiteLink } from "../site/site-link";
 import type { SiteIcon } from "../site/site-nav";
-import { ChestArt, MapArt } from "./map-art";
+import { ChestArt, MapArt, MapClouds } from "./map-art";
 
 /** Trạm trên bản đồ: vị trí (lớp CSS hm-station--<id>) + đích + chữ. */
 const STATIONS: readonly { readonly id: string; readonly href: string; readonly key: string; readonly icon: SiteIcon }[] = [
@@ -48,10 +48,11 @@ function Sparkle({ className }: { readonly className: string }): ReactNode {
 export function LearningMap({ xp = 0 }: { readonly xp?: number }): ReactNode {
   const t = useT();
   return (
-    <section className="hm-card hm-map" aria-labelledby="hm-map-h" data-testid="learning-map">
+    <section className="hm-card hm-map" aria-labelledby="hm-map-h" data-testid="learning-map" data-ambient>
       <h2 id="hm-map-h" className="hm-title">{t("home.map.title")} <Sparkle className="hm-title__spark" /></h2>
       <div className="hm-map__frame">
         <MapArt />
+        <MapClouds />
         <ChestArt />
         <XpBar xp={xp} />
         <ol className="hm-stations">
