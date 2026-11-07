@@ -1,4 +1,4 @@
-// @purpose Spec zh-learning đầu-cuối trên bản build thật: Góc học tập (tổng quan → Lượng từ → tìm "ben" ra 本 → thẻ chi tiết có ví dụ → đánh sao), Ôn tập 10 thẻ (lật, Nhớ rồi → +100 XP, tổng kết), Lịch học (thêm, tick → +5 XP); bố cục 360/1280 không tràn, chạm ≥ 48 px.
+// @purpose Spec zh-learning (+ zh-learning-plus: luyện nói, tra từ, ôn mẫu câu) đầu-cuối trên bản build thật: Góc học tập (tổng quan → Lượng từ → tìm "ben" ra 本 → thẻ chi tiết có ví dụ → đánh sao), Ôn tập 10 thẻ (lật, Nhớ rồi → +100 XP, tổng kết), Lịch học (thêm, tick → +5 XP); bố cục 360/1280 không tràn, chạm ≥ 48 px.
 // @standards ADR-0015, UX-01, MOB-01..05, rule 6
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -56,6 +56,30 @@ describe("Chinese learning zone", () => {
     await page.getByTestId("plan-add").click();
     await page.locator(".sc-row", { hasText: "Học 10 từ HSK 1" }).getByTestId("plan-done").click();
     await expect.poll(async () => page.locator(".sc-xp").allTextContents(), { timeout: 5000 }).toContain("+5 XP");
+    await page.close();
+  });
+
+  it("speaking corner: hover a word to see meaning + pinyin; the practice box is there", async () => {
+    const page = await open("/hoc/luyen-noi");
+    await page.getByTestId("speak-card").waitFor({ timeout: 10_000 });
+    const word = page.locator(".gl-w").first();
+    await word.waitFor({ timeout: 10_000 });
+    await word.hover();
+    await page.locator(".gl-tip").first().waitFor();
+    expect((await page.locator(".gl-tip__py").first().textContent())?.length ?? 0).toBeGreaterThan(0);
+    expect(await page.getByTestId("speak-check").count()).toBe(1);
+    await page.getByTestId("speak-next").click();
+    await page.getByTestId("speak-card").waitFor();
+    await page.close();
+  });
+
+  it("review works for sentences too", async () => {
+    const page = await open("/on-tap");
+    await page.locator(".ln-chip", { hasText: "Mẫu câu giao tiếp" }).click();
+    await page.getByTestId("review-start").click();
+    await page.getByTestId("review-card").click();
+    await page.getByTestId("review-good").click();
+    await expect.poll(async () => page.locator(".hm-note", { hasText: "2/10" }).count(), { timeout: 5000 }).toBeGreaterThan(0);
     await page.close();
   });
 

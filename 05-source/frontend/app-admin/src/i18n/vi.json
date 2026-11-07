@@ -92,5 +92,19 @@
   "admin.i18n.problem.unknown_key": "khoá không tồn tại",
   "admin.i18n.apply": "Áp {count} dòng hợp lệ",
   "admin.i18n.applied": "Đã áp {applied} dòng, loại {rejected} dòng",
-  "error.file.invalid": "Tệp không hợp lệ (quá lớn, sai bố cục, có công thức hoặc không phải .xlsx)."
+  "error.file.invalid": "Tệp không hợp lệ (quá lớn, sai bố cục, có công thức hoặc không phải .xlsx).",
+  "admin.tab.words": "Từ điển tiếng Trung",
+  "admin.words.hint": "Từ thêm ở đây được gộp vào từ điển tra từ: khi người học rê/chạm vào từ trong câu sẽ hiện nghĩa, pinyin, loại từ.",
+  "admin.words.add": "Thêm từ",
+  "admin.words.edit": "Sửa từ",
+  "admin.words.zh": "Chữ Hán",
+  "admin.words.pinyin": "Pinyin",
+  "admin.words.meaning": "Nghĩa tiếng Việt",
+  "admin.words.wordType": "Loại từ",
+  "admin.words.hanViet": "Hán Việt",
+  "admin.words.save": "Lưu từ",
+  "admin.words.search": "Tìm từ",
+  "admin.words.count": "{n} từ",
+  "admin.words.editBtn": "Sửa",
+  "admin.words.delete": "Xoá"
 }

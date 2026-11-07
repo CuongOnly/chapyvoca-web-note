@@ -16,6 +16,7 @@
 .rv-face--back { transform: rotateY(180deg); background: var(--color-surface-raised); border-radius: 22px; }
 .rv-card.is-flipped { transform: rotateY(180deg); }
 .rv-zh { margin: 0; font-size: 2rem; font-weight: 700; }
+.rv-rule { margin: 0; font: 700 clamp(1.1rem, 1rem + .8vw, 1.5rem)/1.35 var(--font-display); text-align: center; text-wrap: balance; }
 .rv-ex { display: grid; gap: 2px; margin: 8px 0 0; }
 .rv-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
 .rv-btn { min-block-size: 56px; min-inline-size: min(10rem, 100%); font-size: 1.1rem; }

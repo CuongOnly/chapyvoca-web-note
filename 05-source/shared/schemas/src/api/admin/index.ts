@@ -19,3 +19,5 @@ export { getMessagesContract } from "./get-messages.contract";
 export { importMessagesApplyContract } from "./import-messages-apply.contract";
 export { importMessagesPreviewContract } from "./import-messages-preview.contract";
 export { setMessageEnContract } from "./set-message-en.contract";
+export { adminSetWordContract } from "./admin-set-word.contract";
+export { adminDeleteWordContract } from "./admin-delete-word.contract";

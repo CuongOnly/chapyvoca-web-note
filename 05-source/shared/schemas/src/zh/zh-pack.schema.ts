@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/schemas/src/zh/zh-pack.schema.ts
  * @purpose Hình dạng gói nội dung tiếng Trung (tĩnh, cùng nguồn, kiểm Zod khi nạp): manifest, chỉ mục từ vựng + chi tiết theo khúc 500 từ, mẫu câu, ngữ pháp, bài đọc — dạng hàng mảng gọn; giới hạn độ dài để gói hỏng/độc không làm treo trang
- * @exports ZH_DECKS, ZH_LEVELS, ZH_DETAIL_CHUNK, ZhDeck, ZhLevel, zhManifestSchema, ZhManifest, ZhPackEntry, zhVocabIndexSchema, zhVocabDetailSchema, zhSentencePackSchema, zhGrammarPackSchema, zhReadingPackSchema, ZhVocabIndexPack, ZhVocabDetailPack, ZhSentencePack, ZhGrammarPack, ZhReadingPack, zhLevelOf
+ * @exports zhLexiconSchema, ZhLexiconPack, ZH_DECKS, ZH_LEVELS, ZH_DETAIL_CHUNK, ZhDeck, ZhLevel, zhManifestSchema, ZhManifest, ZhPackEntry, zhVocabIndexSchema, zhVocabDetailSchema, zhSentencePackSchema, zhGrammarPackSchema, zhReadingPackSchema, ZhVocabIndexPack, ZhVocabDetailPack, ZhSentencePack, ZhGrammarPack, ZhReadingPack, zhLevelOf
  * @reuses zod
  * @standards SEC-24 (dữ liệu là DATA: giới hạn kích thước, strict), TS-02, ADR-0015
  * @change openspec/changes/zh-content
@@ -37,9 +37,11 @@ const file = z.string().regex(/^[a-z0-9_-]{1,80}\.json$/);
 
 /** Một dòng manifest. */
 const packEntry = z.object({
-  file, kind: z.enum(["vocab-index", "vocab-detail", "sentences", "grammar", "readings"]),
+  file, kind: z.enum(["vocab-index", "vocab-detail", "sentences", "grammar", "readings", "lexicon"]),
   deck: deck.optional(), level: level.optional(), part: z.number().int().nonnegative().optional(),
   count: z.number().int().nonnegative(), sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  /** Dải id trong gói (tiến độ theo góc không cần nạp gói). */
+  minId: id.optional(), maxId: id.optional(),
 }).strict();
 
 /** manifest.json: danh sách gói + tổng số. */
@@ -82,6 +84,14 @@ export const zhReadingPackSchema = z.object({
     id, title: short, level: level.nullable(), zh: z.string().max(PASSAGE), pinyin: z.string().max(PASSAGE), vi: z.string().max(PASSAGE), glossary,
   }).strict()).max(MAX_ROWS),
 }).strict();
+
+/** Từ điển tra từ: [chữ Hán, pinyin, nghĩa, loại từ, Hán Việt]. */
+export const zhLexiconSchema = z.object({
+  v: z.literal(1), kind: z.literal("lexicon"),
+  rows: z.array(z.tuple([short, short, mid, short, short])).max(30_000),
+}).strict();
+/** Gói từ điển. */
+export type ZhLexiconPack = z.output<typeof zhLexiconSchema>;
 
 /** Kiểu đã kiểm. */
 export type ZhManifest = z.output<typeof zhManifestSchema>;

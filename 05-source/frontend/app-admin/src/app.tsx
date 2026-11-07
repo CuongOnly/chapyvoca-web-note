@@ -14,10 +14,11 @@ import { PeoplePage } from "./people/people-page";
 import { SettingsPage } from "./settings/settings-page";
 import { SignIn } from "./sign-in/sign-in";
 import { TranslationsPage } from "./translations/translations-page";
+import { WordsPage } from "./words/words-page";
 
 type Gate = "checking" | "signedOut" | "notAdmin" | "admin";
-type Tab = "settings" | "people" | "translations" | "audit";
-const TABS: readonly Tab[] = ["settings", "people", "translations", "audit"];
+type Tab = "settings" | "people" | "translations" | "words" | "audit";
+const TABS: readonly Tab[] = ["settings", "people", "translations", "words", "audit"];
 
 /** Trang của một thẻ. */
 function Page({ tab }: { readonly tab: Tab }): ReactNode {
@@ -25,6 +26,7 @@ function Page({ tab }: { readonly tab: Tab }): ReactNode {
     case "settings": return <SettingsPage />;
     case "people": return <PeoplePage />;
     case "translations": return <TranslationsPage />;
+    case "words": return <WordsPage />;
     case "audit": return <AuditPage />;
   }
 }

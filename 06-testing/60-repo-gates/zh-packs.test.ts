@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  parseWith, zhGrammarPackSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
+  parseWith, zhGrammarPackSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
 } from "../../05-source/shared/schemas/src/index";
 import { describe, expect, it } from "vitest";
 import { buildPacks, DETAIL_CHUNK, levelOf } from "../../00-bootstrap/30-tools/content/zh-packs-lib.mjs";
@@ -18,6 +18,7 @@ function valid(kind: string, raw: unknown): boolean {
     case "sentences": return parseWith(zhSentencePackSchema, raw).ok;
     case "grammar": return parseWith(zhGrammarPackSchema, raw).ok;
     case "readings": return parseWith(zhReadingPackSchema, raw).ok;
+    case "lexicon": return parseWith(zhLexiconSchema, raw).ok;
     default: return false;
   }
 }
@@ -34,7 +35,7 @@ describe("zh pack builder", () => {
     const data = { vocabulary, sentences: [], grammar: [], readings: [] };
     const a = buildPacks(data);
     const b = buildPacks({ ...data, vocabulary: [...vocabulary].reverse() });
-    expect(a.files.map((f) => f.file)).toEqual(["vocab-tu_vung_mau-7-9.json", "vocab-tu_vung_mau-7-9-d0.json", "vocab-tu_vung_mau-7-9-d1.json", "readings.json"]);
+    expect(a.files.map((f) => f.file)).toEqual(["vocab-tu_vung_mau-7-9.json", "vocab-tu_vung_mau-7-9-d0.json", "vocab-tu_vung_mau-7-9-d1.json", "lexicon.json", "readings.json"]);
     expect(a.files.map((f) => f.json)).toEqual(b.files.map((f) => f.json));
     expect(a.manifest.totals.vocab).toBe(DETAIL_CHUNK + 3);
   });

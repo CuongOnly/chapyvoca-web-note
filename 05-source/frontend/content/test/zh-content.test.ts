@@ -94,3 +94,36 @@ describe("precomputed search keys", () => {
     expect(keyMatches(key, foldQuery(""))).toBe(true);
   });
 });
+
+describe("speech check (soát lỗi phát âm, pinyin-pro)", () => {
+  it("marks each target character: ok, tone slip (shows both tones) or missing", async () => {
+    const { checkSpeech } = await import("../src/zh/speech");
+    const ok = checkSpeech("你好！", "你好");
+    expect(ok.marks.map((m) => [m.pinyin, m.status])).toEqual([["nǐ", "ok"], ["hǎo", "ok"]]);
+    const tone = checkSpeech("妈妈买马", "妈妈买妈"); // 马 mǎ nói thành mā
+    expect(tone.marks.map((m) => m.status)).toEqual(["ok", "ok", "ok", "tone"]);
+    expect(tone.marks.at(3)).toMatchObject({ pinyin: "mǎ", heardPinyin: "mā" });
+    const miss = checkSpeech("我今天上班。", "我今上班了");
+    expect(miss.marks.map((m) => m.status)).toEqual(["ok", "ok", "missing", "ok", "ok"]);
+  });
+
+  it("homophones and Arabic digits count as right; contextual polyphones; best alternative wins", async () => {
+    const { bestOf, checkSpeech } = await import("../src/zh/speech");
+    expect(checkSpeech("她是老师", "他是老师").correct).toBe(4);
+    expect(checkSpeech("八点", "8点").correct).toBe(2);
+    expect(checkSpeech("银行行长", "银行行长").marks.map((m) => m.pinyin)).toEqual(["yín", "háng", "háng", "zhǎng"]);
+    expect(bestOf("中国", ["钟果", "中国", "中"]).heard).toBe("中国");
+    expect(checkSpeech("中国", "").correct).toBe(0);
+  });
+});
+
+describe("segmentZh (tách từ theo từ điển)", () => {
+  it("takes the longest dictionary word first; unknown characters stand alone; punctuation passes through", async () => {
+    const { segmentZh } = await import("../src/zh");
+    const dict = new Set(["我们", "明天", "银行", "办理", "业务", "去"]);
+    const tokens = segmentZh("我们明天去银行办理业务吧！", (w) => dict.has(w));
+    expect(tokens.map((t) => t.text)).toEqual(["我们", "明天", "去", "银行", "办理", "业务", "吧", "！"]);
+    expect(tokens.map((t) => t.word)).toEqual([true, true, true, true, true, true, true, false]);
+    expect(segmentZh("Hi 你好", () => false).map((t) => t.text)).toEqual(["Hi ", "你", "好"]);
+  });
+});

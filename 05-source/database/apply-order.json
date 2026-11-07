@@ -1,6 +1,8 @@
 {
   "$comment": "Thứ tự áp dụng (pnpm db:apply). 00 = DBA (--roles); 10/20/30/70 = một lần (ghi sổ app.schema_migrations, sửa file đã áp = lỗi → viết 70-migrations/V000N__*.sql); 40/50/60 = áp lại mỗi lần; 80 = chỉ với --seed. Mọi file .sql (trừ 90-tests) phải có tên ở đây.",
-  "roles": ["00-roles/roles.sql"],
+  "roles": [
+    "00-roles/roles.sql"
+  ],
   "apply": [
     "10-schemas/schemas.sql",
     "20-tables/schema-migrations.sql",
@@ -18,10 +20,12 @@
     "20-tables/site-settings.sql",
     "20-tables/admin-audit.sql",
     "20-tables/i18n-messages.sql",
+    "20-tables/zh-words.sql",
     "30-security/events-append-only.sql",
     "30-security/rls-policies.sql",
     "30-security/admin-policies.sql",
     "30-security/i18n-policies.sql",
+    "30-security/zh-words-policies.sql",
     "70-migrations/V0001__i18n-deploy-policy.sql",
     "70-migrations/V0002__client-keys.sql",
     "40-functions/app/assert-platform-admin.sql",
@@ -37,6 +41,8 @@
     "40-functions/api/admin-register-teacher.sql",
     "40-functions/api/set-message-en.sql",
     "40-functions/api/apply-message-import.sql",
+    "40-functions/api/admin-set-word.sql",
+    "40-functions/api/admin-delete-word.sql",
     "40-functions/api/create-class.sql",
     "40-functions/api/import-roster.sql",
     "40-functions/api/start-session.sql",
@@ -60,9 +66,12 @@
     "50-views/report/i18n-published.sql",
     "50-views/report/i18n-version.sql",
     "50-views/report/public-version.sql",
+    "50-views/report/zh-words.sql",
     "60-grants/grants.sql"
   ],
-  "seeds": ["80-seeds/dev-seed.sql"],
+  "seeds": [
+    "80-seeds/dev-seed.sql"
+  ],
   "tests": [
     "90-tests/api/create-class.test.sql",
     "90-tests/api/import-roster.test.sql",
@@ -71,6 +80,7 @@
     "90-tests/api/award-points.test.sql",
     "90-tests/api/undo-event.test.sql",
     "90-tests/api/translations.test.sql",
+    "90-tests/api/zh-words.test.sql",
     "90-tests/invariants/idempotent-sync.test.sql",
     "90-tests/invariants/positive-only.test.sql",
     "90-tests/invariants/purge-class.test.sql",

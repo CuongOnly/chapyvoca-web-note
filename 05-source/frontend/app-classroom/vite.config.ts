@@ -72,7 +72,11 @@ export default defineConfig({
   plugins: [react(), cspMeta(), moveSourceMaps(), offline()],
   envPrefix: "VITE_PUBLIC_",
   ssr: { noExternal: true }, // build-time prerender bundles React as ESM (react-dom/static is CJS in Node)
-  build: { sourcemap: "hidden", target: "es2022", assetsInlineLimit: 0 },
+  build: {
+    sourcemap: "hidden", target: "es2022", assetsInlineLimit: 0,
+    // từ điển pinyin (ADR-0016) thành chunk riêng "pinyin-*": chỉ tải ở màn luyện nói, đo ngân sách riêng như KaTeX
+    rolldownOptions: { output: { advancedChunks: { groups: [{ name: "pinyin", test: /node_modules.+pinyin-pro/ }] } } },
+  },
   server: { port: 5173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)
   preview: { port: 4173, strictPort: true },
 });

@@ -20,6 +20,8 @@ import { route as importMessagesPreview } from "./import-messages-preview/route"
 import { route as resetSiteSetting } from "./reset-site-setting/route";
 import { route as setMessageEn } from "./set-message-en/route";
 import { route as setSiteSetting } from "./set-site-setting/route";
+import { route as adminSetWord } from "./admin-set-word/route";
+import { route as adminDeleteWord } from "./admin-delete-word/route";
 
 /** Route của nhóm admin. */
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting];
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord];

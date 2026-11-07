@@ -7,11 +7,11 @@
  * @change openspec/changes/zh-content
  */
 import {
-  err, ok, parseWith, zhGrammarPackSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
+  err, ok, parseWith, zhGrammarPackSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
   type Result, type ZhDeck, type ZhLevel, type ZhManifest,
 } from "@classplay/schemas";
 import type { z } from "zod";
-import { grammarFrom, sentencesFrom, vocabFromIndex, type ZhGrammar, type ZhReading, type ZhSentence, type ZhVocab, type ZhVocabDetail } from "./zh-model";
+import { grammarFrom, sentencesFrom, vocabFromIndex, type ZhGrammar, type ZhReading, type ZhSentence, type ZhVocab, type ZhVocabDetail, type ZhWord } from "./zh-model";
 
 /** Lỗi nạp gói. */
 export type ZhLoadError = "network" | "too_large" | "invalid";
@@ -33,6 +33,8 @@ export interface ZhPacks {
   sentences(level: ZhLevel): Promise<Result<ZhSentence[], ZhLoadError>>;
   grammar(level: ZhLevel): Promise<Result<ZhGrammar[], ZhLoadError>>;
   readings(): Promise<Result<ZhReading[], ZhLoadError>>;
+  /** Từ điển tra từ (chữ Hán → mục). */
+  lexicon(): Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>>;
 }
 
 /** Tải + kiểm một tệp theo schema. */
@@ -77,7 +79,9 @@ export function createZhPacks(fetcher: ZhFetch = (url) => fetch(url)): ZhPacks {
   const c = {
     manifest: new PackCache(fetcher, zhManifestSchema), index: new PackCache(fetcher, zhVocabIndexSchema), detail: new PackCache(fetcher, zhVocabDetailSchema),
     sentences: new PackCache(fetcher, zhSentencePackSchema), grammar: new PackCache(fetcher, zhGrammarPackSchema), readings: new PackCache(fetcher, zhReadingPackSchema),
+    lexicon: new PackCache(fetcher, zhLexiconSchema),
   };
+  let lexMap: Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>> | null = null;
   return {
     manifest: () => c.manifest.get("manifest.json"),
     vocab: async (deck, level) => map(await c.index.get(`vocab-${deck}-${level}.json`), vocabFromIndex),
@@ -88,5 +92,6 @@ export function createZhPacks(fetcher: ZhFetch = (url) => fetch(url)): ZhPacks {
     sentences: async (level) => map(await c.sentences.get(`sentences-${level}.json`), sentencesFrom),
     grammar: async (level) => map(await c.grammar.get(`grammar-${level}.json`), grammarFrom),
     readings: async () => map(await c.readings.get("readings.json"), (p) => p.items),
+    lexicon: () => { lexMap ??= c.lexicon.get("lexicon.json").then((r) => { if (!r.ok) lexMap = null; return r; }).then((r) => map(r, (p) => new Map(p.rows.map(([zh, pinyin, meaning, wordType, hanViet]) => [zh, { zh, pinyin, meaning, wordType, hanViet }])))); return lexMap; }, // dựng Map MỘT lần
   };
 }
