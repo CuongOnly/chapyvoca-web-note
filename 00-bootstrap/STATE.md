@@ -31,6 +31,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-06: zh-games shipped — Khu trò chơi /tro-choi: ghép thẻ, đua xe, xếp pinyin, bong bóng (positive-only XP, decided first, leak-free Kit); perf PASS.
 - 2026-11-06: zh-learning shipped — Góc học tập (decks, grammar, sentences, reading; toneless search), SRS review (1/4/14/30/90), study plan, XP/streak in IndexedDB; security PASS, perf BLOCK×2 → fixed → PASS.
 - 2026-11-06: ui-sunny-shell shipped (ADR-0015) — sunny public frame (header, rail, bottom bar, footer sitemap), home = learning map + game arena + interactive Chinese board; perf BLOCK → fixed → PASS.
 - 2026-11-06: zh-content shipped (ADR-0015) — SyncLearn Chinese content as 77 static packs (12,567 words, 6,500 sentences, 519 grammar, 1 reading), Zod loader, SW runtime cache; security PASS.
@@ -56,5 +57,4 @@
 - 2026-11-05: roster-editor shipped — paste a class list, even teams, class picker feeds games (StudentPublic only), JSON export/import; stage overflow < 391 px fixed. Next: game-magic-wheel (GSAP).
 - 2026-11-05: storage-local shipped — class/event/question repos (memory + Dexie `classplay-data`, one contract suite), validated writes, versioned class backup (conflict-safe). Next: roster-editor.
 - 2026-11-05: game-host shipped — registry (lazy chunk per game), one GameContext factory, mountGame (own root + AbortSignal, leak-free); settings changes never remount. Next: storage-local + roster.
-- 2026-11-04: engine-core shipped — scope, one frame loop, quality governor (p95/quickselect), WAAPI motion + presets, SoA particles (2.8 KB). Next: game-host.
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.

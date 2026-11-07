@@ -201,4 +201,5 @@
 - [ui-sunny-shell Specification](../openspec/specs/ui-sunny-shell/spec.md)
 - [volunteer-answers Specification](../openspec/specs/volunteer-answers/spec.md)
 - [zh-content Specification](../openspec/specs/zh-content/spec.md)
+- [zh-games Specification](../openspec/specs/zh-games/spec.md)
 - [zh-learning Specification](../openspec/specs/zh-learning/spec.md)

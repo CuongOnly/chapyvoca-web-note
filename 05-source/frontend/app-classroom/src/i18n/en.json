@@ -325,5 +325,18 @@
   "schedule.empty": "No plans yet — add the first one!",
   "schedule.recent": "Recent activity",
   "schedule.noActivity": "No activity yet — review a few cards to start.",
-  "schedule.logLine": "Finished a study-plan task"
+  "schedule.logLine": "Finished a study-plan task",
+  "arcade.lead": "Pick a game, a deck and an HSK level, then press Play. +5 XP per right answer — never any minus.",
+  "arcade.doneTitle": "Awesome!",
+  "arcade.doneBody": "You got {n}/{total} and earned {xp} XP.",
+  "arcade.again": "Play again",
+  "arcade.match.hidden": "Face-down card — tap to flip",
+  "arcade.match.status": "Matched {n}/{total} pairs · {turns} turns",
+  "arcade.race.question": "Question {n}/{total}: pick the meaning",
+  "arcade.race.right": "✓ Correct! Streak: {streak}",
+  "arcade.race.answer": "Answer: {text} ({pinyin}) — next one!",
+  "arcade.pinyin.round": "Round {n}/{total}: tap the syllables in order",
+  "arcade.pinyin.right": "✓ Right!",
+  "arcade.pinyin.answer": "Right order: {text}",
+  "arcade.bubbles.clock": "⏱ {s} s · ✓ {n}"
 }

@@ -325,5 +325,18 @@
   "schedule.empty": "Chưa có kế hoạch nào — thêm việc đầu tiên nhé!",
   "schedule.recent": "Hoạt động gần đây",
   "schedule.noActivity": "Chưa có hoạt động — ôn vài thẻ là có ngay.",
-  "schedule.logLine": "Hoàn thành một việc trong lịch học"
+  "schedule.logLine": "Hoàn thành một việc trong lịch học",
+  "arcade.lead": "Chọn trò, chọn bộ từ và cấp HSK rồi bấm Chơi. Mỗi câu đúng +5 XP — không bao giờ bị trừ.",
+  "arcade.doneTitle": "Tuyệt vời!",
+  "arcade.doneBody": "Bạn đúng {n}/{total} và nhận {xp} XP.",
+  "arcade.again": "Chơi ván mới",
+  "arcade.match.hidden": "Thẻ úp — chạm để lật",
+  "arcade.match.status": "Đã ghép {n}/{total} cặp · {turns} lượt",
+  "arcade.race.question": "Câu {n}/{total}: chọn nghĩa đúng",
+  "arcade.race.right": "✓ Chính xác! Chuỗi đúng: {streak}",
+  "arcade.race.answer": "Đáp án: {text} ({pinyin}) — câu sau nhé!",
+  "arcade.pinyin.round": "Vòng {n}/{total}: chạm âm tiết theo đúng thứ tự",
+  "arcade.pinyin.right": "✓ Đúng rồi!",
+  "arcade.pinyin.answer": "Thứ tự đúng: {text}",
+  "arcade.bubbles.clock": "⏱ {s} giây · ✓ {n}"
 }
