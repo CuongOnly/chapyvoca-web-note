@@ -9,3 +9,6 @@
 - [ ] verify
 - [ ] review
 - [ ] ship
+
+## Outcome (2026-11-07)
+- [x] superseded by lesson-run React stage views (question card, judge bar, scoreboard) — skeletons removed 2026-11-07

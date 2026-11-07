@@ -6,12 +6,13 @@
  * @standards UX-01..03, MOB-01..05, SEC-03, ADR-0014
  * @change openspec/changes/roster-editor
  */
-import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import type { RosterView } from "../../features/class-roster";
 import { LocaleSwitch } from "../shared/locale-switch";
 import { UpdateChip } from "../shared/update-chip";
 import "./classroom.css";
+import { AttendanceCard, presentRoster, toggleAbsent } from "../../features/attendance";
 import { VolunteerCard } from "../../features/lesson-run";
 import { findGame } from "../../host/registry";
 import { usePresentation } from "./presentation";
@@ -53,7 +54,10 @@ export function ClassroomPage(): ReactNode {
   const gameBox = useRef<HTMLDivElement>(null);
   const [gameId, setGameId] = useState<string | null>(null);
   const [roster, setRoster] = useState<Roster>(NO_ROSTER);
-  const { status, lesson } = useGame(gameBox, gameId, roster);
+  const [absent, setAbsent] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => { setAbsent(new Set()); }, [roster.classId]); // đổi lớp → điểm danh lại
+  const present = useMemo(() => presentRoster(roster, absent), [roster, absent]);
+  const { status, lesson } = useGame(gameBox, gameId, present);
   const { active, toggle } = usePresentation(area);
   return (
     <div className="cr" data-testid="classroom-ready">
@@ -73,6 +77,7 @@ export function ClassroomPage(): ReactNode {
         <StageArea ref={area} gameBox={gameBox} status={status} lesson={lesson} presenting={active} onExit={toggle} />
         <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>}
           questions={<Suspense fallback={null}><QuestionCard /></Suspense>} sync={<Suspense fallback={null}><SyncCard busy={active || gameId !== null} /></Suspense>}
+          attendance={<AttendanceCard roster={roster} absent={absent} onToggle={(id) => { setAbsent((a) => toggleAbsent(a, id)); }} />}
           volunteers={lesson ? <VolunteerCard lesson={lesson} /> : null}
           remote={<Suspense fallback={null}><RemoteCard lesson={lesson} game={gameId ? t(findGame(gameId)?.titleKey ?? "") : null} /></Suspense>} />
       </main>
