@@ -88,6 +88,7 @@ class PinyinGame implements ArcadeGame {
     const guess = this.picked.map((i) => r.chips.at(i) ?? "");
     const ok = guess.join(" ") === r.syllables.join(" ");
     if (ok) this.correct += 1;
+    this.o.onAnswer?.(r.word.id, ok);
     this.chips.querySelectorAll("button").forEach((b) => { b.toggleAttribute("disabled", true); });
     this.feedback.textContent = ok ? this.o.t("arcade.pinyin.right") : this.o.t("arcade.pinyin.answer", { text: r.syllables.join(" ") });
     this.kit.animate(this.slots, ok ? [{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }] : [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 360 });

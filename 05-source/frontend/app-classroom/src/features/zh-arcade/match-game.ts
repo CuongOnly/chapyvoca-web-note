@@ -63,6 +63,7 @@ class MatchGame implements ArcadeGame {
       for (const x of [a, b]) { x.el.classList.add("is-matched"); x.el.toggleAttribute("disabled", true); this.kit.animate(x.el, [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 360, easing: "ease-out" }); }
       this.open = [];
       this.matched += 1;
+      this.o.onAnswer?.(a.card.wordId, true);
       this.say();
       if (this.matched === this.cards.length / 2) this.kit.after(500, () => { this.o.onFinish({ correct: this.matched, total: this.matched, xp: this.matched * ARCADE_XP }); });
       return;

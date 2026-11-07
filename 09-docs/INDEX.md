@@ -197,5 +197,6 @@
 - [volunteer-answers Specification](../openspec/specs/volunteer-answers/spec.md)
 - [zh-content Specification](../openspec/specs/zh-content/spec.md)
 - [zh-games Specification](../openspec/specs/zh-games/spec.md)
+- [zh-games-plus Specification](../openspec/specs/zh-games-plus/spec.md)
 - [zh-learning Specification](../openspec/specs/zh-learning/spec.md)
 - [zh-learning-plus Specification](../openspec/specs/zh-learning-plus/spec.md)

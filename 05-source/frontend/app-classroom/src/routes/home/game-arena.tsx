@@ -17,6 +17,7 @@ export const ARENA_GAMES: readonly { readonly id: string; readonly art: ArenaArt
   { id: "match", art: "cards" },
   { id: "race", art: "race" },
   { id: "pinyin", art: "pinyin" },
+  { id: "listen", art: "listen" },
 ];
 
 /** Đấu trường trò chơi. */

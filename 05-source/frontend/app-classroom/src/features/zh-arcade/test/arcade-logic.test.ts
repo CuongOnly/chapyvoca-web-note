@@ -9,7 +9,7 @@
 import { createSeededRng, expandSeed } from "@classplay/domain";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { buildChoices, buildPairs, buildPinyinRounds, type ArcadeWord } from "../arcade-logic";
+import { buildChoices, buildListenChoices, buildPairs, buildPinyinRounds, type ArcadeWord } from "../arcade-logic";
 
 const rng = (n: number) => createSeededRng(expandSeed(n));
 const W: ArcadeWord[] = [
@@ -45,5 +45,12 @@ describe("arcade logic", () => {
     expect(byWord.get("上班")).toBe("shàng bān");
     expect(byWord.get("中国")).toBe("zhōng guó"); // ghép từ các từ một-chữ của bộ
     for (const r of rounds) expect(r.chips.join(" ")).not.toBe(r.syllables.join(" "));
+  });
+
+  it("listening: 4 different characters, the right one is the word itself", () => {
+    for (const q of buildListenChoices(W, 5, rng(4))) {
+      expect(new Set(q.options).size).toBe(4);
+      expect(q.options[q.answer]).toBe(q.word.zh);
+    }
   });
 });

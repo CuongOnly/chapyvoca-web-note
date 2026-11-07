@@ -72,6 +72,7 @@ class RaceGame implements ArcadeGame {
     const ok = i === q.answer;
     this.options.querySelectorAll("button").forEach((b, k) => { b.toggleAttribute("disabled", true); if (k === q.answer) b.classList.add("is-right"); });
     if (ok) { this.correct += 1; this.streak += 1; this.moveCar(); } else this.streak = 0;
+    this.o.onAnswer?.(q.word.id, ok);
     this.feedback.textContent = ok ? this.o.t("arcade.race.right", { streak: this.streak }) : this.o.t("arcade.race.answer", { text: q.word.meaning, pinyin: q.word.pinyin });
     this.index += 1;
     this.kit.after(NEXT_MS, () => { this.ask(); });

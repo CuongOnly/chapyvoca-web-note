@@ -66,3 +66,11 @@
 [data-motion="reduced"] .za-bubble { position: static; inline-size: auto; }
 [data-motion="reduced"] .za-car { transition: none; }
 [data-motion="reduced"] .za-bubble.is-pop { opacity: .35; }
+
+/* nghe chọn chữ (zh-games-plus) */
+.za-listen { display: grid; gap: 12px; justify-items: center; }
+.za-ear { inline-size: 96px; block-size: 96px; border: 0; border-radius: 50%; background: var(--sun-orange); color: var(--sun-on-tab); font-size: 2.6rem; cursor: pointer; box-shadow: 0 6px 0 var(--sun-strong); transition: transform 120ms var(--ease-out); }
+.za-ear:active { transform: translateY(3px); }
+.za-ear:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.za-options--zh { inline-size: 100%; }
+.za-option--zh { font-size: 1.8rem; font-weight: 700; min-block-size: 72px; }

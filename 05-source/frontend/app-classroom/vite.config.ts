@@ -75,7 +75,12 @@ export default defineConfig({
   build: {
     sourcemap: "hidden", target: "es2022", assetsInlineLimit: 0,
     // từ điển pinyin (ADR-0016) thành chunk riêng "pinyin-*": chỉ tải ở màn luyện nói, đo ngân sách riêng như KaTeX
-    rolldownOptions: { output: { advancedChunks: { groups: [{ name: "pinyin", test: /node_modules.+pinyin-pro/ }] } } },
+    rolldownOptions: { output: { codeSplitting: { includeDependenciesRecursively: false, groups: [
+      { name: "pinyin", test: /node_modules.+pinyin-pro/ },
+      // Góc học tập / khu trò chơi tiếng Trung: ngân sách riêng (PERFORMANCE §3, ADR-0015)
+      { name: "zone-arcade", test: /src.(features.zh-arcade|routes.arcade)./ },
+      { name: "zone-learn", test: /src.(routes.(learn|review|schedule).|routes.shared.(glossed|speak-check|listen)|app.zh-words)/ },
+    ] } } },
   },
   server: { port: 5173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)
   preview: { port: 4173, strictPort: true },
