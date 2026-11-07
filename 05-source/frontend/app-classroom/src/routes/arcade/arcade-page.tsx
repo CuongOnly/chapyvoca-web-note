@@ -1,26 +1,36 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/arcade/arcade-page.tsx
- * @purpose Khu trò chơi (/tro-choi?game=…): chọn trò (thẻ có ảnh SVG), bộ từ + cấp → "Chơi" gắn module trò chơi vào sân (destroy khi rời/đổi), kết thúc → bảng kết quả có Chapy + ghi XP (chỉ cộng); chơi lại / đổi trò
+ * @purpose Khu trò chơi (/tro-choi?game=…): chọn trò (thẻ có ảnh SVG), bộ từ + cấp → "Chơi" gắn module trò chơi vào sân (destroy khi rời/đổi), kết thúc → bảng kết quả có Chapy + ghi XP (chỉ cộng); từ chọn theo trí nhớ SRS, mỗi câu trả lời ghi tiến độ từ; chơi lại / đổi trò
  * @exports ArcadePage
- * @reuses features/zh-arcade (GAMES, mount), home/arena-art, learn/{learn-tabs,learn-bits}, shared/{zh-store,speak}, app/learner, site/site-layout, shell-context
+ * @reuses features/zh-arcade (GAMES, mount, pickWords, recordAnswer), home/arena-art, learn/{learn-tabs,learn-bits}, shared/{zh-store,speak}, app/learner, site/site-layout, shell-context
  * @standards rule 2 (trò chơi là module mệnh lệnh), rule 4 (destroy khi rời), rule 6, rule 8 (giảm chuyển động/yên tĩnh truyền vào), MOB
  * @change openspec/changes/zh-games
  */
-import type { ZhDeck, ZhLevel } from "@classplay/schemas";
+import type { ZhLoadError, ZhVocab } from "@classplay/content/zh";
+import type { SrsProgress } from "@classplay/domain";
+import type { Result, ZhDeck, ZhLevel } from "@classplay/schemas";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { awardXp } from "../../app/learner";
+import { awardXp, learner } from "../../app/learner";
 import { useShell, useT } from "../../app/shell-context";
-import { ARCADE_GAMES, mountArcade, type ArcadeGameId, type ArcadeResult } from "../../features/zh-arcade";
+import { ARCADE_GAMES, mountArcade, pickWords, recordAnswer, type ArcadeGameId, type ArcadeResult } from "../../features/zh-arcade";
 import { ArenaArt } from "../home/arena-art";
 import { LevelChips, LoadState } from "../learn/learn-bits";
 import { LEARN_TABS, levelsFor } from "../learn/learn-tabs";
 import { newRng } from "../review/review-model";
-import { speakZh, stopSpeaking } from "../shared/speak";
+import { canSpeak, speakZh, stopSpeaking } from "../shared/speak";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLayout } from "../site/site-layout";
 import "../home/home.css";
 import "../learn/learn.css";
 import "./arcade.css";
+
+/** Từ cho ván: từ yếu/đến hạn trước theo trí nhớ SRS; xếp pinyin cần cả cấp (ghép âm tiết từ chữ đơn) nên dùng đủ bộ. */
+async function gameWords(deck: ZhDeck, level: ZhLevel, game: ArcadeGameId): Promise<Result<ZhVocab[], ZhLoadError>> {
+  const all = await zhPacks().vocab(deck, level);
+  if (!all.ok || game === "pinyin") return all;
+  const progress = await learner().progressOf("vocab").catch((): ReadonlyMap<number, SrsProgress> => new Map());
+  return { ok: true, value: pickWords(all.value, { progress, now: Date.now(), rng: newRng() }) };
+}
 
 const DECKS = LEARN_TABS.flatMap((t) => (t.view === "deck" ? [t] : []));
 
@@ -32,13 +42,13 @@ function Stage({ game, deck, level, onDone }: { readonly game: ArcadeGameId; rea
   const t = useT();
   const { state } = useShell();
   const box = useRef<HTMLDivElement>(null);
-  const words = useLoad(`arc-${deck}-${level}`, () => zhPacks().vocab(deck, level));
+  const words = useLoad(`arc-${game}-${deck}-${level}`, () => gameWords(deck, level, game));
   const quiet = state.quiet;
   useEffect(() => {
     const host = box.current;
     if (!host || words.state !== "ready") return undefined;
     const reduced = quiet || document.documentElement.dataset["motion"] === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const g = mountArcade(game, host, { words: words.value, rng: newRng(), reduced, t, speak: quiet ? () => undefined : speakZh, onFinish: onDone });
+    const g = mountArcade(game, host, { words: words.value, rng: newRng(), reduced, t, speak: quiet ? () => undefined : speakZh, voice: !quiet && canSpeak(), onFinish: onDone, onAnswer: (id, ok) => { void recordAnswer(id, ok); } });
     return () => { g.destroy(); stopSpeaking(); }; // rời/đổi trò: dừng cả giọng đọc
   }, [game, words, quiet]); // t/onDone ổn định trong một ván
   return words.state === "ready" ? <div ref={box} className="za-stage" data-testid="arcade-stage" /> : <LoadState data={words} />;

@@ -44,3 +44,4 @@ The data export holds 12,567 words in 4 decks, 6,500 sentences, 519 grammar poin
 **Costs**
 - About 14 MB of JSON sits in the repo. A content refresh means re-running the export and the builder, then committing the result.
 - Learner progress lives on one device until a sync change ships.
+- **Budget (2026-11-07):** the Chinese zone routes are grouped into `zone-*` chunks with their own budget, ≤ 120 KB gzip (PERFORMANCE §3). The shell budget, ≤ 250 KB for console + stage, stays as before.

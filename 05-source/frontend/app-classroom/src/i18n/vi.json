@@ -327,5 +327,12 @@
   "speak.toneTip": "Có {n} chữ sai thanh điệu — bấm Nghe mẫu, chú ý lên/xuống giọng rồi nói lại.",
   "gloss.unknown": "Chưa có trong từ điển — admin có thể thêm",
   "gloss.hint": "Rê chuột hoặc chạm vào từng từ để xem nghĩa, pinyin, loại từ.",
-  "speak.privacyShort": "Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của hãng; ChapyVoca không lưu âm thanh."
+  "speak.privacyShort": "Giọng nói được trình duyệt gửi tới dịch vụ nhận dạng của hãng; ChapyVoca không lưu âm thanh.",
+  "home.arena.listen.name": "Nghe chọn chữ",
+  "home.arena.listen.desc": "Nghe máy đọc rồi chọn đúng chữ Hán.",
+  "arcade.listen.again": "Nghe lại",
+  "arcade.listen.prompt": "Nghe kỹ rồi chọn chữ Hán đúng",
+  "arcade.listen.round": "Câu {n}/{total}",
+  "arcade.listen.right": "✓ Nghe chuẩn lắm!",
+  "arcade.listen.answer": "Chữ đúng là {zh} ({pinyin}) — câu sau nhé!"
 }

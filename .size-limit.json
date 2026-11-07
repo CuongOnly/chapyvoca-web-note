@@ -12,6 +12,12 @@
     "gzip": true
   },
   {
+    "name": "lexicon worker (lazy: parses the lookup dictionary off the main thread, zh-games-plus)",
+    "path": "05-source/frontend/app-classroom/dist/assets/lexicon.worker-*.js",
+    "limit": "30 KB",
+    "gzip": true
+  },
+  {
     "name": "game magic-wheel (without engine)",
     "path": "05-source/frontend/games/magic-wheel/src/index.ts",
     "limit": "45 KB",

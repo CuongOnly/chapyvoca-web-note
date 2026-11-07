@@ -17,6 +17,10 @@ export interface ArcadeOptions {
   readonly t: (key: string, params?: Record<string, string | number>) => string;
   readonly speak: (text: string) => void;
   readonly onFinish: (r: ArcadeResult) => void;
+  /** Máy đọc được tiếng Trung? (false → trò nghe hiện pinyin thay âm thanh) */
+  readonly voice?: boolean;
+  /** Mỗi câu trả lời (id từ, đúng?) — trang ghi vào trí nhớ SRS. */
+  readonly onAnswer?: (wordId: number, correct: boolean) => void;
 }
 
 /** Kết quả một ván (chỉ số đúng; XP ≥ 0). */

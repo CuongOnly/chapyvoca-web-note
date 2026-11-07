@@ -1,4 +1,4 @@
-// @purpose Spec zh-games đầu-cuối trên bản build thật: mỗi trò (ghép thẻ, đua xe, xếp pinyin, bong bóng) chơi được tới kết quả, XP chỉ cộng và hiện ở thẻ học viên, rời trang/đổi trò dọn sạch sân; bố cục 360 không tràn, chạm ≥ 48 px.
+// @purpose Spec zh-games đầu-cuối trên bản build thật: mỗi trò (ghép thẻ, đua xe, xếp pinyin, bong bóng, nghe chọn chữ) chơi được tới kết quả, XP chỉ cộng và hiện ở thẻ học viên, câu trả lời trong trò chơi ghi vào trí nhớ SRS (zh-games-plus), rời trang/đổi trò dọn sạch sân; bố cục 360 không tràn, chạm ≥ 48 px.
 // @standards ADR-0015, rule 4, rule 6, MOB-01..05
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -40,6 +40,18 @@ async function playMatch(page: Page): Promise<void> {
   }
 }
 
+/** Số dòng tiến độ từ vựng trong IndexedDB của người học. */
+const vocabProgress = (page: Page): Promise<number> => page.evaluate(() => new Promise<number>((resolve) => {
+  const req = indexedDB.open("classplay-learner");
+  req.onsuccess = () => {
+    const db = req.result;
+    if (!db.objectStoreNames.contains("progress")) { db.close(); resolve(0); return; }
+    const all = db.transaction("progress").objectStore("progress").getAll();
+    all.onsuccess = () => { db.close(); resolve(all.result.filter((r: { kind?: string }) => r.kind === "vocab").length); };
+  };
+  req.onerror = () => { resolve(-1); };
+}));
+
 describe("Word games", () => {
   it("race: answer all 10 right → +50 XP shown in the learner chip", async () => {
     const page = await start("race");
@@ -75,6 +87,21 @@ describe("Word games", () => {
     await page.locator(".sh-link", { hasText: "Trang chủ" }).click();
     await page.getByTestId("landing-ready").waitFor();
     expect(await page.locator(".za-stage, .za-bubble").count()).toBe(0);
+    await page.close();
+  });
+
+  it("listen: pick the heard character 10 times → +50 XP; every answer is saved to SRS memory", async () => {
+    const page = await start("listen");
+    for (let i = 0; i < 10; i += 1) { await page.getByTestId("listen-right").click(); await page.waitForTimeout(1450); }
+    await page.getByTestId("arcade-done").waitFor();
+    expect(await page.getByTestId("arcade-done").textContent()).toContain("50 XP");
+    await expect.poll(() => vocabProgress(page), { timeout: 5000 }).toBe(10);
+    await page.close();
+  }, 60_000);
+
+  it("phone layout of the listening game has no overflow", async () => {
+    const page = await start("listen", 360);
+    expect(await layoutProblems(page)).toEqual([]);
     await page.close();
   });
 

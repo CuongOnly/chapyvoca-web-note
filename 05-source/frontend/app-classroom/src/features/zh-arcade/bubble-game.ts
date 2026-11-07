@@ -79,6 +79,8 @@ class BubbleGame implements ArcadeGame {
   private hit(b: HTMLButtonElement, ok: boolean, at: number, rise: Animation | null): void {
     if (at !== this.index || b.disabled) return;
     b.toggleAttribute("disabled", true);
+    const word = this.qs.at(at % Math.max(1, this.qs.length))?.word;
+    if (word) this.o.onAnswer?.(word.id, ok);
     if (!ok) { b.classList.add("is-miss"); this.kit.animate(b, [{ opacity: 1 }, { opacity: 0.35 }], { duration: 300, fill: "forwards" }); return; }
     this.correct += 1;
     this.paintClock();

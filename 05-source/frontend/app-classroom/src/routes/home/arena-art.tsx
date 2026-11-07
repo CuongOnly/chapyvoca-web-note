@@ -9,7 +9,7 @@
 import type { ReactNode } from "react";
 
 /** Mã ảnh. */
-export type ArenaArtId = "bubbles" | "cards" | "race" | "pinyin";
+export type ArenaArtId = "bubbles" | "cards" | "race" | "pinyin" | "listen";
 
 /** Bong bóng bay lên có chữ. */
 function Bubbles(): ReactNode {
@@ -79,7 +79,21 @@ function Pinyin(): ReactNode {
   );
 }
 
-const ART: ReadonlyMap<ArenaArtId, () => ReactNode> = new Map([["bubbles", Bubbles], ["cards", Cards], ["race", Race], ["pinyin", Pinyin]]);
+/** Tai nghe + sóng âm + chữ 听. */
+function Listen(): ReactNode {
+  return (
+    <>
+      <rect width="260" height="160" className="art-sky" />
+      <path d="M70 100 v-25 a60 60 0 0 1 120 0 v25" className="art-headband" />
+      <rect x="54" y="92" width="30" height="44" rx="12" className="art-tile art-tile--0" />
+      <rect x="176" y="92" width="30" height="44" rx="12" className="art-tile art-tile--0" />
+      {[0, 1, 2].map((i) => <path key={i} d={`M${String(112 + i * 14)} 46 q8 16 0 32`} className="art-wave" />)}
+      <text x="130" y="128" textAnchor="middle" className="art-text art-text--hanzi">听</text>
+    </>
+  );
+}
+
+const ART: ReadonlyMap<ArenaArtId, () => ReactNode> = new Map([["bubbles", Bubbles], ["cards", Cards], ["race", Race], ["pinyin", Pinyin], ["listen", Listen]]);
 
 /** Ảnh thu nhỏ của một trò chơi. */
 export function ArenaArt({ id }: { readonly id: ArenaArtId }): ReactNode {

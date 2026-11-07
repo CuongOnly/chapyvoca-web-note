@@ -327,5 +327,12 @@
   "speak.toneTip": "{n} character(s) had the wrong tone — press Listen, follow the pitch and try again.",
   "gloss.unknown": "Not in the dictionary yet — an admin can add it",
   "gloss.hint": "Hover or tap a word to see its meaning, pinyin and word type.",
-  "speak.privacyShort": "Your voice is sent by the browser to its vendor's speech service; ChapyVoca stores no audio."
+  "speak.privacyShort": "Your voice is sent by the browser to its vendor's speech service; ChapyVoca stores no audio.",
+  "home.arena.listen.name": "Listen & pick",
+  "home.arena.listen.desc": "Listen, then pick the right character.",
+  "arcade.listen.again": "Listen again",
+  "arcade.listen.prompt": "Listen carefully and pick the right character",
+  "arcade.listen.round": "Question {n}/{total}",
+  "arcade.listen.right": "✓ Great listening!",
+  "arcade.listen.answer": "It was {zh} ({pinyin}) — next one!"
 }
