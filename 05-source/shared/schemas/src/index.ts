@@ -31,3 +31,5 @@ export {
   ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, zhGrammarPackSchema, zhLevelOf, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
 } from "./zh/zh-pack.schema";
 export type { ZhDeck, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";
+export { activitySchema, LEARN_KINDS, learnProgressSchema, MAX_ACTIVITY_XP, scheduleSchema, srsProgressSchema } from "./zh/learner.schema";
+export type { ActivityRow, LearnKind, LearnProgressRow, ScheduleRow } from "./zh/learner.schema";

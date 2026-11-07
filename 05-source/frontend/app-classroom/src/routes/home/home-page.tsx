@@ -7,6 +7,7 @@
  * @change openspec/changes/ui-sunny-shell
  */
 import type { ReactNode } from "react";
+import { useLearnerTotals } from "../../app/learner";
 import { useT } from "../../app/shell-context";
 import { Steps } from "../landing/landing-sections";
 import { SiteLayout } from "../site/site-layout";
@@ -43,12 +44,13 @@ function TeacherBand(): ReactNode {
 
 /** Trang chủ. */
 export function HomePage(): ReactNode {
+  const totals = useLearnerTotals();
   return (
     <SiteLayout testId="landing-ready">
       <Hello />
       <div className="hm-grid">
         <div className="hm-col">
-          <LearningMap />
+          <LearningMap xp={totals?.xp ?? 0} />
           <GameArena />
         </div>
         <StudyBoard />

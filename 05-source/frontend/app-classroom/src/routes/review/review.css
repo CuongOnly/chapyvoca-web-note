@@ -1,0 +1,30 @@
+/* @file 05-source/frontend/app-classroom/src/routes/review/review.css
+ * @purpose Ôn tập: thẻ lật 3D (transform, backface ẩn), thanh tiến độ, nút chấm lớn, tổng kết có Chapy nảy; giảm chuyển động / yên tĩnh = đổi mặt ngay
+ * @standards rule 8, PERFORMANCE §4 (transform/opacity), MOB (≥ 56 px nút chấm), ADR-0015
+ * @change openspec/changes/zh-learning */
+.rv-setup { display: grid; gap: 8px; justify-items: start; }
+.rv-stage { display: grid; gap: 12px; justify-items: center; }
+.rv-bar { appearance: none; inline-size: min(100%, 28rem); block-size: 10px; border: 0; border-radius: 99px; overflow: hidden; background: var(--sun-soft); }
+.rv-bar::-webkit-progress-bar { background: var(--sun-soft); } .rv-bar::-webkit-progress-value { background: var(--sun-grass); } .rv-bar::-moz-progress-bar { background: var(--sun-grass); }
+.rv-card {
+  position: relative; display: grid; inline-size: min(100%, 28rem); min-block-size: 16rem; padding: 0; border: 6px solid var(--sun-orange); border-radius: 28px;
+  background: var(--color-surface); color: var(--color-on-surface); cursor: pointer; font: inherit; transform-style: preserve-3d; perspective: 1200px;
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--sun-shadow) 40%, transparent);
+}
+.rv-card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
+.rv-face { grid-area: 1 / 1; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 20px; backface-visibility: hidden; text-align: center; }
+.rv-face--back { transform: rotateY(180deg); background: var(--color-surface-raised); border-radius: 22px; }
+.rv-card.is-flipped { transform: rotateY(180deg); }
+.rv-zh { margin: 0; font-size: 2rem; font-weight: 700; }
+.rv-ex { display: grid; gap: 2px; margin: 8px 0 0; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.rv-btn { min-block-size: 56px; min-inline-size: min(10rem, 100%); font-size: 1.1rem; }
+.rv-done { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.rv-chapy { inline-size: 140px; block-size: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .rv-card { transition: transform .5s var(--ease-out); }
+  [data-motion="full"] .rv-chapy { animation: rv-cheer .9s var(--ease-out) 2; }
+  [data-motion="full"] .rv-stage { animation: rv-in .3s var(--ease-out); }
+}
+@keyframes rv-cheer { 40% { transform: translateY(-14px) rotate(-4deg); } 70% { transform: translateY(0) rotate(3deg); } }
+@keyframes rv-in { from { opacity: 0; transform: translateX(16px); } }

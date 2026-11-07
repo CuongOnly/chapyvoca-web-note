@@ -1,0 +1,126 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/review/review-page.tsx
+ * @purpose Trang Ôn tập (/on-tap): chọn bộ từ + cấp + số thẻ (+ chỉ từ có sao) → thẻ lật (mặt trước chữ Hán, lật xem pinyin/nghĩa/ví dụ) → "Chưa nhớ" (+2) / "Nhớ rồi" (+10) → tổng kết có Chapy; phím: Cách = lật, ← / → = chấm
+ * @exports ReviewPage
+ * @reuses review/review-model, learn/{learn-tabs,learn-bits}, shared/zh-store, site/site-layout, shell-context, @classplay/content/zh
+ * @standards UX-01 (một thao tác/thẻ, phím tắt), rule 6 (không chữ chê), rule 8 (lật = xoay 3D, giảm chuyển động = đổi ngay), MOB
+ * @change openspec/changes/zh-learning
+ */
+import { parseExamples, type ZhVocab } from "@classplay/content/zh";
+import type { ZhDeck, ZhLevel } from "@classplay/schemas";
+import { useEffect, useState, type ReactNode } from "react";
+import { useT } from "../../app/shell-context";
+import { LevelChips, LoadState, SpeakBtn, Toggle } from "../learn/learn-bits";
+import { LEARN_TABS, levelsFor } from "../learn/learn-tabs";
+import { useLoad, zhPacks } from "../shared/zh-store";
+import { SiteLayout } from "../site/site-layout";
+import { SiteLink } from "../site/site-link";
+import { answer, finishSession, REVIEW_SIZES, startSession, type ReviewSession } from "./review-model";
+import "../home/home.css";
+import "../learn/learn.css";
+import "./review.css";
+
+const DECKS = LEARN_TABS.flatMap((t) => (t.view === "deck" ? [t] : []));
+
+/** Mặt sau của thẻ: pinyin, nghĩa, Hán Việt, ví dụ đầu. */
+function Back({ card }: { readonly card: ZhVocab }): ReactNode {
+  const detail = useLoad(`rv-${String(card.id)}`, () => zhPacks().detail(card));
+  const ex = detail.state === "ready" ? parseExamples(detail.value.example)[0] : undefined;
+  return (
+    <div className="rv-face rv-face--back" aria-live="polite">
+      <p className="rv-zh" lang="zh">{card.zh}</p>
+      <p className="ln-pin">{card.pinyin}</p>
+      <p className="ln-meaning">{card.meaning}</p>
+      {card.hanViet && <p className="hm-note">{card.hanViet}</p>}
+      {ex && <p className="rv-ex"><span lang="zh">{ex.zh}</span><span className="hm-pinyin">{ex.pinyin}</span><span>{ex.vi}</span></p>}
+    </div>
+  );
+}
+
+/** Một thẻ + nút chấm. */
+function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (remembered: boolean) => void }): ReactNode {
+  const t = useT();
+  const [flipped, setFlipped] = useState(false);
+  const card = s.cards.at(s.index);
+  useEffect(() => {
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); } else if (flipped && e.key === "ArrowRight") onAnswer(true); else if (flipped && e.key === "ArrowLeft") onAnswer(false);
+    };
+    addEventListener("keydown", key);
+    return () => { removeEventListener("keydown", key); };
+  }, [flipped, onAnswer]);
+  if (!card) return null;
+  return (
+    <div className="rv-stage">
+      <p className="hm-note" role="status">{t("review.progress", { n: s.index + 1, total: s.cards.length })}</p>
+      <progress className="rv-bar" value={s.index} max={s.cards.length} aria-hidden="true" />
+      <button type="button" className={flipped ? "rv-card is-flipped" : "rv-card"} onClick={() => { setFlipped(!flipped); }} aria-label={t("review.flip")} data-testid="review-card">
+        <span className="rv-face rv-face--front"><span className="ln-big" lang="zh">{card.zh}</span><span className="hm-note">{t("review.tapToFlip")}</span></span>
+        {flipped && <Back card={card} />}
+      </button>
+      <div className="rv-actions">
+        <SpeakBtn text={card.zh} />
+        <button type="button" className="cp-button rv-btn" disabled={!flipped} onClick={() => { onAnswer(false); }} data-testid="review-again">{t("review.again")} (+2)</button>
+        <button type="button" className="cp-button cp-button--primary rv-btn" disabled={!flipped} onClick={() => { onAnswer(true); }} data-testid="review-good">{t("review.good")} (+10)</button>
+      </div>
+    </div>
+  );
+}
+
+/** Tổng kết phiên. */
+function Summary({ s, onAgain }: { readonly s: ReviewSession; readonly onAgain: () => void }): ReactNode {
+  const t = useT();
+  return (
+    <div className="rv-done" role="status" data-testid="review-done">
+      <img src="/brand/chapy-256.webp" width="160" height="160" alt={t("stage.mascotAlt")} className="rv-chapy" />
+      <h2 className="hm-title">{t("review.doneTitle")}</h2>
+      <p>{t("review.doneBody", { n: s.index, good: s.remembered, xp: s.xp })}</p>
+      <div className="cp-toolbar"><button type="button" className="cp-button cp-button--primary" onClick={onAgain}>{t("review.again2")}</button><SiteLink href="/hoc" className="cp-button">{t("site.nav.learn")}</SiteLink></div>
+    </div>
+  );
+}
+
+/** Chọn bộ từ / cấp / số thẻ. */
+function Setup({ onStart }: { readonly onStart: (deck: ZhDeck, level: ZhLevel, size: number, starred: boolean) => void }): ReactNode {
+  const t = useT();
+  const manifest = useLoad("manifest", () => zhPacks().manifest());
+  const [deckIdx, setDeckIdx] = useState(0);
+  const [level, setLevel] = useState<ZhLevel | null>(null);
+  const [size, setSize] = useState<number>(REVIEW_SIZES[0]);
+  const [starred, setStarred] = useState(false);
+  const tab = DECKS.at(deckIdx) ?? DECKS.at(0);
+  if (manifest.state !== "ready" || !tab) return <LoadState data={manifest} />;
+  const levels = levelsFor(manifest.value, tab);
+  const lv = level && levels.includes(level) ? level : (levels[0] ?? "1");
+  return (
+    <div className="rv-setup">
+      <div className="ln-chips" role="radiogroup" aria-label={t("review.deck")}>{DECKS.map((d, i) => <button key={d.slug} type="button" role="radio" aria-checked={i === deckIdx} className="ln-chip" onClick={() => { setDeckIdx(i); }}>{t(d.key)}</button>)}</div>
+      <LevelChips levels={levels} value={lv} onChange={setLevel} />
+      <div className="ln-chips" role="radiogroup" aria-label={t("review.size")}>{REVIEW_SIZES.map((n) => <button key={n} type="button" role="radio" aria-checked={n === size} className="ln-chip" onClick={() => { setSize(n); }}>{t("review.cards", { n })}</button>)}</div>
+      <Toggle on={starred} onChange={setStarred} label={t("learn.starredOnly")} />
+      <button type="button" className="hm-play hm-play--big" onClick={() => { onStart(tab.deck, lv, size, starred); }} data-testid="review-start">{t("review.start")}</button>
+    </div>
+  );
+}
+
+/** Trang ôn tập. */
+export function ReviewPage(): ReactNode {
+  const t = useT();
+  const [s, setS] = useState<ReviewSession | null>(null);
+  const [empty, setEmpty] = useState(false);
+  const start = (deck: ZhDeck, level: ZhLevel, size: number, starred: boolean): void => {
+    void zhPacks().vocab(deck, level).then(async (r) => { const next = r.ok ? await startSession(r.value, size, starred) : null; setEmpty(!next?.cards.length); setS(next?.cards.length ? next : null); });
+  };
+  const onAnswer = (remembered: boolean): void => { if (s) void answer(s, remembered).then((n) => { setS(n); if (n.index >= n.cards.length) void finishSession(n, t("review.logLine", { n: n.index })); }); };
+  return (
+    <SiteLayout testId="review-ready">
+      <div className="hm-hello"><h1 className="hm-h1">{t("site.nav.review")}</h1><p className="hm-lead">{t("review.lead")}</p></div>
+      <section className="ln-panel">
+        {!s && <Setup onStart={start} />}
+        {!s && empty && <p className="ln-msg" role="status">{t("review.empty")}</p>}
+        {s && s.index < s.cards.length && <Card key={s.index} s={s} onAnswer={onAnswer} />}
+        {s && s.index >= s.cards.length && <Summary s={s} onAgain={() => { setS(null); }} />}
+      </section>
+    </SiteLayout>
+  );
+}

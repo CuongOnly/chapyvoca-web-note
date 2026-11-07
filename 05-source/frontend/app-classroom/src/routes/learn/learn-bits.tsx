@@ -1,0 +1,94 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/learn/learn-bits.tsx
+ * @purpose Mảnh giao diện dùng chung của Góc học tập: chip cấp HSK (radio), ô tìm kiếm, phân trang (≤ 50 dòng/trang — không vẽ cả nghìn dòng), trạng thái đang tải/lỗi, nút nghe, nút sao
+ * @exports LevelChips, SearchBox, Pager, PAGE_SIZE, pageOf, LoadState, SpeakBtn, StarBtn, Toggle
+ * @reuses shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
+ * @standards ALG-16 (không vẽ > 50 dòng), WCAG (radiogroup, nhãn), MOB (≥ 48 px), rule 13
+ * @change openspec/changes/zh-learning
+ */
+import type { ZhLevel } from "@classplay/schemas";
+import type { ReactNode } from "react";
+import { useT } from "../../app/shell-context";
+import { Icon } from "../site/site-icons";
+import { canSpeak, speakZh } from "../shared/speak";
+import type { Loadable } from "../shared/zh-store";
+
+/** Số dòng mỗi trang. */
+export const PAGE_SIZE = 50;
+
+/** Cắt một trang (trang tính từ 0, tự kẹp vào khoảng hợp lệ). */
+export function pageOf<T>(items: readonly T[], page: number): { readonly rows: readonly T[]; readonly page: number; readonly pages: number } {
+  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const p = Math.min(Math.max(0, page), pages - 1);
+  return { rows: items.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE), page: p, pages };
+}
+
+/** Chip chọn cấp HSK. */
+export function LevelChips({ levels, value, onChange }: { readonly levels: readonly ZhLevel[]; readonly value: ZhLevel; readonly onChange: (l: ZhLevel) => void }): ReactNode {
+  const t = useT();
+  return (
+    <div className="ln-chips" role="radiogroup" aria-label={t("learn.level")}>
+      {levels.map((l) => (
+        <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { onChange(l); }} data-testid={`level-${l}`}>HSK {l}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Ô tìm kiếm (chữ Hán, pinyin không dấu, tiếng Việt). */
+export function SearchBox({ value, onChange }: { readonly value: string; readonly onChange: (v: string) => void }): ReactNode {
+  const t = useT();
+  return (
+    <label className="ln-search">
+      <span className="cp-visually-hidden">{t("learn.search")}</span>
+      <input type="search" value={value} placeholder={t("learn.searchHint")} maxLength={40} onChange={(e) => { onChange(e.target.value); }} data-testid="learn-search" />
+    </label>
+  );
+}
+
+/** Phân trang trước / sau. */
+export function Pager({ page, pages, onChange }: { readonly page: number; readonly pages: number; readonly onChange: (p: number) => void }): ReactNode {
+  const t = useT();
+  if (pages <= 1) return null;
+  return (
+    <nav className="ln-pager" aria-label={t("learn.pages")}>
+      <button type="button" className="cp-button" disabled={page === 0} onClick={() => { onChange(page - 1); }}>← {t("learn.prev")}</button>
+      <span className="ln-pager__at">{t("learn.page", { n: page + 1, total: pages })}</span>
+      <button type="button" className="cp-button" disabled={page >= pages - 1} onClick={() => { onChange(page + 1); }} data-testid="page-next">{t("learn.next")} →</button>
+    </nav>
+  );
+}
+
+/** Đang tải / lỗi (null = đã sẵn sàng → người gọi tự vẽ). */
+export function LoadState<T>({ data }: { readonly data: Loadable<T> }): ReactNode {
+  const t = useT();
+  if (data.state === "loading") return <p className="ln-msg" role="status">{t("learn.loading")}</p>;
+  if (data.state === "error") return <p className="ln-msg" role="alert">{t("home.board.error")}</p>;
+  return null;
+}
+
+/** Nút nghe (ẩn khi máy không đọc được). */
+export function SpeakBtn({ text }: { readonly text: string }): ReactNode {
+  const t = useT();
+  if (!text || !canSpeak()) return null;
+  return <button type="button" className="hm-speak" aria-label={t("home.board.listen", { text })} onClick={(e) => { e.stopPropagation(); speakZh(text); }}><Icon name="speak" size={24} /></button>;
+}
+
+/** Nút sao (đánh dấu để ôn riêng). */
+export function StarBtn({ on, onToggle }: { readonly on: boolean; readonly onToggle: () => void }): ReactNode {
+  const t = useT();
+  return (
+    <button type="button" className="ln-star" aria-pressed={on} aria-label={t(on ? "learn.unstar" : "learn.star")} onClick={(e) => { e.stopPropagation(); onToggle(); }}>
+      <Icon name="star" size={22} />
+    </button>
+  );
+}
+
+/** Nút bật/tắt lớn (thay checkbox nhỏ: vùng chạm ≥ 48 px, aria-pressed). */
+export function Toggle({ on, onChange, label, testId }: { readonly on: boolean; readonly onChange: (on: boolean) => void; readonly label: string; readonly testId?: string }): ReactNode {
+  return (
+    <button type="button" className="ln-toggle" aria-pressed={on} onClick={() => { onChange(!on); }} data-testid={testId}>
+      <span className="ln-toggle__box" aria-hidden="true">{on ? "✓" : ""}</span>{label}
+    </button>
+  );
+}

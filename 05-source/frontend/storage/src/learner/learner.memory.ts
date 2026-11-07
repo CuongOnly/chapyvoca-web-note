@@ -1,0 +1,41 @@
+/**
+ * @file 05-source/frontend/storage/src/learner/learner.memory.ts
+ * @purpose Kho người học trong bộ nhớ (test, trình duyệt chặn IndexedDB) — cùng hợp đồng với bản Dexie
+ * @exports createMemoryLearnerRepo
+ * @reuses ports/learner-repo, learner/learner-common, validate (clampLimit)
+ * @standards CC-13 (một bộ test hợp đồng)
+ * @change openspec/changes/zh-learning
+ */
+import { ok, type ActivityRow, type LearnProgressRow, type ScheduleRow } from "@classplay/schemas";
+import type { LearnerRepo } from "../ports/learner-repo";
+import { clampLimit } from "../validate";
+import { checkActivity, checkProgress, checkSchedule, totalsOf } from "./learner-common";
+
+/** Tạo kho bộ nhớ. */
+export function createMemoryLearnerRepo(): LearnerRepo {
+  const progress = new Map<string, LearnProgressRow>();
+  const activity: ActivityRow[] = [];
+  const schedule = new Map<string, ScheduleRow>();
+  return {
+    progressOf: (kind) => Promise.resolve(new Map([...progress.values()].filter((p) => p.kind === kind).map((p) => [p.itemId, p.progress]))),
+    saveProgress: (kind, itemId, p) => {
+      const r = checkProgress(kind, itemId, p);
+      if (r.ok) progress.set(r.value.key, r.value);
+      return Promise.resolve(r.ok ? ok(undefined) : r);
+    },
+    logActivity: (row) => {
+      const r = checkActivity(row);
+      if (r.ok) activity.push(r.value);
+      return Promise.resolve(r.ok ? ok(undefined) : r);
+    },
+    recentActivity: (limit) => Promise.resolve([...activity].sort((a, b) => b.at - a.at).slice(0, clampLimit(limit))),
+    totals: () => Promise.resolve(totalsOf(progress.values(), activity)),
+    schedule: () => Promise.resolve([...schedule.values()].sort((a, b) => a.date.localeCompare(b.date))),
+    saveSchedule: (row) => {
+      const r = checkSchedule(row);
+      if (r.ok) schedule.set(r.value.id, r.value);
+      return Promise.resolve(r.ok ? ok(undefined) : r);
+    },
+    deleteSchedule: (id) => { schedule.delete(id); return Promise.resolve(); },
+  };
+}

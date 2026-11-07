@@ -2,11 +2,12 @@
  * @file 05-source/frontend/app-classroom/src/routes/site/site-layout.tsx
  * @purpose Khung mọi trang công khai (bảng màu sunny qua data-site): đầu trang, thanh trái (máy tính bảng), nội dung, chân trang, thanh dưới (điện thoại), hạt trang trí nền
  * @exports SiteLayout
- * @reuses site-header, site-footer, mobile-nav, shell-context
+ * @reuses site-header, site-footer, mobile-nav, app/learner (XP + sao của học viên)
  * @standards ADR-0015, MOB-01..12, rule 8 (trang trí aria-hidden, tắt khi giảm chuyển động)
  * @change openspec/changes/ui-sunny-shell
  */
 import { useRef, type ReactNode } from "react";
+import { useLearnerTotals } from "../../app/learner";
 import { useAmbientBudget } from "./use-ambient";
 import { BottomNav, SideRail } from "./mobile-nav";
 import { SiteFooter } from "./site-footer";
@@ -23,13 +24,14 @@ function Confetti(): ReactNode {
 }
 
 /** Khung trang công khai. */
-export function SiteLayout({ children, testId, xp, stars }: { readonly children: ReactNode; readonly testId?: string; readonly xp?: number; readonly stars?: number }): ReactNode {
+export function SiteLayout({ children, testId }: { readonly children: ReactNode; readonly testId?: string }): ReactNode {
   const root = useRef<HTMLDivElement>(null);
   useAmbientBudget(root);
+  const totals = useLearnerTotals();
   return (
     <div className="site" data-site="sunny" data-testid={testId} ref={root}>
       <Confetti />
-      <SiteHeader {...(xp === undefined ? {} : { xp })} {...(stars === undefined ? {} : { stars })} />
+      <SiteHeader xp={totals?.xp ?? 0} stars={totals?.memorized ?? 0} />
       <div className="site-body">
         <SideRail />
         <main className="site-main" id="main">{children}</main>

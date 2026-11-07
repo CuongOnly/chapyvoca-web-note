@@ -22,3 +22,6 @@ export { createDexieRepos } from "./dexie/repos.dexie";
 export { BACKUP_MAX_BYTES, exportClass, importClass } from "./backup/export-import";
 export type { ImportError, ImportOptions } from "./backup/export-import";
 export { MAX_BATCH } from "./validate";
+export type { LearnerRepo, LearnerTotals } from "./ports/learner-repo";
+export { createMemoryLearnerRepo } from "./learner/learner.memory";
+export { createDexieLearnerRepo } from "./learner/learner.dexie";
