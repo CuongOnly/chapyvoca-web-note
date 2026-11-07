@@ -61,6 +61,8 @@ function offline() {
       navigateFallback: "/index.html",
       navigateFallbackDenylist: [/^\/api\//],
       cleanupOutdatedCaches: true,
+      // gói nội dung tiếng Trung: không precache (~14 MB) — lưu khi mở lần đầu (học offline), làm mới ngầm khi có mạng (ADR-0015)
+      runtimeCaching: [{ urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/packs/zh/"), handler: "StaleWhileRevalidate", options: { cacheName: "zh-packs", cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 120, maxAgeSeconds: 2_592_000 } } }],
       sourcemap: false, // SEC-14: không source map trong thư mục phát hành
     },
   });

@@ -4,6 +4,7 @@
 - Phase 0: device survey + perf spike (see PERFORMANCE.md §1). Target `low` device: <TBD>.
 
 ## Decided (see 01-design/10-architecture/decisions/)
+- ADR-0015 (accepted 2026-11-06): Chinese learning zone from SyncLearn (static packs, local progress), sunny public design.
 - ADR-0014 (accepted): public landing at / + single-page classroom app /lop-hoc with full-screen presentation; no separate Stage window.
 - ADR-0013 (accepted 2026-11-05): platform_admin console (whole website), DB translation catalog (code + admin content), ExcelJS on server; Fastify kept.
 - ADR-0012 (accepted): public name ChapyVoca, mascot Chapy (capybara); brand tokens; favicon/OG/JSON-LD; codename stays in code.
@@ -30,6 +31,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-06: zh-content shipped (ADR-0015) — SyncLearn Chinese content as 77 static packs (12,567 words, 6,500 sentences, 519 grammar, 1 reading), Zod loader, SW runtime cache; security PASS.
 - 2026-11-06: phone-remote shipped (restored by owner) — server relay SSE + POST, host approval + 3-digit confirm, phone /remote (judge, volunteers, quiet, wake lock); security + perf BLOCK → fixed → PASS.
 - 2026-11-05: phone-remote dropped by owner — the web app already works on phones; presenter clicker covers walking around.
 - 2026-11-05: game-alchemist-match shipped — game 3 (pairs questions from the bank, tap-tap matching, team turns, +10 per board); host QuestionProvider; perf review BLOCK → fixed → PASS.

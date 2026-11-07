@@ -41,7 +41,8 @@
     "i18n:publish": "node --env-file-if-exists=.env 00-bootstrap/30-tools/i18n/publish.mjs",
     "db:ping": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/db-ping.mjs",
     "db:apply": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/apply.mjs",
-    "test:db": "node 00-bootstrap/30-tools/db/run-sql-tests.mjs"
+    "test:db": "node 00-bootstrap/30-tools/db/run-sql-tests.mjs",
+    "content:zh": "node 00-bootstrap/30-tools/content/zh-packs.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.11",

@@ -33,6 +33,7 @@
 - [ADR-0012 — Brand ChapyVoca and mascot Chapy](../01-design/10-architecture/decisions/ADR-0012-brand-chapyvoca.md)
 - [ADR-0013 — Admin console, translation catalog and ExcelJS on the server](../01-design/10-architecture/decisions/ADR-0013-admin-console-i18n-catalog.md)
 - [ADR-0014 — Public website + single-page classroom app (no separate Stage window)](../01-design/10-architecture/decisions/ADR-0014-website-and-single-page-app.md)
+- [ADR-0015: Chinese learning zone (from SyncLearn) and "sunny" public design](../01-design/10-architecture/decisions/ADR-0015-chinese-learning-zone.md)
 - [AUDIO — Âm thanh, nhạc, giọng đọc và video kết hợp, mượt và nhẹ](../01-design/20-ui-ux/AUDIO.md)
 - [BRAND — ChapyVoca & linh vật Chapy](../01-design/20-ui-ux/BRAND.md)
 - [DESIGN SYSTEM — Quy chuẩn thiết kế](../01-design/20-ui-ux/DESIGN-SYSTEM.md)
@@ -198,3 +199,4 @@
 - [turn-flow Specification](../openspec/specs/turn-flow/spec.md)
 - [ui-core Specification](../openspec/specs/ui-core/spec.md)
 - [volunteer-answers Specification](../openspec/specs/volunteer-answers/spec.md)
+- [zh-content Specification](../openspec/specs/zh-content/spec.md)
