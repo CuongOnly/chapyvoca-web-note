@@ -9,13 +9,14 @@
 import { ok, type ActivityRow, type LearnProgressRow, type ScheduleRow } from "@classplay/schemas";
 import { MAX_ACTIVITY_ROWS, type LearnerRepo } from "../ports/learner-repo";
 import { clampLimit } from "../validate";
-import { checkActivity, checkProgress, checkSchedule, progressKey, totalsOf } from "./learner-common";
+import { checkActivity, checkProgress, checkSchedule, EMPTY_ROLLUP, progressKey, rollIn, totalsOf, type Rollup } from "./learner-common";
 
 /** Tạo kho bộ nhớ. */
 export function createMemoryLearnerRepo(): LearnerRepo {
   const progress = new Map<string, LearnProgressRow>();
   const activity: ActivityRow[] = [];
   const schedule = new Map<string, ScheduleRow>();
+  let rollup: Rollup = EMPTY_ROLLUP;
   return {
     progressOf: (kind) => Promise.resolve(new Map([...progress.values()].filter((p) => p.kind === kind).map((p) => [p.itemId, p.progress]))),
     progressGet: (kind, itemId) => Promise.resolve(progress.get(progressKey(kind, itemId))?.progress),
@@ -26,11 +27,11 @@ export function createMemoryLearnerRepo(): LearnerRepo {
     },
     logActivity: (row) => {
       const r = checkActivity(row);
-      if (r.ok) { activity.push(r.value); if (activity.length > MAX_ACTIVITY_ROWS) activity.splice(0, activity.length - MAX_ACTIVITY_ROWS); }
+      if (r.ok) { activity.push(r.value); if (activity.length > MAX_ACTIVITY_ROWS) rollup = rollIn(rollup, activity.splice(0, activity.length - MAX_ACTIVITY_ROWS)); }
       return Promise.resolve(r.ok ? ok(undefined) : r);
     },
     recentActivity: (limit) => Promise.resolve([...activity].sort((a, b) => b.at - a.at).slice(0, clampLimit(limit))),
-    totals: () => Promise.resolve(totalsOf(progress.values(), activity)),
+    totals: () => Promise.resolve(totalsOf(progress.values(), activity, rollup)),
     schedule: () => Promise.resolve([...schedule.values()].sort((a, b) => a.date.localeCompare(b.date))),
     saveSchedule: (row) => {
       const r = checkSchedule(row);

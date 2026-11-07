@@ -32,9 +32,10 @@ function WordRow({ w, progress, onOpen }: { readonly w: ZhVocab; readonly progre
 
 /** Bộ lọc: khoá tìm kiếm tính một lần mỗi bộ; mỗi phím chỉ `includes` trên truy vấn trễ (gõ không bị giật). */
 function useFiltered(words: readonly ZhVocab[], query: string, starredOnly: boolean, progress: ProgressApi): readonly ZhVocab[] {
-  const keys = useMemo(() => words.map((w) => searchKey([w.zh, w.pinyin, w.meaning, w.hanViet])), [words]);
   const q = foldQuery(useDeferredValue(query));
-  return useMemo(() => words.filter((w, i) => (!starredOnly || progress.of(w.id)?.flagged) && keyMatches(keys.at(i) ?? "", q)), [words, keys, q, starredOnly, progress]);
+  const searching = q !== "";
+  const keys = useMemo(() => (searching ? words.map((w) => searchKey([w.zh, w.pinyin, w.meaning, w.hanViet])) : []), [words, searching]); // chỉ dựng khi bắt đầu tìm
+  return useMemo(() => words.filter((w, i) => (!starredOnly || progress.of(w.id)?.flagged) && (!searching || keyMatches(keys.at(i) ?? "", q))), [words, keys, q, searching, starredOnly, progress]);
 }
 
 /** Danh sách đã nạp. */

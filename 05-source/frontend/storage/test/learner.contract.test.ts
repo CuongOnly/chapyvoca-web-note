@@ -53,10 +53,12 @@ describe.each(stores)("LearnerRepo (%s)", (_name, make) => {
 });
 
 describe.each(stores)("LearnerRepo limits (%s)", (_name, make) => {
-  it("keeps only the newest activity rows", async () => {
+  it("keeps only the newest activity rows but never lowers XP or days", async () => {
     const { MAX_ACTIVITY_ROWS } = await import("../src/index");
     const repo = make();
-    for (let i = 0; i < MAX_ACTIVITY_ROWS + 3; i += 1) await repo.logActivity({ at: T0 + i, day: "2026-11-06", kind: "game", detail: "g", xp: 1 });
-    expect((await repo.totals()).xp).toBe(MAX_ACTIVITY_ROWS);
+    for (let i = 0; i < MAX_ACTIVITY_ROWS + 3; i += 1) await repo.logActivity({ at: T0 + i, day: i === 0 ? "2026-11-01" : "2026-11-06", kind: "game", detail: "g", xp: 1 });
+    const t = await repo.totals();
+    expect(t.xp).toBe(MAX_ACTIVITY_ROWS + 3); // dòng cũ đã gộp: XP không giảm
+    expect(t.days).toContain("2026-11-01"); // ngày học cũ vẫn tính chuỗi
   }, 60_000);
 });

@@ -23,11 +23,11 @@ import "./review.css";
 const DECKS = LEARN_TABS.flatMap((t) => (t.view === "deck" ? [t] : []));
 
 /** Mặt sau của thẻ: pinyin, nghĩa, Hán Việt, ví dụ đầu. */
-function Back({ card }: { readonly card: ZhVocab }): ReactNode {
+function Back({ card, shown }: { readonly card: ZhVocab; readonly shown: boolean }): ReactNode {
   const detail = useLoad(`rv-${String(card.id)}`, () => zhPacks().detail(card));
   const ex = detail.state === "ready" ? parseExamples(detail.value.example)[0] : undefined;
   return (
-    <div className="rv-face rv-face--back" aria-live="polite">
+    <div className="rv-face rv-face--back" aria-hidden={!shown} aria-live={shown ? "polite" : "off"}>
       <p className="rv-zh" lang="zh">{card.zh}</p>
       <p className="ln-pin">{card.pinyin}</p>
       <p className="ln-meaning">{card.meaning}</p>
@@ -50,7 +50,8 @@ function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (
     addEventListener("keydown", key);
     return () => { removeEventListener("keydown", key); };
   }, [flipped, onAnswer]);
-  useEffect(() => { if (card) void zhPacks().detail(card); }, [card]); // tải trước ví dụ khi thẻ hiện (không tải giữa lúc lật)
+  const next = s.cards.at(s.index + 1);
+  useEffect(() => { if (next) void zhPacks().detail(next); }, [next]); // tải trước ví dụ của thẻ KẾ TIẾP (không chồng lên lúc lật/vào)
   if (!card) return null;
   return (
     <div className="rv-stage">
@@ -58,7 +59,7 @@ function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (
       <progress className="rv-bar" value={s.index} max={s.cards.length} aria-hidden="true" />
       <button type="button" className={flipped ? "rv-card is-flipped" : "rv-card"} onClick={() => { setFlipped(!flipped); }} aria-label={t("review.flip")} data-testid="review-card">
         <span className="rv-face rv-face--front"><span className="ln-big" lang="zh">{card.zh}</span><span className="hm-note">{t("review.tapToFlip")}</span></span>
-        <Back card={card} />
+        <Back card={card} shown={flipped} />
       </button>
       <div className="rv-actions">
         <SpeakBtn text={card.zh} />
