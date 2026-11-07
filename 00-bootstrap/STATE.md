@@ -31,6 +31,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-06: ui-sunny-shell shipped (ADR-0015) — sunny public frame (header, rail, bottom bar, footer sitemap), home = learning map + game arena + interactive Chinese board; perf BLOCK → fixed → PASS.
 - 2026-11-06: zh-content shipped (ADR-0015) — SyncLearn Chinese content as 77 static packs (12,567 words, 6,500 sentences, 519 grammar, 1 reading), Zod loader, SW runtime cache; security PASS.
 - 2026-11-06: phone-remote shipped (restored by owner) — server relay SSE + POST, host approval + 3-digit confirm, phone /remote (judge, volunteers, quiet, wake lock); security + perf BLOCK → fixed → PASS.
 - 2026-11-05: phone-remote dropped by owner — the web app already works on phones; presenter clicker covers walking around.

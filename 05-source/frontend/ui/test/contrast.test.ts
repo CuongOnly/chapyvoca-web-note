@@ -29,3 +29,18 @@ describe("Text is readable from the back of the class", () => {
     expect(c["surface-raised"].toUpperCase()).not.toBe("#FFFFFF");
   });
 });
+
+describe("Public site palette is readable (ADR-0015)", () => {
+  const site = [["sunny", tokens.site.sunny], ["sunny-dark", tokens.site["sunny-dark"]]] as const;
+  it.each(site)("roles + tabs: %s", (_id, p) => {
+    const c = p.color;
+    expect(contrastRatio(c["on-surface"], c.surface)).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(c["on-surface"], c["surface-raised"])).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(c["on-primary"], c.primary)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(c["on-accent"], c.accent)).toBeGreaterThanOrEqual(4.5);
+    for (const role of ["muted", "success", "warn", "danger", "focus"] as const) expect(contrastRatio(c[role], c.surface), role).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(p.sun.on, p.sun.bg)).toBeGreaterThanOrEqual(7);
+    for (const tab of ["sky", "coral", "grass", "orange"] as const) expect(contrastRatio(p.sun["on-tab"], p.sun[tab]), tab).toBeGreaterThanOrEqual(4.5);
+    expect(c.surface.toUpperCase()).not.toBe("#FFFFFF");
+  });
+});

@@ -61,3 +61,21 @@ describe("Landing is fast and accessible everywhere", () => {
     await page.close();
   });
 });
+
+describe("Sunny home (ADR-0015)", () => {
+  it("study board loads real packs, switches tabs, and links navigate without a reload", async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    await page.goto(`${server.url}/`);
+    await page.getByTestId("landing-ready").waitFor();
+    await page.locator(".hm-row:not(.hm-row--skel)").first().waitFor({ timeout: 10_000 });
+    await page.getByTestId("board-tab-separable").click();
+    await expect.poll(async () => page.locator(".hm-row .hm-hanzi").first().textContent(), { timeout: 10_000 }).toBe("上班");
+    expect(await page.getByTestId("board-tab-separable").getAttribute("aria-selected")).toBe("true");
+    await page.evaluate(() => { document.body.dataset["marker"] = "1"; }); // còn nguyên nếu không tải lại trang
+    await page.locator(".sf-link", { hasText: "Sơ đồ trang" }).first().click();
+    await page.getByTestId("sitemap-ready").waitFor();
+    expect(new URL(page.url()).pathname).toBe("/so-do-trang");
+    expect(await page.evaluate(() => document.body.dataset["marker"])).toBe("1"); // không tải lại trang
+    await page.close();
+  });
+});

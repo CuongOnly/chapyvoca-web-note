@@ -198,5 +198,6 @@
 - [translation-manager Specification](../openspec/specs/translation-manager/spec.md)
 - [turn-flow Specification](../openspec/specs/turn-flow/spec.md)
 - [ui-core Specification](../openspec/specs/ui-core/spec.md)
+- [ui-sunny-shell Specification](../openspec/specs/ui-sunny-shell/spec.md)
 - [volunteer-answers Specification](../openspec/specs/volunteer-answers/spec.md)
 - [zh-content Specification](../openspec/specs/zh-content/spec.md)

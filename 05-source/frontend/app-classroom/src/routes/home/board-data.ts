@@ -1,0 +1,48 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/home/board-data.ts
+ * @purpose Dữ liệu cho "Bảng học tiếng Trung tương tác" ở trang chủ: 4 thẻ (Ngữ pháp, Động từ ly hợp, Lượng từ, Từ vựng thương mại) → vài dòng đầu của cấp thấp nhất, kèm ví dụ đầu tiên đã tách
+ * @exports BoardTab, BOARD_TABS, BoardRow, loadBoardRows, BOARD_ROWS
+ * @reuses @classplay/content/zh (ZhPacks, parseExamples, ZhExample)
+ * @standards CC-05 (Result), ADR-0015
+ * @change openspec/changes/ui-sunny-shell
+ */
+import { parseExamples, type ZhExample, type ZhLoadError, type ZhPacks, type ZhVocab } from "@classplay/content/zh";
+import { ok, type Result, type ZhDeck, type ZhLevel } from "@classplay/schemas";
+
+/** Một thẻ của bảng. */
+export interface BoardTab { readonly id: "grammar" | "separable" | "measure" | "business"; readonly color: "sky" | "coral" | "orange" | "grass"; readonly deck: ZhDeck | null; readonly level: ZhLevel; readonly href: string }
+
+/** Bốn thẻ theo thứ tự của bản thiết kế. */
+export const BOARD_TABS: readonly BoardTab[] = [
+  { id: "grammar", color: "sky", deck: null, level: "1", href: "/hoc/ngu-phap" },
+  { id: "separable", color: "coral", deck: "dong_tu_ly_hop", level: "1", href: "/hoc/ly-hop" },
+  { id: "measure", color: "orange", deck: "luong_tu", level: "1", href: "/hoc/luong-tu" },
+  { id: "business", color: "grass", deck: "tu_thuong_mai", level: "6", href: "/hoc/thuong-mai" },
+];
+
+/** Số dòng hiện trên trang chủ. */
+export const BOARD_ROWS = 5;
+
+/** Một dòng của bảng. */
+export interface BoardRow { readonly id: number; readonly head: string; readonly sub: string; readonly meaning: string; readonly note: string; readonly example: ZhExample | null }
+
+/** Dòng đầu tiên của đoạn giải thích (bỏ dấu đầu dòng). */
+const firstLine = (s: string): string => (s.split(/\r?\n/).map((l) => l.replace(/^\s*[•·-]\s*/u, "").trim()).find(Boolean) ?? "");
+
+/** Từ + chi tiết → dòng. */
+async function vocabRow(packs: ZhPacks, v: ZhVocab): Promise<BoardRow> {
+  const d = await packs.detail(v);
+  return { id: v.id, head: v.zh, sub: v.pinyin, meaning: v.meaning, note: v.hanViet, example: d.ok ? (parseExamples(d.value.example)[0] ?? null) : null };
+}
+
+/** Các dòng của một thẻ. */
+export async function loadBoardRows(packs: ZhPacks, tab: BoardTab): Promise<Result<BoardRow[], ZhLoadError>> {
+  if (!tab.deck) {
+    const g = await packs.grammar(tab.level);
+    if (!g.ok) return g;
+    return ok(g.value.slice(0, BOARD_ROWS).map((p) => ({ id: p.id, head: p.title, sub: "", meaning: firstLine(p.explanation), note: "", example: parseExamples(p.examples)[0] ?? null })));
+  }
+  const words = await packs.vocab(tab.deck, tab.level);
+  if (!words.ok) return words;
+  return ok(await Promise.all(words.value.slice(0, BOARD_ROWS).map((v) => vocabRow(packs, v))));
+}

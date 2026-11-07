@@ -150,5 +150,65 @@ export const TOKENS = {
     "danger": "#FF8A80",
     "focus": "#6FC3C9",
     "decor": "#D5983C"
+  },
+  "site": {
+    "sunny": {
+      "color": {
+        "surface": "#FFF4D6",
+        "surface-raised": "#FFFAEB",
+        "on-surface": "#3A2418",
+        "muted": "#6B4A2B",
+        "primary": "#C2410C",
+        "on-primary": "#FFFFFF",
+        "accent": "#1D6AB0",
+        "on-accent": "#FFFFFF",
+        "success": "#2E7D32",
+        "warn": "#8A5A00",
+        "danger": "#B3261E",
+        "focus": "#1F5060",
+        "decor": "#FFB020"
+      },
+      "sun": {
+        "bg": "#FFC83D",
+        "strong": "#FFB020",
+        "soft": "#FFE9A8",
+        "on": "#3A2418",
+        "sky": "#1D6AB0",
+        "coral": "#C62F3F",
+        "grass": "#2E7D32",
+        "orange": "#C2410C",
+        "on-tab": "#FFFFFF",
+        "shadow": "#C77A0A"
+      }
+    },
+    "sunny-dark": {
+      "color": {
+        "surface": "#1C1512",
+        "surface-raised": "#271E19",
+        "on-surface": "#FFF1DE",
+        "muted": "#CDB9A3",
+        "primary": "#E39A5B",
+        "on-primary": "#1C1512",
+        "accent": "#6FC3C9",
+        "on-accent": "#1C1512",
+        "success": "#7FCB8A",
+        "warn": "#F2C46D",
+        "danger": "#FF8A80",
+        "focus": "#6FC3C9",
+        "decor": "#D5983C"
+      },
+      "sun": {
+        "bg": "#4A3510",
+        "strong": "#6B4A12",
+        "soft": "#2E2410",
+        "on": "#FFE7A8",
+        "sky": "#1D6AB0",
+        "coral": "#C62F3F",
+        "grass": "#2E7D32",
+        "orange": "#C2410C",
+        "on-tab": "#FFFFFF",
+        "shadow": "#000000"
+      }
+    }
   }
 } as const;

@@ -11,6 +11,8 @@ import "@classplay/ui/base.css";
 import "./app/fonts.css";
 import "./app/app.css";
 import "./routes/landing/landing.css"; // in the entry CSS: the prerendered landing paints styled (no CLS when the chunk loads)
+import "./routes/site/site.css"; // khung trang + trang chủ sunny (ADR-0015) cũng trong CSS đầu vào: trang prerender vẽ đúng ngay
+import "./routes/home/home.css";
 import { createDexiePreferenceStore } from "@classplay/storage";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { App } from "./app/app";
