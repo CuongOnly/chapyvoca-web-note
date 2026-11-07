@@ -11,3 +11,6 @@
 - [x] test · 2026-11-07
 - [x] build · 2026-11-07
 - [x] verify · 2026-11-07 · pnpm check 428, test:db 69, test:devices 86, js-budget 249.3/250
+- [x] review · 2026-11-07 · security PASS (+Mediums fixed: public word list cached 60 s & invalidated on admin writes, privacy note in compact boxes, SQL tests for direct writes); perf BLOCK (lexicon Map rebuilt per sentence) → shared Map at idle, memoized segmentation/per-word renders → PASS; Lows fixed
+- [ ] follow-up · parse lexicon in the import Worker (or shard by level) — longest task < 50 ms at 6× throttle; reclaim JS budget headroom (249.5/250) by lazy-loading admin words with the lexicon
+- [x] ship · 2026-11-07 · merged

@@ -14,12 +14,14 @@ import { canSpeak, speakZh } from "./speak";
 import { zhPacks } from "./zh-store";
 
 let lexP: Promise<ReadonlyMap<string, ZhWord>> | null = null;
+const IDLE_TIMEOUT_MS = 2000;
 
 /** Từ điển gộp (gói dự án + từ quản trị ghi đè), dựng MỘT lần cho cả app. */
 function loadLexicon(): Promise<ReadonlyMap<string, ZhWord>> {
   lexP ??= Promise.all([zhPacks().lexicon(), adminWords()]).then(([base, extra]) => {
     const merged = new Map(base.ok ? base.value : []);
     for (const [k, v] of extra) merged.set(k, v);
+    if (!base.ok) lexP = null; // lỗi (offline lần đầu) → lần sau thử lại
     return merged;
   });
   return lexP;
@@ -32,9 +34,14 @@ export function useLexicon(): ReadonlyMap<string, ZhWord> | null {
     let live = true;
     const go = (): void => { void loadLexicon().then((m) => { if (live) setLex(m); }, () => undefined); };
     const idle: unknown = Reflect.get(globalThis, "requestIdleCallback");
-    const id = typeof idle === "function" ? null : setTimeout(go, 0);
-    if (typeof idle === "function") Reflect.apply(idle, globalThis, [go]);
-    return () => { live = false; if (id !== null) clearTimeout(id); };
+    const cancelIdle: unknown = Reflect.get(globalThis, "cancelIdleCallback");
+    const timer = typeof idle === "function" ? null : setTimeout(go, 0);
+    const idleId: unknown = typeof idle === "function" ? Reflect.apply(idle, globalThis, [go, { timeout: IDLE_TIMEOUT_MS }]) : null;
+    return () => {
+      live = false;
+      if (timer !== null) clearTimeout(timer);
+      if (idleId !== null && typeof cancelIdle === "function") Reflect.apply(cancelIdle, globalThis, [idleId]);
+    };
   }, []);
   return lex;
 }

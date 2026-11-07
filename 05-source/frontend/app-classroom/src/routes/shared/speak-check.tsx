@@ -63,7 +63,7 @@ function useSpeakRun(target: string): { readonly s: State; readonly start: () =>
       }, () => { setS({ kind: "error", error: "failed" }); });
     });
   };
-  return { s, start, stop: () => { run.current?.stop(); setS({ kind: "idle" }); } };
+  return { s, start, stop: () => { gen.current += 1; run.current?.stop(); setS({ kind: "idle" }); } };
 }
 
 /** Nút nghe mẫu + nút mic. */

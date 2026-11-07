@@ -92,6 +92,6 @@ export function createZhPacks(fetcher: ZhFetch = (url) => fetch(url)): ZhPacks {
     sentences: async (level) => map(await c.sentences.get(`sentences-${level}.json`), sentencesFrom),
     grammar: async (level) => map(await c.grammar.get(`grammar-${level}.json`), grammarFrom),
     readings: async () => map(await c.readings.get("readings.json"), (p) => p.items),
-    lexicon: () => { lexMap ??= c.lexicon.get("lexicon.json").then((r) => map(r, (p) => new Map(p.rows.map(([zh, pinyin, meaning, wordType, hanViet]) => [zh, { zh, pinyin, meaning, wordType, hanViet }])))); return lexMap; }, // dựng Map MỘT lần
+    lexicon: () => { lexMap ??= c.lexicon.get("lexicon.json").then((r) => { if (!r.ok) lexMap = null; return r; }).then((r) => map(r, (p) => new Map(p.rows.map(([zh, pinyin, meaning, wordType, hanViet]) => [zh, { zh, pinyin, meaning, wordType, hanViet }])))); return lexMap; }, // dựng Map MỘT lần
   };
 }
