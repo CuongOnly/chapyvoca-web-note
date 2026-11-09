@@ -9,13 +9,13 @@
 import { useSyncExternalStore } from "react";
 
 /** Screens of the web app. */
-export type RouteId = "home" | "classroom" | "remote" | "sitemap" | "learn" | "review" | "schedule" | "arcade" | "account" | "league";
+export type RouteId = "home" | "classroom" | "remote" | "sitemap" | "learn" | "review" | "schedule" | "arcade" | "account" | "league" | "careers";
 
 /** Canonical path of the classroom app. */
 export const CLASSROOM_PATH = "/lop-hoc";
 
 const ROUTES: ReadonlyMap<string, RouteId> = new Map([
-  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/tro-choi", "arcade"], ["/ca-nhan", "account"], ["/thi-dua", "league"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
+  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/tro-choi", "arcade"], ["/ca-nhan", "account"], ["/thi-dua", "league"], ["/nghe-nghiep", "careers"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
 ]);
 
 const normalise = (pathname: string): string => pathname.toLowerCase().replace(/(.)\/$/, "$1");
@@ -23,7 +23,7 @@ const normalise = (pathname: string): string => pathname.toLowerCase().replace(/
 /** Exact, case-insensitive match after dropping one trailing slash; anything else → home. */
 export function routeOf(pathname: string): RouteId {
   const p = normalise(pathname);
-  return ROUTES.get(p) ?? (p.startsWith("/hoc/") ? "learn" : "home");
+  return ROUTES.get(p) ?? (p.startsWith("/hoc/") ? "learn" : p.startsWith("/nghe-nghiep/") ? "careers" : "home");
 }
 
 /** True when the path is an old or alternate spelling that should be replaced by the canonical one. */

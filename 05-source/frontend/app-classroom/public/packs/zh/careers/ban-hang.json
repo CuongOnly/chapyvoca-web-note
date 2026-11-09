@@ -1,0 +1,143 @@
+{
+ "v": 1,
+ "kind": "career",
+ "id": "ban-hang",
+ "lessons": [
+  {
+   "id": "chao-don-khach",
+   "scenario": "Bạn là nhân viên cửa hàng thời trang. Một khách Trung Quốc vào hỏi mua áo sơ mi.",
+   "vocab": [
+    [
+     "欢迎光临",
+     "huānyíng guānglín",
+     "chào mừng quý khách",
+     "Cụm từ"
+    ],
+    [
+     "顾客",
+     "gùkè",
+     "khách hàng",
+     "Danh từ"
+    ],
+    [
+     "价格",
+     "jiàgé",
+     "giá cả",
+     "Danh từ"
+    ],
+    [
+     "打折",
+     "dǎzhé",
+     "giảm giá",
+     "Động từ"
+    ],
+    [
+     "试穿",
+     "shìchuān",
+     "mặc thử",
+     "Động từ"
+    ],
+    [
+     "尺码",
+     "chǐmǎ",
+     "cỡ, size",
+     "Danh từ"
+    ],
+    [
+     "付款",
+     "fùkuǎn",
+     "thanh toán",
+     "Động từ"
+    ],
+    [
+     "收据",
+     "shōujù",
+     "hóa đơn, biên lai",
+     "Danh từ"
+    ]
+   ],
+   "phrases": [
+    [
+     "欢迎光临！请问您需要什么？",
+     "Huānyíng guānglín! Qǐngwèn nín xūyào shénme?",
+     "Chào mừng quý khách! Xin hỏi anh/chị cần gì ạ?"
+    ],
+    [
+     "这件衣服多少钱？",
+     "Zhè jiàn yīfu duōshao qián?",
+     "Bộ quần áo này bao nhiêu tiền?"
+    ],
+    [
+     "现在打八折。",
+     "Xiànzài dǎ bā zhé.",
+     "Hiện đang giảm 20%."
+    ],
+    [
+     "您可以试穿一下。",
+     "Nín kěyǐ shìchuān yíxià.",
+     "Anh/chị có thể mặc thử."
+    ],
+    [
+     "您要刷卡还是付现金？",
+     "Nín yào shuākǎ háishi fù xiànjīn?",
+     "Anh/chị quẹt thẻ hay trả tiền mặt?"
+    ],
+    [
+     "这是您的收据，欢迎下次光临。",
+     "Zhè shì nín de shōujù, huānyíng xià cì guānglín.",
+     "Đây là hóa đơn của anh/chị, hẹn gặp lại."
+    ]
+   ],
+   "dialogue": [
+    {
+     "speaker": "A",
+     "zh": "欢迎光临！请问您需要什么？",
+     "pinyin": "Huānyíng guānglín! Qǐngwèn nín xūyào shénme?",
+     "meaning": "Chào mừng quý khách! Anh/chị cần gì ạ?"
+    },
+    {
+     "speaker": "B",
+     "zh": "我想买一件衬衫。",
+     "pinyin": "Wǒ xiǎng mǎi yí jiàn chènshān.",
+     "meaning": "Tôi muốn mua một chiếc áo sơ mi."
+    },
+    {
+     "speaker": "A",
+     "zh": "这件怎么样？现在打八折。",
+     "pinyin": "Zhè jiàn zěnmeyàng? Xiànzài dǎ bā zhé.",
+     "meaning": "Chiếc này thế nào? Đang giảm 20%."
+    },
+    {
+     "speaker": "B",
+     "zh": "我可以试穿一下吗？",
+     "pinyin": "Wǒ kěyǐ shìchuān yíxià ma?",
+     "meaning": "Tôi mặc thử được không?"
+    },
+    {
+     "speaker": "A",
+     "zh": "当然可以，您穿什么尺码？",
+     "pinyin": "Dāngrán kěyǐ, nín chuān shénme chǐmǎ?",
+     "meaning": "Tất nhiên rồi, anh/chị mặc cỡ nào?"
+    },
+    {
+     "speaker": "B",
+     "zh": "中号。多少钱？",
+     "pinyin": "Zhōnghào. Duōshao qián?",
+     "meaning": "Cỡ M. Bao nhiêu tiền?"
+    },
+    {
+     "speaker": "A",
+     "zh": "打折以后一百六十块。",
+     "pinyin": "Dǎzhé yǐhòu yìbǎi liùshí kuài.",
+     "meaning": "Sau giảm giá là 160 tệ."
+    },
+    {
+     "speaker": "B",
+     "zh": "好，我刷卡。",
+     "pinyin": "Hǎo, wǒ shuākǎ.",
+     "meaning": "Được, tôi quẹt thẻ."
+    }
+   ]
+  }
+ ]
+}
