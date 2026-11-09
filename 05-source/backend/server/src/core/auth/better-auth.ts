@@ -1,6 +1,6 @@
 /**
  * @file 05-source/backend/server/src/core/auth/better-auth.ts
- * @purpose Cấu hình Better Auth: email + mật khẩu (Argon2id, không tự đăng ký), TOTP bắt buộc cho giáo viên (twoFactor), đăng ký/đăng nhập Google cho học viên (vai trò learner; phiên Google của tài khoản đặc quyền bị chặn — ADR-0017), liên kết Google tự động khi trùng email đã xác minh, cookie httpOnly SameSite=Lax (Secure ở production), giới hạn tần suất của thư viện
+ * @purpose Cấu hình Better Auth: email + mật khẩu (Argon2id, không tự đăng ký), TOTP bắt buộc cho giáo viên (twoFactor), đăng ký/đăng nhập Google cho học viên (vai trò learner; phiên + liên kết Google của tài khoản đặc quyền bị chặn, không liên kết tự động, token OAuth mã hoá — ADR-0017), cookie httpOnly SameSite=Lax (Secure ở production), giới hạn tần suất của thư viện
  * @exports AuthOptions, ChapyAuth, createAuth
  * @reuses better-auth, core/auth/password-hash, core/auth/social-guard
  * @standards SEC-12, SEC-13 (SameSite=Lax + kiểm Origin), SEC-15 (phiên do thư viện quản lý), SEC-21, ADR-0005
@@ -9,7 +9,7 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { twoFactor } from "better-auth/plugins";
 import { hashPassword, verifyPassword } from "./password-hash";
-import { guardSessionCreate } from "./social-guard";
+import { guardAccountCreate, guardSessionCreate } from "./social-guard";
 
 /** Đầu vào: pool kiểu pg trỏ vào schema auth (vai trò classplay_auth), bí mật, URL công khai, origin được phép. */
 export interface AuthOptions {
@@ -55,8 +55,12 @@ export function createAuth(o: AuthOptions) {
       },
     },
     socialProviders: o.google ? { google: { clientId: o.google.clientId, clientSecret: o.google.clientSecret, prompt: "select_account" } } : {},
-    account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
-    databaseHooks: { session: { create: { before: async (session, ctx) => guardSessionCreate(session, ctx) } } },
+    // KHÔNG liên kết tự động: Google chỉ tạo tài khoản học viên MỚI; tài khoản giáo viên/quản trị không bao giờ gắn Google (review bảo mật add-google-sign-in)
+    account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
+    databaseHooks: {
+      session: { create: { before: async (session, ctx) => guardSessionCreate(session, ctx) } },
+      account: { create: { before: async (account, ctx) => guardAccountCreate(account, ctx) } },
+    },
     plugins: [twoFactor({ issuer: "ChapyVoca" })],
     rateLimit: { enabled: o.libraryRateLimit ?? true, window: AUTH_WINDOW_S, max: AUTH_MAX, storage: "memory" },
     advanced: {

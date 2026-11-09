@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/auth/social-guard.ts
- * @purpose Chặn phiên tạo qua Google cho tài khoản đặc quyền: plugin TOTP của Better Auth chỉ chặn đăng nhập email, nên giáo viên/quản trị đăng nhập Google sẽ BỎ QUA TOTP → chỉ vai trò learner được nhận phiên từ đường Google; tài khoản đặc quyền vẫn được liên kết Google nhưng phải đăng nhập mật khẩu + TOTP
- * @exports SOCIAL_PATHS, socialSessionAllowed, guardSessionCreate
+ * @purpose Chặn phiên tạo qua Google cho tài khoản đặc quyền: plugin TOTP của Better Auth chỉ chặn đăng nhập email, nên giáo viên/quản trị đăng nhập Google sẽ BỎ QUA TOTP → chỉ vai trò learner được nhận phiên từ đường Google; tài khoản đặc quyền cũng không được gắn tài khoản Google (account.create.before) — họ đăng nhập mật khẩu + TOTP
+ * @exports SOCIAL_PATHS, socialSessionAllowed, guardSessionCreate, guardAccountCreate
  * @reuses -
  * @standards SEC-12 (không tự viết phiên — chỉ chặn bằng hook của thư viện), SEC-04, ADR-0017
  * @change openspec/changes/add-google-sign-in
@@ -18,11 +18,21 @@ export function socialSessionAllowed(path: string | undefined, role: unknown): b
 
 interface HookCtx { readonly path?: string; readonly context?: { readonly internalAdapter?: { findUserById(id: string): Promise<unknown> } } }
 
+/** Vai trò của người dùng (đọc qua adapter của thư viện; không có → null). */
+async function roleOf(ctx: HookCtx | null | undefined, userId: string): Promise<unknown> {
+  const user = await ctx?.context?.internalAdapter?.findUserById(userId);
+  return typeof user === "object" && user !== null ? Reflect.get(user, "role") : null;
+}
+
+/** Hook account.create.before: chỉ học viên được có tài khoản nhà cung cấp ngoài (mật khẩu = "credential" luôn được). */
+export async function guardAccountCreate(account: { readonly userId: string; readonly providerId: string }, ctx: HookCtx | null | undefined): Promise<boolean> {
+  if (account.providerId === "credential") return true;
+  return (await roleOf(ctx, account.userId)) === "learner";
+}
+
 /** Hook session.create.before: false = huỷ tạo phiên (Better Auth chuyển về trang lỗi). */
 export async function guardSessionCreate(session: { readonly userId: string }, ctx: HookCtx | null | undefined): Promise<boolean> {
   const path = ctx?.path;
-  if (socialSessionAllowed(path, null)) return true; // không phải đường Google → để TOTP/luật cũ xử lý
-  const user = await ctx?.context?.internalAdapter?.findUserById(session.userId);
-  const role: unknown = typeof user === "object" && user !== null ? Reflect.get(user, "role") : null;
-  return socialSessionAllowed(path, role);
+  if (socialSessionAllowed(path, null)) return true; // không phải đường Google (kể cả gọi nội bộ không có path: CLI tạo admin) → TOTP/luật cũ xử lý; test tích hợp khoá đúng path thật "/callback/:id"
+  return socialSessionAllowed(path, await roleOf(ctx, session.userId));
 }

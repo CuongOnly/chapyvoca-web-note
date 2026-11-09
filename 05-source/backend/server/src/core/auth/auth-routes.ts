@@ -22,7 +22,7 @@ export interface AuthRouteOptions { readonly auth: ChapyAuth; readonly baseURL: 
 const PREFIX = "/api/auth";
 const PRE_MFA: ReadonlySet<string> = new Set(["/two-factor/enable", "/two-factor/verify-totp", "/get-session", "/sign-out"]);
 /** Học viên (Google, không TOTP) chỉ dùng được các đường này (ADR-0017). */
-const LEARNER_PATHS: ReadonlySet<string> = new Set(["/get-session", "/sign-out", "/sign-in/social", "/callback/google"]);
+const LEARNER_PATHS: ReadonlySet<string> = new Set(["/sign-out", "/sign-in/social", "/callback/google"]); // không /get-session: giao diện dùng /api/learner/profile (không trả email)
 const FORWARDING = ["x-forwarded-for", "x-real-ip", "forwarded", "cf-connecting-ip", "true-client-ip", "x-client-ip"];
 const LOCKED = { status: 401, body: JSON.stringify({ message: "Invalid email or password", code: "INVALID_EMAIL_OR_PASSWORD" }) };
 const UNAUTHORIZED = 401;

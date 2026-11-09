@@ -16,11 +16,12 @@ ChapyVoca is public: anyone can learn Chinese on it. Learners need an account th
    - A Google sign-up creates a learner; the column default and the Better Auth default are both `learner`.
    - Teachers and admins are still created by the console with an explicit role.
    - A learner has no school and no TOTP.
-   - Learners can reach only `/api/learner/*` and the session endpoints (`get-session`, `sign-out`, `sign-in/social`, `callback/google`).
+   - Learners can reach only `/api/learner/*` and the session endpoints (`sign-out`, `sign-in/social`, `callback/google`; not `get-session`, which would return the email).
 3. **Privileged accounts never get a Google session.**
    - The Better Auth TOTP plugin only gates email sign-in. A teacher or admin signing in with Google would therefore skip TOTP.
    - A `session.create.before` hook refuses sessions created on social paths for any role other than `learner`.
-   - A Google account with the same verified email is still linked (`accountLinking.trustedProviders: ["google"]`), but privileged users keep signing in with password + TOTP.
+   - Automatic account linking is off, and an `account.create.before` hook refuses any non-password provider account for non-learners. A Google identity can therefore never attach to a teacher/admin account, even though the owner asked for admin linking: with trusted linking, an unverified Google email could take over an account (security review, 2026-11-09). Privileged users keep signing in with password + TOTP.
+   - OAuth tokens are stored encrypted (`encryptOAuthTokens`). The `/api/auth/*` query strings (`code`, `state`) are dropped from request logs.
    - The page tells them so (`?loi=google`).
 4. **No password sign-up.**
    - Email sign-up stays disabled.

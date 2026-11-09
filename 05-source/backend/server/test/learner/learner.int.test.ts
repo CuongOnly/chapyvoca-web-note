@@ -11,8 +11,11 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/core/app/build-app";
 import type { AuthUser } from "../../src/core/auth/auth-plugin";
-import { createAuth } from "../../src/core/auth/better-auth";
-import { guardSessionCreate, socialSessionAllowed } from "../../src/core/auth/social-guard";
+import { makeSignature } from "better-auth/crypto";
+import { createAuth, type ChapyAuth } from "../../src/core/auth/better-auth";
+import { sessionResolver } from "../../src/core/auth/session-resolver";
+import { logUrl } from "../../src/core/observability/logger";
+import { guardAccountCreate, guardSessionCreate, socialSessionAllowed } from "../../src/core/auth/social-guard";
 import { loadConfig } from "../../src/core/config/load-config";
 import { loadSecrets } from "../../src/core/config/secrets";
 import { ping } from "../../src/core/db/pool";
@@ -23,6 +26,9 @@ const FAKE_GOOGLE = { clientId: "123456-abcdef.apps.googleusercontent.com", clie
 let db: TestDb;
 let app: FastifyInstance;
 let authApp: FastifyInstance;
+let realApp: FastifyInstance;
+let auth: ChapyAuth;
+const SECRET = "test-only-secret-".repeat(3);
 
 beforeAll(async () => {
   db = await withTestDb();
@@ -34,10 +40,11 @@ beforeAll(async () => {
   };
   const config = loadConfig({ NODE_ENV: "test", ALLOWED_ORIGINS: ORIGIN, PUBLIC_URL: BASE });
   app = await buildApp(config, { pool: db.pool, ping: () => ping(db.pool), auth: resolve }, { logger: false });
-  const auth = createAuth({ pool: db.authPool, secret: "test-only-secret-".repeat(3), baseURL: BASE, origins: [ORIGIN], production: false, libraryRateLimit: false, google: FAKE_GOOGLE });
+  auth = createAuth({ pool: db.authPool, secret: SECRET, baseURL: BASE, origins: [ORIGIN], production: false, libraryRateLimit: false, google: FAKE_GOOGLE });
   authApp = await buildApp(config, { pool: db.pool, ping: () => ping(db.pool), auth: resolve, authApi: { auth, baseURL: BASE } }, { logger: false });
+  realApp = await buildApp(config, { pool: db.pool, ping: () => ping(db.pool), auth: sessionResolver(auth), authApi: { auth, baseURL: BASE } }, { logger: false });
 }, 60_000);
-afterAll(async () => { await app.close(); await authApp.close(); await db.close(); });
+afterAll(async () => { await app.close(); await authApp.close(); await realApp.close(); await db.close(); });
 
 const h = (who?: string) => ({ origin: ORIGIN, ...(who ? { "x-test-user": who } : {}) });
 const profile = { displayName: "Bạn Na", hskLevel: "3", persona: "worker", goal: "talk", dailyMinutes: 20, hideName: false };
@@ -68,6 +75,36 @@ describe("Google sign-in", () => {
     expect(loadSecrets({ ...base, GOOGLE_CLIENT_ID: FAKE_GOOGLE.clientId, GOOGLE_CLIENT_SECRET: FAKE_GOOGLE.clientSecret }).google?.clientId).toBe(FAKE_GOOGLE.clientId);
     expect(() => loadSecrets({ ...base, GOOGLE_CLIENT_ID: FAKE_GOOGLE.clientId })).toThrow(/GOOGLE_CLIENT_SECRET/);
     expect(JSON.stringify(loadSecrets({ ...base, GOOGLE_CLIENT_ID: FAKE_GOOGLE.clientId, GOOGLE_CLIENT_SECRET: FAKE_GOOGLE.clientSecret }))).not.toContain(FAKE_GOOGLE.clientSecret);
+  });
+});
+
+/** Cookie phiên THẬT của một học viên (tạo qua adapter của thư viện, ký như Better Auth). */
+async function learnerCookie(): Promise<string> {
+  const ctx = await auth.$context;
+  const user = await ctx.internalAdapter.createUser({ name: "Học Viên Thật", email: "lrn-real@example.test", emailVerified: true, role: "learner" }, { method: "admin" });
+  const session = await ctx.internalAdapter.createSession(user.id, false);
+  return `chapy.session_token=${encodeURIComponent(`${session.token}.${await makeSignature(session.token, SECRET)}`)}`;
+}
+
+describe("real learner session", () => {
+  it("reaches learner routes, but not auth account endpoints or teacher routes", async () => {
+    const cookie = await learnerCookie();
+    const h2 = { origin: ORIGIN, cookie };
+    expect((await realApp.inject({ method: "GET", url: "/api/learner/profile", headers: h2 })).statusCode).toBe(200);
+    for (const url of ["/api/auth/update-user", "/api/auth/change-email", "/api/auth/delete-user", "/api/auth/link-social", "/api/auth/two-factor/enable"]) {
+      expect((await realApp.inject({ method: "POST", url, headers: h2, payload: {} })).statusCode).toBe(403);
+    }
+    expect((await realApp.inject({ method: "GET", url: "/api/auth/get-session", headers: h2 })).statusCode).toBe(403); // trả email → không cho học viên
+    expect((await realApp.inject({ method: "GET", url: "/api/classes", headers: h2 })).statusCode).toBe(401);
+  });
+
+  it("Google accounts can attach only to learners; OAuth codes never reach the log", async () => {
+    const ctx = (role: string) => ({ path: "/callback/:id", context: { internalAdapter: { findUserById: () => Promise.resolve({ role }) } } });
+    expect(await guardAccountCreate({ userId: "x", providerId: "google" }, ctx("teacher"))).toBe(false);
+    expect(await guardAccountCreate({ userId: "x", providerId: "google" }, ctx("learner"))).toBe(true);
+    expect(await guardAccountCreate({ userId: "x", providerId: "credential" }, ctx("platform_admin"))).toBe(true);
+    expect(logUrl("/api/auth/callback/google?code=abc&state=def")).toBe("/api/auth/callback/google");
+    expect(logUrl("/api/learner/profile")).toBe("/api/learner/profile");
   });
 });
 
