@@ -1,4 +1,4 @@
-// @purpose Spec zh-learning (+ zh-learning-plus: luyện nói, tra từ, ôn mẫu câu) đầu-cuối trên bản build thật: Góc học tập (tổng quan → Lượng từ → tìm "ben" ra 本 → thẻ chi tiết có ví dụ → đánh sao), Ôn tập 10 thẻ (lật, Nhớ rồi → +100 XP, tổng kết), Lịch học (thêm, tick → +5 XP); bố cục 360/1280 không tràn, chạm ≥ 48 px.
+// @purpose Spec zh-learning (+ zh-learning-plus: luyện nói, tra từ, ôn mẫu câu) đầu-cuối trên bản build thật: Góc học tập (tổng quan → Lượng từ → tìm "ben" ra 本 → thẻ chi tiết có ví dụ → đánh sao), Ôn tập 10 thẻ (lật, Nhớ rồi → +100 XP, tổng kết), Lịch học (thêm, tick → +5 XP); nhóm chủ đề HSK + ghi chú HSK 3.0 (add-hsk-topic-groups); bố cục 360/1280 không tràn, chạm ≥ 48 px.
 // @standards ADR-0015, UX-01, MOB-01..05, rule 6
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -70,6 +70,29 @@ describe("Chinese learning zone", () => {
     expect(await page.getByTestId("speak-check").count()).toBe(1);
     await page.getByTestId("speak-next").click();
     await page.getByTestId("speak-card").waitFor();
+    await page.close();
+  });
+
+  it("sentences: topic group cards filter the list; the HSK 3.0 note opens", async () => {
+    const page = await open("/hoc/mau-cau");
+    await page.getByTestId("level-3").click();
+    await page.getByTestId("topic-group-di-lai").click();
+    const count = async (): Promise<number> => Number((await page.locator(".ln-tools .hm-note").textContent())?.match(/\d+/)?.[0] ?? 0);
+    await expect.poll(count).toBe(250);
+    await page.getByTestId("topic-all").click();
+    await expect.poll(count).toBe(1000);
+    await page.getByTestId("hsk-note").locator("summary").click();
+    expect(await page.getByTestId("hsk-note").textContent()).toContain("2.245");
+    await page.close();
+  });
+
+  it("topic groups fit a 360 px phone", async () => {
+    const page = await open("/hoc/luyen-noi", 360, 780);
+    await page.getByTestId("topic-group-giao-tiep").waitFor({ timeout: 10_000 });
+    // chữ tra nghĩa trong câu là nút nội dòng (miễn trừ WCAG 2.5.8) → chỉ xét tràn ngang + thẻ nhóm
+    expect((await layoutProblems(page)).filter((p) => !p.startsWith("small"))).toEqual([]);
+    const heights = await page.locator(".tp-card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(56);
     await page.close();
   });
 

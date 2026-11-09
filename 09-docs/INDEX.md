@@ -153,6 +153,12 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [Why](../openspec/changes/add-hsk-topic-groups/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-hsk-topic-groups/specs/hsk-topic-groups/spec.md)
+- [Files](../openspec/changes/add-hsk-topic-groups/tasks.md)
+- [Why](../openspec/changes/add-zh-learner-league/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-zh-learner-league/specs/zh-learner-league/spec.md)
+- [Files](../openspec/changes/add-zh-learner-league/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
