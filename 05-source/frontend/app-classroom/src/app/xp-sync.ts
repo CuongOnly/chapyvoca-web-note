@@ -33,7 +33,8 @@ async function sendBatch(since: number): Promise<number | null> {
   const events: XpEvent[] = rows.filter((r) => r.xp > 0).map((r) => ({ id: `${String(r.at)}-${r.kind}`, day: r.day, kind: r.kind, xp: r.xp }));
   const r = events.length ? await api().then((m) => m.syncLearnerXp({ body: { events } })).catch(() => null) : { ok: true };
   if (!r?.ok) return null; // mất mạng / hết phiên: lần sau gửi lại từ mốc cũ (server bỏ trùng)
-  const last = rows.reduce((m, x) => Math.max(m, x.at), since);
+  const max = rows.reduce((m, x) => Math.max(m, x.at), since);
+  const last = rows.length === BATCH ? max - 1 : max; // lô bị cắt: lùi 1 ms để không bỏ dòng cùng mốc (server bỏ trùng)
   await createDexiePreferenceStore().set("xpSyncedAt", String(last)).catch(() => undefined);
   return last;
 }

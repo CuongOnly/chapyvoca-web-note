@@ -154,12 +154,6 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
-- [Why](../openspec/changes/add-learner-league/proposal.md)
-- [ADDED Requirements](../openspec/changes/add-learner-league/specs/learner-league/spec.md)
-- [Files](../openspec/changes/add-learner-league/tasks.md)
-- [Why](../openspec/changes/add-zh-learner-league/proposal.md)
-- [ADDED Requirements](../openspec/changes/add-zh-learner-league/specs/zh-learner-league/spec.md)
-- [Files](../openspec/changes/add-zh-learner-league/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
@@ -185,6 +179,7 @@
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [hsk-topic-groups Specification](../openspec/specs/hsk-topic-groups/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
+- [learner-league Specification](../openspec/specs/learner-league/spec.md)
 - [lesson-questions Specification](../openspec/specs/lesson-questions/spec.md)
 - [phone-remote Specification](../openspec/specs/phone-remote/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)
@@ -207,5 +202,6 @@
 - [zh-content Specification](../openspec/specs/zh-content/spec.md)
 - [zh-games Specification](../openspec/specs/zh-games/spec.md)
 - [zh-games-plus Specification](../openspec/specs/zh-games-plus/spec.md)
+- [zh-learner-league Specification](../openspec/specs/zh-learner-league/spec.md)
 - [zh-learning Specification](../openspec/specs/zh-learning/spec.md)
 - [zh-learning-plus Specification](../openspec/specs/zh-learning-plus/spec.md)
