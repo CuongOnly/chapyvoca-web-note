@@ -8,7 +8,7 @@
  */
 
 /** Tên biểu tượng SVG (site-icons). */
-export type SiteIcon = "home" | "game" | "book" | "map" | "review" | "class" | "calendar" | "star" | "chat" | "speak" | "trophy";
+export type SiteIcon = "home" | "game" | "book" | "map" | "review" | "class" | "calendar" | "star" | "chat" | "speak" | "trophy" | "briefcase";
 
 /** Một mục điều hướng. */
 export interface NavItem { readonly href: string; readonly key: string; readonly icon: SiteIcon }
@@ -29,6 +29,7 @@ export const NAV_LEARN: readonly NavItem[] = [
   { href: "/hoc/mau-cau", key: "site.learn.sentences", icon: "chat" },
   { href: "/hoc/luyen-noi", key: "site.learn.speaking", icon: "speak" },
   { href: "/hoc/doc", key: "site.learn.reading", icon: "book" },
+  { href: "/nghe-nghiep", key: "site.nav.careers", icon: "briefcase" },
 ];
 
 /** Menu chính (đầu trang + thanh trái). "Khu trò chơi" mở NAV_GAMES. */

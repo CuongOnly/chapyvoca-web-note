@@ -154,6 +154,9 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [Why](../openspec/changes/add-email-otp/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-email-otp/specs/email-otp/spec.md)
+- [Files](../openspec/changes/add-email-otp/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
@@ -165,6 +168,7 @@
 - [admin-console Specification](../openspec/specs/admin-console/spec.md)
 - [audio-synth Specification](../openspec/specs/audio-synth/spec.md)
 - [brand-palette-mobile Specification](../openspec/specs/brand-palette-mobile/spec.md)
+- [careers Specification](../openspec/specs/careers/spec.md)
 - [content-import Specification](../openspec/specs/content-import/spec.md)
 - [data-exposure Specification](../openspec/specs/data-exposure/spec.md)
 - [data-layer Specification](../openspec/specs/data-layer/spec.md)

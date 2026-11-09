@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "kind": "career-index",
+ "items": [
+  {
+   "id": "ban-hang",
+   "title": "Bán hàng & chăm sóc khách hàng",
+   "titleZh": "销售与客户服务",
+   "icon": "🛍️",
+   "color": "coral",
+   "summary": "Chào khách, tư vấn sản phẩm, báo giá, thanh toán và xử lý khiếu nại.",
+   "level": "2",
+   "lessons": [
+    {
+     "id": "chao-don-khach",
+     "title": "Chào đón & tư vấn khách",
+     "titleZh": "接待顾客",
+     "summary": "Chào khách, giới thiệu sản phẩm đang giảm giá, cho mặc thử và thanh toán."
+    }
+   ]
+  },
+  {
+   "id": "van-phong",
+   "title": "Văn phòng – hành chính",
+   "titleZh": "办公室行政",
+   "icon": "🗂️",
+   "color": "sky",
+   "summary": "Giao tiếp công sở, gọi điện, sắp xếp lịch họp, viết email ngắn.",
+   "level": "3",
+   "lessons": []
+  },
+  {
+   "id": "thuong-mai-dien-tu",
+   "title": "Thương mại điện tử",
+   "titleZh": "电子商务",
+   "icon": "🛒",
+   "color": "orange",
+   "summary": "Đăng sản phẩm, trả lời khách online, đơn hàng, vận chuyển, đổi trả.",
+   "level": "3",
+   "lessons": []
+  },
+  {
+   "id": "xuat-nhap-khau",
+   "title": "Xuất nhập khẩu – logistics",
+   "titleZh": "进出口与物流",
+   "icon": "🚢",
+   "color": "grass",
+   "summary": "Báo giá, hợp đồng, chứng từ, hải quan, kho bãi và giao nhận.",
+   "level": "4",
+   "lessons": []
+  },
+  {
+   "id": "nha-hang-khach-san",
+   "title": "Nhà hàng – khách sạn",
+   "titleZh": "酒店与餐饮",
+   "icon": "🏨",
+   "color": "coral",
+   "summary": "Đặt bàn, gọi món, nhận/trả phòng, phục vụ và giải quyết yêu cầu.",
+   "level": "2",
+   "lessons": []
+  },
+  {
+   "id": "du-lich",
+   "title": "Du lịch – hướng dẫn viên",
+   "titleZh": "旅游与导游",
+   "icon": "🧭",
+   "color": "sky",
+   "summary": "Giới thiệu điểm đến, lịch trình, mua vé, hỗ trợ đoàn khách.",
+   "level": "3",
+   "lessons": []
+  },
+  {
+   "id": "san-xuat",
+   "title": "Sản xuất – nhà máy",
+   "titleZh": "生产与工厂",
+   "icon": "🏭",
+   "color": "orange",
+   "summary": "An toàn lao động, dây chuyền, kiểm tra chất lượng, ca làm việc.",
+   "level": "3",
+   "lessons": []
+  },
+  {
+   "id": "ke-toan",
+   "title": "Kế toán – tài chính",
+   "titleZh": "会计与财务",
+   "icon": "📊",
+   "color": "grass",
+   "summary": "Hóa đơn, công nợ, báo cáo, thuế và thanh toán quốc tế.",
+   "level": "4",
+   "lessons": []
+  },
+  {
+   "id": "cong-nghe",
+   "title": "IT – công nghệ",
+   "titleZh": "信息技术",
+   "icon": "💻",
+   "color": "sky",
+   "summary": "Họp dự án, báo lỗi, triển khai hệ thống, hỗ trợ kỹ thuật.",
+   "level": "4",
+   "lessons": []
+  },
+  {
+   "id": "y-te",
+   "title": "Y tế – điều dưỡng",
+   "titleZh": "医疗与护理",
+   "icon": "🩺",
+   "color": "coral",
+   "summary": "Hỏi bệnh, hướng dẫn khám, dặn dò dùng thuốc, chăm sóc bệnh nhân.",
+   "level": "4",
+   "lessons": []
+  },
+  {
+   "id": "phien-dich",
+   "title": "Phiên dịch – trợ lý",
+   "titleZh": "翻译与助理",
+   "icon": "🗣️",
+   "color": "orange",
+   "summary": "Dịch họp, đi công tác, sắp xếp lịch cho sếp, tiếp đối tác.",
+   "level": "5",
+   "lessons": []
+  },
+  {
+   "id": "giao-duc",
+   "title": "Giáo dục – giáo viên",
+   "titleZh": "教育与教学",
+   "icon": "🍎",
+   "color": "grass",
+   "summary": "Lớp học, giao bài, nhận xét học sinh, họp phụ huynh.",
+   "level": "3",
+   "lessons": []
+  }
+ ]
+}

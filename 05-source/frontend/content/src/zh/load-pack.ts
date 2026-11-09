@@ -7,8 +7,8 @@
  * @change openspec/changes/zh-content
  */
 import {
-  err, ok, zhGrammarPackSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
-  type Result, type ZhDeck, type ZhLevel, type ZhManifest,
+  CAREER_SLUG, careerIndexSchema, careerPackSchema, err, ok, zhGrammarPackSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
+  type CareerIndex, type CareerPack, type Result, type ZhDeck, type ZhLevel, type ZhManifest,
 } from "@classplay/schemas";
 import type { z } from "zod";
 import { fetchPack, type ZhFetch, type ZhLoadError } from "./fetch-pack";
@@ -26,6 +26,10 @@ export interface ZhPacks {
   sentences(level: ZhLevel): Promise<Result<ZhSentence[], ZhLoadError>>;
   grammar(level: ZhLevel): Promise<Result<ZhGrammar[], ZhLoadError>>;
   readings(): Promise<Result<ZhReading[], ZhLoadError>>;
+  /** Danh sách nghề (Học theo nghề nghiệp). */
+  careers(): Promise<Result<CareerIndex, ZhLoadError>>;
+  /** Gói một nghề (mã đã kiểm slug — không ghép đường dẫn lạ). */
+  career(id: string): Promise<Result<CareerPack, ZhLoadError>>;
   /** Từ điển tra từ (chữ Hán → mục). */
   lexicon(): Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>>;
 }
@@ -56,6 +60,7 @@ export function createZhPacks(custom?: ZhFetch): ZhPacks {
     manifest: new PackCache(fetcher, zhManifestSchema), index: new PackCache(fetcher, zhVocabIndexSchema), detail: new PackCache(fetcher, zhVocabDetailSchema),
     sentences: new PackCache(fetcher, zhSentencePackSchema), grammar: new PackCache(fetcher, zhGrammarPackSchema), readings: new PackCache(fetcher, zhReadingPackSchema),
     lexicon: new PackCache(fetcher, zhLexiconSchema),
+    careers: new PackCache(fetcher, careerIndexSchema), career: new PackCache(fetcher, careerPackSchema),
   };
   let lexMap: Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>> | null = null;
   return {
@@ -68,6 +73,8 @@ export function createZhPacks(custom?: ZhFetch): ZhPacks {
     sentences: async (level) => map(await c.sentences.get(`sentences-${level}.json`), sentencesFrom),
     grammar: async (level) => map(await c.grammar.get(`grammar-${level}.json`), grammarFrom),
     readings: async () => map(await c.readings.get("readings.json"), (p) => p.items),
+    careers: () => c.careers.get("careers/index.json"),
+    career: (id) => (CAREER_SLUG.test(id) ? c.career.get(`careers/${id}.json`) : Promise.resolve(err("invalid"))),
     lexicon: () => { // dựng Map MỘT lần; fetch mặc định → phân tích trong Worker (không giật giao diện), không có Worker → luồng chính
       lexMap ??= (custom ? c.lexicon.get("lexicon.json") : lexiconInWorker(() => c.lexicon.get("lexicon.json")))
         .then(async (r): Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>> => (r.ok ? ok(await buildLexicon(r.value.rows)) : r))

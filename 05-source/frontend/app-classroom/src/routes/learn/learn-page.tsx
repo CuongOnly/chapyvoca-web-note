@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/learn/learn-page.tsx
- * @purpose Góc học tập (/hoc, /hoc/<góc>): thanh chọn góc dạng thẻ màu, trang tổng quan (thẻ mỗi góc + số mục từ manifest), từng góc (bộ từ / ngữ pháp / mẫu câu / đọc)
+ * @purpose Góc học tập (/hoc, /hoc/<góc>): thanh chọn góc dạng thẻ màu, trang tổng quan (thẻ mỗi góc + số mục từ manifest + thẻ "Học theo nghề nghiệp"), từng góc (bộ từ / ngữ pháp / mẫu câu / đọc)
  * @exports LearnPage
  * @reuses site/site-layout, site/site-link, learn/{learn-tabs,deck-view,text-views,learn-bits}, shared/zh-store, app/router (usePath), shell-context
  * @standards ADR-0015, MOB, SEO (một h1, liên kết thật)
@@ -46,6 +46,13 @@ function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
           </SiteLink>
         </li>
       ))}
+      <li>
+        <SiteLink href="/nghe-nghiep" className="ln-corner ln-corner--3 ln-corner--career">
+          <Icon name="briefcase" size={32} />
+          <span className="ln-corner__name">{t("careers.title")}</span>
+          <span className="ln-corner__n">{t("careers.cornerHint")}</span>
+        </SiteLink>
+      </li>
     </ul>
   );
 }
@@ -79,6 +86,7 @@ function CornerNav(): ReactNode {
   return (
     <nav className="ln-nav" aria-label={t("site.nav.learn")}>
       {LEARN_TABS.map((tab) => <SiteLink key={tab.slug} href={`/hoc/${tab.slug}`} className="ln-nav__link">{t(tab.key)}</SiteLink>)}
+      <SiteLink href="/nghe-nghiep" className="ln-nav__link">💼 {t("site.nav.careers")}</SiteLink>
     </nav>
   );
 }

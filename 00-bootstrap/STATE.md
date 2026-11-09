@@ -31,6 +31,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-09: add-careers shipped — /nghe-nghiep (12 careers, static Zod packs, 1 sample lesson: vocab/phrases/dialogue/quiz), entry in Góc học tập; owner fills data. Roadmap from himichinese.com: lộ trình, luyện viết, luyện gõ, skills block, notifications.
 - 2026-11-09: add-learner-league shipped (parts 3+4) — XP saved to the learner account (idempotent, 3000/day cap, range-read sync), finished topic sections (+20 XP once), public positive-only league /thi-dua (week/all, level/persona filters, podium, my rank); security BLOCK + perf HIGH → fixed → PASS. Owner: pnpm db:apply.
 - 2026-11-09: add-google-sign-in shipped (ADR-0017, part 2/4) — learners sign up with Google (role learner, V0003), onboarding profile (name, HSK level, persona, goal), /ca-nhan, board opens at chosen level; Google sessions/links refused for teacher/admin; security BLOCK → fixed → PASS. Owner: pnpm db:apply.
 - 2026-11-09: add-hsk-topic-groups shipped (part 1/4 of add-zh-learner-league) — 8 topic groups over 273 sentence topics with progress cards, HSK 3.0 note per level; perf PASS.
@@ -56,5 +57,4 @@
 - 2026-11-05: db-data-layer shipped — SQL one object per file, db:apply (sha256 ledger), test:db 38 checks on PG 18 (PGlite locally, postgres:18 in CI), core/db wrappers (begin_request first, constant SQL only).
 - 2026-11-05: audio-synth shipped — Web Audio cues (tick, whoosh, chime, celebrate) in both games, quiet = silent; full media pipeline still needs ffmpeg.
 - 2026-11-05: brand-palette-mobile shipped — themes from the logo palette (no white), phone/tablet stage frames, overlays never cover games; db:ping tool (port 5432 reachable, waiting for .env).
-- 2026-11-05: rich-text-katex shipped — formulas (KaTeX + mhchem, lazy, trust:false) in questions; JS budget gate on built chunks (192 KB/250).
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
