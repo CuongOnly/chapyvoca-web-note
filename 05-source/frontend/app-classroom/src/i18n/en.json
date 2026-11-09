@@ -420,5 +420,6 @@
   "league.myRank": "You are #{rank} of {total}",
   "league.noXpYet": "Finish a lesson to get on the board!",
   "league.error": "Could not load the league. Check your connection and try again.",
-  "league.empty": "Nobody here yet — be the first!"
+  "league.empty": "Nobody here yet — be the first!",
+  "account.googleFailed": "Google sign-in did not complete (code: {code}). Please try again; if it keeps failing, send this code to the admin."
 }
