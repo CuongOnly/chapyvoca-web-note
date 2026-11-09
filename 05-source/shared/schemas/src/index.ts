@@ -35,3 +35,5 @@ export { activitySchema, LEARN_KINDS, learnProgressSchema, MAX_ACTIVITY_XP, sche
 export type { ActivityRow, LearnKind, LearnProgressRow, ScheduleRow } from "./zh/learner.schema";
 export { ZH_WORD_MAX, zhWordListSchema, zhWordSchema } from "./zh/zh-word.schema";
 export type { ZhWordInput } from "./zh/zh-word.schema";
+export { LEARNER_GOALS, LEARNER_LEVELS, LEARNER_PERSONAS, learnerProfileSchema } from "./zh/learner-profile.schema";
+export type { LearnerProfile } from "./zh/learner-profile.schema";

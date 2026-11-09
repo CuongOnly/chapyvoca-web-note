@@ -11,6 +11,7 @@ export type { ApiContract, ErrorKey, HttpMethod, RateGroup } from "./contract";
 export * from "./admin";
 export * from "./classes";
 export * from "./health";
+export * from "./learner";
 export * from "./public";
 export * from "./remote";
 export * from "./reports";

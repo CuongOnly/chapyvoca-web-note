@@ -10,12 +10,14 @@ import type { ZhLoadError, ZhVocab } from "@classplay/content/zh";
 import type { SrsProgress } from "@classplay/domain";
 import type { Result, ZhDeck, ZhLevel } from "@classplay/schemas";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePreferredLevel } from "../../app/account";
 import { awardXp, learner } from "../../app/learner";
 import { useShell, useT } from "../../app/shell-context";
 import { ARCADE_GAMES, mountArcade, pickWords, recordAnswer, type ArcadeGameId, type ArcadeResult } from "../../features/zh-arcade";
 import { ArenaArt } from "../home/arena-art";
 import { LevelChips, LoadState } from "../learn/learn-bits";
 import { LEARN_TABS, levelsFor } from "../learn/learn-tabs";
+import { startLevel } from "../learn/use-level";
 import { newRng } from "../review/review-model";
 import { canSpeak, speakZh, stopSpeaking } from "../shared/speak";
 import { useLoad, zhPacks } from "../shared/zh-store";
@@ -87,10 +89,11 @@ function Setup({ onPlay }: { readonly onPlay: (deck: ZhDeck, level: ZhLevel) => 
   const manifest = useLoad("manifest", () => zhPacks().manifest());
   const [deckIdx, setDeckIdx] = useState(0);
   const [level, setLevel] = useState<ZhLevel | null>(null);
+  const preferred = usePreferredLevel();
   const tab = DECKS.at(deckIdx) ?? DECKS.at(0);
   if (manifest.state !== "ready" || !tab) return <LoadState data={manifest} />;
   const levels = levelsFor(manifest.value, tab);
-  const lv = level && levels.includes(level) ? level : (levels.at(0) ?? "1");
+  const lv = level && levels.includes(level) ? level : startLevel(levels, preferred);
   return (
     <div className="rv-setup">
       <div className="ln-chips" role="radiogroup" aria-label={t("review.deck")}>{DECKS.map((d, i) => <button key={d.slug} type="button" role="radio" aria-checked={i === deckIdx} className="ln-chip" onClick={() => { setDeckIdx(i); }}>{t(d.key)}</button>)}</div>

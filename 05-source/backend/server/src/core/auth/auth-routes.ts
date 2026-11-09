@@ -21,6 +21,8 @@ export interface AuthRouteOptions { readonly auth: ChapyAuth; readonly baseURL: 
 
 const PREFIX = "/api/auth";
 const PRE_MFA: ReadonlySet<string> = new Set(["/two-factor/enable", "/two-factor/verify-totp", "/get-session", "/sign-out"]);
+/** Học viên (Google, không TOTP) chỉ dùng được các đường này (ADR-0017). */
+const LEARNER_PATHS: ReadonlySet<string> = new Set(["/sign-out", "/sign-in/social", "/callback/google"]); // không /get-session: giao diện dùng /api/learner/profile (không trả email)
 const FORWARDING = ["x-forwarded-for", "x-real-ip", "forwarded", "cf-connecting-ip", "true-client-ip", "x-client-ip"];
 const LOCKED = { status: 401, body: JSON.stringify({ message: "Invalid email or password", code: "INVALID_EMAIL_OR_PASSWORD" }) };
 const UNAUTHORIZED = 401;
@@ -64,6 +66,7 @@ async function relay(res: Response, reply: FastifyReply): Promise<FastifyReply> 
 async function mfaGate(o: AuthRouteOptions, req: FastifyRequest, path: string, body: Body): Promise<{ readonly deny: number | null; readonly userId: string | null }> {
   const s = await o.auth.api.getSession({ headers: toWebHeaders(req.headers) });
   if (!s) return { deny: null, userId: null };
+  if (Reflect.get(s.user, "role") === "learner") return { deny: LEARNER_PATHS.has(path) ? null : FORBIDDEN, userId: s.user.id };
   const enrolling = path === "/two-factor/enable";
   if (s.user.twoFactorEnabled !== true && !PRE_MFA.has(path)) return { deny: UNAUTHORIZED, userId: s.user.id };
   if (!enrolling) return { deny: null, userId: s.user.id };

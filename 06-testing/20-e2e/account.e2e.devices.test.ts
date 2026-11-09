@@ -1,0 +1,80 @@
+// @purpose Spec add-google-sign-in đầu-cuối trên bản build thật (API học viên giả lập bằng page.route — không gọi Google): khách thấy nút Google + ghi chú riêng tư; bấm nút → chuyển tới URL Google server trả; học viên mới điền đăng ký phụ (tên điền sẵn, chọn HSK 3, người đi làm) → hồ sơ + tên trên thẻ đầu trang; Góc học tập mở HSK 3; tên có link bị chặn ngay ở form; bố cục 360 không tràn
+// @standards ADR-0017, UX-01, MOB-01..05, SEC-01 (không email trên trang)
+import { chromium, type Browser, type Page, type Route } from "@playwright/test";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { layoutProblems } from "../50-devices/viewports";
+import { serveDist, type DistServer } from "../50-devices/serve-dist";
+
+let browser: Browser;
+let site: DistServer;
+beforeAll(async () => {
+  site = await serveDist();
+  browser = await chromium.launch();
+}, 60_000);
+afterAll(async () => {
+  await browser.close();
+  await site.close();
+});
+
+type Profile = Readonly<Record<string, unknown>> | null;
+
+/** Giả lập API học viên: GET trả hồ sơ hiện tại, POST lưu lại (đúng hình dạng hợp đồng). */
+async function fakeLearner(page: Page, start: Profile): Promise<{ readonly saved: () => Profile }> {
+  let profile = start;
+  await page.route("**/api/learner/profile", async (route: Route) => {
+    if (route.request().method() === "POST") { const body: unknown = JSON.parse(route.request().postData() ?? "null"); profile = typeof body === "object" && body !== null ? Object.fromEntries(Object.entries(body)) : null; await route.fulfill({ json: { ok: true } }); return; }
+    await route.fulfill({ json: { googleName: "Nguyễn Thử", profile } });
+  });
+  return { saved: () => profile };
+}
+
+describe("Account (Google sign-in + profile)", () => {
+  it("guest sees the Google button; pressing it goes to the URL the server returns", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+    await page.route("**/api/auth/sign-in/social", (r) => r.fulfill({ json: { url: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", redirect: true } }));
+    await page.route("https://accounts.google.com/**", (r) => r.fulfill({ body: "google", contentType: "text/plain" }));
+    await page.goto(`${site.url}/ca-nhan`);
+    await page.getByTestId("account-guest").waitFor();
+    expect(await page.getByTestId("learner-chip-name").textContent()).toBe("Đăng nhập");
+    await Promise.all([page.waitForURL(/accounts\.google\.com/), page.getByTestId("google-sign-in").click()]);
+    await page.close();
+  });
+
+  it("new learner fills the onboarding form → profile, name in the header, learn corner opens at HSK 3", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" });
+    const api = await fakeLearner(page, null);
+    await page.goto(`${site.url}/ca-nhan`);
+    await page.getByTestId("profile-form").waitFor();
+    expect(await page.getByTestId("profile-name").inputValue()).toBe("Nguyễn Thử");
+    await page.getByTestId("level-3").click();
+    await page.getByTestId("persona-worker").click();
+    await page.getByTestId("profile-save").click();
+    await page.getByTestId("account-profile").waitFor();
+    expect(api.saved()).toMatchObject({ displayName: "Nguyễn Thử", hskLevel: "3", persona: "worker" });
+    expect(await page.getByTestId("learner-chip-name").textContent()).toBe("Nguyễn Thử");
+    expect(await page.locator("body").innerText()).not.toMatch(/\S+@\S+\.\S+/u); // không email nào hiện trên trang
+    await page.goto(`${site.url}/hoc/mau-cau`);
+    await expect.poll(() => page.getByTestId("level-3").getAttribute("aria-checked"), { timeout: 10_000 }).toBe("true");
+    await page.close();
+  });
+
+  it("a link in the display name is refused in the form", async () => {
+    const p2 = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+    await fakeLearner(p2, null);
+    await p2.goto(`${site.url}/ca-nhan`);
+    await p2.getByTestId("profile-name").fill("xem www.spam.vn");
+    await p2.getByTestId("profile-save").click();
+    await p2.getByRole("alert").first().waitFor();
+    expect(await p2.getByTestId("profile-name").getAttribute("aria-invalid")).toBe("true");
+    await p2.close();
+  });
+
+  it.each([360, 1280])("profile pages fit at %i px", async (width) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: width < 768, hasTouch: width < 768 });
+    await fakeLearner(page, null);
+    await page.goto(`${site.url}/ca-nhan`);
+    await page.getByTestId("profile-form").waitFor();
+    expect(await layoutProblems(page)).toEqual([]);
+    await page.close();
+  });
+});

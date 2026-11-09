@@ -12,6 +12,7 @@ import { useT } from "../../app/shell-context";
 import { Icon } from "../site/site-icons";
 import { SiteLink } from "../site/site-link";
 import { canSpeak, speakZh } from "../shared/speak";
+import { usePreferredLevel } from "../../app/account";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { BOARD_ROWS, BOARD_TABS, loadBoardRows, type BoardRow, type BoardTab } from "./board-data";
 
@@ -55,7 +56,8 @@ function Row({ row }: { readonly row: BoardRow }): ReactNode {
 /** Nội dung một thẻ (đang tải / lỗi / bảng). */
 function Panel({ tab }: { readonly tab: BoardTab }): ReactNode {
   const t = useT();
-  const data = useLoad(tab.id, () => loadBoardRows(zhPacks(), tab));
+  const preferred = usePreferredLevel();
+  const data = useLoad(`${tab.id}-${preferred ?? "-"}`, () => loadBoardRows(zhPacks(), tab, preferred));
   if (data.state === "error") return <p className="hm-board__msg" role="alert">{t("home.board.error")}</p>;
   const rows = data.state === "ready" ? data.value : null;
   return (

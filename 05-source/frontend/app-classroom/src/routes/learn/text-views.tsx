@@ -14,6 +14,7 @@ import { Glossed } from "../shared/glossed";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
+import { useLevel } from "./use-level";
 import { TopicPicker, useTopicFilter } from "./topic-picker";
 import { useProgress } from "./use-progress";
 
@@ -59,7 +60,7 @@ function GrammarList({ items }: { readonly items: readonly ZhGrammar[] }): React
 
 /** Góc ngữ pháp. */
 export function GrammarView({ levels }: { readonly levels: readonly ZhLevel[] }): ReactNode {
-  const [level, setLevel] = useState<ZhLevel>(levels[0] ?? "1");
+  const [level, setLevel] = useLevel(levels);
   const data = useLoad(`grammar-${level}`, () => zhPacks().grammar(level));
   return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <GrammarList key={level} items={data.value} /> : <LoadState data={data} />}</>;
 }
@@ -100,7 +101,7 @@ function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): Rea
 
 /** Góc mẫu câu giao tiếp. */
 export function SentencesView({ levels }: { readonly levels: readonly ZhLevel[] }): ReactNode {
-  const [level, setLevel] = useState<ZhLevel>(levels[0] ?? "1");
+  const [level, setLevel] = useLevel(levels);
   const data = useLoad(`sentences-${level}`, () => zhPacks().sentences(level));
   return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <SentenceList key={level} items={data.value} /> : <LoadState data={data} />}</>;
 }

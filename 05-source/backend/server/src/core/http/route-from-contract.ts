@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/http/route-from-contract.ts
  * @purpose Dựng route Fastify từ hợp đồng dùng chung: kiểm params/query/body bằng Zod (sai → 400), đòi đăng nhập theo contract.auth, kiểm phản hồi
- * @exports RouteInput, RouteDef, teacherRoute, adminRoute, publicRoute, routeFromContract
+ * @exports RouteInput, RouteDef, teacherRoute, adminRoute, learnerRoute, publicRoute, routeFromContract
  * @reuses core/auth/require-teacher, core/http/serialize-response, core/http/error-body
  * @standards SEC-01, SEC-04, TS-03 (dữ liệu vào luôn qua Zod)
  * @change openspec/changes/server-core
@@ -12,6 +12,7 @@ import type { z } from "zod";
 import type { AppDeps } from "../app/app-deps";
 import type { AuthUser } from "../auth/auth-plugin";
 import { requireAdmin } from "../auth/require-admin";
+import { requireLearner } from "../auth/require-learner";
 import { requireTeacher } from "../auth/require-teacher";
 import { RATE_LIMITS } from "../security/rate-limit";
 import { errorBody } from "./error-body";
@@ -44,6 +45,9 @@ export function teacherRoute<C extends ApiContract>(contract: C, run: (input: Ro
 /** Route chỉ cho platform_admin (giống teacherRoute; preHandler requireAdmin). */
 export const adminRoute = teacherRoute;
 
+/** Route của học viên (cần phiên Google học viên). */
+export const learnerRoute = teacherRoute;
+
 /** Route công khai (không cần đăng nhập). */
 export function publicRoute<C extends ApiContract>(contract: C, run: (input: RouteInput<C>, deps: AppDeps) => Reply<C>): RouteDef {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- như trên
@@ -52,6 +56,14 @@ export function publicRoute<C extends ApiContract>(contract: C, run: (input: Rou
 }
 
 const BAD_REQUEST = 400;
+type Guard = (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+const PRE: ReadonlyMap<ApiContract["auth"], Guard> = new Map<ApiContract["auth"], Guard>([["teacher", requireTeacher], ["admin", requireAdmin], ["learner", requireLearner]]);
+
+/** preHandler theo contract.auth (public → không có). */
+function preHandlerOf(auth: ApiContract["auth"]): { preHandler?: Guard } {
+  const g = PRE.get(auth);
+  return g ? { preHandler: g } : {};
+}
 
 /** Kiểm dữ liệu vào; null = sai hình dạng. */
 function parseInput(c: ApiContract, req: FastifyRequest): RouteInput<ApiContract> | null {
@@ -78,7 +90,7 @@ export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: Rout
     url: c.path,
     config: { rateLimit: RATE_LIMITS[c.rate ?? "default"] },
     ...(c.bodyLimit === undefined ? {} : { bodyLimit: c.bodyLimit }),
-    ...(c.auth === "teacher" ? { preHandler: requireTeacher } : c.auth === "admin" ? { preHandler: requireAdmin } : {}),
+    ...preHandlerOf(c.auth),
     handler: async (req: FastifyRequest, reply: FastifyReply) => {
       const input = parseInput(c, req);
       if (!input) return reply.code(BAD_REQUEST).send(errorBody("error.validation", req.id));
