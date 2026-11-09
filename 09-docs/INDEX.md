@@ -154,6 +154,9 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [Why](../openspec/changes/add-learner-league/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-learner-league/specs/learner-league/spec.md)
+- [Files](../openspec/changes/add-learner-league/tasks.md)
 - [Why](../openspec/changes/add-zh-learner-league/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-zh-learner-league/specs/zh-learner-league/spec.md)
 - [Files](../openspec/changes/add-zh-learner-league/tasks.md)

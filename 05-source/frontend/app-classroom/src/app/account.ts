@@ -9,6 +9,7 @@
 import type { LearnerProfile, ZhLevel } from "@classplay/schemas";
 import { createDexiePreferenceStore } from "@classplay/storage";
 import { useEffect, useSyncExternalStore } from "react";
+import { startXpSync } from "./xp-sync";
 
 /** Trạng thái tài khoản. */
 export type AccountState =
@@ -63,6 +64,7 @@ export async function loadAccount(force = false): Promise<void> {
   if (!r?.ok) { set({ kind: "guest" }); return; }
   set({ kind: "learner", googleName: r.value.googleName, profile: r.value.profile });
   rememberLevel(preferredLevelOf(r.value.profile));
+  if (r.value.profile) startXpSync(); // XP trên máy → tài khoản (cần hồ sơ để lên bảng thi đua)
 }
 
 /** Lưu hồ sơ; true khi thành công. */
@@ -71,6 +73,7 @@ export async function saveProfile(p: LearnerProfile): Promise<boolean> {
   if (!r?.ok) return false;
   if (state.kind === "learner") set({ ...state, profile: p });
   rememberLevel(preferredLevelOf(p));
+  startXpSync();
   return true;
 }
 
