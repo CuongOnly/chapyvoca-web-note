@@ -1,0 +1,61 @@
+-- @file 05-source/database/90-tests/api/support.test.sql
+-- @purpose Hỏi đáp Chapy: học viên mở cuộc + hỏi, trợ lý trả lời tới hạn mức ngày thì bị chặn, học viên khác không thấy/ghi được cuộc, gặp người hỗ trợ → quản trị thấy chưa đọc + tên hiển thị, quản trị trả lời → học viên thấy chưa đọc, đổi trạng thái, xoá có nhật ký; bài hướng dẫn chỉ hiện bài đã xuất bản; cài đặt chỉ quản trị sửa; vai trò app không ghi bảng trực tiếp
+-- @sql-object tests
+-- @standards CC-13, TS-03 (synthetic data only), SEC-04
+-- @change openspec/changes/add-chapy-assistant
+reset role;
+insert into auth."user" (id, name, email, role) values ('sp-a', 'Hỏi A', 'sp-a@example.test', 'learner'), ('sp-b', 'Hỏi B', 'sp-b@example.test', 'learner');
+insert into auth."user" (id, name, email, role, "twoFactorEnabled") values ('sp-adm', 'Quản Trị', 'sp-adm@example.test', 'platform_admin', true);
+create temp table sp_ids (k text primary key, v uuid);
+grant all on sp_ids to classplay_app;
+set role classplay_app;
+begin;
+select api.begin_admin_request('sp-adm');
+select api.admin_set_assistant_settings(true, 'gemini-flash-latest', 'Luôn thân thiện.', 2);
+select api.admin_set_help_article(null, 'Cách đổi trình độ HSK', 'Vào Trang cá nhân → Sửa hồ sơ.', true);
+select api.admin_set_help_article(null, 'Bản nháp', 'Chưa xong.', false);
+commit;
+begin;
+select api.begin_learner_request('sp-a');
+select api.learner_save_profile('Bạn Hỏi', '2', 'worker', 'talk', 15, false);
+insert into sp_ids values ('a', api.support_add_user_message(null, '了 dùng thế nào?'));
+select pg_temp.check(api.support_reserve_answer(), 'first answer reserved');
+select api.support_add_assistant_message((select v from sp_ids where k = 'a'), 'Trả lời 1', '[{"kind":"grammar","label":"了","href":"/hoc/ngu-phap"}]');
+select api.support_add_user_message((select v from sp_ids where k = 'a'), 'Còn 过 thì sao?');
+select pg_temp.check(api.support_reserve_answer(), 'second answer reserved');
+select api.support_add_assistant_message((select v from sp_ids where k = 'a'), 'Trả lời 2', '[]');
+select pg_temp.check(not api.support_reserve_answer(), 'daily AI quota is enforced before calling the AI');
+select api.support_release_answer();
+select pg_temp.check(api.support_reserve_answer(), 'a released slot can be reserved again');
+select pg_temp.check((select used_today from report.assistant_settings) = 2, 'usage counts today''s answers');
+select pg_temp.check((select count(*) from report.help_articles) = 1, 'learners see only published help articles');
+select api.support_request_human((select v from sp_ids where k = 'a'));
+commit;
+begin;
+select api.begin_learner_request('sp-b');
+select pg_temp.check((select count(*) from report.support_threads) = 0, 'another learner sees no threads');
+select pg_temp.check((select count(*) from report.support_messages) = 0, 'another learner sees no messages');
+select pg_temp.expect_error($q$select api.support_add_user_message((select v from sp_ids where k = 'a'), 'chen vao')$q$, '42501', 'cannot post into someone else''s thread');
+commit;
+begin;
+select api.begin_admin_request('sp-adm');
+select pg_temp.check((select learner_name || '|' || status || '|' || unread_admin from report.support_threads) = 'Bạn Hỏi|needs_human|true', 'admin inbox shows the name, needs_human, unread');
+select api.admin_support_reply((select v from sp_ids where k = 'a'), 'Chào bạn, mình hỗ trợ nhé!');
+select pg_temp.check((select unread_user and not unread_admin from report.support_threads), 'reply flips unread to the learner');
+select api.admin_support_set_status((select v from sp_ids where k = 'a'), 'handled');
+select pg_temp.check((select count(*) from report.help_articles) = 2, 'admin sees drafts too');
+commit;
+begin;
+select api.begin_learner_request('sp-a');
+select pg_temp.check((select count(*) from report.support_messages where role = 'admin') = 1, 'learner sees the admin reply');
+select pg_temp.expect_error($q$select api.admin_support_reply((select v from sp_ids where k = 'a'), 'gia mao')$q$, '42501', 'learners cannot reply as admin');
+select pg_temp.expect_error($q$select api.admin_set_assistant_settings(true, 'x', '', 5)$q$, '42501', 'learners cannot change settings');
+select pg_temp.expect_error($q$insert into app.support_messages (thread_id, role, body) values ((select v from sp_ids where k = 'a'), 'admin', 'x')$q$, '42501', 'app role cannot write messages directly');
+commit;
+begin;
+select api.begin_admin_request('sp-adm');
+select api.admin_support_delete((select v from sp_ids where k = 'a'));
+select pg_temp.check((select count(*) from report.support_messages) = 0, 'deleting a thread deletes its messages');
+commit;
+reset role;
+select pg_temp.check((select count(*) from app.admin_audit where action like 'support.%' or action like 'help.%' or action like 'assistant.%') = 6, 'admin actions are audited');

@@ -183,3 +183,15 @@
 @keyframes site-pop { from { opacity: 0; transform: scale(.92) translateY(-6px); } }
 @keyframes site-float { to { transform: translateY(-14px); } }
 [data-offscreen], [data-offscreen] * { animation-play-state: paused !important; } /* vùng trang trí ngoài màn hình: dừng vòng lặp */
+
+/* nút chat nổi "Hỏi Chapy" (add-chapy-assistant) — trên thanh dưới ở điện thoại */
+.sl-chat {
+  position: fixed; z-index: 19; inset-inline-end: max(16px, env(safe-area-inset-right)); inset-block-end: max(20px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; inline-size: 60px; block-size: 60px; border-radius: 50%; background: var(--sun-coral); color: var(--sun-on-tab);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--sun-coral) 60%, black), 0 10px 22px color-mix(in srgb, var(--sun-coral) 35%, transparent); transition: transform .16s var(--ease-out);
+}
+.site a.sl-chat { color: var(--sun-on-tab); }
+.sl-chat:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+@media (hover: hover) { .sl-chat:hover { transform: translateY(-2px); } }
+@media (max-width: 767.98px) { .sl-chat { inset-block-end: calc(96px + env(safe-area-inset-bottom)); inline-size: 52px; block-size: 52px; } }
+@media (prefers-reduced-motion: reduce) { .sl-chat { transition: none; } .sl-chat:hover { transform: none; } }

@@ -14,6 +14,7 @@ import { sessionResolver } from "./core/auth/session-resolver";
 import { loadConfig } from "./core/config/load-config";
 import { loadSecrets } from "./core/config/secrets";
 import { createPool, ping } from "./core/db/pool";
+import { knowledgeFor } from "./core/assistant/knowledge-cache";
 
 const config = loadConfig(process.env);
 const secrets = loadSecrets(process.env);
@@ -26,6 +27,7 @@ const app = await buildApp(config, {
   pool, ping: () => ping(pool),
   auth: auth ? sessionResolver(auth) : denyAll, // chưa cấu hình đăng nhập = không ai đăng nhập (đóng mặc định)
   ...(auth ? { authApi: { auth, baseURL: config.publicUrl } } : {}),
+  assistant: { apiKey: secrets.geminiApiKey, packsDir: config.zhPacksDir },
 });
 
 /** Đóng app rồi các pool (một lần). */
@@ -37,3 +39,4 @@ async function shutdown(): Promise<void> {
 process.once("SIGINT", () => { void shutdown(); });
 process.once("SIGTERM", () => { void shutdown(); });
 await app.listen({ port: config.port, host: config.host });
+if (secrets.geminiApiKey) void knowledgeFor(config.zhPacksDir).catch(() => undefined); // dựng sẵn kho tri thức của Chapy (câu hỏi đầu không phải chờ)

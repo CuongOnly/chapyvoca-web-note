@@ -24,4 +24,15 @@ import { route as adminSetWord } from "./admin-set-word/route";
 import { route as adminDeleteWord } from "./admin-delete-word/route";
 
 /** Route của nhóm admin. */
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord];
+import { route as getSupportInbox } from "./get-support-inbox/route";
+import { route as getAdminSupportThread } from "./get-admin-support-thread/route";
+import { route as adminSupportReply } from "./admin-support-reply/route";
+import { route as adminSupportStatus } from "./admin-support-status/route";
+import { route as adminSupportDelete } from "./admin-support-delete/route";
+import { route as getHelpArticles } from "./get-help-articles/route";
+import { route as adminSetHelpArticle } from "./admin-set-help-article/route";
+import { route as adminDeleteHelpArticle } from "./admin-delete-help-article/route";
+import { route as getAssistantSettings } from "./get-assistant-settings/route";
+import { route as adminSetAssistantSettings } from "./admin-set-assistant-settings/route";
+
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings];

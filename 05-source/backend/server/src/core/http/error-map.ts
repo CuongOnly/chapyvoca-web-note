@@ -21,6 +21,7 @@ const BY_STATE: ReadonlyMap<string, MappedError> = new Map([
   ["22008", { status: 400, errorKey: "error.validation" }],
   ["22001", { status: 400, errorKey: "error.validation" }],
   ["22023", { status: 400, errorKey: "error.input.tooLarge" }],
+  ["54000", { status: 429, errorKey: "error.rateLimited" }], // hết hạn mức trợ lý hôm nay
 ] as const);
 const INTERNAL: MappedError = { status: 500, errorKey: "error.internal" };
 

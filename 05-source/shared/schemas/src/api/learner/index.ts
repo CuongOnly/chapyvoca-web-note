@@ -11,3 +11,7 @@ export { saveLearnerProfileContract } from "./save-learner-profile.contract";
 export { syncLearnerXpContract } from "./sync-learner-xp.contract";
 export { completeSectionContract } from "./complete-section.contract";
 export { getMyLeagueContract, leagueQuerySchema } from "./get-my-league.contract";
+export { getSupportThreadsContract } from "./get-support-threads.contract";
+export { getSupportThreadContract } from "./get-support-thread.contract";
+export { askChapyContract } from "./ask-chapy.contract";
+export { requestHumanContract } from "./request-human.contract";

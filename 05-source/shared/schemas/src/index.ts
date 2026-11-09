@@ -37,6 +37,8 @@ export { ZH_WORD_MAX, zhWordListSchema, zhWordSchema } from "./zh/zh-word.schema
 export type { ZhWordInput } from "./zh/zh-word.schema";
 export { LEARNER_GOALS, LEARNER_LEVELS, LEARNER_PERSONAS, learnerProfileSchema } from "./zh/learner-profile.schema";
 export type { LearnerProfile } from "./zh/learner-profile.schema";
+export { assistantSettingsSchema, helpArticleSchema, SUPPORT_STATUSES, supportMessageSchema, supportSourceSchema, supportThreadSchema, uuidSchema } from "./zh/support.schema";
+export type { AssistantSettings, HelpArticle, SupportMessage, SupportThread } from "./zh/support.schema";
 export { CAREER_COLORS, CAREER_SLUG, careerIndexSchema, careerPackSchema } from "./zh/career-pack.schema";
 export type { CareerIndex, CareerLesson, CareerPack, CareerSummary } from "./zh/career-pack.schema";
 export { LEAGUE_PERIODS, LEAGUE_TOP, leagueRowSchema, TOPIC_GROUP_IDS, xpEventSchema } from "./zh/league.schema";

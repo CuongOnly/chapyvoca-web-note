@@ -6,11 +6,14 @@
  * @standards SEC-11 (bí mật tách riêng ở secrets.ts), SEC-13 (danh sách origin chính xác)
  * @change openspec/changes/server-core
  */
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
 const DEFAULT_PORT = 8787;
 const MAX_PORT = 65_535;
 const MAX_HOPS = 5;
+const MAX_PATH = 400;
+const DEFAULT_PACKS = fileURLToPath(new URL("../../../../../frontend/app-classroom/public/packs/zh", import.meta.url));
 
 const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(MAX_PORT).default(DEFAULT_PORT),
@@ -20,6 +23,7 @@ const schema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug"]).default("info"),
   PUBLIC_URL: z.url().default("http://localhost:8787"),
   TRUST_PROXY: z.coerce.number().int().min(0).max(MAX_HOPS).default(0),
+  ZH_PACKS_DIR: z.string().max(MAX_PATH).optional(),
 });
 
 /** Cấu hình server (không chứa bí mật). */
@@ -33,6 +37,8 @@ export interface ServerConfig {
   readonly trustProxy: number;
   /** URL công khai của server (Better Auth baseURL). */
   readonly publicUrl: string;
+  /** Thư mục gói tiếng Trung (…/packs/zh) cho kho tri thức của trợ lý Chapy; trống = thư mục public của app-classroom trong repo. */
+  readonly zhPacksDir: string;
 }
 
 /** Đọc cấu hình từ env; origin phải là http(s)://host[:port] chính xác, không '*'. */
@@ -44,5 +50,5 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     const u = new URL(o);
     if (u.origin !== o) throw new Error("ALLOWED_ORIGINS: exact origins only (" + o + ")");
   }
-  return { port: e.PORT, host: e.HOST, env: e.NODE_ENV, allowedOrigins: origins, logLevel: e.LOG_LEVEL, trustProxy: e.TRUST_PROXY, publicUrl: e.PUBLIC_URL };
+  return { port: e.PORT, host: e.HOST, env: e.NODE_ENV, allowedOrigins: origins, logLevel: e.LOG_LEVEL, trustProxy: e.TRUST_PROXY, publicUrl: e.PUBLIC_URL, zhPacksDir: e.ZH_PACKS_DIR ?? DEFAULT_PACKS };
 }
