@@ -15,14 +15,20 @@ import { SettingsPage } from "./settings/settings-page";
 import { SignIn } from "./sign-in/sign-in";
 import { TranslationsPage } from "./translations/translations-page";
 import { WordsPage } from "./words/words-page";
+import { AssistantPage } from "./support/assistant-page";
+import { HelpPage } from "./support/help-page";
+import { InboxPage } from "./support/inbox-page";
 
 type Gate = "checking" | "signedOut" | "notAdmin" | "admin";
-type Tab = "settings" | "people" | "translations" | "words" | "audit";
-const TABS: readonly Tab[] = ["settings", "people", "translations", "words", "audit"];
+type Tab = "support" | "help" | "assistant" | "settings" | "people" | "translations" | "words" | "audit";
+const TABS: readonly Tab[] = ["support", "help", "assistant", "settings", "people", "translations", "words", "audit"];
 
 /** Trang của một thẻ. */
 function Page({ tab }: { readonly tab: Tab }): ReactNode {
   switch (tab) {
+    case "support": return <InboxPage />;
+    case "help": return <HelpPage />;
+    case "assistant": return <AssistantPage />;
     case "settings": return <SettingsPage />;
     case "people": return <PeoplePage />;
     case "translations": return <TranslationsPage />;
@@ -35,7 +41,7 @@ const FORBIDDEN = 403;
 /** Ứng dụng quản trị. */
 export function App() {
   const [gate, setGate] = useState<Gate>("checking");
-  const [tab, setTab] = useState<Tab>("settings");
+  const [tab, setTab] = useState<Tab>("support");
   const check = (): void => {
     void getAdminSettings().then((r) => { setGate(r.ok ? "admin" : r.error.status === FORBIDDEN ? "notAdmin" : "signedOut"); });
   };

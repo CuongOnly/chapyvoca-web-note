@@ -21,4 +21,6 @@ export interface AppDeps {
   readonly authApi?: { readonly auth: ChapyAuth; readonly baseURL: string };
   /** Phòng ghép điện thoại ↔ máy chiếu (buildApp tạo nếu thiếu). */
   readonly remote?: RoomStore;
+  /** Trợ lý Chapy: khoá Gemini (null = tắt) + thư mục gói làm kho tri thức + fetch (test thay). */
+  readonly assistant?: { readonly apiKey: string | null; readonly packsDir: string; readonly fetcher?: (url: string, init: RequestInit) => Promise<Response> };
 }

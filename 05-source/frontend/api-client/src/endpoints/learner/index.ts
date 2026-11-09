@@ -11,3 +11,7 @@ export { saveLearnerProfile } from "./save-learner-profile.api";
 export { syncLearnerXp } from "./sync-learner-xp.api";
 export { completeSection } from "./complete-section.api";
 export { getMyLeague } from "./get-my-league.api";
+export { getSupportThreads } from "./get-support-threads.api";
+export { getSupportThread } from "./get-support-thread.api";
+export { askChapy } from "./ask-chapy.api";
+export { requestHuman } from "./request-human.api";

@@ -15,6 +15,8 @@ export interface Secrets {
   readonly authDatabaseUrl: string | null;
   /** Đăng nhập Google (ADR-0017): cả hai cùng có hoặc cùng trống (trống = tắt Google). */
   readonly google: { readonly clientId: string; readonly clientSecret: string } | null;
+  /** Khoá Gemini cho trợ lý Chapy (trống = trợ lý tắt; không bao giờ log/gửi trình duyệt). */
+  readonly geminiApiKey: string | null;
 }
 
 const MIN_AUTH_SECRET = 32;
@@ -44,12 +46,22 @@ function googleSecrets(env: Readonly<Record<string, string | undefined>>): Secre
   return Object.freeze({ clientId, clientSecret });
 }
 
+const MIN_GEMINI_KEY = 20;
+
+/** Khoá Gemini (GEMINI_API_KEY): trống → null; quá ngắn/có khoảng trắng → dừng khởi động (thông báo không chứa giá trị). */
+function geminiKey(env: Readonly<Record<string, string | undefined>>): string | null {
+  const key = env["GEMINI_API_KEY"]?.trim() ?? "";
+  if (!key) return null;
+  if (key.length < MIN_GEMINI_KEY || /\s/u.test(key)) throw new Error("GEMINI_API_KEY malformed");
+  return key;
+}
+
 /** Đọc và kiểm bí mật; thiếu DATABASE_URL → dừng khởi động (thông báo không chứa giá trị). */
 export function loadSecrets(env: Readonly<Record<string, string | undefined>>): Secrets {
   const databaseUrl = env["DATABASE_URL"] ?? "";
   if (!/^postgres(ql)?:\/\//.test(databaseUrl)) throw new Error("DATABASE_URL missing or not a postgres:// URL");
   const { authSecret, authDatabaseUrl } = authSecrets(env);
-  const s: Secrets = { databaseUrl, authSecret, authDatabaseUrl, google: googleSecrets(env) };
+  const s: Secrets = { databaseUrl, authSecret, authDatabaseUrl, google: googleSecrets(env), geminiApiKey: geminiKey(env) };
   Object.defineProperty(s, "toJSON", { value: () => "[secrets]", enumerable: false });
   Object.defineProperty(s, Symbol.for("nodejs.util.inspect.custom"), { value: () => "[secrets]", enumerable: false });
   return Object.freeze(s);

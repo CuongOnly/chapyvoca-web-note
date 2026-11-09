@@ -14,4 +14,9 @@ import { route as completeSection } from "./complete-section/route";
 import { route as getMyLeague } from "./get-my-league/route";
 
 /** Route học viên. */
-export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague];
+import { route as getSupportThreads } from "./get-support-threads/route";
+import { route as getSupportThread } from "./get-support-thread/route";
+import { route as askChapy } from "./ask-chapy/route";
+import { route as requestHuman } from "./request-human/route";
+
+export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman];

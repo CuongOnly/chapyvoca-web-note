@@ -12,6 +12,10 @@ import { useAmbientBudget } from "./use-ambient";
 import { BottomNav, SideRail } from "./mobile-nav";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { usePath } from "../../app/router";
+import { useT } from "../../app/shell-context";
+import { Icon } from "./site-icons";
+import { SiteLink } from "./site-link";
 import "./site.css";
 
 /** Hạt trang trí nền (chấm màu như giấy dán). */
@@ -24,6 +28,13 @@ function Confetti(): ReactNode {
 }
 
 /** Khung trang công khai. */
+/** Nút chat nổi "Hỏi Chapy" (ẩn ở chính trang hỏi đáp). */
+function ChatFab(): ReactNode {
+  const t = useT();
+  if (usePath() === "/hoi-dap") return null;
+  return <SiteLink href="/hoi-dap" className="sl-chat" label={t("support.fab")}><Icon name="chat" size={28} /></SiteLink>;
+}
+
 export function SiteLayout({ children, testId }: { readonly children: ReactNode; readonly testId?: string }): ReactNode {
   const root = useRef<HTMLDivElement>(null);
   useAmbientBudget(root);
@@ -38,6 +49,7 @@ export function SiteLayout({ children, testId }: { readonly children: ReactNode;
       </div>
       <SiteFooter />
       <BottomNav />
+      <ChatFab />
     </div>
   );
 }
