@@ -30,11 +30,12 @@ function useBoard(f: Filters, learner: boolean): { readonly board: Board; readon
   const [board, setBoard] = useState<Board>({ state: "loading" });
   const [mine, setMine] = useState<Mine | null>(null);
   useEffect(() => {
-    let live = true;
-    setBoard({ state: "loading" });
-    void api().then((m) => m.getLeague({ query: query(f) })).then((r) => { if (live) setBoard(r.ok ? { state: "ready", rows: r.value.rows, total: r.value.total } : { state: "error" }); }, () => { if (live) setBoard({ state: "error" }); });
-    if (learner) void api().then((m) => m.getMyLeague({ query: query(f) })).then((r) => { if (live && r.ok) setMine(r.value); }, () => undefined);
-    return () => { live = false; };
+    const stop = new AbortController(); // đổi lọc nhanh: huỷ yêu cầu cũ; bảng cũ vẫn hiện tới khi có bảng mới (bục không vẽ lại)
+    const live = (): boolean => !stop.signal.aborted;
+    setMine(null);
+    void api().then((m) => m.getLeague({ query: query(f) }, { signal: stop.signal })).then((r) => { if (live()) setBoard(r.ok ? { state: "ready", rows: r.value.rows, total: r.value.total } : { state: "error" }); }, () => { if (live()) setBoard({ state: "error" }); });
+    if (learner) void api().then((m) => m.getMyLeague({ query: query(f) }, { signal: stop.signal })).then((r) => { if (live() && r.ok) setMine(r.value); }, () => undefined);
+    return () => { stop.abort(); };
   }, [f, learner]);
   return { board, mine };
 }

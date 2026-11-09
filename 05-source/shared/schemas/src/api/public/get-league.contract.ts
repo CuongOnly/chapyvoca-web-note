@@ -13,7 +13,7 @@ import { leagueQuerySchema } from "../learner/get-my-league.contract";
 
 /** GET /api/public/league. */
 export const getLeagueContract = defineContract({
-  action: "get-league", method: "GET", path: "/api/public/league", auth: "public", status: 200,
+  action: "get-league", method: "GET", path: "/api/public/league", auth: "public", status: 200, rate: "board",
   params: none, query: leagueQuerySchema, body: none,
   response: z.object({ rows: z.array(leagueRowSchema).max(LEAGUE_TOP), total: z.number().int().min(0) }).strict(),
 });

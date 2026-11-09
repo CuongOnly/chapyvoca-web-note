@@ -71,7 +71,7 @@ describe("learner league", () => {
   });
 
   it("equal XP and sections share a rank", () => {
-    const r = (xpv: number) => ({ name: "x", hsk_level: "1" as const, persona: "other" as const, week_xp: xpv, total_xp: xpv, sections: 0, is_me: false });
-    expect(rankLeague([r(10), r(30), r(30)], "week").map((x) => x.rank)).toEqual([1, 1, 3]);
+    const r = (xpv: number) => ({ name: "x", hsk_level: "1" as const, persona: "other" as const, xp: xpv, sections: 0, is_me: false });
+    expect(rankLeague([r(30), r(30), r(10)]).map((x) => x.rank)).toEqual([1, 1, 3]);
   });
 });

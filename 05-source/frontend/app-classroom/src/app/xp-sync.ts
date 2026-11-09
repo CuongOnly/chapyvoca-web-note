@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/xp-sync.ts
- * @purpose Gửi XP đã học trên máy lên tài khoản học viên (để học trên máy khác vẫn tính + bảng thi đua): đọc hoạt động mới hơn mốc đã gửi (preferences "xpSyncedAt"), gửi lô ≤ 200, dời mốc khi server nhận; gom các lần ghi XP liền nhau (2 s); báo hoàn thành phần (cấp × nhóm chủ đề) một lần mỗi phiên — khách: không làm gì
+ * @purpose Gửi XP đã học trên máy lên tài khoản học viên (để học trên máy khác vẫn tính + bảng thi đua): đọc hoạt động mới hơn mốc đã gửi theo chỉ mục thời gian (preferences "xpSyncedAt"), gửi từng lô ≤ 200 cũ trước, dời mốc sau mỗi lô server nhận (không mất dòng cũ); gom các lần ghi XP liền nhau (2 s); báo hoàn thành phần (cấp × nhóm chủ đề) một lần mỗi phiên — khách: không làm gì
  * @exports startXpSync, syncXpNow, reportSection
  * @reuses @classplay/api-client (nạp lười), @classplay/storage (preferences), app/learner (learner, XP_EVENT)
  * @standards rule 5 (chỉ trang công khai, chỉ khi đã đăng nhập), SEC-01 (không S1), ALG (gom + idempotent theo id), ADR-0017
@@ -11,7 +11,7 @@ import { createDexiePreferenceStore } from "@classplay/storage";
 import { learner, XP_EVENT } from "./learner";
 
 const BATCH = 200;
-const RECENT = 1000;
+const MAX_BATCHES = 25;
 const DEBOUNCE_MS = 2000;
 const api = () => import("@classplay/api-client");
 let started = false;
@@ -26,23 +26,23 @@ async function syncedAt(): Promise<number> {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-/** Hoạt động chưa gửi → sự kiện XP (id = mốc + loại: gửi lại không cộng hai lần). */
-async function pending(): Promise<{ readonly events: XpEvent[]; readonly last: number }> {
-  const since = await syncedAt();
-  const rows = (await learner().recentActivity(RECENT)).filter((r) => r.at > since && r.xp > 0);
-  const events = rows.map((r) => ({ id: `${String(r.at)}-${r.kind}`, day: r.day, kind: r.kind, xp: r.xp }));
-  return { events, last: rows.reduce((m, r) => Math.max(m, r.at), since) };
+/** Gửi một lô hoạt động mới hơn `since`; trả mốc mới hoặc null khi hết / lỗi. */
+async function sendBatch(since: number): Promise<number | null> {
+  const rows = await learner().activitySince(since, BATCH);
+  if (rows.length === 0) return null;
+  const events: XpEvent[] = rows.filter((r) => r.xp > 0).map((r) => ({ id: `${String(r.at)}-${r.kind}`, day: r.day, kind: r.kind, xp: r.xp }));
+  const r = events.length ? await api().then((m) => m.syncLearnerXp({ body: { events } })).catch(() => null) : { ok: true };
+  if (!r?.ok) return null; // mất mạng / hết phiên: lần sau gửi lại từ mốc cũ (server bỏ trùng)
+  const last = rows.reduce((m, x) => Math.max(m, x.at), since);
+  await createDexiePreferenceStore().set("xpSyncedAt", String(last)).catch(() => undefined);
+  return last;
 }
 
-/** Gửi ngay mọi XP chưa gửi (một lượt chạy một lúc). */
+/** Gửi ngay mọi XP chưa gửi, từng lô theo thời gian (một lượt chạy một lúc; tối đa MAX_BATCHES lô mỗi lượt). */
 export function syncXpNow(): Promise<void> {
   running ??= (async () => {
-    const { events, last } = await pending();
-    for (let i = 0; i < events.length; i += BATCH) {
-      const r = await api().then((m) => m.syncLearnerXp({ body: { events: events.slice(i, i + BATCH) } })).catch(() => null);
-      if (!r?.ok) return; // mất mạng / hết phiên: lần sau gửi lại (server bỏ trùng)
-    }
-    await createDexiePreferenceStore().set("xpSyncedAt", String(last)).catch(() => undefined);
+    let since: number | null = await syncedAt();
+    for (let i = 0; i < MAX_BATCHES && since !== null; i += 1) since = await sendBatch(since);
   })().catch(() => undefined).finally(() => { running = null; });
   return running;
 }

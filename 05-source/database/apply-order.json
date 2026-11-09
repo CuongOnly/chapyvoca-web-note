@@ -24,6 +24,7 @@
     "20-tables/learner-profiles.sql",
     "20-tables/learner-xp.sql",
     "20-tables/learner-sections.sql",
+    "20-tables/league-entries.sql",
     "30-security/events-append-only.sql",
     "30-security/rls-policies.sql",
     "30-security/admin-policies.sql",
@@ -37,6 +38,7 @@
     "40-functions/app/assert-platform-admin.sql",
     "40-functions/app/assert-teacher.sql",
     "40-functions/app/assert-learner.sql",
+    "40-functions/app/league-refresh.sql",
     "40-functions/app/session-class.sql",
     "40-functions/api/begin-request.sql",
     "40-functions/api/begin-admin-request.sql",
@@ -79,7 +81,8 @@
     "50-views/report/public-version.sql",
     "50-views/report/zh-words.sql",
     "50-views/report/learner-profile.sql",
-    "50-views/report/league.sql",
+    "50-views/report/league-week.sql",
+    "50-views/report/league-all.sql",
     "60-grants/grants.sql"
   ],
   "seeds": [

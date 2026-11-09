@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 /** Nhóm giới hạn tần suất (SEC-21). */
-export type RateGroup = "login" | "reset" | "sync" | "default";
+export type RateGroup = "login" | "reset" | "sync" | "board" | "default";
 
 /** Phương thức HTTP được dùng. */
 export type HttpMethod = "GET" | "POST";
