@@ -23,3 +23,4 @@
 - 2026-11-05 · size gate · size-limit "entry + route chunks" re-bundles built dist and follows every dynamic import · optional lazy chunks (KaTeX 77 KB) counted as if always loaded · sum gzip of each built chunk (js-budget.mjs) and measure optional libs in their own entries.
 - 2026-11-05 (db-data-layer): no psql/Docker on the dev box → PGlite 0.5.11 (= PostgreSQL 18.6, roles + RLS work) runs the real SQL tests in-process; keep tests free of psql meta-commands (gset) so the same files run on PGlite and postgres:18.
 - 2026-11-05 (db-data-layer): sqlfluff crashes on a non-ASCII comment in .sqlfluff on Windows (cp1252) — keep that file ASCII.
+- 2026-11-09 · auth relay · Google sign-in "worked" in tests but hung on localhost · the /api/auth/* relay copied only set-cookie + content-type, so the OAuth 302 lost Location · forward Location, and test OAuth with a full callback flow (fake token endpoint), not only the start URL.

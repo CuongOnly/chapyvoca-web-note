@@ -420,5 +420,6 @@
   "league.myRank": "Bạn đang hạng {rank}/{total}",
   "league.noXpYet": "Học một bài để có tên trên bảng nhé!",
   "league.error": "Chưa tải được bảng thi đua. Kiểm tra mạng rồi thử lại.",
-  "league.empty": "Chưa có ai trong nhóm này — bạn hãy là người đầu tiên!"
+  "league.empty": "Chưa có ai trong nhóm này — bạn hãy là người đầu tiên!",
+  "account.googleFailed": "Đăng nhập Google chưa thành công (mã: {code}). Hãy thử lại; nếu vẫn lỗi, gửi mã này cho quản trị."
 }

@@ -59,6 +59,8 @@ async function relay(res: Response, reply: FastifyReply): Promise<FastifyReply> 
   for (const c of res.headers.getSetCookie()) void reply.header("set-cookie", c);
   const type = res.headers.get("content-type");
   if (type) void reply.header("content-type", type);
+  const location = res.headers.get("location"); // chuyển hướng OAuth (Google → /ca-nhan): Better Auth đã kiểm theo trustedOrigins
+  if (location) void reply.header("location", location);
   return reply.send(sanitizeAuthBody(await res.text(), type));
 }
 

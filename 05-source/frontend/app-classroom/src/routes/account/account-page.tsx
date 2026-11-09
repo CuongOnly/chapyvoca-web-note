@@ -30,11 +30,20 @@ function GoogleMark(): ReactNode {
   );
 }
 
+/** Mã lỗi Better Auth gắn vào trang lỗi (?loi=google&error=…): tài khoản đặc quyền bị chặn hay lỗi khác (hiện mã để dò). */
+function googleFailure(): { readonly privileged: boolean; readonly code: string } | null {
+  if (typeof location === "undefined") return null;
+  const q = new URLSearchParams(location.search);
+  if (q.get("loi") !== "google") return null;
+  const code = (q.get("error") ?? "unknown").replace(/[^a-z0-9_]/gi, "").slice(0, 40);
+  return { privileged: code === "unable_to_create_session" || code === "account_not_linked" || code === "unable_to_link_account", code };
+}
+
 /** Khách: mời đăng nhập Google. */
 function SignInCard(): ReactNode {
   const t = useT();
   const [failed, setFailed] = useState(false);
-  const blocked = typeof location !== "undefined" && new URLSearchParams(location.search).get("loi") === "google";
+  const failure = googleFailure();
   const go = async (): Promise<void> => { setFailed(!(await startGoogleSignIn())); };
   return (
     <section className="ln-panel ac-card" data-testid="account-guest">
@@ -42,7 +51,8 @@ function SignInCard(): ReactNode {
       <h2 className="hm-title">{t("account.guestTitle")}</h2>
       <ul className="ac-perks">{["save", "level", "league"].map((k) => <li key={k}>{t(`account.perk.${k}`)}</li>)}</ul>
       <button type="button" className="ac-google" onClick={() => { void go(); }} data-testid="google-sign-in"><GoogleMark />{t("account.google")}</button>
-      {(failed || blocked) && <p className="ac-error" role="alert">{t(blocked ? "account.blocked" : "account.googleOff")}</p>}
+      {failed && <p className="ac-error" role="alert">{t("account.googleOff")}</p>}
+      {failure && <p className="ac-error" role="alert" data-testid="google-error">{t(failure.privileged ? "account.blocked" : "account.googleFailed", { code: failure.code })}</p>}
       <p className="hm-note">{t("account.privacy")}</p>
     </section>
   );
