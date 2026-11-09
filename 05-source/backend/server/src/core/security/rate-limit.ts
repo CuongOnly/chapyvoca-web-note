@@ -17,6 +17,7 @@ export const RATE_LIMITS: Readonly<Record<RateGroup, { readonly max: number; rea
   login: { max: 10, timeWindow: "1 minute" },
   reset: { max: 5, timeWindow: "1 minute" },
   sync: { max: 120, timeWindow: "1 minute" },
+  board: { max: 30, timeWindow: "1 minute" }, // bảng thi đua công khai (đọc tổng hợp; có đệm 30 s)
   default: { max: 300, timeWindow: "1 minute" },
 };
 

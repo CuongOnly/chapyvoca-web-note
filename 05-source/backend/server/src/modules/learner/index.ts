@@ -9,6 +9,9 @@
 import type { RouteDef } from "../../core/http/route-from-contract";
 import { route as getLearnerProfile } from "./get-learner-profile/route";
 import { route as saveLearnerProfile } from "./save-learner-profile/route";
+import { route as syncLearnerXp } from "./sync-learner-xp/route";
+import { route as completeSection } from "./complete-section/route";
+import { route as getMyLeague } from "./get-my-league/route";
 
 /** Route học viên. */
-export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile];
+export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague];

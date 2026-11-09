@@ -8,7 +8,7 @@
  */
 
 /** Tên biểu tượng SVG (site-icons). */
-export type SiteIcon = "home" | "game" | "book" | "map" | "review" | "class" | "calendar" | "star" | "chat" | "speak";
+export type SiteIcon = "home" | "game" | "book" | "map" | "review" | "class" | "calendar" | "star" | "chat" | "speak" | "trophy";
 
 /** Một mục điều hướng. */
 export interface NavItem { readonly href: string; readonly key: string; readonly icon: SiteIcon }
@@ -37,7 +37,7 @@ export const NAV_MAIN: readonly NavItem[] = [
   { href: "/tro-choi", key: "site.nav.games", icon: "game" },
   { href: "/hoc", key: "site.nav.learn", icon: "book" },
   { href: "/on-tap", key: "site.nav.review", icon: "review" },
-  { href: "/so-do-trang", key: "site.nav.sitemap", icon: "map" },
+  { href: "/thi-dua", key: "site.nav.league", icon: "trophy" },
 ];
 
 /** Thanh dưới điện thoại: 2 mục · nút giữa (Ôn tập) · 2 mục. */
@@ -49,7 +49,7 @@ export const NAV_MOBILE: { readonly left: readonly NavItem[]; readonly center: N
 
 /** Cột của sơ đồ trang (chân trang + /so-do-trang). */
 export const NAV_SITEMAP: readonly { readonly key: string; readonly items: readonly NavItem[] }[] = [
-  { key: "site.nav.home", items: [{ href: "/", key: "site.nav.home", icon: "home" }, { href: "/on-tap", key: "site.nav.review", icon: "review" }, { href: "/lich-hoc", key: "site.nav.schedule", icon: "calendar" }, { href: "/ca-nhan", key: "account.title", icon: "star" }] },
+  { key: "site.nav.home", items: [{ href: "/", key: "site.nav.home", icon: "home" }, { href: "/on-tap", key: "site.nav.review", icon: "review" }, { href: "/lich-hoc", key: "site.nav.schedule", icon: "calendar" }, { href: "/ca-nhan", key: "account.title", icon: "star" }, { href: "/thi-dua", key: "site.nav.league", icon: "trophy" }] },
   { key: "site.nav.games", items: NAV_GAMES },
   { key: "site.nav.learn", items: NAV_LEARN },
 ];

@@ -30,6 +30,7 @@ export function createMemoryLearnerRepo(): LearnerRepo {
       if (r.ok) { activity.push(r.value); if (activity.length > MAX_ACTIVITY_ROWS) rollup = rollIn(rollup, activity.splice(0, activity.length - MAX_ACTIVITY_ROWS)); }
       return Promise.resolve(r.ok ? ok(undefined) : r);
     },
+    activitySince: (since, limit) => Promise.resolve([...activity].filter((a) => a.at > since).sort((a, b) => a.at - b.at).slice(0, clampLimit(limit))),
     recentActivity: (limit) => Promise.resolve([...activity].sort((a, b) => b.at - a.at).slice(0, clampLimit(limit))),
     totals: () => Promise.resolve(totalsOf(progress.values(), activity, rollup)),
     schedule: () => Promise.resolve([...schedule.values()].sort((a, b) => a.date.localeCompare(b.date))),

@@ -1,6 +1,6 @@
 /**
  * @file 05-source/backend/server/src/core/db/read-view.ts
- * @purpose Đọc MỘT view report.* bằng câu SQL hằng viết trong db.ts (bắt buộc LIMIT 1–1000 ở cuối; cấm ; chú thích offset union), tham số bind, kiểm từng dòng bằng Zod
+ * @purpose Đọc MỘT view report.* bằng câu SQL hằng viết trong db.ts (bắt buộc LIMIT 1–5000 ở cuối; cho phép "order by <cột> [desc], …" hằng và cột "count(*) as n"; cấm ; chú thích offset union), tham số bind, kiểm từng dòng bằng Zod
  * @exports ViewQuery, readView
  * @reuses core/db/with-request (Tx)
  * @standards SQL-09, SQL-10 (luôn có LIMIT; keyset thay OFFSET), SEC-22
@@ -12,18 +12,30 @@ import type { Tx } from "./with-request";
 /** Câu đọc view, ví dụ "select * from report.classes where class_id = $1 limit 1". */
 export type ViewQuery = `select ${string} from report.${string} limit ${number}`;
 
-const COLUMNS = /^[a-z0-9_, *]{1,200}$/;
+const COLUMNS = /^(?:[a-z0-9_, *]{1,200}|count\(\*\) as [a-z_]{1,30})$/;
+const ORDER_BY = " order by ";
+const ORDER_ITEM = /^[a-z_]{1,40}(?: desc)?$/;
 const VIEW = /^[a-z][a-z0-9_]{0,62}$/;
 const FORBIDDEN = /;|--|\/\*|\boffset\b|\bunion\b/i;
 const FROM = " from report.";
 const LIMIT = " limit ";
 const MAX_LIMIT = 5000; // danh mục bản dịch đọc một lần (dòng nhỏ)
 
+/** Bỏ phần "order by a desc, b" hằng ở cuối (nếu có); null khi phần đó sai dạng. */
+function withoutOrder(text: string): string | null {
+  const at = text.lastIndexOf(ORDER_BY);
+  if (at < 0) return text;
+  const items = text.slice(at + ORDER_BY.length).split(", ");
+  return items.every((x) => ORDER_ITEM.test(x)) ? text.slice(0, at) : null;
+}
+
 /** Phần view + where hợp lệ: `<view>` hoặc `<view> where …`. */
 function isViewAndWhere(rest: string): boolean {
   const space = rest.indexOf(" ");
   if (space < 0) return VIEW.test(rest);
-  return VIEW.test(rest.slice(0, space)) && rest.slice(space).startsWith(" where ");
+  const tail = withoutOrder(rest.slice(space));
+  if (tail === null) return false;
+  return VIEW.test(rest.slice(0, space)) && (tail === "" || tail.startsWith(" where "));
 }
 
 /** LIMIT là số nguyên 1–1000. */

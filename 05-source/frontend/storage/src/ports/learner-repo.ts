@@ -25,6 +25,8 @@ export interface LearnerRepo {
   saveProgress(kind: LearnKind, itemId: number, progress: SrsProgress): Promise<Result<void, ValidationError>>;
   /** Ghi một hoạt động (XP ≥ 0); nhật ký giữ tối đa MAX_ACTIVITY_ROWS dòng mới nhất. */
   logActivity(row: ActivityRow): Promise<Result<void, ValidationError>>;
+  /** Hoạt động MỚI HƠN mốc `since` (ms), cũ trước, tối đa `limit` — đọc theo chỉ mục `at` (đồng bộ lên tài khoản). */
+  activitySince(since: number, limit: number): Promise<readonly ActivityRow[]>;
   /** Hoạt động gần nhất trước (tối đa `limit`). */
   recentActivity(limit: number): Promise<readonly ActivityRow[]>;
   /** Tổng XP, số mục đã thuộc / đã ôn, các ngày có học. */

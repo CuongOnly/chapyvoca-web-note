@@ -2,12 +2,13 @@
  * @file 05-source/frontend/app-classroom/src/routes/learn/topic-picker.tsx
  * @purpose Chọn chủ đề hai bước cho mẫu câu / luyện nói: thẻ nhóm chủ đề (biểu tượng, số câu, thanh tiến độ đã học) → chip chủ đề nhỏ trong nhóm; nhóm rỗng ở cấp đó không hiện
  * @exports useTopicFilter, TopicPicker, TopicFilter
- * @reuses @classplay/content/zh (TOPIC_GROUPS, topicGroupOf), learn/use-progress (ProgressApi), shell-context
+ * @reuses @classplay/content/zh (TOPIC_GROUPS, topicGroupOf), learn/use-progress (ProgressApi), app/xp-sync (reportSection), shell-context
  * @standards UX (≤ 9 lựa chọn mỗi bước, một thao tác), WCAG (radiogroup, aria-checked, tiến độ bằng chữ — không chỉ màu), MOB (thẻ ≥ 56 px)
  * @change openspec/changes/add-hsk-topic-groups
  */
 import { TOPIC_GROUPS, topicGroupOf, type TopicGroupId, type ZhSentence } from "@classplay/content/zh";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { reportSection } from "../../app/xp-sync";
 import { useT } from "../../app/shell-context";
 import type { ProgressApi } from "./use-progress";
 
@@ -34,6 +35,8 @@ export interface TopicFilter {
   readonly group: TopicGroupId | null; readonly topic: string;
   readonly setGroup: (g: TopicGroupId | null) => void; readonly setTopic: (t: string) => void;
   readonly match: (x: ZhSentence) => boolean;
+  /** Cấp của các câu (null khi rỗng). */
+  readonly level: ZhSentence["level"] | null;
 }
 
 /** Thống kê nhóm của một cấp + trạng thái chọn; `firstGroup` = bắt đầu ở nhóm đầu (luyện nói) thay vì "Tất cả". */
@@ -44,7 +47,7 @@ export function useTopicFilter(items: readonly ZhSentence[], progress: ProgressA
   const [group, setGroupState] = useState<TopicGroupId | null>(firstGroup ? (groups.at(0)?.id ?? null) : null);
   const [topic, setTopic] = useState("");
   const match = useMemo(() => (x: ZhSentence) => (!group || groupOf.get(x.id) === group) && (!topic || x.topic === topic), [group, topic, groupOf]);
-  return { groups, group, topic, setGroup: (g) => { setGroupState(g); setTopic(""); }, setTopic, match };
+  return { groups, group, topic, setGroup: (g) => { setGroupState(g); setTopic(""); }, setTopic, match, level: items.at(0)?.level ?? null };
 }
 
 /** Thẻ một nhóm. */
@@ -63,6 +66,7 @@ function GroupCard({ g, on, onPick }: { readonly g: GroupStat; readonly on: bool
 /** Chọn nhóm (thẻ) + chủ đề nhỏ (chip). `allowAll` = có lựa chọn "Tất cả". */
 export function TopicPicker({ f, allowAll = true }: { readonly f: TopicFilter; readonly allowAll?: boolean }): ReactNode {
   const t = useT();
+  useEffect(() => { for (const g of f.groups) if (f.level && g.total > 0 && g.learned >= g.total) reportSection(f.level, g.id); }, [f.groups, f.level]); // phần xong → thi đua
   const current = f.groups.find((g) => g.id === f.group);
   const subs = current?.topics ?? [];
   return (

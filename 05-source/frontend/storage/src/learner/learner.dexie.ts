@@ -64,6 +64,7 @@ export function createDexieLearnerRepo(name = "classplay-learner"): LearnerRepo 
       const r = checkActivity(row);
       return r.ok ? write(() => addActivity(db, r.value)) : r;
     },
+    activitySince: async (since, limit) => validRows(plain(await db.activity.where("at").above(since).limit(clampLimit(limit)).toArray()), readActivity),
     recentActivity: async (limit) => validRows(plain(await db.activity.orderBy("at").reverse().limit(clampLimit(limit)).toArray()), readActivity),
     totals: async () => totalsOf(await db.progress.toArray(), await db.activity.toArray(), await rollupOf(db)), // kiểm nhanh từng trường cần dùng, không Zod cả bảng
     schedule: async () => validRows(await db.schedule.orderBy("date").toArray(), readSchedule),

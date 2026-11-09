@@ -27,6 +27,9 @@ const LEVELS: readonly ZhLevel[] = ["1", "2", "3", "4", "5", "6", "7-9"];
 /** api-client nạp lười: trang đầu không phải tải Zod + hợp đồng chỉ để vẽ thẻ học viên. */
 const api = () => import("@classplay/api-client");
 
+/** Bật đồng bộ XP (module nạp lười — không vào chunk chính). */
+const startSync = (): void => { void import("./xp-sync").then((m) => { m.startXpSync(); }).catch(() => undefined); };
+
 const emit = (): void => { for (const l of listeners) l(); };
 const set = (s: AccountState): void => { state = s; emit(); };
 
@@ -63,6 +66,7 @@ export async function loadAccount(force = false): Promise<void> {
   if (!r?.ok) { set({ kind: "guest" }); return; }
   set({ kind: "learner", googleName: r.value.googleName, profile: r.value.profile });
   rememberLevel(preferredLevelOf(r.value.profile));
+  if (r.value.profile) startSync(); // XP trên máy → tài khoản (cần hồ sơ để lên bảng thi đua)
 }
 
 /** Lưu hồ sơ; true khi thành công. */
@@ -71,6 +75,7 @@ export async function saveProfile(p: LearnerProfile): Promise<boolean> {
   if (!r?.ok) return false;
   if (state.kind === "learner") set({ ...state, profile: p });
   rememberLevel(preferredLevelOf(p));
+  startSync();
   return true;
 }
 

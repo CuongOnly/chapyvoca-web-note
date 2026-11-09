@@ -8,5 +8,6 @@
  */
 export { getI18n } from "./get-i18n.api";
 export { getZhWords } from "./get-zh-words.api";
+export { getLeague } from "./get-league.api";
 export { getPublicVersion } from "./get-public-version.api";
 export { getSiteSettings } from "./get-site-settings.api";

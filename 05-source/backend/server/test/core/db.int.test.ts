@@ -51,6 +51,8 @@ describe("withRequest", () => {
     const ctx = { schoolId: "6f1c7a3e-0000-4000-8000-000000000001", userId: "t" };
     await expect(withRequest(s.pool, ctx, (tx) => callFunction(tx, "select api.x(); drop table y", [], z.unknown()))).rejects.toThrow(/bad call/);
     await expect(withRequest(s.pool, ctx, (tx) => readView(tx, "select * from report.t; delete from x limit 1", [], z.unknown()))).rejects.toThrow(/bad query/);
+    await expect(withRequest(s.pool, ctx, (tx) => readView(tx, "select * from report.t where a = $1 order by a desc, (select 1) limit 5", [1], z.unknown()))).rejects.toThrow(/bad query/); // order by chỉ nhận tên cột
+    await expect(withRequest(s.pool, ctx, (tx) => readView(tx, "select count(*) as n, x from report.t limit 1", [], z.unknown()))).rejects.toThrow(/bad query/);
   });
 });
 
