@@ -1,0 +1,10 @@
+/**
+ * @file 05-source/shared/schemas/src/api/learner/index.ts
+ * @purpose Barrel hợp đồng nhóm learner (học viên đăng nhập Google)
+ * @exports every *.contract.ts in this folder
+ * @reuses -
+ * @standards TS-07 (public surface only), CC-01
+ * @change openspec/changes/add-google-sign-in
+ */
+export { getLearnerProfileContract } from "./get-learner-profile.contract";
+export { saveLearnerProfileContract } from "./save-learner-profile.contract";

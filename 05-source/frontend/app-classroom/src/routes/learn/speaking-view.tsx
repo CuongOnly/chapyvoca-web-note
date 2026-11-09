@@ -15,6 +15,7 @@ import { Glossed } from "../shared/glossed";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Toggle } from "./learn-bits";
+import { useLevel } from "./use-level";
 import { TopicPicker, useTopicFilter } from "./topic-picker";
 import { useProgress } from "./use-progress";
 
@@ -68,7 +69,7 @@ function Drill({ items }: { readonly items: readonly ZhSentence[] }): ReactNode 
 
 /** Góc luyện nói. */
 export function SpeakingView({ levels }: { readonly levels: readonly ZhLevel[] }): ReactNode {
-  const [level, setLevel] = useState<ZhLevel>(levels.at(0) ?? "1");
+  const [level, setLevel] = useLevel(levels);
   const data = useLoad(`sentences-${level}`, () => zhPacks().sentences(level));
   return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <Drill key={level} items={data.value} /> : <LoadState data={data} />}</>;
 }

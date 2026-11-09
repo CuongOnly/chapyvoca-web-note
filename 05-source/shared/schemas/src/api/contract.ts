@@ -26,7 +26,7 @@ export interface ApiContract<P extends z.ZodType = z.ZodType, Q extends z.ZodTyp
   readonly action: string;
   readonly method: HttpMethod;
   readonly path: string;
-  readonly auth: "teacher" | "admin" | "public";
+  readonly auth: "teacher" | "admin" | "learner" | "public";
   readonly status: 200 | 201;
   /** Nhóm giới hạn tần suất (mặc định "default"). */
   readonly rate?: RateGroup;

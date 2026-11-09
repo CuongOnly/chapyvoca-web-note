@@ -1,0 +1,31 @@
+/* @file 05-source/frontend/app-classroom/src/routes/account/account.css
+   @purpose Trang cá nhân + form đăng ký phụ: thẻ giữa trang, nút Google theo màu chuẩn (nền trắng, viền xám), avatar chữ cái, chip lựa chọn lớn
+   @standards MOB (chạm ≥ 48 px, 320–1024 px), WCAG (tương phản, focus), MOTION-MEDIA §9 (chỉ transform)
+   @change openspec/changes/add-google-sign-in */
+.ac-card { display: grid; gap: 14px; justify-items: center; max-inline-size: 46rem; margin-inline: auto; text-align: center; }
+.ac-chapy { inline-size: 120px; block-size: 120px; }
+.ac-perks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; text-align: start; }
+.ac-perks li { position: relative; padding: 10px 14px 10px 40px; border-radius: 14px; background: var(--sun-soft); font-weight: 600; }
+.ac-perks li::before { content: "✓"; position: absolute; inset-inline-start: 14px; color: var(--sun-grass); font-weight: 800; }
+.ac-google {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-block-size: 56px; padding-inline: 24px; border: 1px solid #747775; border-radius: 999px;
+  background: #fff; color: #1f1f1f; font: 600 1.05rem/1 var(--font-body); cursor: pointer; transition: transform .14s var(--ease-out);
+}
+@media (hover: hover) { .ac-google:hover { transform: translateY(-1px); } }
+.ac-google:active { transform: translateY(1px); }
+.ac-google:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.ac-error { margin: 0; color: var(--color-danger, #b3261e); font-weight: 700; }
+.ac-form { display: grid; gap: 16px; inline-size: 100%; text-align: start; }
+.ac-field { display: grid; gap: 8px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.ac-legend { padding: 0; font: 700 1rem/1.3 var(--font-display); }
+.ac-input { min-block-size: 52px; padding-inline: 14px; border: 2px solid var(--sun-strong); border-radius: 14px; background: var(--color-surface-raised); color: var(--color-on-surface); font: inherit; font-size: 1.1rem; }
+.ac-input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.ac-input[aria-invalid="true"] { border-color: var(--color-danger, #b3261e); }
+.ac-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ac-chip { min-block-size: 48px; }
+.ac-avatar { display: grid; place-items: center; inline-size: 88px; block-size: 88px; border-radius: 50%; background: var(--sun-orange); color: var(--sun-on-tab); font: 800 2.6rem/1 var(--font-display); box-shadow: 0 6px 0 var(--sun-strong); }
+.ac-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+.ac-tag { padding: 6px 12px; border-radius: 999px; background: var(--sun-soft); font-weight: 700; }
+.ac-stats { inline-size: 100%; }
+.ac-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .ac-google { transition: none; } .ac-google:hover, .ac-google:active { transform: none; } }

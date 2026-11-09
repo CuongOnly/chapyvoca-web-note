@@ -13,7 +13,9 @@ import fp from "fastify-plugin";
 export interface AuthUser {
   readonly id: string;
   readonly schoolId: string;
-  readonly role: "teacher" | "school_admin" | "platform_admin";
+  readonly role: "learner" | "teacher" | "school_admin" | "platform_admin";
+  /** Tên hiển thị của tài khoản (chỉ đặt cho học viên — để điền sẵn đăng ký phụ). */
+  readonly name?: string;
 }
 
 /** Đọc phiên từ yêu cầu (cookie do thư viện auth quản lý); null = chưa đăng nhập. */

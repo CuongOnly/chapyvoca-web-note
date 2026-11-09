@@ -9,6 +9,7 @@
 export * from "./endpoints/admin";
 export * from "./endpoints/classes";
 export * from "./endpoints/health";
+export * from "./endpoints/learner";
 export * from "./endpoints/reports";
 export * from "./endpoints/sessions";
 export * from "./endpoints/auth";

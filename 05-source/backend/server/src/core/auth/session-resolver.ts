@@ -13,8 +13,12 @@ import { toWebHeaders } from "./web-headers";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ROLES: ReadonlySet<string> = new Set(["teacher", "school_admin", "platform_admin"]);
 
+/** Học viên → AuthUser (tên chỉ để điền sẵn đăng ký phụ). */
+const learnerOf = (id: string, name: unknown): AuthUser => ({ id, schoolId: "", role: "learner", name: typeof name === "string" ? name : "" });
+
 /** Người dùng của phiên → AuthUser, hoặc null khi chưa đủ điều kiện. */
-function toAuthUser(u: { readonly id: string; readonly twoFactorEnabled?: boolean | null | undefined; readonly schoolId?: unknown; readonly role?: unknown }): AuthUser | null {
+function toAuthUser(u: { readonly id: string; readonly name?: unknown; readonly twoFactorEnabled?: boolean | null | undefined; readonly schoolId?: unknown; readonly role?: unknown }): AuthUser | null {
+  if (u.role === "learner") return learnerOf(u.id, u.name); // học viên Google: không TOTP, không trường, chỉ route learner
   if (u.twoFactorEnabled !== true) return null; // chưa bật TOTP → chưa được dùng API
   const role = typeof u.role === "string" && ROLES.has(u.role) ? u.role : null;
   if (role === null) return null;

@@ -20,7 +20,7 @@ const secrets = loadSecrets(process.env);
 const pool = createPool({ connectionString: secrets.databaseUrl });
 const authPool = secrets.authSecret && secrets.authDatabaseUrl ? createAuthPool(secrets.authDatabaseUrl) : null;
 const auth = authPool && secrets.authSecret
-  ? createAuth({ pool: authPool, secret: secrets.authSecret, baseURL: config.publicUrl, origins: config.allowedOrigins, production: config.env === "production" })
+  ? createAuth({ pool: authPool, secret: secrets.authSecret, baseURL: config.publicUrl, origins: config.allowedOrigins, production: config.env === "production", google: secrets.google })
   : null;
 const app = await buildApp(config, {
   pool, ping: () => ping(pool),

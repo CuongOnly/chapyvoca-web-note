@@ -31,7 +31,7 @@ Không chọn Lottie hay Rive, GSAP hay thư viện khác **theo lời quảng c
 |---|---|---|
 | JS của shell (console+stage) | ≤ 250 KB gzip | `size-limit` |
 | Mã mỗi game (không gồm engine) | ≤ 150 KB gzip | `size-limit` |
-| JS Góc học tập + Khu trò chơi tiếng Trung (route nạp lười, ADR-0015; chunk `zone-*`) | ≤ 120 KB gzip | `js-budget` |
+| JS Góc học tập + Khu trò chơi tiếng Trung + trang cá nhân học viên (route nạp lười, ADR-0015/0017; chunk `zone-*`) | ≤ 120 KB gzip | `js-budget` |
 | Phaser 4 | Chỉ tải khi chọn game canvas; chunk riêng | kiểm chunk map |
 | Tài nguyên mỗi game | ≤ 3 MB (`high`), ≤ 1.5 MB (`low`) | script `assets:budget` |
 | Mỗi file Lottie | ≤ 80 KB `.lottie`, ≤ 30 layer | `assets:budget` |

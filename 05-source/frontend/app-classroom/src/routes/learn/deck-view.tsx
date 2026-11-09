@@ -11,6 +11,7 @@ import type { ZhDeck, ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { useLoad, zhPacks } from "../shared/zh-store";
+import { useLevel } from "./use-level";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
 import { useProgress, type ProgressApi } from "./use-progress";
 import { WordCard } from "./word-card";
@@ -64,7 +65,7 @@ function WordList({ words }: { readonly words: readonly ZhVocab[] }): ReactNode 
 
 /** Một bộ từ với chọn cấp. */
 export function DeckView({ deck, levels }: { readonly deck: ZhDeck; readonly levels: readonly ZhLevel[] }): ReactNode {
-  const [level, setLevel] = useState<ZhLevel>(levels[0] ?? "1");
+  const [level, setLevel] = useLevel(levels);
   const data = useLoad(`${deck}-${level}`, () => zhPacks().vocab(deck, level));
   return (
     <>

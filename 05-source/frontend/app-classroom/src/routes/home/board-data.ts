@@ -35,14 +35,23 @@ async function vocabRow(packs: ZhPacks, v: ZhVocab): Promise<BoardRow> {
   return { id: v.id, head: v.zh, sub: v.pinyin, meaning: v.meaning, note: v.hanViet, example: d.ok ? (parseExamples(d.value.example)[0] ?? null) : null };
 }
 
-/** Các dòng của một thẻ. */
-export async function loadBoardRows(packs: ZhPacks, tab: BoardTab): Promise<Result<BoardRow[], ZhLoadError>> {
+/** Các dòng của một thẻ ở cấp người học chọn (nếu bộ có cấp đó), không thì cấp mặc định của thẻ. */
+export async function loadBoardRows(packs: ZhPacks, tab: BoardTab, preferred: ZhLevel | null = null): Promise<Result<BoardRow[], ZhLoadError>> {
+  if (preferred && preferred !== tab.level) {
+    const first = await rowsAt(packs, tab, preferred);
+    if (first.ok && first.value.length > 0) return first;
+  }
+  return rowsAt(packs, tab, tab.level);
+}
+
+/** Các dòng của một thẻ ở một cấp. */
+async function rowsAt(packs: ZhPacks, tab: BoardTab, level: ZhLevel): Promise<Result<BoardRow[], ZhLoadError>> {
   if (!tab.deck) {
-    const g = await packs.grammar(tab.level);
+    const g = await packs.grammar(level);
     if (!g.ok) return g;
     return ok(g.value.slice(0, BOARD_ROWS).map((p) => ({ id: p.id, head: p.title, sub: "", meaning: firstLine(p.explanation), note: "", example: parseExamples(p.examples)[0] ?? null })));
   }
-  const words = await packs.vocab(tab.deck, tab.level);
+  const words = await packs.vocab(tab.deck, level);
   if (!words.ok) return words;
   return ok(await Promise.all(words.value.slice(0, BOARD_ROWS).map((v) => vocabRow(packs, v))));
 }

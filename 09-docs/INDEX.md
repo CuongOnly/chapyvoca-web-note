@@ -35,6 +35,7 @@
 - [ADR-0014 — Public website + single-page classroom app (no separate Stage window)](../01-design/10-architecture/decisions/ADR-0014-website-and-single-page-app.md)
 - [ADR-0015: Chinese learning zone (from SyncLearn) and "sunny" public design](../01-design/10-architecture/decisions/ADR-0015-chinese-learning-zone.md)
 - [ADR-0016: Speaking practice with browser speech recognition and pinyin-pro](../01-design/10-architecture/decisions/ADR-0016-speech-practice.md)
+- [ADR-0017: Learner accounts through Google sign-in](../01-design/10-architecture/decisions/ADR-0017-google-learner-accounts.md)
 - [AUDIO — Âm thanh, nhạc, giọng đọc và video kết hợp, mượt và nhẹ](../01-design/20-ui-ux/AUDIO.md)
 - [BRAND — ChapyVoca & linh vật Chapy](../01-design/20-ui-ux/BRAND.md)
 - [DESIGN SYSTEM — Quy chuẩn thiết kế](../01-design/20-ui-ux/DESIGN-SYSTEM.md)
@@ -153,6 +154,9 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [Why](../openspec/changes/add-google-sign-in/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-google-sign-in/specs/google-sign-in/spec.md)
+- [Files](../openspec/changes/add-google-sign-in/tasks.md)
 - [Why](../openspec/changes/add-zh-learner-league/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-zh-learner-league/specs/zh-learner-league/spec.md)
 - [Files](../openspec/changes/add-zh-learner-league/tasks.md)

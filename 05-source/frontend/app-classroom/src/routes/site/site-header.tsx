@@ -7,6 +7,7 @@
  * @change openspec/changes/ui-sunny-shell
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useAccount } from "../../app/account";
 import { useT } from "../../app/shell-context";
 import { Icon } from "./site-icons";
 import { SiteLink } from "./site-link";
@@ -38,15 +39,17 @@ function GamesMenu(): ReactNode {
   );
 }
 
-/** Thẻ học viên: Chapy + lời chào + thanh XP + sao. */
+/** Thẻ học viên: Chapy + tên (khi đã đăng nhập Google) hoặc cấp + thanh XP + sao; bấm → trang cá nhân. */
 function LearnerChip({ xp, stars }: { readonly xp: number; readonly stars: number }): ReactNode {
   const t = useT();
   const level = Math.floor(xp / 100);
+  const account = useAccount();
+  const name = account.kind === "learner" && account.profile ? account.profile.displayName : null;
   return (
-    <SiteLink href="/on-tap" className="sh-learner" label={t("site.learner.label", { xp, stars })}>
+    <SiteLink href="/ca-nhan" className="sh-learner" label={t("site.learner.label", { xp, stars })}>
       <img src="/brand/chapy-256.webp" width="44" height="44" alt="" decoding="async" className="sh-learner__face" />
       <span className="sh-learner__text">
-        <span className="sh-learner__name">{t("site.learner.name", { level: level + 1 })}</span>
+        <span className="sh-learner__name" data-testid="learner-chip-name">{name ?? t(account.kind === "guest" ? "site.learner.signIn" : "site.learner.name", { level: level + 1 })}</span>
         <progress className="sh-xp" value={xp % 100} max={100} aria-hidden="true" />
         <span className="sh-learner__stars"><Icon name="star" size={16} /> {stars}</span>
       </span>
