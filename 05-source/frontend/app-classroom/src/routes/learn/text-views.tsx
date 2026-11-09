@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/learn/text-views.tsx
- * @purpose Ba góc dạng chữ: Ngữ pháp (cấp, tìm, mở từng điểm: giải thích + ví dụ), Mẫu câu giao tiếp (cấp, chủ đề, tìm, nghe), Đọc mỗi ngày (bài đọc, bật/tắt pinyin + bản dịch, từ mới)
+ * @purpose Ba góc dạng chữ: Ngữ pháp (cấp, tìm, mở từng điểm: giải thích + ví dụ), Mẫu câu giao tiếp (cấp, nhóm chủ đề → chủ đề, tìm, nghe), Đọc mỗi ngày (bài đọc, bật/tắt pinyin + bản dịch, từ mới)
  * @exports GrammarView, SentencesView, ReadingView
  * @reuses @classplay/content/zh (matchesQuery, parseExamples), shared/zh-store, learn/learn-bits, shell-context
  * @standards ALG-16 (≤ 50 dòng), rule 7 (lang="zh"), rule 13, WCAG (<details>, nhãn)
@@ -14,6 +14,8 @@ import { Glossed } from "../shared/glossed";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
+import { TopicPicker, useTopicFilter } from "./topic-picker";
+import { useProgress } from "./use-progress";
 
 /** Danh sách lọc + phân trang dùng chung. */
 function useListState<T>(items: readonly T[], fields: (x: T) => readonly string[], extra: (x: T) => boolean = () => true) {
@@ -79,16 +81,15 @@ function SentenceRow({ x, open, onPractice }: { readonly x: ZhSentence; readonly
 /** Danh sách mẫu câu đã nạp (lọc theo chủ đề). */
 function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): ReactNode {
   const t = useT();
-  const topics = useMemo(() => [...new Set(items.map((x) => x.topic))], [items]);
-  const [topic, setTopic] = useState("");
-  const byTopic = useMemo(() => (x: ZhSentence) => !topic || x.topic === topic, [topic]);
-  const s = useListState(items, sentenceFields, byTopic);
+  const progress = useProgress("sentence");
+  const f = useTopicFilter(items, progress);
+  const s = useListState(items, sentenceFields, f.match);
   const [practice, setPractice] = useState<number | null>(null);
   return (
     <>
+      <TopicPicker f={{ ...f, setGroup: (g) => { f.setGroup(g); s.setPage(0); }, setTopic: (x) => { f.setTopic(x); s.setPage(0); } }} />
       <div className="ln-tools">
         <SearchBox value={s.query} onChange={s.setQuery} />
-        <label className="ln-select">{t("learn.topic")} <select value={topic} onChange={(e) => { setTopic(e.target.value); s.setPage(0); }}><option value="">{t("learn.allTopics")}</option>{topics.map((x) => <option key={x}>{x}</option>)}</select></label>
         <span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span>
       </div>
       <ul className="ln-sents">{s.view.rows.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>

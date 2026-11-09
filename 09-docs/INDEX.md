@@ -153,6 +153,9 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [Why](../openspec/changes/add-zh-learner-league/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-zh-learner-league/specs/zh-learner-league/spec.md)
+- [Files](../openspec/changes/add-zh-learner-league/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
@@ -175,6 +178,7 @@
 - [game-magic-wheel Specification](../openspec/specs/game-magic-wheel/spec.md)
 - [game-radar-spotlight Specification](../openspec/specs/game-radar-spotlight/spec.md)
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
+- [hsk-topic-groups Specification](../openspec/specs/hsk-topic-groups/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
 - [lesson-questions Specification](../openspec/specs/lesson-questions/spec.md)
 - [phone-remote Specification](../openspec/specs/phone-remote/spec.md)

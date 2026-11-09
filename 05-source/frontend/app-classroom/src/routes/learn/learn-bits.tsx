@@ -2,13 +2,14 @@
  * @file 05-source/frontend/app-classroom/src/routes/learn/learn-bits.tsx
  * @purpose Mảnh giao diện dùng chung của Góc học tập: chip cấp HSK (radio), ô tìm kiếm, phân trang (≤ 50 dòng/trang — không vẽ cả nghìn dòng), trạng thái đang tải/lỗi, nút nghe, nút sao
  * @exports LevelChips, SearchBox, Pager, PAGE_SIZE, pageOf, LoadState, SpeakBtn, StarBtn, Toggle
- * @reuses shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
+ * @reuses learn/hsk-note, shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
  * @standards ALG-16 (không vẽ > 50 dòng), WCAG (radiogroup, nhãn), MOB (≥ 48 px), rule 13
  * @change openspec/changes/zh-learning
  */
 import type { ZhLevel } from "@classplay/schemas";
 import type { ReactNode } from "react";
 import { useT } from "../../app/shell-context";
+import { HskNote } from "./hsk-note";
 import { Icon } from "../site/site-icons";
 import { canSpeak, speakZh } from "../shared/speak";
 import type { Loadable } from "../shared/zh-store";
@@ -27,11 +28,14 @@ export function pageOf<T>(items: readonly T[], page: number): { readonly rows: r
 export function LevelChips({ levels, value, onChange }: { readonly levels: readonly ZhLevel[]; readonly value: ZhLevel; readonly onChange: (l: ZhLevel) => void }): ReactNode {
   const t = useT();
   return (
-    <div className="ln-chips" role="radiogroup" aria-label={t("learn.level")}>
-      {levels.map((l) => (
-        <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { onChange(l); }} data-testid={`level-${l}`}>HSK {l}</button>
-      ))}
-    </div>
+    <>
+      <div className="ln-chips" role="radiogroup" aria-label={t("learn.level")}>
+        {levels.map((l) => (
+          <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { onChange(l); }} data-testid={`level-${l}`}>HSK {l}</button>
+        ))}
+      </div>
+      <HskNote level={value} />
+    </>
   );
 }
 

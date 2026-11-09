@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/learn/speaking-view.tsx
- * @purpose Góc "Luyện nói giao tiếp": chọn cấp HSK + chủ đề trong 6.500 mẫu câu → từng câu một (chữ Hán lớn, pinyin, nghĩa) → nghe mẫu, nói, soát lỗi từng chữ → câu tiếp/câu trước; thứ tự câu xáo một lần mỗi chủ đề (đỡ học vẹt)
+ * @purpose Góc "Luyện nói giao tiếp": chọn cấp HSK + nhóm chủ đề → chủ đề trong 6.500 mẫu câu → từng câu một (chữ Hán lớn, pinyin, nghĩa) → nghe mẫu, nói, soát lỗi từng chữ → câu tiếp/câu trước; thứ tự câu xáo một lần mỗi chủ đề (đỡ học vẹt)
  * @exports SpeakingView
  * @reuses @classplay/content/zh (ZhSentence), shared/{zh-store,speak-check}, learn/learn-bits, review/review-model (newRng), shell-context
  * @standards UX (một việc mỗi lúc), rule 7 (lang="zh"), MOB, ADR-0015
@@ -15,6 +15,8 @@ import { Glossed } from "../shared/glossed";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Toggle } from "./learn-bits";
+import { TopicPicker, useTopicFilter } from "./topic-picker";
+import { useProgress } from "./use-progress";
 
 /** Xáo thứ tự (Fisher–Yates trên Rng phiên). */
 function shuffled<T>(items: readonly T[]): T[] {
@@ -34,16 +36,16 @@ function shuffled<T>(items: readonly T[]): T[] {
 /** Luyện từng câu của một cấp. */
 function Drill({ items }: { readonly items: readonly ZhSentence[] }): ReactNode {
   const t = useT();
-  const topics = useMemo(() => [...new Set(items.map((x) => x.topic))], [items]);
-  const [topic, setTopic] = useState(topics.at(0) ?? "");
+  const progress = useProgress("sentence");
+  const f = useTopicFilter(items, progress, true);
   const [i, setI] = useState(0);
   const [showPinyin, setShowPinyin] = useState(true);
-  const list = useMemo(() => shuffled(items.filter((x) => x.topic === topic)), [items, topic]);
+  const list = useMemo(() => shuffled(items.filter(f.match)), [items, f.match]);
   const s = list.at(i);
   return (
     <>
+      <TopicPicker f={{ ...f, setGroup: (g) => { f.setGroup(g); setI(0); }, setTopic: (x) => { f.setTopic(x); setI(0); } }} allowAll={false} />
       <div className="ln-tools">
-        <label className="ln-select">{t("learn.topic")} <select value={topic} onChange={(e) => { setTopic(e.target.value); setI(0); }} data-testid="speak-topic">{topics.map((x) => <option key={x}>{x}</option>)}</select></label>
         <Toggle on={showPinyin} onChange={setShowPinyin} label={t("learn.showPinyin")} />
         <span className="hm-note" role="status">{t("speak.count", { n: i + 1, total: list.length })}</span>
       </div>

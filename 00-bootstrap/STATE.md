@@ -31,6 +31,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-09: add-hsk-topic-groups shipped (part 1/4 of add-zh-learner-league) — 8 topic groups over 273 sentence topics with progress cards, HSK 3.0 note per level; perf PASS.
 - 2026-11-07: zh-games-plus shipped — game 5 "Nghe chọn chữ", games pick weak words via SRS and record every answer, lexicon parsed in a Worker, separate zone JS budget (shell 233/250, zone 15/120); security PASS, perf Mediums fixed.
 - 2026-11-07: zh-learning-plus shipped (ADR-0016) — speaking practice with tone-level correction (pinyin-pro), word lookup in sentences, admin Chinese dictionary, review for sentences/grammar, corner progress; security PASS, perf BLOCK → PASS.
 - 2026-11-07: testing-kit shipped (shared conformance for every game, leak watch) + attendance (absent never drawn) + 60 superseded skeletons removed. Owner: focus on Chinese zone, classroom secondary.
@@ -56,5 +57,4 @@
 - 2026-11-05: rich-text-katex shipped — formulas (KaTeX + mhchem, lazy, trust:false) in questions; JS budget gate on built chunks (192 KB/250).
 - 2026-11-05: lesson-questions shipped — ask first, call after: question card full → corner (FLIP) → answer + explanation; awards carry the real question id.
 - 2026-11-05: content-import shipped — CSV/xlsx import in a Worker (limits, zip-bomb guard, Vietnamese headers), question bank card with preview + template.
-- 2026-11-05: game-radar-spotlight shipped — whole-class name grid, GSAP light sweep that locks on the decided student; shared confetti in engine-kit; compact judge bar.
   prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
