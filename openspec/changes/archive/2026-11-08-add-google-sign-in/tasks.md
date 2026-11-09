@@ -13,4 +13,7 @@
 - [x] design · 2026-11-09 · ADR-0017; found that the TOTP plugin gates only email sign-in → session hook refuses Google sessions for privileged roles
 - [x] test · 2026-11-09 · SQL 8 checks, server 6 (Google URL, guard, key pair, profile CRUD/authz), e2e 5 (guest, onboarding → header name + HSK 3, link refused, 360/1280)
 - [x] build · 2026-11-09
-- [x] verify · 2026-11-09 · pnpm check 441, test:db 79, devices 95, js-budget shell 239.7/250 · zone 18.1/120, screenshots 1280/390
+- [x] verify · 2026-11-09 · pnpm check 443, test:db 79, devices 95, js-budget shell 239.7/250 · zone 18.1/120, screenshots 1280/390
+- [x] review · 2026-11-09 · security BLOCK (trusted linking skipped email_verified → takeover; OAuth code in request log) → fixed: linking off + account.create.before (provider accounts only for learners), encrypted OAuth tokens, log drops /api/auth query (case-insensitive), learners cannot call get-session, real-cookie integration test → PASS
+- [ ] follow-up · account deletion on /ca-nhan; optional password for Google learners; production redirect URI + rotate the Google secret
+- [x] ship · 2026-11-09 · merged

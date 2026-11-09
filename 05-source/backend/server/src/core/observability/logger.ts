@@ -17,7 +17,7 @@ function errSerializer(e: FastifyError): { [key: string]: unknown; type: string;
 
 /** URL để log: /api/auth/* bỏ phần query (mã + state của Google là bí mật một lần). */
 export function logUrl(url: string): string {
-  return url.startsWith("/api/auth/") ? (url.split("?")[0] ?? "") : url;
+  return url.toLowerCase().startsWith("/api/auth/") ? (url.split("?")[0] ?? "") : url;
 }
 
 /** Yêu cầu → đối tượng log tối thiểu (không header, không thân). */

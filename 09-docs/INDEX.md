@@ -154,9 +154,6 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
-- [Why](../openspec/changes/add-google-sign-in/proposal.md)
-- [ADDED Requirements](../openspec/changes/add-google-sign-in/specs/google-sign-in/spec.md)
-- [Files](../openspec/changes/add-google-sign-in/tasks.md)
 - [Why](../openspec/changes/add-zh-learner-league/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-zh-learner-league/specs/zh-learner-league/spec.md)
 - [Files](../openspec/changes/add-zh-learner-league/tasks.md)
@@ -181,6 +178,7 @@
 - [game-host Specification](../openspec/specs/game-host/spec.md)
 - [game-magic-wheel Specification](../openspec/specs/game-magic-wheel/spec.md)
 - [game-radar-spotlight Specification](../openspec/specs/game-radar-spotlight/spec.md)
+- [google-sign-in Specification](../openspec/specs/google-sign-in/spec.md)
 - [host-shell Specification](../openspec/specs/host-shell/spec.md)
 - [hsk-topic-groups Specification](../openspec/specs/hsk-topic-groups/spec.md)
 - [i18n Specification](../openspec/specs/i18n/spec.md)
