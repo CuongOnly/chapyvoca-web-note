@@ -118,12 +118,14 @@
 - [06-testing — Kiểm thử](../06-testing/README.md)
 
 ## 07-deployment
-- [ENVIRONMENTS](../07-deployment/10-environments/ENVIRONMENTS.md)
+- [Môi trường](../07-deployment/10-environments/ENVIRONMENTS.md)
 - [CI-CD](../07-deployment/20-ci-cd/CI-CD.md)
+- [Triển khai backend trên Render](../07-deployment/20-render/RENDER.md)
 - [docker](../07-deployment/30-docker/README.md)
 - [RELEASE](../07-deployment/40-release/RELEASE.md)
 - [OPERATIONS](../07-deployment/50-operations/OPERATIONS.md)
-- [07-deployment — Triển khai](../07-deployment/README.md)
+- [Hướng dẫn Google Cloud cũ](../07-deployment/60-google-cloud/GOOGLE-CLOUD.md)
+- [Triển khai](../07-deployment/README.md)
 
 ## 08-features
 - [F01 — Điểm danh](../08-features/F01-attendance/FEATURE.md)
@@ -161,6 +163,11 @@
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)
+- [Design](../openspec/changes/connect-neon-render/design.md)
+- [Proposal](../openspec/changes/connect-neon-render/proposal.md)
+- [Spec Delta](../openspec/changes/connect-neon-render/specs/public-landing/spec.md)
+- [Spec Delta](../openspec/changes/connect-neon-render/specs/render-backend-deployment/spec.md)
+- [Tasks](../openspec/changes/connect-neon-render/tasks.md)
 - [Approach](../openspec/changes/engine-audio/design.md)
 - [Why](../openspec/changes/engine-audio/proposal.md)
 - [ADDED Requirements](../openspec/changes/engine-audio/specs/audio/spec.md)
