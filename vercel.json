@@ -1,9 +1,23 @@
-﻿{
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "05-source/frontend/app-classroom/dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.chapyvoca.io.vn"
+        }
+      ],
+      "destination": "https://chapyvoca.io.vn/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://chapyvoca.onrender.com/api/$1"
+      "source": "/api/:path*",
+      "destination": "https://chapyvoca.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",

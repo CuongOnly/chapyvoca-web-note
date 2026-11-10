@@ -19,6 +19,12 @@ Blueprint không đặt region để giữ nguyên region hiện tại của ser
 - Start command: `pnpm --filter @classplay/server start`. Render cung cấp `PORT`; ứng dụng bind `HOST=0.0.0.0`.
 - Health check Render: `/api/health`. Endpoint hiện trả `{status}`; không trả database host, credential hoặc connection string. Render chỉ đánh giá mã HTTP 2xx/3xx; khi nghiệm thu, kiểm tra JSON có `status: "ok"` để xác nhận database trả lời. `status: "degraded"` là chưa sẵn sàng dù HTTP status thành công.
 
+## Vercel classroom output
+
+Đặt Vercel Project Root Directory là repository root (`.`), cùng cấp với `package.json` và `vercel.json`. File gốc chọn output `05-source/frontend/app-classroom/dist`; nếu Root Directory trỏ vào thư mục khác, cấu hình gốc có thể không được Vercel nạp và Vercel sẽ tiếp tục tìm `dist` ở vị trí mặc định. Giữ Build Command hiện tại miễn là log xác nhận task `@classplay/classroom:build` tạo thư mục trên.
+
+`vercel.json` phải là JSON UTF-8 không BOM. Nó chuyển `www.chapyvoca.io.vn` sang `https://chapyvoca.io.vn` để Better Auth nhận đúng trusted origin; bảo đảm cả hai domain được gắn vào cùng Vercel project. Giữ rewrite `/api/:path*` tới Render đứng trước SPA fallback `/index.html`; không bật cache cho `/api/*`. Sau khi sửa cấu hình, deploy lại đúng branch chứa file và kiểm tra build output path trong Vercel log.
+
 ## Environment
 
 Các giá trị không bí mật được khai báo trong Blueprint:

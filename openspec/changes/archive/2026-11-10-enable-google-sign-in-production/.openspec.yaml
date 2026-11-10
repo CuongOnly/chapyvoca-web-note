@@ -1,0 +1,5 @@
+schema: spec-driven
+skip_specs: true
+created: 2026-11-10
+goal: Make same-origin Google OAuth sign-in work on the canonical ChapyVoca
+  domain while keeping credentials outside Git.
