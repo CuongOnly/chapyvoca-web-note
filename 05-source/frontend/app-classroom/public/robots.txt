@@ -5,4 +5,5 @@ Disallow: /lop-hoc
 Disallow: /app
 Disallow: /stage
 Disallow: /api/
-Sitemap: https://chapyvoca.vn/sitemap.xml
+Disallow: /admin/
+Sitemap: https://chapyvoca.io.vn/sitemap.xml

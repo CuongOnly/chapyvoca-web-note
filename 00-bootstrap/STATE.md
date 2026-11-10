@@ -2,6 +2,7 @@
 
 ## Now
 - Phase 0: device survey + perf spike (see PERFORMANCE.md §1). Target `low` device: <TBD>.
+- 2026-11-10: Public landing SEO now uses the canonical `chapyvoca.io.vn` metadata and a homepage-only sitemap.
 
 ## Decided (see 01-design/10-architecture/decisions/)
 - ADR-0015 (accepted 2026-11-06): Chinese learning zone from SyncLearn (static packs, local progress), sunny public design.
