@@ -1,13 +1,13 @@
 {
-    "outputDirectory": "05-source/frontend/app-classroom/dist",
-    "rewrites": [
-        {
-            "source": "/api/(.*)",
-            "destination": "https://chapyvoca.onrender.com/api/$1"
-        },
-        {
-            "source": "/(.*)",
-            "destination": "/index.html"
-        }
-    ]
+  "outputDirectory": "05-source/frontend/app-classroom/dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://chapyvoca.onrender.com/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
