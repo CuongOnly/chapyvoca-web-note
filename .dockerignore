@@ -1,0 +1,18 @@
+# @purpose Loại bí mật và đầu ra cục bộ khỏi ngữ cảnh build container Cloud Run cũ.
+.git
+.env
+.env.*
+secrets/
+data/real/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+**/dist-ssr/
+dist-sourcemaps/
+**/dist-sourcemaps/
+.turbo/
+**/.turbo/
+*.local.*
+05-source/frontend/app-classroom/public/media/

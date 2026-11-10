@@ -1,0 +1,29 @@
+# @purpose Khai báo runtime backend Render, không chứa giá trị bí mật.
+# @standards SEC-10, SEC-11, SEC-22
+services:
+  - type: web
+    name: chapyvoca
+    runtime: node
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @classplay/server build
+    startCommand: pnpm --filter @classplay/server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PUBLIC_URL
+        value: https://chapyvoca.io.vn
+      - key: ALLOWED_ORIGINS
+        value: https://chapyvoca.io.vn
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
