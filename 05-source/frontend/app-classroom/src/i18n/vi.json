@@ -463,5 +463,13 @@
   "support.ai.off": "Chapy đang bảo trì. Câu hỏi đã được lưu — bấm “Gặp người hỗ trợ” để người thật trả lời.",
   "support.ai.quota": "Bạn đã dùng hết lượt hỏi Chapy hôm nay. Câu hỏi đã lưu; bạn có thể gặp người hỗ trợ hoặc quay lại vào ngày mai.",
   "support.ai.error": "Chapy chưa trả lời được lúc này. Thử lại sau ít phút nhé.",
-  "support.signIn": "Đăng nhập để hỏi Chapy — các câu hỏi và trả lời được lưu theo tài khoản của bạn."
+  "support.signIn": "Đăng nhập để hỏi Chapy — các câu hỏi và trả lời được lưu theo tài khoản của bạn.",
+  "selectGloss.title": "Tra đoạn đã tô",
+  "selectGloss.close": "Đóng",
+  "selectGloss.py.authored": "pinyin của bài",
+  "selectGloss.py.auto": "pinyin tự động — pinyin trong bài chưa khớp từng chữ",
+  "selectGloss.none": "chưa có trong từ điển",
+  "selectGloss.meaning": "Nghĩa (bản dịch của bài):",
+  "selectGloss.sentence": "Cả câu/đoạn (bản dịch của bài):",
+  "selectGloss.foot": "Chỉ dùng dữ liệu đã soạn và từ điển của ChapyVoca — không dịch máy. Tô trọn câu để xem đúng bản dịch."
 }

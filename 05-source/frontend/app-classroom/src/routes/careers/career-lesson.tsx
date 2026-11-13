@@ -14,6 +14,7 @@ import { ARCADE_XP, buildChoices } from "../../features/zh-arcade/arcade-logic";
 import { LoadState, SpeakBtn, Toggle } from "../learn/learn-bits";
 import { newRng } from "../review/review-model";
 import { Glossed } from "../shared/glossed";
+import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLink } from "../site/site-link";
@@ -40,7 +41,7 @@ function Phrases({ l }: { readonly l: CareerLesson }): ReactNode {
     <ul className="ln-sents">
       {l.phrases.map(([zh, py, mean]) => (
         <li key={zh} className="ln-sent">
-          <span className="ln-sent__zh"><Glossed text={zh} /></span><span className="hm-pinyin">{py}</span><span>{mean}</span>
+          <span className="ln-sent__zh"><GlossLine line={{ zh, pinyin: py, meaning: mean }}><Glossed text={zh} /></GlossLine></span><span className="hm-pinyin">{py}</span><span>{mean}</span>
           <span className="ln-sent__btns"><SpeakBtn text={zh} /><button type="button" className="ln-star" aria-pressed={open === zh} aria-label="🎤" onClick={() => { setOpen(open === zh ? null : zh); }}><span aria-hidden="true">🎤</span></button></span>
           {open === zh && <div className="ln-sent__practice"><SpeakCheck target={zh} compact /></div>}
         </li>
@@ -61,7 +62,7 @@ function Dialogue({ l }: { readonly l: CareerLesson }): ReactNode {
         {l.dialogue.map((d, i) => (
           <li key={`${String(i)}-${d.zh}`} className={`cr-line cr-line--${d.speaker}`}>
             <span className="cr-line__who" aria-label={t(`careers.speaker${d.speaker}`)}>{d.speaker}</span>
-            <span className="cr-line__bubble"><span className="cr-line__zh"><Glossed text={d.zh} /></span>{py && <span className="hm-pinyin">{d.pinyin}</span>}{vi && <span>{d.meaning}</span>}</span>
+            <span className="cr-line__bubble"><span className="cr-line__zh"><GlossLine line={d}><Glossed text={d.zh} /></GlossLine></span>{py && <span className="hm-pinyin">{d.pinyin}</span>}{vi && <span>{d.meaning}</span>}</span>
             <SpeakBtn text={d.zh} />
           </li>
         ))}
@@ -124,6 +125,7 @@ export function CareerLessonView({ career, meta }: { readonly career: CareerSumm
             {TABS.map((x) => <button key={x} type="button" role="tab" aria-selected={tab === x} className="lg-tab" onClick={() => { setTab(x); }} data-testid={`career-tab-${x}`}>{t(`careers.tab.${x}`)}</button>)}
           </div>
           <div role="tabpanel"><TabBody tab={tab} l={l} title={`${career.title} · ${meta.title}`} /></div>
+          <SelectionGloss />
         </>
       )}
     </section>

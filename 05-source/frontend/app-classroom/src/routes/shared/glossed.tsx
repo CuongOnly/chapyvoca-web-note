@@ -77,7 +77,8 @@ function Bubble({ zh, entry }: { readonly zh: string; readonly entry: ZhWord | u
 const Word = memo(function Word({ i, text, open, entry, onOpen }: { readonly i: number; readonly text: string; readonly open: boolean; readonly entry: ZhWord | undefined; readonly onOpen: (i: number | null) => void }): ReactNode {
   return (
     <span className="gl-wrap" onMouseEnter={() => { onOpen(i); }} onMouseLeave={() => { onOpen(null); }}>
-      <button type="button" className={open ? "gl-w is-open" : "gl-w"} aria-expanded={open} onClick={() => { onOpen(open ? null : i); }} onFocus={() => { onOpen(i); }}>{text}</button>
+      <span role="button" tabIndex={0} className={open ? "gl-w is-open" : "gl-w"} aria-expanded={open} onClick={() => { if (!getSelection()?.toString()) onOpen(open ? null : i); }} onFocus={() => { onOpen(i); }}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(open ? null : i); } }}>{text}</span>
       {open && <Bubble zh={text} entry={entry} />}
     </span>
   );
