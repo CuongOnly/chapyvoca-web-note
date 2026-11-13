@@ -151,6 +151,7 @@
 
 ## 09-docs
 - [09-docs — Tổng hợp tài liệu](../09-docs/README.md)
+- [Kiểm tra pinyin của dữ liệu tiếng Trung (tự sinh — add-selection-gloss)](../09-docs/content/zh-pinyin-audit.md)
 
 ## 10-other
 - [10-other — Khác](../10-other/README.md)
@@ -201,6 +202,7 @@
 - [roster-editor Specification](../openspec/specs/roster-editor/spec.md)
 - [schemas Specification](../openspec/specs/schemas/spec.md)
 - [scoring Specification](../openspec/specs/scoring/spec.md)
+- [selection-gloss Specification](../openspec/specs/selection-gloss/spec.md)
 - [server-auth Specification](../openspec/specs/server-auth/spec.md)
 - [server-core Specification](../openspec/specs/server-core/spec.md)
 - [single-page-classroom Specification](../openspec/specs/single-page-classroom/spec.md)

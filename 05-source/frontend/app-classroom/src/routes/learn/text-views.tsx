@@ -11,6 +11,7 @@ import type { ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { Glossed } from "../shared/glossed";
+import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
@@ -72,7 +73,7 @@ function SentenceRow({ x, open, onPractice }: { readonly x: ZhSentence; readonly
   const t = useT();
   return (
     <li className="ln-sent">
-      <span className="ln-sent__zh"><Glossed text={x.zh} /></span><span className="hm-pinyin">{x.pinyin}</span><span>{x.meaning}</span>
+      <span className="ln-sent__zh"><GlossLine line={x}><Glossed text={x.zh} /></GlossLine></span><span className="hm-pinyin">{x.pinyin}</span><span>{x.meaning}</span>
       <span className="ln-sent__btns"><SpeakBtn text={x.zh} /><button type="button" className="ln-star" aria-pressed={open} aria-label={t("speak.mic")} onClick={onPractice}><span aria-hidden="true">🎤</span></button></span>
       {open && <div className="ln-sent__practice"><SpeakCheck target={x.zh} compact /></div>}
     </li>
@@ -93,6 +94,7 @@ function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): Rea
         <SearchBox value={s.query} onChange={s.setQuery} />
         <span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span>
       </div>
+      <SelectionGloss />
       <ul className="ln-sents">{s.view.rows.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>
       <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />
     </>
@@ -119,10 +121,11 @@ export function ReadingView(): ReactNode {
         <Toggle on={pinyin} onChange={setPinyin} label={t("learn.showPinyin")} />
         <Toggle on={vi} onChange={setVi} label={t("learn.showTranslation")} />
       </div>
+      <SelectionGloss />
       {data.value.map((r) => (
         <article key={r.id} className="ln-read">
           <h2 className="hm-title">{r.title} {r.level && <span className="ln-chip ln-chip--static">HSK {r.level}</span>}</h2>
-          <p className="ln-read__zh"><Glossed text={r.zh} /><SpeakBtn text={r.zh} /></p>
+          <p className="ln-read__zh"><GlossLine line={{ zh: r.zh, pinyin: r.pinyin, meaning: r.vi, glossary: r.glossary }}><Glossed text={r.zh} /></GlossLine><SpeakBtn text={r.zh} /></p>
           {pinyin && <p className="ln-pre hm-pinyin">{r.pinyin}</p>}
           {vi && <p className="ln-pre">{r.vi}</p>}
           <h3 className="ln-h3">{t("learn.glossary")}</h3>

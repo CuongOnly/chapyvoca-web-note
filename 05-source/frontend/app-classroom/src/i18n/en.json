@@ -463,5 +463,13 @@
   "support.ai.off": "Chapy is under maintenance. Your question is saved — tap “Talk to a person” for a human reply.",
   "support.ai.quota": "You've used today's questions. Your question is saved; talk to a person or come back tomorrow.",
   "support.ai.error": "Chapy can't answer right now. Please try again in a few minutes.",
-  "support.signIn": "Sign in to ask Chapy — questions and answers are saved to your account."
+  "support.signIn": "Sign in to ask Chapy — questions and answers are saved to your account.",
+  "selectGloss.title": "Selected text",
+  "selectGloss.close": "Close",
+  "selectGloss.py.authored": "lesson pinyin",
+  "selectGloss.py.auto": "automatic pinyin — the lesson's pinyin does not match character by character",
+  "selectGloss.none": "not in the dictionary yet",
+  "selectGloss.meaning": "Meaning (lesson translation):",
+  "selectGloss.sentence": "Whole sentence/passage (lesson translation):",
+  "selectGloss.foot": "Uses only authored lesson data and the ChapyVoca dictionary — no machine translation. Select a whole sentence to see its exact translation."
 }

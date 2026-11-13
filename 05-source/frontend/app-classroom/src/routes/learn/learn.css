@@ -167,3 +167,27 @@
 .hsk-note__stats { display: grid; gap: 8px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
 .hsk-note__stat { padding: 8px 10px; border-radius: 12px; background: var(--color-surface-raised); }
 .hsk-note__stat dt { font-size: .8rem; color: var(--color-muted); } .hsk-note__stat dd { margin: 0; font: 700 1.25rem/1.2 var(--font-display); }
+
+/* tô đen để tra (add-selection-gloss) */
+.gl-w { -webkit-user-select: text; user-select: text; }
+.sg-line { -webkit-user-select: text; user-select: text; }
+.sg-line ::selection { background: color-mix(in srgb, var(--sun-orange) 35%, transparent); }
+.sg-pop {
+  position: fixed; z-index: 40; inline-size: min(380px, calc(100vw - 16px)); max-block-size: min(60vh, 520px); overflow: auto;
+  display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--color-surface-raised); color: var(--color-on-surface);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--sun-shadow) 35%, transparent); border: 2px solid var(--sun-strong);
+}
+@media (max-width: 599.98px) { .sg-pop { inset-inline: 8px !important; inset-block: auto calc(96px + env(safe-area-inset-bottom)) !important; inline-size: auto; } }
+.sg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sg-part { display: grid; gap: 6px; padding-block-start: 8px; border-block-start: 1px dashed var(--sun-strong); }
+.sg-zh { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.4rem; overflow-wrap: anywhere; }
+.sg-py { margin: 0; }
+.sg-src { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: var(--sun-soft); color: var(--color-on-surface); font-size: .75rem; font-weight: 700; }
+.sg-src--auto { background: color-mix(in srgb, var(--sun-coral) 22%, var(--color-surface)); }
+.sg-words { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sg-words li { padding: 6px 10px; border-radius: 12px; background: var(--color-surface); line-height: 1.45; }
+.sg-words .hm-pinyin { display: inline; margin-inline: 4px; }
+.sg-none { color: var(--color-muted); }
+.sg-mean { margin: 0; }
+.sg-label { font-weight: 800; }
+.sg-foot { margin: 0; }

@@ -12,6 +12,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { newRng } from "../review/review-model";
 import { Glossed } from "../shared/glossed";
+import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Toggle } from "./learn-bits";
@@ -50,9 +51,10 @@ function Drill({ items }: { readonly items: readonly ZhSentence[] }): ReactNode 
         <Toggle on={showPinyin} onChange={setShowPinyin} label={t("learn.showPinyin")} />
         <span className="hm-note" role="status">{t("speak.count", { n: i + 1, total: list.length })}</span>
       </div>
+      <SelectionGloss />
       {s && (
         <article className="sk-card" data-testid="speak-card">
-          <p className="sk-zh"><Glossed text={s.zh} /></p>
+          <p className="sk-zh"><GlossLine line={s}><Glossed text={s.zh} /></GlossLine></p>
           <p className="hm-note sk-hint">{t("gloss.hint")}</p>
           {showPinyin && <p className="hm-pinyin sk-py">{s.pinyin}</p>}
           <p className="sk-vi">{s.meaning}</p>
