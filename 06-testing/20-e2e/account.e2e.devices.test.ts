@@ -18,12 +18,16 @@ afterAll(async () => {
 
 type Profile = Readonly<Record<string, unknown>> | null;
 
+const GOOGLE_PIC = "https://lh3.googleusercontent.com/a/test-avatar=s96-c";
+
 /** Giả lập API học viên: GET trả hồ sơ hiện tại, POST lưu lại (đúng hình dạng hợp đồng). */
 async function fakeLearner(page: Page, start: Profile): Promise<{ readonly saved: () => Profile }> {
   let profile = start;
+  // ảnh đại diện Google giả (máy test không ra mạng): PNG 1×1
+  await page.route("https://lh3.googleusercontent.com/**", (r) => r.fulfill({ contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64") }));
   await page.route("**/api/learner/profile", async (route: Route) => {
     if (route.request().method() === "POST") { const body: unknown = JSON.parse(route.request().postData() ?? "null"); profile = typeof body === "object" && body !== null ? Object.fromEntries(Object.entries(body)) : null; await route.fulfill({ json: { ok: true } }); return; }
-    await route.fulfill({ json: { googleName: "Nguyễn Thử", profile } });
+    await route.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: GOOGLE_PIC, googleLinked: true, profile } });
   });
   return { saved: () => profile };
 }
@@ -40,6 +44,20 @@ describe("Account (Google sign-in + profile)", () => {
     await page.close();
   });
 
+  it("Start Google sign-in from any public page", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+    await page.route("**/api/auth/sign-in/social", async (r) => {
+      await r.fulfill({ json: { url: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", redirect: true } });
+    });
+    await page.route("https://accounts.google.com/**", (r) => r.fulfill({ body: "google", contentType: "text/plain" }));
+    await page.goto(`${site.url}/hoc/tu-vung`);
+    expect(await page.locator('[data-testid="header-google-sign-in"]').count()).toBe(0);
+    await page.getByTestId("header-learner-chip").click();
+    await page.getByTestId("account-guest").waitFor();
+    await Promise.all([page.waitForURL(/accounts\.google\.com/), page.getByTestId("google-sign-in").click()]);
+    await page.close();
+  });
+
   it("new learner fills the onboarding form → profile, name in the header, learn corner opens at HSK 3", async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" });
     const api = await fakeLearner(page, null);
@@ -50,6 +68,11 @@ describe("Account (Google sign-in + profile)", () => {
     await page.getByTestId("persona-worker").click();
     await page.getByTestId("profile-save").click();
     await page.getByTestId("account-profile").waitFor();
+    expect(await page.getByTestId("account-google-linked").isVisible()).toBe(true);
+    expect(await page.getByTestId("account-avatar-img").getAttribute("src")).toBe(GOOGLE_PIC);
+    expect(await page.getByTestId("learner-chip-avatar").getAttribute("src")).toBe(GOOGLE_PIC);
+    expect(await page.getByTestId("account-switch-google").isVisible()).toBe(true);
+    expect(await page.getByTestId("account-sign-out").isVisible()).toBe(true);
     expect(api.saved()).toMatchObject({ displayName: "Nguyễn Thử", hskLevel: "3", persona: "worker" });
     expect(await page.getByTestId("learner-chip-name").textContent()).toBe("Nguyễn Thử");
     expect(await page.locator("body").innerText()).not.toMatch(/\S+@\S+\.\S+/u); // không email nào hiện trên trang

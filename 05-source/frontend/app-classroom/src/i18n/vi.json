@@ -471,5 +471,15 @@
   "selectGloss.none": "chưa có trong từ điển",
   "selectGloss.meaning": "Nghĩa (bản dịch của bài):",
   "selectGloss.sentence": "Cả câu/đoạn (bản dịch của bài):",
-  "selectGloss.foot": "Chỉ dùng dữ liệu đã soạn và từ điển của ChapyVoca — không dịch máy. Tô trọn câu để xem đúng bản dịch."
+  "selectGloss.foot": "Chỉ dùng dữ liệu đã soạn và từ điển của ChapyVoca — không dịch máy. Tô trọn câu để xem đúng bản dịch.",
+  "account.switchGoogle": "Đổi tài khoản Google",
+  "account.googleLinked": "Đã liên kết Google",
+  "account.googleLink": "Liên kết với Google",
+  "home.deck.badge": "Trạm chỉ huy hôm nay",
+  "home.deck.wotdBadge": "Từ vựng hôm nay · Lật 3D",
+  "support.quickTitle": "Gợi ý nhanh (1 chạm):",
+  "support.chip.0": "Cách dùng trợ từ 了?",
+  "support.chip.1": "Phân biệt 二 và 两?",
+  "support.chip.2": "Mẹo nhớ lượng từ HSK 1?",
+  "support.chip.3": "Mẫu câu giao tiếp mua hàng?"
 }

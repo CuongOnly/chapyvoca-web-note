@@ -471,5 +471,15 @@
   "selectGloss.none": "not in the dictionary yet",
   "selectGloss.meaning": "Meaning (lesson translation):",
   "selectGloss.sentence": "Whole sentence/passage (lesson translation):",
-  "selectGloss.foot": "Uses only authored lesson data and the ChapyVoca dictionary — no machine translation. Select a whole sentence to see its exact translation."
+  "selectGloss.foot": "Uses only authored lesson data and the ChapyVoca dictionary — no machine translation. Select a whole sentence to see its exact translation.",
+  "account.switchGoogle": "Switch Google account",
+  "account.googleLinked": "Linked with Google",
+  "account.googleLink": "Link with Google",
+  "home.deck.badge": "Today's command deck",
+  "home.deck.wotdBadge": "Word of the day · 3D Flip",
+  "support.quickTitle": "Quick questions (1-tap):",
+  "support.chip.0": "How to use particle 了?",
+  "support.chip.1": "Difference between 二 and 两?",
+  "support.chip.2": "Tips for HSK 1 measure words?",
+  "support.chip.3": "Phrases for shopping?"
 }

@@ -37,6 +37,7 @@
     "security:scan-bundle": "node 00-bootstrap/30-tools/security/scan-bundle.mjs",
     "server:start": "pnpm --filter @classplay/server build && pnpm --filter @classplay/server start",
     "db:setup-env": "node 00-bootstrap/30-tools/db/setup-env.mjs",
+    "auth:check": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/check-auth-env.mjs",
     "admin:bootstrap": "pnpm --filter @classplay/server build && node --env-file-if-exists=.env 05-source/backend/server/dist/bootstrap-admin.js",
     "i18n:publish": "node --env-file-if-exists=.env 00-bootstrap/30-tools/i18n/publish.mjs",
     "db:ping": "node --env-file-if-exists=.env 00-bootstrap/30-tools/db/db-ping.mjs",

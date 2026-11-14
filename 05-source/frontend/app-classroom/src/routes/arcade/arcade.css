@@ -1,18 +1,45 @@
 /* @file 05-source/frontend/app-classroom/src/routes/arcade/arcade.css
- * @purpose Khu trò chơi: lưới chọn trò (thẻ có ảnh SVG, trò đang chọn có viền cam + ✓), Chapy cổ vũ ở bảng kết quả
- * @standards MOB (thẻ ≥ 48 px), rule 8 (chọn = viền + dấu, không chỉ màu), ADR-0015
- * @change openspec/changes/zh-games */
-.za-pick { display: grid; gap: 12px; margin-block-end: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+ * @purpose Khu trò chơi tiếng Trung "Holo-Arcade 2026" (/tro-choi): lưới 5 thẻ chọn trò kiểu Bento 3D, thanh chọn bộ từ + cấp HSK Segmented Pill, sân chơi cho Ghép thẻ / Đua xe / Xếp Pinyin / Bắn bong bóng / Nghe chọn chữ
+ * @standards MOB-01..12 (≥ 48 px mọi nút/thẻ/bong bóng, 320 px không tràn), PERFORMANCE §4 (chỉ transform/opacity), rule 6 (không trừ điểm), rule 8, ADR-0015
+ * @change openspec/changes/redesign-2026-bento-ui */
+.za-picks { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 .za-pick__card {
-  display: grid; gap: 6px; padding: 10px; border: 4px solid transparent; border-radius: 22px; background: var(--color-surface-raised); color: var(--color-on-surface);
-  cursor: pointer; font: inherit; text-align: center; box-shadow: 0 5px 0 color-mix(in srgb, var(--sun-shadow) 30%, transparent);
+  display: grid; grid-template-columns: 72px 1fr; gap: 6px 12px; align-items: center; inline-size: 100%; padding: 12px 14px;
+  border-radius: 22px; border: 1.5px solid color-mix(in srgb, var(--sun-strong) 38%, transparent);
+  background: linear-gradient(165deg, var(--color-surface-raised), color-mix(in srgb, var(--sun-soft) 35%, var(--color-surface-raised)));
+  color: var(--color-on-surface); font: inherit; text-align: start; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 4px 12px color-mix(in srgb, var(--sun-shadow) 12%, transparent);
 }
+.za-pick__card[aria-pressed="true"] {
+  border-color: var(--sun-orange);
+  background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--sun-bg) 36%, transparent), transparent 70%), var(--color-surface-raised);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 5px 0 color-mix(in srgb, var(--sun-orange) 45%, transparent), 0 12px 26px color-mix(in srgb, var(--sun-shadow) 22%, transparent);
+}
+.za-pick__card .hm-game__art { grid-row: 1 / 3; inline-size: 72px; border-radius: 14px; }
+.za-pick__name { font: 800 1.02rem/1.2 var(--font-display); }
+.za-pick__desc { font-size: .82rem; color: var(--color-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="full"] .za-bubble { animation: za-float 2.6s ease-in-out infinite alternate; }
+  [data-motion="full"] .za-bubble--1 { animation-delay: -.6s; }
+  [data-motion="full"] .za-bubble--2 { animation-delay: -1.2s; }
+  [data-motion="full"] .za-bubble--3 { animation-delay: -1.8s; }
+}
+@keyframes za-float { from { transform: translateY(6px); } to { transform: translateY(-8px); } }
+
+/* Nghe chọn chữ */
+.za-listen__btn { min-block-size: 64px; font-size: 1.15rem; }
+
+/* ── Khôi phục từ bản ổn định: các quy tắc bản thiết kế mới đã lỡ xoá (tranh minh hoạ, tra từ, HSK 3.0, lớp học…) — fix/ui-restore ── */
+.za-pick { display: grid; gap: 12px; margin-block-end: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .za-pick__card[aria-checked="true"] { border-color: var(--sun-orange); }
 .za-pick__card[aria-checked="true"] .hm-game__name::after { content: " ✓"; color: var(--sun-grass); }
-.za-pick__card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .za-chapy { inline-size: 140px; block-size: auto; }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="full"] .za-chapy { animation: rv-cheer .9s var(--ease-out) 2; }
   [data-motion="full"] .za-pick__card { transition: transform var(--motion-quick) var(--ease-out); }
   [data-motion="full"] .za-pick__card:hover { transform: translateY(-4px); }
 }
+
+/* ── .za-stage, .za-hud, .za-prompt, .za-fb, .za-match, .za-track, .za-options, .za-option, .za-slots, .za-bank, .za-slot, .za-chip, .za-sky, [data-scheme="dark"] .za-sky, .za-bubble: dùng lại bản ổn định (fix/ui-restore) ── */
+
+.za-pick__card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }

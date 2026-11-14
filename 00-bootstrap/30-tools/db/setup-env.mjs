@@ -33,7 +33,7 @@ try {
   await client.connect();
   await client.query("begin");
   await client.query("set local log_statement = 'none'"); // mật khẩu không bao giờ vào log máy chủ
-  const passwords = { classplay_app: secret(24), classplay_auth: secret(24), classplay_maint: secret(24) };
+  const passwords = { classplay_app: secret(24), classplay_auth: secret(24), classplay_maint: secret(24), classplay_migrator: secret(24) };
   for (const [role, pass] of Object.entries(passwords)) {
     const exists = await client.query("select 1 from pg_roles where rolname = $1", [role]);
     if (exists.rowCount === 0) throw new Error(`vai trò ${role} chưa có — chạy pnpm db:apply --roles trước`);
@@ -46,8 +46,9 @@ try {
     `DATABASE_URL=${url("classplay_app", passwords.classplay_app, host, port, db)}`,
     `AUTH_DATABASE_URL=${url("classplay_auth", passwords.classplay_auth, host, port, db)}`,
     `MAINT_DATABASE_URL=${url("classplay_maint", passwords.classplay_maint, host, port, db)}`,
+    `MIGRATOR_DATABASE_URL=${url("classplay_migrator", passwords.classplay_migrator, host, port, db)}`,
     `BETTER_AUTH_SECRET=${secret(48)}`,
-    "PUBLIC_URL=http://localhost:8787",
+    "PUBLIC_URL=http://localhost:5173",
     "ALLOWED_ORIGINS=http://localhost:5173,http://localhost:5174",
     "",
   ].join("\n"), { encoding: "utf8", mode: 0o600 });

@@ -14,7 +14,7 @@ import { useEffect, useSyncExternalStore } from "react";
 export type AccountState =
   | { readonly kind: "loading" }
   | { readonly kind: "guest" }
-  | { readonly kind: "learner"; readonly googleName: string; readonly profile: LearnerProfile | null };
+  | { readonly kind: "learner"; readonly googleName: string; readonly googleImage: string | null; readonly googleLinked: boolean; readonly profile: LearnerProfile | null };
 
 let state: AccountState = { kind: "loading" };
 let started = false;
@@ -64,7 +64,7 @@ export async function loadAccount(force = false): Promise<void> {
   void cachedLevel();
   const r = await api().then((m) => m.getLearnerProfile()).catch(() => null);
   if (!r?.ok) { set({ kind: "guest" }); return; }
-  set({ kind: "learner", googleName: r.value.googleName, profile: r.value.profile });
+  set({ kind: "learner", googleName: r.value.googleName, googleImage: r.value.googleImage ?? null, googleLinked: r.value.googleLinked ?? true, profile: r.value.profile });
   rememberLevel(preferredLevelOf(r.value.profile));
   if (r.value.profile) startSync(); // XP trên máy → tài khoản (cần hồ sơ để lên bảng thi đua)
 }
@@ -91,6 +91,12 @@ export async function startGoogleSignIn(back = "/ca-nhan"): Promise<boolean> {
 export async function signOutAccount(): Promise<void> {
   await api().then((m) => m.signOut()).catch(() => null);
   set({ kind: "guest" });
+}
+
+/** Đổi sang tài khoản Google khác: đăng xuất phiên hiện tại rồi mở bộ chọn tài khoản Google. */
+export async function switchGoogleAccount(back = "/ca-nhan"): Promise<boolean> {
+  await signOutAccount();
+  return startGoogleSignIn(back);
 }
 
 function subscribe(fn: () => void): () => void {

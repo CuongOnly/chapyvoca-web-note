@@ -1,25 +1,25 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/home/study-board.tsx
- * @purpose "Bảng học tiếng Trung tương tác": 4 thẻ màu (tab bàn phím ←/→), bảng 3 cột (Chữ Hán + pinyin · Nghĩa & Hán Việt · Ví dụ & âm thanh) với nút nghe; điện thoại: mỗi dòng thành một thẻ; dữ liệu nạp lười từ gói tiếng Trung
+ * @purpose "Bảng học tiếng Trung tương tác" chuẩn Holo-Bento 2026: 4 thẻ màu (tab bàn phím ←/→), bảng 3 cột trình bày dạng thẻ Bento Ấn Triện (Chữ Hán + pinyin pill · Nghĩa & Hán Việt · Ví dụ & nút loa sóng âm); dữ liệu nạp lười từ gói tiếng Trung
  * @exports StudyBoard
  * @reuses home/board-data, shared/zh-store, shared/speak, site/site-link, site/site-icons, shell-context
  * @standards WCAG tabs (role tablist/tab/tabpanel, mũi tên), rule 7 (lang="zh" cho chữ Hán), rule 13 (âm thanh luôn có chữ), MOB
- * @change openspec/changes/ui-sunny-shell
+ * @change openspec/changes/redesign-2026-bento-ui
  */
 import type { KeyboardEvent, ReactNode } from "react";
 import { useState } from "react";
+import { usePreferredLevel } from "../../app/account";
 import { useT } from "../../app/shell-context";
+import { canSpeak, speakZh } from "../shared/speak";
+import { useLoad, zhPacks } from "../shared/zh-store";
 import { Icon } from "../site/site-icons";
 import { SiteLink } from "../site/site-link";
-import { canSpeak, speakZh } from "../shared/speak";
-import { usePreferredLevel } from "../../app/account";
-import { useLoad, zhPacks } from "../shared/zh-store";
 import { BOARD_ROWS, BOARD_TABS, loadBoardRows, type BoardRow, type BoardTab } from "./board-data";
 
 /** Nút nghe (ẩn khi máy không đọc được). */
 function SpeakButton({ text, label }: { readonly text: string; readonly label: string }): ReactNode {
   if (!text || !canSpeak()) return null;
-  return <button type="button" className="hm-speak" aria-label={label} onClick={() => { speakZh(text); }}><Icon name="speak" size={26} /></button>;
+  return <button type="button" className="hm-speak" aria-label={label} onClick={() => { speakZh(text); }}><Icon name="speak" size={24} /></button>;
 }
 
 /** Ô ví dụ: nút nghe + câu (nhãn Ghép/Tách nếu có). */
@@ -35,7 +35,7 @@ function ExampleCell({ row }: { readonly row: BoardRow }): ReactNode {
   );
 }
 
-/** Một dòng của bảng. */
+/** Một dòng của bảng (hiển thị như thẻ Bento nổi). */
 function Row({ row }: { readonly row: BoardRow }): ReactNode {
   const t = useT();
   return (

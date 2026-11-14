@@ -39,6 +39,7 @@ export async function applyRoles(db, order) {
 
 /** Đọc sổ đã áp (rỗng khi CSDL mới). */
 async function ledger(db) {
+  await db.exec("set role classplay_owner;");
   const r = await db.query("select to_regclass('app.schema_migrations') is not null as ok");
   if (!r.rows[0]?.ok) return new Map();
   const rows = await db.query("select file, sha256 from app.schema_migrations");

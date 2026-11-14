@@ -1,10 +1,10 @@
 /**
  * @file 05-source/backend/server/src/core/auth/better-auth.ts
- * @purpose Cấu hình Better Auth: email + mật khẩu (Argon2id, không tự đăng ký), TOTP bắt buộc cho giáo viên (twoFactor), đăng ký/đăng nhập Google cho học viên (vai trò learner; phiên + liên kết Google của tài khoản đặc quyền bị chặn, không liên kết tự động, token OAuth mã hoá — ADR-0017), cookie httpOnly SameSite=Lax (Secure ở production), giới hạn tần suất của thư viện
+ * @purpose Cấu hình Better Auth: email + mật khẩu (Argon2id, không tự đăng ký), TOTP bắt buộc cho giáo viên (twoFactor), đăng ký/đăng nhập/liên kết Google cho học viên (vai trò learner; phiên + liên kết Google của tài khoản đặc quyền bị chặn bởi social-guard, token OAuth mã hoá — ADR-0017), cookie httpOnly SameSite=Lax (Secure ở production), giới hạn tần suất của thư viện
  * @exports AuthOptions, ChapyAuth, createAuth
  * @reuses better-auth, core/auth/password-hash, core/auth/social-guard
- * @standards SEC-12, SEC-13 (SameSite=Lax + kiểm Origin), SEC-15 (phiên do thư viện quản lý), SEC-21, ADR-0005
- * @change openspec/changes/server-auth
+ * @standards SEC-12, SEC-13 (SameSite=Lax + kiểm Origin), SEC-15 (phiên do thư viện quản lý), SEC-21, ADR-0005, ADR-0017
+ * @change openspec/changes/add-google-account-linking
  */
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { twoFactor } from "better-auth/plugins";
@@ -55,8 +55,9 @@ export function createAuth(o: AuthOptions) {
       },
     },
     socialProviders: o.google ? { google: { clientId: o.google.clientId, clientSecret: o.google.clientSecret, prompt: "select_account" } } : {},
-    // KHÔNG liên kết tự động: Google chỉ tạo tài khoản học viên MỚI; tài khoản giáo viên/quản trị không bao giờ gắn Google (review bảo mật add-google-sign-in)
-    account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
+    // Liên kết Google cho HỌC VIÊN chỉ khi Google xác nhận email (KHÔNG trustedProviders — tránh chiếm tài khoản bằng email chưa xác minh, review bảo mật add-google-sign-in);
+    // giáo viên/quản trị vẫn bị chặn ở guardAccountCreate + guardSessionCreate
+    account: { accountLinking: { enabled: true, allowDifferentEmails: false }, encryptOAuthTokens: true },
     databaseHooks: {
       session: { create: { before: async (session, ctx) => guardSessionCreate(session, ctx) } },
       account: { create: { before: async (account, ctx) => guardAccountCreate(account, ctx) } },

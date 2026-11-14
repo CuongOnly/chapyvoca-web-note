@@ -1,8 +1,8 @@
 /*
  * @file 05-source/frontend/ui/src/styles/base.css
- * @purpose Console primitives (button, icon button, toolbar, card, focus, safe areas) built only from tokens.css variables
+ * @purpose Bộ thành phần Console (button Tactile Soft-3D, icon button, toolbar, card Bento kính, focus, safe areas) dựng từ biến tokens.css
  * @standards MOB-01..05 (targets, 320 px, safe areas, 200% text), UX-03, DESIGN-SYSTEM §2–5, rule 8
- * @change openspec/changes/ui-core
+ * @change openspec/changes/redesign-2026-bento-ui
  */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -15,11 +15,11 @@ body {
   margin: 0;
   min-block-size: 100dvh;
   background-color: var(--color-surface);
-  /* Nền pha 3 màu logo (nâu capybara, xanh ngọc, mật ong) — tĩnh, gắn với khung nhìn: không bao giờ là trắng trơn */
+  /* Nền pha 3 quầng cực quang ấm + lưới kiến trúc nhẹ — không bao giờ là trắng trơn */
   background-image:
-    radial-gradient(ellipse 70% 55% at 0% 0%, color-mix(in srgb, var(--color-decor) 30%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 100% 10%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),
-    radial-gradient(ellipse 80% 60% at 50% 110%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 70%);
+    radial-gradient(ellipse 68% 52% at 6% 0%, color-mix(in srgb, var(--color-decor) 26%, transparent), transparent 72%),
+    radial-gradient(ellipse 58% 48% at 96% 12%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 72%),
+    radial-gradient(ellipse 75% 58% at 50% 108%, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 72%);
   background-attachment: fixed;
   color: var(--color-on-surface);
   font-family: var(--font-body);
@@ -29,7 +29,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; margin: 0 0 var(--space-3); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.28; margin: 0 0 var(--space-3); letter-spacing: -.015em; }
 
 .cp-num { font-variant-numeric: tabular-nums; }
 
@@ -38,8 +38,9 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; margin: 0 0 var
   outline-offset: 2px;
 }
 
-/* ── Buttons ─────────────────────────────────────────────── */
+/* ── Buttons (2026 Tactile Soft-3D) ──────────────────────── */
 .cp-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -48,23 +49,43 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; margin: 0 0 var
   min-inline-size: max(var(--target-min), var(--target));
   max-inline-size: 100%;
   padding: var(--space-2) var(--space-5);
-  border: 2px solid var(--color-primary);
+  border: 1.5px solid color-mix(in srgb, var(--color-primary) 38%, transparent);
   border-radius: var(--radius-button);
-  background: var(--color-surface-raised);
+  background: linear-gradient(180deg, var(--color-surface-raised), color-mix(in srgb, var(--color-primary) 5%, var(--color-surface-raised)));
   color: var(--color-on-surface);
-  font: 600 1rem/1.3 var(--font-body);
+  font: 700 1rem/1.3 var(--font-body);
   text-align: center;
-  text-decoration: none; /* <a class="cp-button"> looks like a button */
+  text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .7),
+    0 2px 0 color-mix(in srgb, var(--color-primary) 22%, transparent),
+    0 6px 14px color-mix(in srgb, var(--color-on-surface) 7%, transparent);
   transition: transform var(--motion-quick) var(--ease-out), background-color var(--motion-quick) var(--ease-out);
 }
-.cp-button:active { transform: scale(.96); }
-.cp-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-.cp-button--primary { background: var(--color-primary); color: var(--color-on-primary); }
-.cp-button--accent { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-.cp-button--quiet { border-color: transparent; background: transparent; }
+.cp-button:active { transform: translateY(1px) scale(.97); }
+.cp-button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.cp-button--primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 90%, white), var(--color-primary));
+  border-color: color-mix(in srgb, var(--color-primary) 82%, black);
+  color: var(--color-on-primary);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .32),
+    0 3px 0 color-mix(in srgb, var(--color-primary) 68%, black),
+    0 8px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
+}
+.cp-button--accent {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 90%, white), var(--color-accent));
+  border-color: color-mix(in srgb, var(--color-accent) 82%, black);
+  color: var(--color-on-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .32),
+    0 3px 0 color-mix(in srgb, var(--color-accent) 68%, black),
+    0 8px 18px color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+.cp-button--quiet { border-color: transparent; background: transparent; box-shadow: none; }
 .cp-button--block { inline-size: 100%; }
 
 .cp-icon-button {
@@ -74,7 +95,7 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; margin: 0 0 var
   min-block-size: max(var(--target-min), var(--target));
   min-inline-size: max(var(--target-min), var(--target));
   padding: var(--space-2);
-  border: 2px solid transparent;
+  border: 1.5px solid transparent;
   border-radius: var(--radius-chip);
   background: transparent;
   color: inherit;
@@ -82,19 +103,25 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; margin: 0 0 var
   touch-action: manipulation;
   transition: transform var(--motion-quick) var(--ease-out);
 }
-.cp-icon-button:active { transform: scale(.96); }
+.cp-icon-button:active { transform: scale(.95); }
 
-/* @supports guard: with var() inside, an unsupported color-mix() becomes `unset` (transparent) at computed time —
-   old smart-board browsers would lose the button background. Without support there is simply no hover tint. */
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   @media (hover: hover) and (pointer: fine) {
-    .cp-button:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-raised)); }
-    .cp-button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 88%, black); }
+    .cp-button:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface-raised));
+    }
+    .cp-button--primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-primary) 92%, black);
+    }
+    .cp-button--accent:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-accent) 92%, black);
+    }
     .cp-icon-button:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }
   }
 }
 
-/* ── Layout ──────────────────────────────────────────────── */
+/* ── Layout (2026 Glass Bento Card) ──────────────────────── */
 .cp-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -104,11 +131,16 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; margin: 0 0 var
 .cp-toolbar > .cp-spacer { flex: 1 1 0; }
 
 .cp-card {
-  background: linear-gradient(160deg, var(--color-surface-raised), color-mix(in srgb, var(--color-decor) 10%, var(--color-surface-raised)));
+  background:
+    radial-gradient(ellipse 85% 60% at 100% 0%, color-mix(in srgb, var(--color-decor) 12%, transparent), transparent 70%),
+    linear-gradient(165deg, var(--color-surface-raised), color-mix(in srgb, var(--color-decor) 6%, var(--color-surface-raised)));
   border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
   border-radius: var(--radius-card);
   padding: var(--space-5);
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-primary) 12%, transparent), 0 10px 24px color-mix(in srgb, var(--color-on-surface) 6%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .65),
+    0 2px 6px color-mix(in srgb, var(--color-primary) 9%, transparent),
+    0 12px 28px color-mix(in srgb, var(--color-on-surface) 6%, transparent);
   min-inline-size: 0;
 }
 
