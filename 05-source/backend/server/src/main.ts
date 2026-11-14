@@ -10,6 +10,7 @@ import { buildApp } from "./core/app/build-app";
 import { denyAll } from "./core/auth/auth-plugin";
 import { createAuthPool } from "./core/auth/auth-pool";
 import { createAuth } from "./core/auth/better-auth";
+import { sessionLogger } from "./core/auth/session-log";
 import { sessionResolver } from "./core/auth/session-resolver";
 import { loadConfig } from "./core/config/load-config";
 import { loadSecrets } from "./core/config/secrets";
@@ -21,7 +22,7 @@ const secrets = loadSecrets(process.env);
 const pool = createPool({ connectionString: secrets.databaseUrl });
 const authPool = secrets.authSecret && secrets.authDatabaseUrl ? createAuthPool(secrets.authDatabaseUrl) : null;
 const auth = authPool && secrets.authSecret
-  ? createAuth({ pool: authPool, secret: secrets.authSecret, baseURL: config.publicUrl, origins: config.allowedOrigins, production: config.env === "production", google: secrets.google })
+  ? createAuth({ pool: authPool, secret: secrets.authSecret, baseURL: config.publicUrl, origins: config.allowedOrigins, production: config.env === "production", google: secrets.google, sessionLog: sessionLogger(pool) })
   : null;
 const app = await buildApp(config, {
   pool, ping: () => ping(pool),

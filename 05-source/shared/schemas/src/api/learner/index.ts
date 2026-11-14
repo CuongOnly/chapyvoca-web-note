@@ -15,3 +15,4 @@ export { getSupportThreadsContract } from "./get-support-threads.contract";
 export { getSupportThreadContract } from "./get-support-thread.contract";
 export { askChapyContract } from "./ask-chapy.contract";
 export { requestHumanContract } from "./request-human.contract";
+export { sessionHeartbeatContract } from "./session-heartbeat.contract";

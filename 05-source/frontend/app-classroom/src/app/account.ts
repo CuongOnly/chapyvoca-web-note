@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-classroom/src/app/account.ts
  * @purpose Tài khoản học viên phía trình duyệt: đọc phiên + hồ sơ (GET /api/learner/profile, một lần mỗi lần mở trang, chỉ trên trang công khai), lưu hồ sơ, đăng nhập Google (chuyển hướng), đăng xuất; cấp HSK đã chọn lưu bản sao (preferences "hskLevel") để bảng học ưu tiên ngay cả khi offline — không giữ email
  * @exports useAccount, AccountState, loadAccount, saveProfile, startGoogleSignIn, signOutAccount, usePreferredLevel, preferredLevelOf
- * @reuses @classplay/api-client (nạp lười: getLearnerProfile, saveLearnerProfile, signInWithGoogle, signOut), @classplay/storage (preferences)
+ * @reuses @classplay/api-client (nạp lười: getLearnerProfile, saveLearnerProfile, signInWithGoogle, signOut), app/presence (nạp lười), @classplay/storage (preferences)
  * @standards SEC-01 (không S1 trong bộ nhớ/lưu trữ), rule 5 (không gọi mạng ở chế độ lớp học — chỉ trang công khai gọi), CC-05, ADR-0017
  * @change openspec/changes/add-google-sign-in
  */
@@ -29,6 +29,9 @@ const api = () => import("@classplay/api-client");
 
 /** Bật đồng bộ XP (module nạp lười — không vào chunk chính). */
 const startSync = (): void => { void import("./xp-sync").then((m) => { m.startXpSync(); }).catch(() => undefined); };
+
+/** Bật nhịp báo trực tuyến (module nạp lười). */
+const startPresence = (): void => { void import("./presence").then((m) => { m.startPresence(); }).catch(() => undefined); };
 
 const emit = (): void => { for (const l of listeners) l(); };
 const set = (s: AccountState): void => { state = s; emit(); };
@@ -66,6 +69,7 @@ export async function loadAccount(force = false): Promise<void> {
   if (!r?.ok) { set({ kind: "guest" }); return; }
   set({ kind: "learner", googleName: r.value.googleName, googleImage: r.value.googleImage ?? null, googleLinked: r.value.googleLinked ?? true, profile: r.value.profile });
   rememberLevel(preferredLevelOf(r.value.profile));
+  startPresence();
   if (r.value.profile) startSync(); // XP trên máy → tài khoản (cần hồ sơ để lên bảng thi đua)
 }
 

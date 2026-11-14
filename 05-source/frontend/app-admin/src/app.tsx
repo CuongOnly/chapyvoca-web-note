@@ -2,12 +2,13 @@
  * @file 05-source/frontend/app-admin/src/app.tsx
  * @purpose Vỏ console quản trị: kiểm phiên (gọi một API quản trị: 401 → đăng nhập, 403 → không có quyền), 3 thẻ (cài đặt, trường & giáo viên, nhật ký), đăng xuất
  * @exports App
- * @reuses api-client (getAdminSettings, signOut), sign-in, settings, people, audit
+ * @reuses api-client (getAdminSettings, signOut), sign-in, settings, people, audit, activity (người dùng & phiên)
  * @standards SEC-04 (server quyết định quyền; UI chỉ phản ánh), rule 7, MOB, UX
  * @change openspec/changes/add-admin-console
  */
 import { getAdminSettings, signOut } from "@classplay/api-client";
 import { useEffect, useState, type ReactNode } from "react";
+import { ActivityPage } from "./activity/activity-page";
 import { AuditPage } from "./audit/audit-page";
 import { t } from "./i18n/t";
 import { PeoplePage } from "./people/people-page";
@@ -20,13 +21,14 @@ import { HelpPage } from "./support/help-page";
 import { InboxPage } from "./support/inbox-page";
 
 type Gate = "checking" | "signedOut" | "notAdmin" | "admin";
-type Tab = "support" | "help" | "assistant" | "settings" | "people" | "translations" | "words" | "audit";
-const TABS: readonly Tab[] = ["support", "help", "assistant", "settings", "people", "translations", "words", "audit"];
+type Tab = "support" | "activity" | "help" | "assistant" | "settings" | "people" | "translations" | "words" | "audit";
+const TABS: readonly Tab[] = ["support", "activity", "help", "assistant", "settings", "people", "translations", "words", "audit"];
 
 /** Trang của một thẻ. */
 function Page({ tab }: { readonly tab: Tab }): ReactNode {
   switch (tab) {
     case "support": return <InboxPage />;
+    case "activity": return <ActivityPage />;
     case "help": return <HelpPage />;
     case "assistant": return <AssistantPage />;
     case "settings": return <SettingsPage />;

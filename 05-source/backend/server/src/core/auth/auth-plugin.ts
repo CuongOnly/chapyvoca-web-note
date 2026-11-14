@@ -18,6 +18,8 @@ export interface AuthUser {
   readonly name?: string;
   /** Ảnh đại diện Google đã lọc miền *.googleusercontent.com (chỉ đặt cho học viên). */
   readonly image?: string | null;
+  /** Id phiên Better Auth (KHÔNG phải token) — nhật ký phiên / còn hoạt động. */
+  readonly sessionId?: string;
 }
 
 /** Đọc phiên từ yêu cầu (cookie do thư viện auth quản lý); null = chưa đăng nhập. */
