@@ -481,5 +481,10 @@
   "support.chip.0": "Cách dùng trợ từ 了?",
   "support.chip.1": "Phân biệt 二 và 两?",
   "support.chip.2": "Mẹo nhớ lượng từ HSK 1?",
-  "support.chip.3": "Mẫu câu giao tiếp mua hàng?"
+  "support.chip.3": "Mẫu câu giao tiếp mua hàng?",
+  "support.rate.label": "Câu trả lời này có giúp bạn không?",
+  "support.rate.up": "Hữu ích",
+  "support.rate.down": "Chưa đúng",
+  "support.rate.thanks": "Cảm ơn bạn!",
+  "support.rate.review": "Cảm ơn! Người hỗ trợ sẽ xem lại câu này."
 }

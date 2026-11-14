@@ -39,4 +39,6 @@ import { route as getAdminActivityStats } from "./get-admin-activity-stats/route
 import { route as getAdminUsers } from "./get-admin-users/route";
 import { route as getAdminSessions } from "./get-admin-sessions/route";
 
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions];
+import { route as getSupportRatings } from "./get-support-ratings/route";
+
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings];

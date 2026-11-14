@@ -13,6 +13,6 @@ import { defineContract, none } from "../contract";
 /** GET /api/admin/support. */
 export const getSupportInboxContract = defineContract({
   action: "get-support-inbox", method: "GET", path: "/api/admin/support", auth: "admin", status: 200,
-  params: none, query: z.object({ status: z.enum(["all", ...SUPPORT_STATUSES]).default("all") }).strict(), body: none,
+  params: none, query: z.object({ status: z.enum(["all", "needs_review", ...SUPPORT_STATUSES]).default("all") }).strict(), body: none,
   response: z.object({ threads: z.array(supportThreadSchema).max(300), unread: z.number().int().min(0) }).strict(),
 });

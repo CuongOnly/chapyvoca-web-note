@@ -481,5 +481,10 @@
   "support.chip.0": "How to use particle 了?",
   "support.chip.1": "Difference between 二 and 两?",
   "support.chip.2": "Tips for HSK 1 measure words?",
-  "support.chip.3": "Phrases for shopping?"
+  "support.chip.3": "Phrases for shopping?",
+  "support.rate.label": "Was this answer helpful?",
+  "support.rate.up": "Helpful",
+  "support.rate.down": "Not right",
+  "support.rate.thanks": "Thank you!",
+  "support.rate.review": "Thanks! A helper will review this answer."
 }

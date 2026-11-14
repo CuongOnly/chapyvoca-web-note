@@ -21,4 +21,6 @@ import { route as requestHuman } from "./request-human/route";
 
 import { route as sessionHeartbeat } from "./session-heartbeat/route";
 
-export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat];
+import { route as rateSupportMessage } from "./rate-support-message/route";
+
+export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat, rateSupportMessage];

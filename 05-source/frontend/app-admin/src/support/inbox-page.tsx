@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-admin/src/support/inbox-page.tsx
- * @purpose Hộp thư hỗ trợ kiểu Messenger cho quản trị: lọc (tất cả / cần người / đang mở / đã xử lý) + danh sách cuộc (tên hiển thị học viên, tin cuối, chấm chưa đọc) bên trái; cuộc đang mở bên phải (tin học viên / Chapy / hỗ trợ viên, nguồn), ô trả lời, đánh dấu đã xử lý / mở lại, xoá; tự tải lại mỗi 30 s
+ * @purpose Hộp thư hỗ trợ kiểu Messenger cho quản trị: số liệu đánh giá 👍/👎 + lọc (cần người / cần xem lại vì "chưa đúng" / tất cả / đang mở / đã xử lý), nhãn đánh giá trên từng câu trả lời + danh sách cuộc (tên hiển thị học viên, tin cuối, chấm chưa đọc) bên trái; cuộc đang mở bên phải (tin học viên / Chapy / hỗ trợ viên, nguồn), ô trả lời, đánh dấu đã xử lý / mở lại, xoá; tự tải lại mỗi 30 s
  * @exports InboxPage
  * @reuses @classplay/api-client (getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete), i18n/t
  * @standards SEC (chữ thường — không innerHTML), WCAG (danh sách nút có trạng thái, role=log), MOB, ADR-0018
@@ -10,9 +10,10 @@ import { adminSupportDelete, adminSupportReply, adminSupportStatus, getAdminSupp
 import type { SupportMessage, SupportThread } from "@classplay/schemas";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { t } from "../i18n/t";
+import { RatingSummary } from "./rating-summary";
 
-type Filter = "all" | "needs_human" | "open" | "handled";
-const FILTERS: readonly Filter[] = ["needs_human", "all", "open", "handled"];
+type Filter = "all" | "needs_human" | "needs_review" | "open" | "handled";
+const FILTERS: readonly Filter[] = ["needs_human", "needs_review", "all", "open", "handled"];
 const REFRESH_MS = 30_000;
 interface Open { readonly thread: SupportThread; readonly messages: readonly SupportMessage[] }
 
@@ -21,7 +22,9 @@ function useInbox(filter: Filter) {
   const [threads, setThreads] = useState<readonly SupportThread[]>([]);
   const [open, setOpen] = useState<Open | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [version, setVersion] = useState(0); // đổi mỗi lần tải lại → dải số liệu đánh giá làm mới theo
   const load = useCallback(() => {
+    setVersion((v) => v + 1);
     void getSupportInbox({ query: { status: filter } }).then((r) => { if (r.ok) setThreads(r.value.threads); }, () => undefined);
     if (openId) void getAdminSupportThread({ params: { id: openId } }).then((r) => { setOpen(r.ok ? r.value : null); }, () => undefined);
   }, [filter, openId]);
@@ -30,7 +33,7 @@ function useInbox(filter: Filter) {
     const tick = setInterval(() => { if (document.visibilityState === "visible") load(); }, REFRESH_MS);
     return () => { clearInterval(tick); };
   }, [load]);
-  return { threads, open, select: setOpenId, load, close: () => { setOpenId(null); setOpen(null); } };
+  return { threads, open, version, select: setOpenId, load, close: () => { setOpenId(null); setOpen(null); } };
 }
 
 /** Một tin. */
@@ -40,6 +43,8 @@ function Message({ m }: { readonly m: SupportMessage }): ReactNode {
       <span className="ad-msg__who">{t(`admin.support.role.${m.role}`)}</span>
       <p className="ad-msg__text">{m.body}</p>
       {m.sources.length > 0 && <p className="ad-meta">📖 {m.sources.map((s) => s.label).join(" · ")}</p>}
+      {m.rating === 1 && <span className="ad-rating ad-rating--up">👍 {t("admin.rating.up")}</span>}
+      {m.rating === -1 && <span className="ad-rating ad-rating--down">👎 {t("admin.rating.down")}</span>}
     </li>
   );
 }
@@ -81,6 +86,7 @@ export function InboxPage(): ReactNode {
   return (
     <section className="ad-stack" aria-labelledby="ad-inbox-h">
       <h1 id="ad-inbox-h">{t("admin.tab.support")}</h1>
+      <RatingSummary version={box.version} onReview={() => { setFilter("needs_review"); }} />
       <div className="ad-inline" role="radiogroup" aria-label={t("admin.support.filter")}>
         {FILTERS.map((f) => <button key={f} type="button" role="radio" aria-checked={filter === f} className="cp-button" onClick={() => { setFilter(f); }}>{t(`admin.support.filter.${f}`)}</button>)}
       </div>
@@ -91,6 +97,7 @@ export function InboxPage(): ReactNode {
             <li key={x.id}><button type="button" className="ad-threads__item" aria-current={box.open?.thread.id === x.id ? "true" : undefined} onClick={() => { box.select(x.id); }}>
               <span className="ad-threads__name">{x.unread && <span className="ad-dot" aria-label={t("admin.support.unread")} />}{x.learnerName}</span>
               <span className="ad-threads__title">{x.title}</span><span className="ad-meta">{x.preview ?? ""}</span>
+              {x.needsReview && <span className="ad-rating ad-rating--down">⚑ {t("admin.rating.review")}</span>}
             </button></li>
           ))}
         </ul>
