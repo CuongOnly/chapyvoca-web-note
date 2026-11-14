@@ -1,5 +1,6 @@
-// @purpose Kiểm tra Vercel xuất đúng thư mục build classroom và proxy API cùng origin tới Render.
+// @purpose Kiểm tra Vercel xuất đúng thư mục build classroom, proxy API cùng origin tới Render và kiểm tra cấu hình Google OAuth.
 // @standards SEC-10, SEC-11, SEC-12, SEC-13
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -74,5 +75,40 @@ describe("Vercel classroom deployment", () => {
       permanent: true,
       has: [{ type: "host", value: "www.chapyvoca.io.vn" }],
     });
+  });
+
+  it("Check configuration without leaking secrets", () => {
+    const script = resolve(ROOT, "00-bootstrap/30-tools/db/check-auth-env.mjs");
+    const secret = "s".repeat(32);
+    const googleSecret = "fake-secret-value-1234567890";
+    const okRun = spawnSync(process.execPath, [script], {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: {
+        PUBLIC_URL: "https://chapyvoca.io.vn",
+        ALLOWED_ORIGINS: "https://chapyvoca.io.vn",
+        BETTER_AUTH_SECRET: secret,
+        AUTH_DATABASE_URL: "postgres://u:p@db:5432/x",
+        GOOGLE_CLIENT_ID: "123456-abcdef.apps.googleusercontent.com",
+        GOOGLE_CLIENT_SECRET: googleSecret,
+      },
+    });
+    expect(okRun.status).toBe(0);
+    expect(okRun.stdout).toContain("https://chapyvoca.io.vn/api/auth/callback/google");
+    expect(okRun.stdout).not.toContain(googleSecret);
+    expect(okRun.stdout).not.toContain(secret);
+
+    const missingRun = spawnSync(process.execPath, [script], {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: {
+        PUBLIC_URL: "https://chapyvoca.io.vn",
+        ALLOWED_ORIGINS: "https://chapyvoca.io.vn",
+        BETTER_AUTH_SECRET: secret,
+        AUTH_DATABASE_URL: "postgres://u:p@db:5432/x",
+      },
+    });
+    expect(missingRun.status).toBe(1);
+    expect(missingRun.stdout).toContain("GOOGLE_CLIENT_ID: missing");
   });
 });

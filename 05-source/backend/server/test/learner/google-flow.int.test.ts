@@ -31,9 +31,10 @@ beforeAll(async () => {
 afterAll(async () => { await app.close(); await db.close(); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
+const PIC = "https://lh3.googleusercontent.com/a/default-user=s96-c";
 const b64 = (o: object): string => Buffer.from(JSON.stringify(o)).toString("base64url");
 /** id_token giả (Google ký thật; ở luồng code Better Auth chỉ giải mã phần thân). */
-const idToken = (email: string, sub: string): string => `${b64({ alg: "RS256", typ: "JWT" })}.${b64({ iss: "https://accounts.google.com", aud: GOOGLE.clientId, sub, email, email_verified: true, name: "Bạn Google", iat: 1, exp: 9_999_999_999 })}.sig`;
+const idToken = (email: string, sub: string, picture: string = PIC): string => `${b64({ alg: "RS256", typ: "JWT" })}.${b64({ iss: "https://accounts.google.com", aud: GOOGLE.clientId, sub, email, email_verified: true, name: "Bạn Google", picture, iat: 1, exp: 9_999_999_999 })}.sig`;
 
 /** Giả lập máy chủ token của Google cho đúng một tài khoản. */
 function fakeGoogle(email: string, sub: string): void {
@@ -67,7 +68,19 @@ describe("Google sign-in, full flow", () => {
     expect(String(res.headers.location)).toBe(`${ORIGIN}/ca-nhan`);
     const me = await app.inject({ method: "GET", url: "/api/learner/profile", headers: { origin: ORIGIN, cookie } });
     expect(me.statusCode).toBe(200);
-    expect(me.json()).toEqual({ googleName: "Bạn Google", profile: null });
+    expect(me.json()).toEqual({ googleName: "Bạn Google", googleImage: PIC, googleLinked: true, profile: null });
+  });
+
+  it("Existing learner account links with Google on matching verified email", async () => {
+    await db.asSuperuser(`insert into auth."user" (id, name, email, role, "emailVerified") values ('lrn-pre', 'Bạn Sẵn', 'linked-learner@example.test', 'learner', true)`);
+    const { res, cookie } = await signInWithGoogle("linked-learner@example.test", "g-link-1");
+    expect(res.statusCode).toBe(302);
+    expect(String(res.headers.location)).toBe(`${ORIGIN}/ca-nhan`);
+    expect(cookie).toContain("session_token");
+    const me = await app.inject({ method: "GET", url: "/api/learner/profile", headers: { origin: ORIGIN, cookie } });
+    expect(me.statusCode).toBe(200);
+    expect(me.json()).toEqual({ googleName: "Bạn Sẵn", googleImage: null, googleLinked: true, profile: null });
+    expect(JSON.stringify(me.json())).not.toContain("linked-learner@example.test");
   });
 
   it("signing in again with the same Google account works", async () => {

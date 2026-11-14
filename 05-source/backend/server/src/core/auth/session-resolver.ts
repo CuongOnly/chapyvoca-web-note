@@ -12,13 +12,27 @@ import { toWebHeaders } from "./web-headers";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ROLES: ReadonlySet<string> = new Set(["teacher", "school_admin", "platform_admin"]);
+const MAX_AVATAR_URL = 500;
 
-/** Học viên → AuthUser (tên chỉ để điền sẵn đăng ký phụ). */
-const learnerOf = (id: string, name: unknown): AuthUser => ({ id, schoolId: "", role: "learner", name: typeof name === "string" ? name : "" });
+/** Lọc URL ảnh đại diện Google: chỉ chấp nhận https://*.googleusercontent.com hợp lệ. */
+export function sanitizeGoogleAvatar(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > MAX_AVATAR_URL) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && u.hostname.endsWith(".googleusercontent.com") ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Học viên → AuthUser (tên chỉ để điền sẵn đăng ký phụ, ảnh đại diện từ Google). */
+const learnerOf = (id: string, name: unknown, image: unknown): AuthUser => ({
+  id, schoolId: "", role: "learner", name: typeof name === "string" ? name : "", image: sanitizeGoogleAvatar(image),
+});
 
 /** Người dùng của phiên → AuthUser, hoặc null khi chưa đủ điều kiện. */
-function toAuthUser(u: { readonly id: string; readonly name?: unknown; readonly twoFactorEnabled?: boolean | null | undefined; readonly schoolId?: unknown; readonly role?: unknown }): AuthUser | null {
-  if (u.role === "learner") return learnerOf(u.id, u.name); // học viên Google: không TOTP, không trường, chỉ route learner
+function toAuthUser(u: { readonly id: string; readonly name?: unknown; readonly image?: unknown; readonly twoFactorEnabled?: boolean | null | undefined; readonly schoolId?: unknown; readonly role?: unknown }): AuthUser | null {
+  if (u.role === "learner") return learnerOf(u.id, u.name, u.image); // học viên Google: không TOTP, không trường, chỉ route learner
   if (u.twoFactorEnabled !== true) return null; // chưa bật TOTP → chưa được dùng API
   const role = typeof u.role === "string" && ROLES.has(u.role) ? u.role : null;
   if (role === null) return null;

@@ -1,17 +1,19 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/site/site-header.tsx
- * @purpose Đầu trang vàng nắng: logo ChapyVoca, menu chính (Khu trò chơi mở danh sách game: học từ / lớp học), thẻ học viên (Chapy + XP); điện thoại/máy tính bảng chỉ còn logo + thẻ (menu ở thanh dưới/thanh trái)
+ * @purpose Đầu trang công khai hiện đại: logo ChapyVoca, menu chính (Khu trò chơi mở danh sách game: học từ / lớp học), thẻ Cá nhân học viên tích hợp Google (ảnh đại diện Google mặc định khi đã đăng nhập + huy hiệu Google + XP + sao)
  * @exports SiteHeader
- * @reuses site-nav, site-link, site-icons, shell-context (useT)
+ * @reuses site-nav, site-link, site-icons, app/account, shell-context (useT)
  * @standards WCAG (menu: aria-expanded, Esc đóng, bấm ngoài đóng), MOB-01..05 (≥ 48 px), rule 7
- * @change openspec/changes/ui-sunny-shell
+ * @change openspec/changes/modernize-google-account-ui
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useAccount } from "../../app/account";
 import { useT } from "../../app/shell-context";
-import { Icon } from "./site-icons";
+import { GoogleMark, Icon } from "./site-icons";
 import { SiteLink } from "./site-link";
 import { NAV_GAMES, NAV_MAIN } from "./site-nav";
+
+const DEFAULT_AVATAR = "/brand/chapy-256.webp";
 
 /** Menu thả "Khu trò chơi" (đóng bằng Esc, bấm ra ngoài, hoặc chọn mục). */
 function GamesMenu(): ReactNode {
@@ -39,17 +41,32 @@ function GamesMenu(): ReactNode {
   );
 }
 
-/** Thẻ học viên: Chapy + tên (khi đã đăng nhập Google) hoặc cấp + thanh XP + sao; bấm → trang cá nhân. */
+/** Tính tên hiển thị, ảnh đại diện và cờ huy hiệu Google từ trạng thái tài khoản. */
+function learnerChipView(account: ReturnType<typeof useAccount>, imgErr: boolean): { readonly name: string | null; readonly avatar: string; readonly googleBadge: boolean } {
+  if (account.kind !== "learner") return { name: null, avatar: DEFAULT_AVATAR, googleBadge: account.kind === "guest" };
+  return {
+    name: account.profile ? account.profile.displayName : null,
+    avatar: !imgErr && account.googleImage ? account.googleImage : DEFAULT_AVATAR,
+    googleBadge: account.googleLinked,
+  };
+}
+
+/** Thẻ Cá nhân học viên (tích hợp huy hiệu Google + ảnh đại diện Google mặc định). */
 function LearnerChip({ xp, stars }: { readonly xp: number; readonly stars: number }): ReactNode {
   const t = useT();
   const level = Math.floor(xp / 100);
   const account = useAccount();
-  const name = account.kind === "learner" && account.profile ? account.profile.displayName : null;
+  const [imgErr, setImgErr] = useState(false);
+  const view = learnerChipView(account, imgErr);
   return (
-    <SiteLink href="/ca-nhan" className="sh-learner" label={t("site.learner.label", { xp, stars })}>
-      <img src="/brand/chapy-256.webp" width="44" height="44" alt="" decoding="async" className="sh-learner__face" />
+    <SiteLink href="/ca-nhan" className="sh-learner" testId="header-learner-chip" label={t("site.learner.label", { xp, stars })}>
+      <span className="sh-learner__avatar-wrap">
+        <img src={view.avatar} width="44" height="44" alt="" decoding="async" referrerPolicy="no-referrer"
+          className="sh-learner__face" data-testid="learner-chip-avatar" onError={() => { setImgErr(true); }} />
+        {view.googleBadge && <span className="sh-learner__badge" aria-hidden="true"><GoogleMark size={12} /></span>}
+      </span>
       <span className="sh-learner__text">
-        <span className="sh-learner__name" data-testid="learner-chip-name">{name ?? t(account.kind === "guest" ? "site.learner.signIn" : "site.learner.name", { level: level + 1 })}</span>
+        <span className="sh-learner__name" data-testid="learner-chip-name">{view.name ?? t(account.kind === "guest" ? "site.learner.signIn" : "site.learner.name", { level: level + 1 })}</span>
         <progress className="sh-xp" value={xp % 100} max={100} aria-hidden="true" />
         <span className="sh-learner__stars"><Icon name="star" size={16} /> {stars}</span>
       </span>

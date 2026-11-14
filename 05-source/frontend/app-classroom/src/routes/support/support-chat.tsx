@@ -1,10 +1,10 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/support/support-chat.tsx
- * @purpose Khung trò chuyện một cuộc hỏi đáp (kiểu Messenger): bong bóng học viên (phải) / Chapy (trái, avatar, nguồn trích dẫn là link nội bộ) / Hỗ trợ viên (trái, nhãn riêng); ô nhập (Enter gửi, Shift+Enter xuống dòng, ≤ 1000 ký tự); "Chapy đang trả lời…"; trạng thái AI (tắt / hết lượt / lỗi); nút "Gặp người hỗ trợ"
+ * @purpose Khung trò chuyện một cuộc hỏi đáp (kiểu AI Studio 2026): bong bóng học viên (phải) / Chapy (trái, avatar, nguồn trích dẫn là link nội bộ) / Hỗ trợ viên (trái, nhãn riêng); dải Quick Prompt Chips 1 chạm khi mở cuộc mới; ô nhập (Enter gửi, Shift+Enter xuống dòng, ≤ 1000 ký tự)
  * @exports SupportChat, ChatState
  * @reuses @classplay/api-client (askChapy, requestHuman), site/site-link, shell-context
- * @standards SEC (chữ thường — không innerHTML), UX (một hành động chính), WCAG (role=log, aria-live, nhãn), MOB (ô nhập ≥ 48 px), ADR-0018
- * @change openspec/changes/add-chapy-assistant
+ * @standards SEC (chữ thường — không innerHTML), UX (một hành động chính), WCAG (role=log, aria-live, nhãn), MOB (ô nhập & chip ≥ 48 px), ADR-0018
+ * @change openspec/changes/redesign-2026-bento-ui
  */
 import { askChapy, requestHuman } from "@classplay/api-client";
 import type { SupportMessage, SupportThread } from "@classplay/schemas";
@@ -16,6 +16,7 @@ import { SiteLink } from "../site/site-link";
 export interface ChatState { readonly thread: SupportThread | null; readonly messages: readonly SupportMessage[] }
 type Ai = "ok" | "off" | "quota" | "error";
 const MAX_LEN = 1000;
+const QUICK_CHIP_KEYS = ["support.chip.0", "support.chip.1", "support.chip.2", "support.chip.3"] as const;
 
 /** Một bong bóng. */
 function Bubble({ m }: { readonly m: SupportMessage }): ReactNode {
@@ -33,6 +34,26 @@ function Bubble({ m }: { readonly m: SupportMessage }): ReactNode {
         )}
       </div>
     </li>
+  );
+}
+
+/** Dải câu hỏi gợi ý nhanh 1 chạm khi mở cuộc trò chuyện trống. */
+function QuickPrompts({ disabled, onPick }: { readonly disabled: boolean; readonly onPick: (q: string) => void }): ReactNode {
+  const t = useT();
+  return (
+    <div className="sp-prompts" data-testid="support-quick-prompts">
+      <span className="sp-prompts__label">✦ {t("support.quickTitle")}</span>
+      <div className="sp-prompts__list">
+        {QUICK_CHIP_KEYS.map((k, i) => {
+          const q = t(k);
+          return (
+            <button key={k} type="button" className="ln-chip sp-chip" disabled={disabled} onClick={() => { onPick(q); }} data-testid={`support-chip-${String(i)}`}>
+              {q}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -87,7 +108,13 @@ export function SupportChat({ chat, onChanged }: { readonly chat: ChatState; rea
   return (
     <section className="sp-chat" aria-label={chat.thread?.title ?? t("support.newChat")}>
       <ol className="sp-log" role="log" aria-live="polite" data-testid="support-log">
-        {chat.messages.length === 0 && <li className="sp-hello"><img src="/brand/chapy-256.webp" width="96" height="96" alt="" /><p>{t("support.hello")}</p></li>}
+        {chat.messages.length === 0 && (
+          <li className="sp-hello">
+            <img src="/brand/chapy-256.webp" width="96" height="96" alt="" />
+            <p>{t("support.hello")}</p>
+            <QuickPrompts disabled={a.busy} onPick={(q) => { void a.send(q); }} />
+          </li>
+        )}
         {chat.messages.map((m, i) => <Bubble key={`${String(m.id)}-${String(i)}`} m={m} />)}
         {a.busy && <li className="sp-msg sp-msg--assistant"><img src="/brand/chapy-256.webp" width="36" height="36" alt="" className="sp-avatar" /><div className="sp-bubble sp-typing" role="status">{t("support.typing")}</div></li>}
       </ol>

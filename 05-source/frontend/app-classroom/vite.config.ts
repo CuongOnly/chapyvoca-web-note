@@ -14,7 +14,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 /** Strict CSP for the built app (frame-ancestors/HSTS are HTTP headers set by the host, see 07-deployment). */
 const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
+  "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: https://*.googleusercontent.com", "font-src 'self'",
   "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join("; ");
 
@@ -79,7 +79,7 @@ export default defineConfig({
       { name: "pinyin", test: /node_modules.+pinyin-pro/ },
       // Góc học tập / khu trò chơi tiếng Trung: ngân sách riêng (PERFORMANCE §3, ADR-0015)
       { name: "zone-arcade", test: /src.(features.zh-arcade.(?!arcade-logic)|routes.arcade)./ }, // arcade-logic (thuần) dùng chung với Học theo nghề → không đưa vào nhóm (tránh chunk vòng)
-      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model)|app.(zh-words|xp-sync))/ }, // + trang cá nhân học viên (ADR-0017)
+      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives)|app.(zh-words|xp-sync))/ }, // + trang cá nhân học viên & Bento deck (ADR-0017)
     ] } } },
   },
   server: { port: 5173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)

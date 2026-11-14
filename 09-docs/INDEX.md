@@ -5,6 +5,7 @@
 ## (root)
 - [ChapyVoca (public name; codename ClassPlay in code) — agent rules](../AGENTS.md)
 - [ClassPlay — bản đồ dự án](../README.md)
+- [pnpm auth:check](../begin.md)
 
 ## 00-bootstrap
 - [SETUP — Máy mới chạy được trong 10 phút](../00-bootstrap/10-setup/SETUP.md)

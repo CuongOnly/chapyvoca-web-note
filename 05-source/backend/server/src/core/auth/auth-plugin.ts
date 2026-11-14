@@ -16,6 +16,8 @@ export interface AuthUser {
   readonly role: "learner" | "teacher" | "school_admin" | "platform_admin";
   /** Tên hiển thị của tài khoản (chỉ đặt cho học viên — để điền sẵn đăng ký phụ). */
   readonly name?: string;
+  /** Ảnh đại diện Google đã lọc miền *.googleusercontent.com (chỉ đặt cho học viên). */
+  readonly image?: string | null;
 }
 
 /** Đọc phiên từ yêu cầu (cookie do thư viện auth quản lý); null = chưa đăng nhập. */

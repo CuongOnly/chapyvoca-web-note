@@ -33,6 +33,8 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-14: redesign-2026-bento-ui shipped — "Neo-Lantern Holo-Bento 2026" redesign (`SpotlightCard`, `NumberTicker`, `DailyCommandDeck` with 3D Word-of-the-Day flip & SVG XP ring, Calligraphy Watermark Bento cards, 3D Flashcard stack, 3D Hologram Podium, 1-tap Chapy prompt chips); security PASS, perf PASS.
+- 2026-11-13: modernize-google-account-ui + add-google-account-linking shipped — `pnpm auth:check` CLI, learner Google account linking + `googleLinked` + `googleImage` (`https://*.googleusercontent.com` default avatar in header learner capsule & `/ca-nhan`), switch Google account (`switchGoogleAccount`) & sign out; security PASS, perf PASS.
 - 2026-11-13: add-selection-gloss shipped — select text in dialogues/practice to see the lesson's own pinyin (aligned per character) + dictionary words + authored translation, no machine translation; audit: 223/6,509 source pinyin errors, dictionary covers 65.8% (09-docs/content/zh-pinyin-audit.md).
 - 2026-11-09: add-chapy-assistant shipped (ADR-0018) — "Hỏi Chapy" (Gemini via fetch, key only in env/header) grounded on our packs + admin help articles with source links, per-account threads, human handoff; admin inbox (Messenger style), help articles, assistant settings; security PASS, perf HIGH fixed. Owner: db:apply, GEMINI_API_KEY in .env.
 - 2026-11-09: add-careers shipped — /nghe-nghiep (12 careers, static Zod packs, 1 sample lesson: vocab/phrases/dialogue/quiz), entry in Góc học tập; owner fills data. Roadmap from himichinese.com: lộ trình, luyện viết, luyện gõ, skills block, notifications.
@@ -50,13 +52,9 @@
 - 2026-11-06: ui-sunny-shell shipped (ADR-0015) — sunny public frame (header, rail, bottom bar, footer sitemap), home = learning map + game arena + interactive Chinese board; perf BLOCK → fixed → PASS.
 - 2026-11-06: zh-content shipped (ADR-0015) — SyncLearn Chinese content as 77 static packs (12,567 words, 6,500 sentences, 519 grammar, 1 reading), Zod loader, SW runtime cache; security PASS.
 - 2026-11-06: phone-remote shipped (restored by owner) — server relay SSE + POST, host approval + 3-digit confirm, phone /remote (judge, volunteers, quiet, wake lock); security + perf BLOCK → fixed → PASS.
-- 2026-11-05: phone-remote dropped by owner — the web app already works on phones; presenter clicker covers walking around.
 - 2026-11-05: game-alchemist-match shipped — game 3 (pairs questions from the bank, tap-tap matching, team turns, +10 per board); host QuestionProvider; perf review BLOCK → fixed → PASS.
 - 2026-11-05: volunteer-answers shipped — volunteer tiles (least-called first), tile + Next = one judged turn, 30-second recap with positive tags.
 - 2026-11-05: sync-v1 shipped — teacher-triggered classroom sync (sign-in, class + roster + sessions mapped, batches idempotent, full-jitter retry); V0002 client keys; review PASS + 6 Medium fixed.
 - 2026-11-05: admin console + translation manager shipped — /admin/ app (settings, schools, teachers, audit, translations), Excel round-trip with streamed zip-bomb guard, classroom applies settings + published English offline-first; first versioned migration V0001.
 - 2026-11-05: live DB — PostgreSQL 18.6 local (pg_hba: localhost only), schema applied to ChapySync (no seed), 53 SQL checks on chapysync_test. Admin console parts 1–2 merged (API + separate /admin/ app); db:setup-env + admin:bootstrap tools.
 - 2026-11-05: server-auth shipped — Better Auth 1.7.12 (Argon2id, no sign-up, TOTP enforced + admin enrollment code, per-account lockout, token only in httpOnly cookie), schema auth + role classplay_auth. Review BLOCK → fixed → PASS.
-- 2026-11-05: server-core shipped — Fastify + 11 shared contracts, one module per action over api.*/report.*, CSP/CORS/CSRF/rate limits, errors = {errorKey, correlationId}; auth seam denyAll until server-auth. security-reviewer PASS.
-- 2026-11-05: db-data-layer shipped — SQL one object per file, db:apply (sha256 ledger), test:db 38 checks on PG 18 (PGlite locally, postgres:18 in CI), core/db wrappers (begin_request first, constant SQL only).
-  prefs in IndexedDB (Dexie), strict CSP, `pnpm security:scan-bundle` + build in `pnpm check`; shell 96 KB gzip. F0 done.
