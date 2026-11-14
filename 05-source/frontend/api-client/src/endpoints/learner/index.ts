@@ -15,3 +15,4 @@ export { getSupportThreads } from "./get-support-threads.api";
 export { getSupportThread } from "./get-support-thread.api";
 export { askChapy } from "./ask-chapy.api";
 export { requestHuman } from "./request-human.api";
+export { sessionHeartbeat } from "./session-heartbeat.api";

@@ -46,6 +46,7 @@ function toAuthUser(u: { readonly id: string; readonly name?: unknown; readonly 
 export function sessionResolver(auth: ChapyAuth): AuthResolver {
   return async (req) => {
     const s = await auth.api.getSession({ headers: toWebHeaders(req.headers) });
-    return s ? toAuthUser(s.user) : null;
+    const u = s ? toAuthUser(s.user) : null;
+    return u && s ? { ...u, sessionId: s.session.id } : u;
   };
 }

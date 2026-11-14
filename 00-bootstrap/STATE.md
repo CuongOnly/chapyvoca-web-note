@@ -33,6 +33,8 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-14: add-admin-activity shipped — admin tab "Người dùng & phiên": online now, sign-ups today/7d, registered users (masked email), sign-in/out history with duration; Better Auth hooks → app.session_log (SQL-verified, no IP/token), learner presence every 2 min; security PASS. Owner: pnpm db:apply. Follow-up: log retention purge.
+- 2026-11-14: fix-ui-restore shipped — restored 259 CSS blocks dropped by the Gemini redesign (illustrations, map, game thumbnails), removed clashing game CSS, trusted Google linking off.
 - 2026-11-14: redesign-2026-bento-ui shipped — "Neo-Lantern Holo-Bento 2026" redesign (`SpotlightCard`, `NumberTicker`, `DailyCommandDeck` with 3D Word-of-the-Day flip & SVG XP ring, Calligraphy Watermark Bento cards, 3D Flashcard stack, 3D Hologram Podium, 1-tap Chapy prompt chips); security PASS, perf PASS.
 - 2026-11-13: modernize-google-account-ui + add-google-account-linking shipped — `pnpm auth:check` CLI, learner Google account linking + `googleLinked` + `googleImage` (`https://*.googleusercontent.com` default avatar in header learner capsule & `/ca-nhan`), switch Google account (`switchGoogleAccount`) & sign out; security PASS, perf PASS.
 - 2026-11-13: add-selection-gloss shipped — select text in dialogues/practice to see the lesson's own pinyin (aligned per character) + dictionary words + authored translation, no machine translation; audit: 223/6,509 source pinyin errors, dictionary covers 65.8% (09-docs/content/zh-pinyin-audit.md).
@@ -56,5 +58,3 @@
 - 2026-11-05: volunteer-answers shipped — volunteer tiles (least-called first), tile + Next = one judged turn, 30-second recap with positive tags.
 - 2026-11-05: sync-v1 shipped — teacher-triggered classroom sync (sign-in, class + roster + sessions mapped, batches idempotent, full-jitter retry); V0002 client keys; review PASS + 6 Medium fixed.
 - 2026-11-05: admin console + translation manager shipped — /admin/ app (settings, schools, teachers, audit, translations), Excel round-trip with streamed zip-bomb guard, classroom applies settings + published English offline-first; first versioned migration V0001.
-- 2026-11-05: live DB — PostgreSQL 18.6 local (pg_hba: localhost only), schema applied to ChapySync (no seed), 53 SQL checks on chapysync_test. Admin console parts 1–2 merged (API + separate /admin/ app); db:setup-env + admin:bootstrap tools.
-- 2026-11-05: server-auth shipped — Better Auth 1.7.12 (Argon2id, no sign-up, TOTP enforced + admin enrollment code, per-account lockout, token only in httpOnly cookie), schema auth + role classplay_auth. Review BLOCK → fixed → PASS.

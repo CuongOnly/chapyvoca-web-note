@@ -2,13 +2,14 @@
  * @file 05-source/backend/server/src/core/auth/better-auth.ts
  * @purpose Cấu hình Better Auth: email + mật khẩu (Argon2id, không tự đăng ký), TOTP bắt buộc cho giáo viên (twoFactor), đăng ký/đăng nhập/liên kết Google cho học viên (vai trò learner; phiên + liên kết Google của tài khoản đặc quyền bị chặn bởi social-guard, token OAuth mã hoá — ADR-0017), cookie httpOnly SameSite=Lax (Secure ở production), giới hạn tần suất của thư viện
  * @exports AuthOptions, ChapyAuth, createAuth
- * @reuses better-auth, core/auth/password-hash, core/auth/social-guard
+ * @reuses better-auth, core/auth/password-hash, core/auth/social-guard, core/auth/session-log
  * @standards SEC-12, SEC-13 (SameSite=Lax + kiểm Origin), SEC-15 (phiên do thư viện quản lý), SEC-21, ADR-0005, ADR-0017
  * @change openspec/changes/add-google-account-linking
  */
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { twoFactor } from "better-auth/plugins";
 import { hashPassword, verifyPassword } from "./password-hash";
+import { sessionLogHooks, type SessionLog } from "./session-log";
 import { guardAccountCreate, guardSessionCreate } from "./social-guard";
 
 /** Đầu vào: pool kiểu pg trỏ vào schema auth (vai trò classplay_auth), bí mật, URL công khai, origin được phép. */
@@ -22,6 +23,8 @@ export interface AuthOptions {
   readonly libraryRateLimit?: boolean;
   /** Khoá Google OAuth (null/thiếu = tắt đăng nhập Google). */
   readonly google?: { readonly clientId: string; readonly clientSecret: string } | null;
+  /** Nhật ký phiên cho quản trị (không có = không ghi). */
+  readonly sessionLog?: SessionLog;
 }
 
 const SESSION_DAYS = 7;
@@ -29,6 +32,18 @@ const DAY_S = 86_400;
 const MIN_PASSWORD = 12;
 const AUTH_WINDOW_S = 60;
 const AUTH_MAX = 20;
+
+/** Hook CSDL: chặn phiên/tài khoản Google của vai trò đặc quyền + nhật ký phiên. */
+function hooksOf(o: AuthOptions) {
+  const log = sessionLogHooks(o.sessionLog);
+  return {
+    session: {
+      create: { before: async (session: { readonly userId: string }, ctx: Parameters<typeof guardSessionCreate>[1]) => guardSessionCreate(session, ctx), ...(log.after ? { after: log.after } : {}) },
+      ...(log.deleted ? { delete: { after: log.deleted } } : {}),
+    },
+    account: { create: { before: async (account: { readonly userId: string; readonly providerId: string }, ctx: Parameters<typeof guardAccountCreate>[1]) => guardAccountCreate(account, ctx) } },
+  };
+}
 
 /** Tạo instance Better Auth của ChapyVoca. */
 export function createAuth(o: AuthOptions) {
@@ -58,10 +73,7 @@ export function createAuth(o: AuthOptions) {
     // Liên kết Google cho HỌC VIÊN chỉ khi Google xác nhận email (KHÔNG trustedProviders — tránh chiếm tài khoản bằng email chưa xác minh, review bảo mật add-google-sign-in);
     // giáo viên/quản trị vẫn bị chặn ở guardAccountCreate + guardSessionCreate
     account: { accountLinking: { enabled: true, allowDifferentEmails: false }, encryptOAuthTokens: true },
-    databaseHooks: {
-      session: { create: { before: async (session, ctx) => guardSessionCreate(session, ctx) } },
-      account: { create: { before: async (account, ctx) => guardAccountCreate(account, ctx) } },
-    },
+    databaseHooks: hooksOf(o),
     plugins: [twoFactor({ issuer: "ChapyVoca" })],
     rateLimit: { enabled: o.libraryRateLimit ?? true, window: AUTH_WINDOW_S, max: AUTH_MAX, storage: "memory" },
     advanced: {
