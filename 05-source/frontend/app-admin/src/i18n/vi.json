@@ -194,5 +194,14 @@
   "admin.activity.persona_other": "Khác",
   "admin.activity.dur.s": "{n} giây",
   "admin.activity.dur.m": "{n} phút",
-  "admin.activity.dur.hm": "{h} giờ {m} phút"
+  "admin.activity.dur.hm": "{h} giờ {m} phút",
+  "admin.support.filter.needs_review": "Cần xem lại",
+  "admin.rating.title": "Đánh giá câu trả lời",
+  "admin.rating.helpful7d": "Hữu ích · 7 ngày ({n} đánh giá)",
+  "admin.rating.helpfulAll": "Hữu ích · tất cả ({n} đánh giá)",
+  "admin.rating.answers7d": "Câu Chapy trả lời · 7 ngày",
+  "admin.rating.needsReview": "Cuộc cần xem lại",
+  "admin.rating.up": "Học viên thấy hữu ích",
+  "admin.rating.down": "Học viên thấy chưa đúng",
+  "admin.rating.review": "Cần xem lại"
 }

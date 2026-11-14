@@ -34,3 +34,4 @@ export { adminSetAssistantSettingsContract } from "./admin-set-assistant-setting
 export { getAdminActivityStatsContract } from "./get-admin-activity-stats.contract";
 export { getAdminUsersContract } from "./get-admin-users.contract";
 export { getAdminSessionsContract } from "./get-admin-sessions.contract";
+export { getSupportRatingsContract } from "./get-support-ratings.contract";

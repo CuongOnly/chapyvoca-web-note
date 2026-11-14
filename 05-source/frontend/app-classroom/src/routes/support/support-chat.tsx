@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-classroom/src/routes/support/support-chat.tsx
  * @purpose Khung trò chuyện một cuộc hỏi đáp (kiểu AI Studio 2026): bong bóng học viên (phải) / Chapy (trái, avatar, nguồn trích dẫn là link nội bộ) / Hỗ trợ viên (trái, nhãn riêng); dải Quick Prompt Chips 1 chạm khi mở cuộc mới; ô nhập (Enter gửi, Shift+Enter xuống dòng, ≤ 1000 ký tự)
  * @exports SupportChat, ChatState
- * @reuses @classplay/api-client (askChapy, requestHuman), site/site-link, shell-context
+ * @reuses @classplay/api-client (askChapy, requestHuman), site/site-link, shell-context, support/support-rating (👍/👎)
  * @standards SEC (chữ thường — không innerHTML), UX (một hành động chính), WCAG (role=log, aria-live, nhãn), MOB (ô nhập & chip ≥ 48 px), ADR-0018
  * @change openspec/changes/redesign-2026-bento-ui
  */
@@ -11,6 +11,7 @@ import type { SupportMessage, SupportThread } from "@classplay/schemas";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { SiteLink } from "../site/site-link";
+import { RateBar } from "./support-rating";
 
 /** Cuộc đang mở. */
 export interface ChatState { readonly thread: SupportThread | null; readonly messages: readonly SupportMessage[] }
@@ -32,6 +33,7 @@ function Bubble({ m }: { readonly m: SupportMessage }): ReactNode {
             {m.sources.map((s) => <SiteLink key={s.kind + s.label} href={s.href} className="sp-source">📖 {s.label}</SiteLink>)}
           </span>
         )}
+        <RateBar m={m} />
       </div>
     </li>
   );

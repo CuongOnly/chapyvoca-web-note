@@ -85,3 +85,18 @@
 }
 .sp-input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .sp-foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+
+/* đánh giá câu trả lời (add-support-rating): nút viên thuốc ≥ 48 px, trạng thái bằng chữ + nền */
+.sp-rate { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-block-start: 2px; }
+.sp-rate__btn {
+  display: inline-flex; align-items: center; gap: 4px; min-block-size: 48px; padding: 4px 14px;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--sun-strong) 30%, transparent);
+  background: var(--color-surface-raised); color: var(--color-on-surface); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+  transition: transform .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease;
+}
+.sp-rate__btn:active { transform: scale(.96); }
+.sp-rate__btn[aria-pressed="true"] { background: color-mix(in srgb, var(--sun-orange) 22%, var(--color-surface-raised)); border-color: var(--sun-orange); }
+.sp-rate__btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.sp-rate__btn:disabled { cursor: progress; }
+.sp-rate__note { font-size: .82rem; color: var(--color-muted); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .sp-rate__btn { transition: none; } .sp-rate__btn:active { transform: none; } }

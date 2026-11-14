@@ -1,6 +1,6 @@
 /**
  * @file 05-source/shared/schemas/src/zh/support.schema.ts
- * @purpose Hình dạng dùng chung của Hỏi đáp Chapy: nguồn trích dẫn (loại, nhãn, đường dẫn nội bộ), tin nhắn (học viên / trợ lý / người hỗ trợ), cuộc hỏi đáp, bài hướng dẫn, cài đặt trợ lý (không có khoá API)
+ * @purpose Hình dạng dùng chung của Hỏi đáp Chapy: nguồn trích dẫn (loại, nhãn, đường dẫn nội bộ), tin nhắn (học viên / trợ lý / người hỗ trợ, kèm đánh giá 👍/👎), cuộc hỏi đáp, bài hướng dẫn, cài đặt trợ lý (không có khoá API)
  * @exports SUPPORT_STATUSES, supportSourceSchema, supportMessageSchema, SupportMessage, supportThreadSchema, SupportThread, helpArticleSchema, HelpArticle, assistantSettingsSchema, AssistantSettings, uuidSchema
  * @reuses zod
  * @standards SEC-01 (không email/id người dùng), SEC-07, SEC-20 (đường dẫn nguồn chỉ nội bộ), ADR-0018
@@ -25,6 +25,7 @@ export const supportSourceSchema = z.object({
 export const supportMessageSchema = z.object({
   id: z.number().int(), role: z.enum(["user", "assistant", "admin"]), body: z.string().max(4000),
   sources: z.array(supportSourceSchema).max(6), at: when,
+  rating: z.union([z.literal(1), z.literal(-1)]).nullable().optional(), // đánh giá của học viên (chỉ câu trả lời)
 }).strict();
 /** Tin đã kiểm. */
 export type SupportMessage = z.output<typeof supportMessageSchema>;
@@ -33,6 +34,7 @@ export type SupportMessage = z.output<typeof supportMessageSchema>;
 export const supportThreadSchema = z.object({
   id: uuidSchema, title: z.string().max(120), status: z.enum(SUPPORT_STATUSES), unread: z.boolean(),
   lastMessageAt: when, preview: z.string().max(120).nullable(), learnerName: z.string().max(40),
+  needsReview: z.boolean().optional(), // có câu trả lời bị đánh giá "chưa đúng" chưa được người hỗ trợ trả lời
 }).strict();
 /** Cuộc đã kiểm. */
 export type SupportThread = z.output<typeof supportThreadSchema>;

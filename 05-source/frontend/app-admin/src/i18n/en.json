@@ -194,5 +194,14 @@
   "admin.activity.persona_other": "Other",
   "admin.activity.dur.s": "{n} s",
   "admin.activity.dur.m": "{n} min",
-  "admin.activity.dur.hm": "{h} h {m} min"
+  "admin.activity.dur.hm": "{h} h {m} min",
+  "admin.support.filter.needs_review": "Needs review",
+  "admin.rating.title": "Answer ratings",
+  "admin.rating.helpful7d": "Helpful · 7 days ({n} ratings)",
+  "admin.rating.helpfulAll": "Helpful · all time ({n} ratings)",
+  "admin.rating.answers7d": "Chapy answers · 7 days",
+  "admin.rating.needsReview": "Threads to review",
+  "admin.rating.up": "Learner found it helpful",
+  "admin.rating.down": "Learner says not right",
+  "admin.rating.review": "Needs review"
 }
