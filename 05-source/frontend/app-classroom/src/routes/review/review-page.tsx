@@ -6,7 +6,7 @@
  * @standards UX-01 (một thao tác/thẻ, phím tắt), rule 6 (không chữ chê), rule 8 (lật = xoay 3D, giảm chuyển động = đổi ngay), MOB
  * @change openspec/changes/zh-learning
  */
-import { parseExamples, type ZhExample } from "@classplay/content/zh";
+import type { ZhExample, ZhPracticeExample } from "@classplay/content/zh";
 import { ok, type ZhLevel } from "@classplay/schemas";
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
@@ -23,12 +23,14 @@ import "../learn/learn.css";
 import "./review.css";
 
 
-/** Ví dụ của thẻ: từ vựng → nạp khúc chi tiết; nguồn khác → đã có sẵn. */
+const NO_EXAMPLES: readonly ZhPracticeExample[] = [];
+
+/** Ví dụ của thẻ: từ vựng → gói ví dụ tách sẵn (tra theo id, không phân tích chữ); nguồn khác → đã có sẵn. */
 function useExample(card: ReviewCard): ZhExample | null {
   const vocab = card.vocab;
-  const detail = useLoad(`rv-${card.kind}-${String(card.id)}`, () => (vocab ? zhPacks().detail(vocab) : Promise.resolve(ok({ example: "", usage: "" }))));
+  const examples = useLoad(`rv-${card.kind}-${String(card.id)}`, () => (vocab ? zhPacks().examples(vocab) : Promise.resolve(ok(NO_EXAMPLES))));
   if (!vocab) return card.example;
-  return detail.state === "ready" ? (parseExamples(detail.value.example)[0] ?? null) : null;
+  return examples.state === "ready" ? (examples.value[0] ?? null) : null;
 }
 
 /** Mặt sau của thẻ: pinyin, nghĩa, ghi chú (Hán Việt / chủ đề), ví dụ đầu. */
@@ -59,7 +61,7 @@ function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (
     return () => { removeEventListener("keydown", key); };
   }, [flipped, onAnswer]);
   const next = s.cards.at(s.index + 1);
-  useEffect(() => { if (next?.vocab) void zhPacks().detail(next.vocab); }, [next]); // tải trước ví dụ của thẻ KẾ TIẾP (không chồng lên lúc lật/vào)
+  useEffect(() => { if (next?.vocab) void zhPacks().examples(next.vocab); }, [next]); // tải trước ví dụ của thẻ KẾ TIẾP (không chồng lên lúc lật/vào)
   if (!card) return null;
   return (
     <div className="rv-stage">

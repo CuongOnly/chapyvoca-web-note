@@ -162,6 +162,11 @@
 - [Why](../openspec/changes/add-email-otp/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-email-otp/specs/email-otp/spec.md)
 - [Files](../openspec/changes/add-email-otp/tasks.md)
+- [Design — add-practice-examples](../openspec/changes/add-practice-examples/design.md)
+- [add-practice-examples — gói câu ví dụ đã tách sẵn theo từ (thay đổi 1/4 của add-practice-z](../openspec/changes/add-practice-examples/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-practice-examples/specs/zh-content/spec.md)
+- [Files](../openspec/changes/add-practice-examples/tasks.md)
+- [add-practice-zone — Luyện tập (Ghi nhớ + Dịch), Cài đặt 4 tab, giọng đọc AI, chấm thanh đi](../openspec/changes/add-practice-examples/zone-plan.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)

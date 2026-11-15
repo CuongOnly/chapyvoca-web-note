@@ -6,3 +6,4 @@ export interface ZhExport { readonly vocabulary: readonly Record<string, unknown
 export const DETAIL_CHUNK: number;
 export function levelOf(raw: string | null | undefined): string | null;
 export function buildPacks(data: ZhExport): { files: BuiltFile[]; manifest: { v: 1; totals: { vocab: number; sentences: number; grammar: number; readings: number }; packs: BuiltFile["entry"][] } };
+export function examplesPack(deck: string, level: string, part: number, rows: readonly unknown[]): BuiltFile;

@@ -38,6 +38,23 @@ describe("zh pack loader", () => {
     expect(d.ok && d.value.usage).toBe("Dùng cho người");
   });
 
+  it("looks examples up by word id from the pre-split examples pack, one fetch per chunk", async () => {
+    const examples = { v: 1, kind: "vocab-examples", deck: "luong_tu", level: "1", part: 0, rows: [[7, "一个人。", "Yí gè rén.", "Một người.", 1, ""], [7, "三个", "sān gè", "ba cái", 1, ""]] };
+    const { fetcher, calls } = fakeFetch({ "vocab-luong_tu-1.json": JSON.stringify(vocabIndex), "vocab-luong_tu-1-e0.json": JSON.stringify(examples) });
+    const packs = createZhPacks(fetcher);
+    const words = await packs.vocab("luong_tu", "1");
+    if (!words.ok) throw new Error("index");
+    const [ge, ben] = words.value;
+    if (!ge || !ben) throw new Error("rows");
+    const a = await packs.examples(ge);
+    const b = await packs.examples(ben);
+    expect(a.ok && a.value).toEqual([{ wordId: 7, zh: "一个人。", pinyin: "Yí gè rén.", vi: "Một người.", hit: 1, tag: "" }, { wordId: 7, zh: "三个", pinyin: "sān gè", vi: "ba cái", hit: 1, tag: "" }]);
+    expect(b.ok && b.value).toEqual([]);
+    const part = await packs.examplesPart("luong_tu", "1", 0);
+    expect(part.ok && part.value.get(7)?.length).toBe(2);
+    expect(calls.filter((c) => c.endsWith("-e0.json"))).toHaveLength(1);
+  });
+
   it("rejects bad shapes, poison keys, huge files and network errors with a Result", async () => {
     const bad = { ...vocabIndex, rows: [[1, "x"]] };
     const poison = `{"v":1,"kind":"vocab-index","deck":"luong_tu","level":"2","rows":[],"__proto__":{"x":1}}`;

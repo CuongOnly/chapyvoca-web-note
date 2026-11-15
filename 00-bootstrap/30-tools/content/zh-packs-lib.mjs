@@ -1,7 +1,8 @@
-// @purpose Dựng gói nội dung tiếng Trung từ bản xuất SyncLearn (vocabulary/sentences/grammar/readings.json): chuẩn hoá cấp HSK, tách bộ từ thành chỉ mục + khúc chi tiết 500 từ, sắp xếp ổn định (cùng đầu vào → cùng byte), manifest có sha256. Không đọc mạng, không đọc bí mật.
-// @exports buildPacks, levelOf, DETAIL_CHUNK
+// @purpose Dựng gói nội dung tiếng Trung từ bản xuất SyncLearn (vocabulary/sentences/grammar/readings.json): chuẩn hoá cấp HSK, tách bộ từ thành chỉ mục + khúc chi tiết 500 từ + khúc ví dụ tách sẵn cùng ranh giới (add-practice-examples), sắp xếp ổn định (cùng đầu vào → cùng byte), manifest có sha256. Không đọc mạng, không đọc bí mật.
+// @exports buildPacks, levelOf, DETAIL_CHUNK, examplesPack
 // @standards ADR-0015, SEC-24 (dữ liệu là DATA), CC (thuần, có test ở 06-testing/60-repo-gates/zh-packs.test.ts)
 import { createHash } from "node:crypto";
+import { examplesRows } from "./zh-examples-lib.mjs";
 
 export const DETAIL_CHUNK = 500;
 const LEVELS = ["1", "2", "3", "4", "5", "6", "7-9"];
@@ -34,9 +35,14 @@ function groupBy(rows, keyOf) {
 function pack(file, entry, body) {
   const json = JSON.stringify(body);
   const ids = (body.rows ?? body.items ?? []).map((r) => (Array.isArray(r) ? r[0] : r.id));
-  if (ids.length && ids.every(Number.isInteger) && entry.kind !== "vocab-detail") Object.assign(entry, { minId: Math.min(...ids), maxId: Math.max(...ids) }); // dải id: tính tiến độ theo góc mà không cần nạp gói
+  if (ids.length && ids.every(Number.isInteger) && entry.kind !== "vocab-detail" && entry.kind !== "vocab-examples") Object.assign(entry, { minId: Math.min(...ids), maxId: Math.max(...ids) }); // dải id: tính tiến độ theo góc mà không cần nạp gói
   const sha256 = createHash("sha256").update(json).digest("hex");
   return { file, json, entry: { file, ...entry, sha256 } };
+}
+
+/** Gói ví dụ tách sẵn của một khúc. */
+export function examplesPack(deck, level, part, rows) {
+  return pack(`vocab-${deck}-${level}-e${part}.json`, { kind: "vocab-examples", deck, level, part, count: rows.length }, { v: 1, kind: "vocab-examples", deck, level, part, rows });
 }
 
 /** Gói từ vựng của một bộ + cấp: chỉ mục + các khúc chi tiết. */
@@ -48,6 +54,7 @@ function vocabPacks(deck, level, rows) {
   for (let part = 0; part * DETAIL_CHUNK < sorted.length; part += 1) {
     const chunk = sorted.slice(part * DETAIL_CHUNK, (part + 1) * DETAIL_CHUNK).map((r) => [r.id, s(r.example), s(r.usage_context)]);
     out.push(pack(`${base}-d${part}.json`, { kind: "vocab-detail", deck, level, part, count: chunk.length }, { v: 1, kind: "vocab-detail", deck, level, part, rows: chunk }));
+    out.push(examplesPack(deck, level, part, examplesRows(chunk, index)));
   }
   return out;
 }
