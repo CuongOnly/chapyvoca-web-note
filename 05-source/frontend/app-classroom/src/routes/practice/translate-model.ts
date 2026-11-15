@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/practice/translate-model.ts
  * @purpose Logic Luyện dịch (thuần, không DOM): so từng chữ khi gõ (LCS trên chữ Hán, bỏ dấu câu), dựng thẻ ghép (cụm từ / từng chữ, xáo bằng Rng tiêm vào), hàng câu với lặp lại câu sai N lần (nhãn lần k/N), số thanh từ pinyin có dấu, chấm nói có/không chấm thanh
- * @exports TranslateItem, CharMark, CharDiff, diffChars, phraseTokens, TileLevel, TileSet, tileSet, RepeatTag, RunEntry, Run, startRun, answerRun, currentOf, toneOf, SpeechGrade, GradedMark, GradedSpeech, gradeSpeech
+ * @exports TranslateItem, CharMark, CharDiff, diffChars, TileLevel, TileSet, tileSet, RepeatTag, RunEntry, Run, startRun, answerRun, currentOf, toneOf, SpeechGrade, GradedMark, GradedSpeech, gradeSpeech
  * @reuses features/zh-arcade/arcade-logic (shuffle), @classplay/content/zh-speech (kiểu SpeechCheck)
  * @standards ALG (Fisher–Yates qua Rng, LCS), rule 1 (quyết định trước, hiển thị sau), CC (hàm ≤ 40 dòng), TS-02
  * @change openspec/changes/add-practice-translate
@@ -46,28 +46,6 @@ export function diffChars(typed: string, target: string): CharDiff {
   const marks = want.map((char, k) => ({ char, ok: okAt.has(k) }));
   const extra = got.filter((_, k) => !usedAt.has(k));
   return { marks, extra, correct: okAt.size, total: want.length, ok: okAt.size === want.length && extra.length === 0 };
-}
-
-const WORD_SPLIT = /[^\p{L}\p{M}]+/u;
-const fold = (s: string): string => s.normalize("NFC").toLowerCase().replace(/['’-]/g, "");
-
-/** Cụm từ theo cách người soạn cách chữ trong pinyin ("Wǒ měitiān liànxí" → 我 / 每天 / 练习): gom các chữ có âm tiết (đã căn từng chữ) cho tới khi khớp trọn một từ pinyin; lệch → null (dùng cách tách khác). */
-export function phraseTokens(zh: string, pinyin: string, syllables: readonly (string | null)[]): string[] | null {
-  const words = pinyin.split(WORD_SPLIT).map(fold).filter(Boolean);
-  const chars = Array.from(zh.normalize("NFC"));
-  const out: string[] = [];
-  let cur = "";
-  let sound = "";
-  for (const [i, ch] of chars.entries()) {
-    const syl = syllables.at(i);
-    if (!HAN.test(ch)) continue;
-    if (!syl) return null; // chữ Hán không căn được âm → không tin cách tách này
-    cur += ch;
-    sound += fold(syl);
-    const want = words.at(out.length) ?? "";
-    if (sound === want) { out.push(cur); cur = ""; sound = ""; } else if (!want.startsWith(sound)) return null;
-  }
-  return cur === "" && out.length === words.length ? out : null;
 }
 
 /** Độ khó thẻ ghép. */

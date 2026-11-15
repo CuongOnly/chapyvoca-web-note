@@ -3,7 +3,7 @@
  * @purpose Hình dạng cài đặt Luyện dịch lưu cục bộ (preferences "practiceSettings"): từng trường có giá trị mặc định khi thiếu/hỏng (dữ liệu cũ hay bị sửa tay không làm hỏng trang), danh sách giới hạn thời gian
  * @exports practiceSettingsSchema, PracticeSettings, PRACTICE_TIME_LIMITS
  * @reuses zod, zh-pack.schema (ZH_LEVELS)
- * @standards (chỉ nhập qua đường dẫn con @classplay/schemas/zh/practice-settings — không vào barrel, không kéo vào JS của shell) SEC-12 (chỉ tuỳ chọn giao diện, không S1), TS-02, ADR-0015
+ * @standards (vite.config đưa tệp này vào chunk zone-practice — không vào JS của shell) SEC-12 (chỉ tuỳ chọn giao diện, không S1), TS-02, ADR-0015
  * @change openspec/changes/add-practice-translate
  */
 import { z } from "zod";
