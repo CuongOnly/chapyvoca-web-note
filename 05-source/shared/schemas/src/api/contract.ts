@@ -34,6 +34,8 @@ export interface ApiContract<P extends z.ZodType = z.ZodType, Q extends z.ZodTyp
   readonly binary?: true;
   /** Giới hạn thân yêu cầu riêng của route (byte); mặc định của server khi bỏ trống. */
   readonly bodyLimit?: number;
+  /** GET công khai: gửi ETag + no-cache; trình duyệt hỏi lại, không đổi → 304 rỗng (danh sách lớn, ít đổi). */
+  readonly revalidate?: true;
   readonly params: P;
   readonly query: Q;
   readonly body: B;

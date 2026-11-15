@@ -2,7 +2,7 @@
  * @file 05-source/backend/server/src/core/http/route-from-contract.ts
  * @purpose Dựng route Fastify từ hợp đồng dùng chung: kiểm params/query/body bằng Zod (sai → 400), đòi đăng nhập theo contract.auth, kiểm phản hồi
  * @exports RouteInput, RouteDef, teacherRoute, adminRoute, learnerRoute, publicRoute, routeFromContract
- * @reuses core/auth/require-teacher, core/http/serialize-response, core/http/error-body
+ * @reuses core/auth/require-teacher, core/http/serialize-response, core/http/error-body, core/http/revalidate
  * @standards SEC-01, SEC-04, TS-03 (dữ liệu vào luôn qua Zod)
  * @change openspec/changes/server-core
  */
@@ -16,6 +16,7 @@ import { requireLearner } from "../auth/require-learner";
 import { requireTeacher } from "../auth/require-teacher";
 import { RATE_LIMITS } from "../security/rate-limit";
 import { errorBody } from "./error-body";
+import { sendRevalidated } from "./revalidate";
 import { serializeResponse } from "./serialize-response";
 
 /** Dữ liệu vào đã kiểm của một route. */
@@ -85,6 +86,7 @@ function sendFile(reply: FastifyReply, out: unknown): FastifyReply {
 /** Đăng ký một route. */
 export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: RouteDef): void {
   const c = def.contract;
+  if (c.revalidate && (c.auth !== "public" || c.method !== "GET")) throw new Error(`revalidate only for public GET: ${c.action}`); // dữ liệu đăng nhập luôn no-store
   app.route({
     method: c.method,
     url: c.path,
@@ -95,6 +97,7 @@ export function routeFromContract(app: FastifyInstance, deps: AppDeps, def: Rout
       const input = parseInput(c, req);
       if (!input) return reply.code(BAD_REQUEST).send(errorBody("error.validation", req.id));
       const data = await def.run(input, deps, req.user);
+      if (c.revalidate) return sendRevalidated(req, reply, { status: c.status, data, serialize: () => serializeResponse(c, data) });
       const out = serializeResponse(c, data);
       return c.binary ? sendFile(reply, out) : reply.code(c.status).send(out);
     },

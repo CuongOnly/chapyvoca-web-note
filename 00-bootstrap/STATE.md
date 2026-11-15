@@ -33,6 +33,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-15: fix-gates-word-sync shipped — full audit (check, devices, db, conformance, docs, media, spec, agents); media:check no longer crashes without media; public word list sends ETag → 304 when unchanged (cached sorted response, fetch-first client); question-bank save no longer flashes "0 câu" (flaky e2e root cause). add-paywall plan waiting for owner approval.
 - 2026-11-15: add-dictionary-excel shipped (2/3 of add-admin-zh-content) — dictionary Excel export (saved / filtered gaps) + import with preview → api.apply_word_import; shared safe xlsx reader; admin word cap 30 000 (keyset reads); security PASS. Owner: pnpm db:apply. Next: content editor (+ versioned word sync), paywall, SEO.
 - 2026-11-14: add-dictionary-gaps shipped (1/3 of add-admin-zh-content) — admin Từ điển › "Từ còn thiếu": 22 875 words/chars from sentences missing in the lookup dictionary, pinyin + Hán Việt prefilled, filter by missing field, Fill → form → save; `pnpm content:zh-gaps`. Also: full-width site, study board full-width row < 1680 px, Luyện dịch in main nav. Next: dictionary Excel, content editor, paywall (owner prices given).
 - 2026-11-14: add-practice-translate shipped (4/4 of Practice zone, owner priority) — /luyen-dich: VI → ZH by typing (per-char diff), tiles (phrases from authored pinyin), speaking (green/orange tone hint/red), timer, repeats "lần k/N", settings dialog (prefs); own chunk zone-practice; hsk3 strings moved out of the shell (249.1/250); security + perf PASS. Next: settings drawer (tabs 1–3), memorize.
@@ -57,4 +58,3 @@
 - 2026-11-06: zh-games shipped — Khu trò chơi /tro-choi: ghép thẻ, đua xe, xếp pinyin, bong bóng (positive-only XP, decided first, leak-free Kit); perf PASS.
 - 2026-11-06: zh-learning shipped — Góc học tập (decks, grammar, sentences, reading; toneless search), SRS review (1/4/14/30/90), study plan, XP/streak in IndexedDB; security PASS, perf BLOCK×2 → fixed → PASS.
 - 2026-11-06: ui-sunny-shell shipped (ADR-0015) — sunny public frame (header, rail, bottom bar, footer sitemap), home = learning map + game arena + interactive Chinese board; perf BLOCK → fixed → PASS.
-- 2026-11-06: zh-content shipped (ADR-0015) — SyncLearn Chinese content as 77 static packs (12,567 words, 6,500 sentences, 519 grammar, 1 reading), Zod loader, SW runtime cache; security PASS.
