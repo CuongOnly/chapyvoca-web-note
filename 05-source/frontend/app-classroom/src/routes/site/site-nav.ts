@@ -39,6 +39,7 @@ export const NAV_MAIN: readonly NavItem[] = [
   { href: "/tro-choi", key: "site.nav.games", icon: "game" },
   { href: "/hoc", key: "site.nav.learn", icon: "book" },
   { href: "/on-tap", key: "site.nav.review", icon: "review" },
+  { href: "/luyen-dich", key: "site.nav.translate", icon: "chat" },
   { href: "/thi-dua", key: "site.nav.league", icon: "trophy" },
 ];
 

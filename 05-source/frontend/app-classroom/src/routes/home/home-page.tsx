@@ -47,7 +47,7 @@ function TeacherBand(): ReactNode {
 export function HomePage(): ReactNode {
   const totals = useLearnerTotals();
   return (
-    <SiteLayout testId="landing-ready" narrow>
+    <SiteLayout testId="landing-ready">
       <Hello />
       <DailyCommandDeck xp={totals?.xp ?? 0} streak={totals?.streak ?? 0} />
       <div className="hm-grid">

@@ -123,8 +123,12 @@
 /* ── lưới 2 cột (máy tính) → 1 cột (máy tính bảng/điện thoại) ── */
 .hm-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 .hm-col { display: grid; gap: 22px; align-content: start; min-inline-size: 0; }
-@media (min-width: 1024px) {
-  .hm-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: start; }
+/* 900–1679 px: bản đồ | đấu trường cạnh nhau, bảng học trọn chiều ngang bên dưới (bảng 3 cột không xuống dòng vụn); ≥ 1680 px: hai cột, cột bảng học rộng hơn */
+@media (min-width: 900px) and (max-width: 1679.98px) {
+  .hm-col { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; }
+}
+@media (min-width: 1680px) {
+  .hm-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr); align-items: start; }
 }
 
 .hm-card {
@@ -306,6 +310,7 @@
 .art-chest-lock { fill: var(--art-band); }
 .art-coin { fill: var(--art-coin); }
 @container (max-width: 30rem) {
+  .hm-chest, .hm-map__chapy, .hm-map__spark { display: none; } /* bản đồ gọn: trang trí không đè lên danh sách trạm */
   .hm-map__frame { aspect-ratio: auto; display: grid; }
   .hm-map__art { position: relative; aspect-ratio: 16 / 10; block-size: auto; }
   .hm-stations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; background: var(--color-surface-raised); }
@@ -375,7 +380,8 @@
 /* ── .hm-table, .hm-board, .hm-games, .hm-game: dùng lại bản ổn định (fix/ui-restore) ── */
 .hm-map, .hm-arena, .hm-board { container-type: inline-size; }
 .hm-games { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@container (min-width: 26rem) { .hm-games { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } }
+@container (min-width: 26rem) { .hm-games { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+@container (min-width: 40rem) { .hm-games { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } } /* 5 thẻ một hàng chỉ khi đủ rộng — "Chơi ngay" không xuống dòng */
 @container (max-width: 17rem) { .hm-games { grid-template-columns: 1fr; } }
 @container (max-width: 30rem) { .hm-games .hm-play { min-inline-size: 100%; font-size: .9rem; padding-inline: 6px; } }
 .hm-game {
