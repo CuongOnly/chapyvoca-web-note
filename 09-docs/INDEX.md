@@ -159,6 +159,7 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [add-paywall — quyết định của chủ dự án (2026-11-15), làm sau add-dictionary-excel và add-c](../openspec/changes/add-admin-zh-content/paywall-decisions.md)
 - [add-admin-zh-content — Từ điển còn thiếu + biên tập từ vựng/câu theo HSK (nhập/xuất Excel,](../openspec/changes/add-admin-zh-content/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-admin-zh-content/specs/zh-content/spec.md)
 - [Files](../openspec/changes/add-admin-zh-content/tasks.md)

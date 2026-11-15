@@ -2,26 +2,18 @@
  * @file 05-source/frontend/app-admin/src/translations/import-panel.tsx
  * @purpose Nhập Excel bản dịch: chọn tệp .xlsx (≤ 2 MB) → server xem trước từng dòng (mới / đổi / giữ nguyên / từ chối + lý do) → xác nhận áp các dòng hợp lệ
  * @exports ImportPanel
- * @reuses api-client (importMessagesPreview, importMessagesApply, toUserMessageKey), i18n/t
+ * @reuses api-client (importMessagesPreview, importMessagesApply, toUserMessageKey), i18n/t, file-io (toBase64)
  * @standards SEC-25 (server kiểm lại; client chỉ hiển thị), ADR-0013 §4, rule 7
  * @change openspec/changes/add-translation-manager
  */
 import { importMessagesApply, importMessagesPreview, toUserMessageKey } from "@classplay/api-client";
 import { useState, type ChangeEvent } from "react";
+import { MAX_UPLOAD_BYTES, toBase64 } from "../file-io";
 import { t } from "../i18n/t";
 
 /** Một dòng xem trước. */
 interface PreviewRow { readonly row: number; readonly key: string; readonly en: string; readonly status: string; readonly reason: string | null }
 
-const MAX_BYTES = 2_000_000;
-
-/** Tệp → base64 (không đọc vào DOM). */
-async function toBase64(file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin);
-}
 
 /** Bảng nhập. */
 export function ImportPanel({ onApplied }: { readonly onApplied: () => void }) {
@@ -30,7 +22,7 @@ export function ImportPanel({ onApplied }: { readonly onApplied: () => void }) {
   const pick = (e: ChangeEvent<HTMLInputElement>): void => {
     const file = e.currentTarget.files?.[0];
     if (!file) return;
-    if (file.size > MAX_BYTES) { setNote(t("error.file.invalid")); return; }
+    if (file.size > MAX_UPLOAD_BYTES) { setNote(t("error.file.invalid")); return; }
     void toBase64(file).then((b64) => importMessagesPreview({ body: { file: b64 } })).then((r) => {
       if (r.ok) { setRows(r.value.rows); setNote(""); } else setNote(t(r.error.errorKey === "error.file.invalid" ? "error.file.invalid" : toUserMessageKey(r.error)));
     });

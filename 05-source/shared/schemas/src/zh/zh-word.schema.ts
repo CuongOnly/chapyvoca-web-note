@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 /** Số từ tối đa trả về một lần. */
-export const ZH_WORD_MAX = 5000;
+export const ZH_WORD_MAX = 30_000; // danh sách còn thiếu ~22 900 mục (add-dictionary-excel)
 
 /** Một từ do admin thêm. */
 export const zhWordSchema = z.object({

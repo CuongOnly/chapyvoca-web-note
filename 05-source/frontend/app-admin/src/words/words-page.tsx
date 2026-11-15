@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-admin/src/words/words-page.tsx
  * @purpose Trang "Từ điển tiếng Trung" của admin: thêm/sửa từ (chữ Hán, pinyin, nghĩa, loại từ, Hán Việt) để Góc học tập tra được khi người học rê/chạm vào từ trong câu; hai mục: "Từ đã thêm" (tìm, sửa, xoá) và "Từ còn thiếu" (add-dictionary-gaps: danh sách dựng sẵn, Điền → form điền sẵn)
  * @exports WordsPage
- * @reuses api-client (getZhWords, adminSetWord, adminDeleteWord, toUserMessageKey), schemas (ZhWordInput), form-value, i18n/t, words/gaps-panel
+ * @reuses api-client (getZhWords, adminSetWord, adminDeleteWord, toUserMessageKey), schemas (ZhWordInput), form-value, i18n/t, words/gaps-panel, words/words-excel (xuất/nhập Excel)
  * @standards SEC-04 (chỉ admin ghi — server kiểm), SEC-24 (Zod ở server + client), UX (một form), ADR-0015
  * @change openspec/changes/zh-learning-plus
  */
@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { field } from "../form-value";
 import { t } from "../i18n/t";
 import { GapsPanel } from "./gaps-panel";
+import { ExportWordsButton, WordsImport } from "./words-excel";
 
 const EMPTY: ZhWordInput = { zh: "", pinyin: "", meaning: "", wordType: "", hanViet: "" };
 const FIELDS = ["zh", "pinyin", "meaning", "wordType", "hanViet"] as const;
@@ -50,7 +51,7 @@ function SavedTable({ words, onEdit, onRemove }: { readonly words: readonly ZhWo
   return (
     <>
       <label className="ad-field">{t("admin.words.search")}<input type="search" value={query} onChange={(e) => { setQuery(e.target.value); }} /></label>
-      <p className="ad-muted" role="status">{t("admin.words.count", { n: shown.length })}</p>
+      <div className="ad-inline"><p className="ad-muted" role="status">{t("admin.words.count", { n: shown.length })}</p><ExportWordsButton scope="saved" rows={shown} /></div>
       <div className="ad-scroll"><table className="ad-table">
         <thead><tr><th>{t("admin.words.zh")}</th><th>{t("admin.words.pinyin")}</th><th>{t("admin.words.meaning")}</th><th>{t("admin.words.wordType")}</th><th /></tr></thead>
         <tbody>
@@ -87,6 +88,7 @@ export function WordsPage(): ReactNode {
       <div className="ad-inline" role="radiogroup" aria-label={t("admin.tab.words")}>
         {VIEWS.map((v) => <button key={v} type="button" role="radio" aria-checked={view === v} className="cp-button" onClick={() => { setView(v); }} data-testid={`words-view-${v}`}>{t(`admin.words.view_${v}`)}</button>)}
       </div>
+      <WordsImport onApplied={load} />
       {view === "saved" ? <SavedTable words={words} onEdit={edit} onRemove={remove} /> : <GapsPanel saved={saved} onPick={edit} />}
     </section>
   );
