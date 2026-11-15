@@ -24,12 +24,13 @@ const SupportPage = lazy(() => import("../routes/support/support-page").then((m)
 const CareersPage = lazy(() => import("../routes/careers/careers-page").then((m) => ({ default: m.CareersPage })));
 const LeaguePage = lazy(() => import("../routes/league/league-page").then((m) => ({ default: m.LeaguePage })));
 const AccountPage = lazy(() => import("../routes/account/account-page").then((m) => ({ default: m.AccountPage })));
+const TranslatePage = lazy(() => import("../routes/practice/translate-page").then((m) => ({ default: m.TranslatePage })));
 const SchedulePage = lazy(() => import("../routes/schedule/schedule-page").then((m) => ({ default: m.SchedulePage })));
 const ClassroomPage = lazy(() => import("../routes/classroom/classroom-page").then((m) => ({ default: m.ClassroomPage })));
 const RemotePage = lazy(() => import("../routes/remote/remote-page").then((m) => ({ default: m.RemotePage })));
 
 /** Trang theo route (mỗi trang một chunk nạp lười). */
-const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["classroom", ClassroomPage], ["remote", RemotePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["review", ReviewPage], ["schedule", SchedulePage], ["arcade", ArcadePage], ["account", AccountPage], ["league", LeaguePage], ["careers", CareersPage], ["support", SupportPage]]);
+const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["classroom", ClassroomPage], ["remote", RemotePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["review", ReviewPage], ["schedule", SchedulePage], ["arcade", ArcadePage], ["account", AccountPage], ["league", LeaguePage], ["careers", CareersPage], ["support", SupportPage], ["translate", TranslatePage]]);
 
 /** Root of the web app. `restore` (optional) applies saved preferences after hydration of a prerendered page. */
 export function App(props: { readonly prefs: PreferenceStore; readonly initial: ShellState; readonly restore?: () => Promise<ShellState>; readonly site?: CachedSettings; readonly i18n?: CachedI18n }): ReactNode {

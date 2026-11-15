@@ -28,6 +28,7 @@ export const NAV_LEARN: readonly NavItem[] = [
   { href: "/hoc/thuong-mai", key: "site.learn.business", icon: "book" },
   { href: "/hoc/mau-cau", key: "site.learn.sentences", icon: "chat" },
   { href: "/hoc/luyen-noi", key: "site.learn.speaking", icon: "speak" },
+  { href: "/luyen-dich", key: "site.learn.translate", icon: "chat" },
   { href: "/hoc/doc", key: "site.learn.reading", icon: "book" },
   { href: "/nghe-nghiep", key: "site.nav.careers", icon: "briefcase" },
 ];

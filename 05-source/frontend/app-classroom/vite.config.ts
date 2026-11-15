@@ -79,7 +79,8 @@ export default defineConfig({
       { name: "pinyin", test: /node_modules.+pinyin-pro/ },
       // Góc học tập / khu trò chơi tiếng Trung: ngân sách riêng (PERFORMANCE §3, ADR-0015)
       { name: "zone-arcade", test: /src.(features.zh-arcade.(?!arcade-logic)|routes.arcade)./ }, // arcade-logic (thuần) dùng chung với Học theo nghề → không đưa vào nhóm (tránh chunk vòng)
-      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives)|app.(zh-words|xp-sync))/ }, // + trang cá nhân học viên & Bento deck (ADR-0017)
+      { name: "zone-practice", test: /src.routes.practice.|schemas.src.zh.practice-settings/ }, // Luyện dịch: chunk riêng — trang chủ (tải tĩnh zone-learn vì daily-deck) không tải kèm
+      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t)|app.(zh-words|xp-sync))/ }, // + trang cá nhân học viên & Bento deck (ADR-0017)
     ] } } },
   },
   server: { port: 5173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)

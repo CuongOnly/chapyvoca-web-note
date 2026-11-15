@@ -221,3 +221,4 @@
 - [zh-learner-league Specification](../openspec/specs/zh-learner-league/spec.md)
 - [zh-learning Specification](../openspec/specs/zh-learning/spec.md)
 - [zh-learning-plus Specification](../openspec/specs/zh-learning-plus/spec.md)
+- [zh-practice Specification](../openspec/specs/zh-practice/spec.md)
