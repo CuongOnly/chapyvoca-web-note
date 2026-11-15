@@ -3,7 +3,7 @@
  * @standards MOB-01..12 (320–1440, safe-area, ≥ 48 px, 200% chữ), PERFORMANCE §4 (chỉ transform/opacity), rule 8, DESIGN-SYSTEM §2
  * @change openspec/changes/redesign-2026-bento-ui */
 .site {
-  --site-max: 1280px;
+  --site-max: 1920px; /* toàn chiều ngang màn hình người xem (chừa lề --site-gutter); chặn ở 1920 để màn siêu rộng không kéo dòng quá dài */
   --site-gutter: clamp(12px, 3vw, 28px);
   --site-bottom: 0px;
   position: relative; min-block-size: 100dvh; overflow-x: clip;
@@ -17,8 +17,6 @@
   color: var(--color-on-surface);
   padding-block-end: var(--site-bottom);
 }
-/* trang đọc nhiều (trang chủ): khung hẹp hơn, chừa khoảng trống hai bên → dòng không quá dài; đầu trang, thân, chân trang cùng thẳng hàng */
-.site[data-width="narrow"] { --site-max: 1140px; }
 .site-icon { flex: none; }
 .site a { color: inherit; }
 

@@ -75,7 +75,7 @@ export function TranslatePage(): ReactNode {
   const rng = useMemo(() => newRng(), [round, s.source, level]); // phiên mới = dãy ngẫu nhiên mới
   const data = useLoad(`${s.source}:${level}:${String(round)}`, () => loadTranslateItems(s.source, level, rng));
   return (
-    <SiteLayout testId="translate-ready" narrow>
+    <SiteLayout testId="translate-ready">
       <div className="hm-hello"><h1 className="hm-h1">{t("practice.title")}</h1><p className="hm-lead">{t("practice.lead")}</p></div>
       <Controls s={{ ...s, level }} levels={levels} t={t} onSettings={() => { setSettingsOpen(true); }} />
       {settingsOpen && <SettingsPanel t={t} onClose={() => { setSettingsOpen(false); }} />}

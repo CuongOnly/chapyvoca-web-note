@@ -14,6 +14,7 @@ import { useLoad, zhPacks } from "../shared/zh-store";
 import { Icon } from "../site/site-icons";
 import { SiteLayout } from "../site/site-layout";
 import { SiteLink } from "../site/site-link";
+import { useLearnT } from "./learn-t";
 import { cornerProgress, useCornerProgress, type CornerProgress } from "./corner-progress";
 import { DeckView } from "./deck-view";
 import { LoadState } from "./learn-bits";
@@ -44,6 +45,7 @@ function countOf(m: ZhManifest, tab: LearnTab): number {
 /** Trang tổng quan: thẻ mỗi góc có chữ Hán in chìm nghệ thuật. */
 function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
   const t = useT();
+  const lt = useLearnT();
   const all = useCornerProgress();
   const progress = useMemo(() => (all ? new Map(LEARN_TABS.map((tab) => [tab.slug, cornerProgress(m, tab, all)])) : null), [m, all]);
   return (
@@ -65,6 +67,14 @@ function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
           <span className="ln-corner__icon"><Icon name="briefcase" size={28} /></span>
           <span className="ln-corner__name">{t("careers.title")}</span>
           <span className="ln-corner__n">{t("careers.cornerHint")}</span>
+        </SiteLink>
+      </li>
+      <li>
+        <SiteLink href="/luyen-dich" className="ln-corner ln-corner--1 ln-corner--translate" testId="corner-translate">
+          <span className="bento-seal" aria-hidden="true" lang="zh">译</span>
+          <span className="ln-corner__icon"><Icon name="chat" size={28} /></span>
+          <span className="ln-corner__name">{t("site.learn.translate")}</span>
+          <span className="ln-corner__n">{lt("learnZone.translateHint")}</span>
         </SiteLink>
       </li>
     </ul>
