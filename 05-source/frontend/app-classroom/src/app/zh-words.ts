@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/zh-words.ts
- * @purpose Từ do quản trị thêm (GET /api/public/zh-words) cho từ điển tra từ: tải một lần mỗi lần mở trang khi có mạng, lưu bản sao vào IndexedDB (preferences "zhWords") để dùng offline; đọc lại luôn qua Zod
+ * @purpose Từ do quản trị thêm (GET /api/public/zh-words) cho từ điển tra từ: hỏi máy chủ một lần mỗi lần mở trang (ETag → 304 khi không đổi), lưu bản sao vào IndexedDB (preferences "zhWords") để dùng offline; đọc lại luôn qua Zod
  * @exports adminWords
  * @reuses api-client (getZhWords), storage (createDexiePreferenceStore), schemas (zhWordSchema, parseWith), @classplay/content/zh (ZhWord)
  * @standards SEC-24 (Zod khi đọc bản sao), ADR-0015, rule 5 (chỉ ở Góc học tập, không trong lớp học)
@@ -25,12 +25,11 @@ async function cached(): Promise<readonly ZhWordInput[]> {
   }
 }
 
-/** Tải mới (có mạng) rồi lưu bản sao; lỗi → dùng bản sao. */
+/** Tải mới (có mạng; máy chủ trả 304 nếu không đổi) rồi lưu bản sao; chỉ đọc bản sao khi offline / lỗi. */
 async function load(): Promise<ReadonlyMap<string, ZhWord>> {
-  const fallback = await cached();
-  if (typeof navigator !== "undefined" && !navigator.onLine) return toMap(fallback);
+  if (typeof navigator !== "undefined" && !navigator.onLine) return toMap(await cached());
   const r = await getZhWords().catch(() => null);
-  if (!r?.ok) return toMap(fallback);
+  if (!r?.ok) return toMap(await cached());
   void createDexiePreferenceStore().set("zhWords", JSON.stringify(r.value.words)).catch(() => undefined);
   return toMap(r.value.words);
 }

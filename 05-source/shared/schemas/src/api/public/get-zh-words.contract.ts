@@ -12,7 +12,7 @@ import { defineContract, none } from "../contract";
 
 /** GET /api/public/zh-words. */
 export const getZhWordsContract = defineContract({
-  action: "get-zh-words", method: "GET", path: "/api/public/zh-words", auth: "public", status: 200,
+  action: "get-zh-words", method: "GET", path: "/api/public/zh-words", auth: "public", status: 200, revalidate: true,
   params: none, query: none, body: none,
   response: z.object({ words: z.array(zhWordSchema).max(ZH_WORD_MAX) }).strict(),
 });

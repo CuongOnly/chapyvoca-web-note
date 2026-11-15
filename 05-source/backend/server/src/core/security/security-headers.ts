@@ -1,6 +1,6 @@
 /**
  * @file 05-source/backend/server/src/core/security/security-headers.ts
- * @purpose @fastify/helmet: CSP chặt (default-src 'self', object-src 'none', frame-ancestors 'none'), HSTS, no-referrer; Cache-Control: no-store cho mọi /api
+ * @purpose @fastify/helmet: CSP chặt (default-src 'self', object-src 'none', frame-ancestors 'none'), HSTS, no-referrer; Cache-Control: no-store cho mọi /api (trừ route revalidate đã đặt no-cache + ETag)
  * @exports securityHeadersPlugin
  * @reuses @fastify/helmet, fastify-plugin
  * @standards SEC-05, SEC-20
@@ -26,5 +26,5 @@ export const securityHeadersPlugin = fp(async (app: FastifyInstance) => {
     referrerPolicy: { policy: "no-referrer" },
     crossOriginResourcePolicy: { policy: "same-origin" },
   });
-  app.addHook("onSend", async (_req, reply) => { reply.header("cache-control", "no-store"); });
+  app.addHook("onSend", async (_req, reply) => { if (reply.getHeader("cache-control") !== "no-cache") reply.header("cache-control", "no-store"); }); // chỉ route revalidate (GET công khai) được giữ no-cache
 }, { name: "security-headers" });

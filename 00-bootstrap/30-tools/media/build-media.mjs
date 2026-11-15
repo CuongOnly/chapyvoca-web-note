@@ -84,7 +84,14 @@ function buildVideos() {
 
 /** Fail (exit 1) when any output exceeds 01-design/20-ui-ux/AUDIO.md and MOTION-MEDIA §4 budgets. */
 function check() {
-  const m = JSON.parse(readFileSync(join(OUT, "manifest.json"), "utf8")); const errors = [];
+  const manifestPath = join(OUT, "manifest.json");
+  if (!existsSync(manifestPath)) {
+    // Chưa chạy media:build: không có gì để kiểm. Có tệp media mà thiếu manifest → lỗi.
+    if (existsSync(OUT) && readdirSync(OUT).length > 0) { console.error(`media check: ${manifestPath} missing — run pnpm media:build`); process.exit(1); }
+    console.log("media check: no media yet (0 KB), 0 problem(s)");
+    return;
+  }
+  const m = JSON.parse(readFileSync(manifestPath, "utf8")); const errors = [];
   const at = (rel) => join(OUT, rel);
   if (m.sfx) for (const k of ["opus", "aac"]) if (kb(at(m.sfx[k])) > BUDGET.sfx.spriteKb) errors.push(`sfx sprite ${k} ${kb(at(m.sfx[k]))} KB > ${BUDGET.sfx.spriteKb} KB`);
   for (const kind of ["music", "voice"]) for (const [n, t] of Object.entries(m[kind] ?? {})) {

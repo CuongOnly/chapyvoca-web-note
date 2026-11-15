@@ -50,7 +50,7 @@ export function useQuestionBank(repos: Repos): QuestionBank {
       setBusy(true);
       const r = await repos.questions.putMany(preview.items);
       setBusy(false);
-      if (r.ok) { setPreview(null); await refresh(); } else setFileError("invalid");
+      if (r.ok) { await refresh(); setPreview(null); } else setFileError("invalid"); // cập nhật số câu TRƯỚC khi đóng xem trước (không thoáng hiện "0 câu")
     },
     cancel() { setPreview(null); setFileError(null); },
     reject(code) { setPreview(null); setFileError(code); },
