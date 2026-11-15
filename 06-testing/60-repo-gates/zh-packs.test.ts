@@ -1,7 +1,7 @@
 // @purpose Gói nội dung tiếng Trung: bộ dựng thuần (cấp HSK chuẩn hoá, khúc 500 từ, cùng đầu vào → cùng byte) + gói thật trong public/packs/zh (tổng số khớp bản xuất SyncLearn, sha256 khớp, mọi tệp qua Zod).
 // @standards ADR-0015, SEC-24
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   parseWith, zhGrammarPackSchema, zhVocabExamplesSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
@@ -69,6 +69,11 @@ describe("shipped zh packs", () => {
       expect(createHash("sha256").update(text).digest("hex"), p.file).toBe(p.sha256);
       expect(valid(p.kind, JSON.parse(text)), p.file).toBe(true);
     }
+  });
+
+  it("all pack files fit the offline cache (vite.config zh-packs maxEntries 160)", () => {
+    const count = (dir: string): number => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(resolve(dir, e.name)) : 1), 0);
+    expect(count(PACKS)).toBeLessThanOrEqual(160);
   });
 
   it("every detail chunk has an examples pack equal to the parser output", () => {

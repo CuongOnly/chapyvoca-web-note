@@ -29,3 +29,4 @@
 - [x] test · 2026-11-14 · gate (rows = parser output, hit, tag, Zod, sha) + loader (O(1), one fetch per chunk) — red first
 - [x] build · 2026-11-14 · 41 packs, 22 420 examples (452 without exact hit); review + home board use examples(); word card keeps detail (usage)
 - [x] verify · 2026-11-14 · pnpm check 491/491, shell 249.8/250, zh 26.7/120; e2e zh-learning 9/9, zh-games 7/7; spec:validate, docs:check
+- [x] review · 2026-11-14 · security PASS (fixed Low: tool checks manifest names; Info: part guard); perf PASS after fixes: largest -e pack parse+Zod+Map 2.9 ms median on dev CPU (~17 ms at 6× ≪ 50 ms long task, no Worker needed), next-card prefetch at idle, examples LRU cap 4, gate: pack files ≤ 160 offline entries; shell 249.9/250

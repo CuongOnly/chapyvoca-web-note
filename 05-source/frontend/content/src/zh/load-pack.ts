@@ -17,6 +17,8 @@ export { ZH_PACK_BASE, type ZhFetch, type ZhLoadError } from "./fetch-pack";
 import { examplesByWord, grammarFrom, sentencesFrom, vocabFromIndex, type ZhGrammar, type ZhPracticeExample, type ZhReading, type ZhSentence, type ZhVocab, type ZhVocabDetail, type ZhWord } from "./zh-model";
 
 const CACHE_FILES = 16;
+/** Gói ví dụ lớn (~350 KB) — ôn tập/luyện tập chỉ cần khúc hiện tại + kế tiếp. */
+const EXAMPLE_FILES = 4;
 
 /** Bộ nạp gói. */
 export interface ZhPacks {
@@ -42,7 +44,7 @@ export interface ZhPacks {
 class PackCache<T> {
   private readonly map = new Map<string, Promise<Result<T, ZhLoadError>>>();
   /** Tạo cho một schema. */
-  constructor(private readonly fetcher: ZhFetch, private readonly schema: z.ZodType<T>) {}
+  constructor(private readonly fetcher: ZhFetch, private readonly schema: z.ZodType<T>, private readonly cap = CACHE_FILES) {}
   /** Lấy hoặc tải; lỗi thì không giữ lại (lần sau thử lại). */
   get(file: string): Promise<Result<T, ZhLoadError>> {
     const hit = this.map.get(file);
@@ -50,7 +52,7 @@ class PackCache<T> {
     const p = fetchPack(this.fetcher, file, this.schema);
     this.map.set(file, p);
     void p.then((r) => { if (!r.ok) this.map.delete(file); });
-    for (const k of this.map.keys()) { if (this.map.size <= CACHE_FILES) break; this.map.delete(k); }
+    for (const k of this.map.keys()) { if (this.map.size <= this.cap) break; this.map.delete(k); }
     return p;
   }
 }
@@ -75,7 +77,7 @@ export function createZhPacks(custom?: ZhFetch): ZhPacks {
   const c = {
     manifest: new PackCache(fetcher, zhManifestSchema), index: new PackCache(fetcher, zhVocabIndexSchema), detail: new PackCache(fetcher, zhVocabDetailSchema),
     sentences: new PackCache(fetcher, zhSentencePackSchema), grammar: new PackCache(fetcher, zhGrammarPackSchema), readings: new PackCache(fetcher, zhReadingPackSchema),
-    lexicon: new PackCache(fetcher, zhLexiconSchema), examples: new PackCache(fetcher, zhVocabExamplesSchema),
+    lexicon: new PackCache(fetcher, zhLexiconSchema), examples: new PackCache(fetcher, zhVocabExamplesSchema, EXAMPLE_FILES),
     careers: new PackCache(fetcher, careerIndexSchema), career: new PackCache(fetcher, careerPackSchema),
   };
   let lexMap: Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>> | null = null;
@@ -86,7 +88,7 @@ export function createZhPacks(custom?: ZhFetch): ZhPacks {
       const row = p.rows.find((r) => r[0] === v.id);
       return { example: row?.[1] ?? "", usage: row?.[2] ?? "" };
     }),
-    examplesPart: async (deck, level, part) => map(await c.examples.get(`vocab-${deck}-${level}-e${String(part)}.json`), mapOf),
+    examplesPart: async (deck, level, part) => (!Number.isInteger(part) || part < 0 ? err("invalid") : map(await c.examples.get(`vocab-${deck}-${level}-e${String(part)}.json`), mapOf)),
     examples: async (v) => map(await c.examples.get(`vocab-${v.deck}-${v.level}-e${String(v.part)}.json`), (p) => mapOf(p).get(v.id) ?? NONE),
     sentences: async (level) => map(await c.sentences.get(`sentences-${level}.json`), sentencesFrom),
     grammar: async (level) => map(await c.grammar.get(`grammar-${level}.json`), grammarFrom),
