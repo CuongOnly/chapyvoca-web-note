@@ -17,6 +17,8 @@
   color: var(--color-on-surface);
   padding-block-end: var(--site-bottom);
 }
+/* trang đọc nhiều (trang chủ): khung hẹp hơn, chừa khoảng trống hai bên → dòng không quá dài; đầu trang, thân, chân trang cùng thẳng hàng */
+.site[data-width="narrow"] { --site-max: 1140px; }
 .site-icon { flex: none; }
 .site a { color: inherit; }
 
