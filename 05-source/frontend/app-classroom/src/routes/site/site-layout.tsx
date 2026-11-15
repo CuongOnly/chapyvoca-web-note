@@ -35,12 +35,12 @@ function ChatFab(): ReactNode {
   return <SiteLink href="/hoi-dap" className="sl-chat" label={t("support.fab")}><Icon name="chat" size={28} /></SiteLink>;
 }
 
-export function SiteLayout({ children, testId }: { readonly children: ReactNode; readonly testId?: string }): ReactNode {
+export function SiteLayout({ children, testId, narrow = false }: { readonly children: ReactNode; readonly testId?: string; readonly narrow?: boolean }): ReactNode {
   const root = useRef<HTMLDivElement>(null);
   useAmbientBudget(root);
   const totals = useLearnerTotals();
   return (
-    <div className="site" data-site="sunny" data-testid={testId} ref={root}>
+    <div className="site" data-site="sunny" data-width={narrow ? "narrow" : undefined} data-testid={testId} ref={root}>
       <Confetti />
       <SiteHeader xp={totals?.xp ?? 0} stars={totals?.memorized ?? 0} />
       <div className="site-body">

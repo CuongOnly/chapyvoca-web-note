@@ -10,7 +10,7 @@
   color: var(--color-on-surface);
   text-wrap: balance;
 }
-.hm-lead { margin: 0; color: var(--color-muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); max-inline-size: 56rem; line-height: 1.5; }
+.hm-lead { margin: 0; color: var(--color-muted); font-size: clamp(.95rem, .9rem + .25vw, 1.08rem); max-inline-size: 56rem; line-height: 1.5; text-wrap: pretty; }
 .hm-title {
   margin: 0 0 12px; display: inline-flex; align-items: center; gap: 8px;
   font: 800 clamp(1.18rem, 1rem + .85vw, 1.55rem)/1.22 var(--font-display);
@@ -391,8 +391,8 @@
 /* ── .hm-cell, .hm-row, .hm-tab, .hm-panel, .hm-speak, .hm-hanzi, .hm-ex, .hm-mean, .hm-more, .hm-tag, .hm-board__msg, .hm-pinyin: dùng lại bản ổn định (fix/ui-restore) ── */
 .hm-tabs { display: flex; gap: 6px; overflow-x: auto; padding-block-start: 6px; scrollbar-width: none; }
 .hm-tab {
-  flex: 1 0 auto; min-block-size: 52px; padding: 8px 14px; border: 0; border-radius: 18px 18px 0 0; cursor: pointer;
-  color: var(--sun-on-tab); font: 700 clamp(.9rem, .8rem + .4vw, 1.1rem)/1.1 var(--font-display); transform-origin: 50% 100%;
+  flex: 1 1 0; min-inline-size: 0; min-block-size: 52px; padding: 8px 12px; text-wrap: balance; text-align: center; /* co lại + xuống dòng, không cắt chữ "Từ vựng thương mại" */ border: 0; border-radius: 18px 18px 0 0; cursor: pointer;
+  color: var(--sun-on-tab); font: 700 clamp(.9rem, .82rem + .3vw, 1.05rem)/1.15 var(--font-display); transform-origin: 50% 100%;
   transition: transform var(--motion-quick) var(--ease-out);
 }
 .hm-tab[aria-selected="false"] { transform: translateY(6px); filter: saturate(.85); }
