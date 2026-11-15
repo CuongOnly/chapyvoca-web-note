@@ -29,10 +29,10 @@ export interface BoardRow { readonly id: number; readonly head: string; readonly
 /** Dòng đầu tiên của đoạn giải thích (bỏ dấu đầu dòng). */
 const firstLine = (s: string): string => (s.split(/\r?\n/).map((l) => l.replace(/^\s*[•·-]\s*/u, "").trim()).find(Boolean) ?? "");
 
-/** Từ + chi tiết → dòng. */
+/** Từ + ví dụ đầu (gói ví dụ tách sẵn) → dòng. */
 async function vocabRow(packs: ZhPacks, v: ZhVocab): Promise<BoardRow> {
-  const d = await packs.detail(v);
-  return { id: v.id, head: v.zh, sub: v.pinyin, meaning: v.meaning, note: v.hanViet, example: d.ok ? (parseExamples(d.value.example)[0] ?? null) : null };
+  const ex = await packs.examples(v);
+  return { id: v.id, head: v.zh, sub: v.pinyin, meaning: v.meaning, note: v.hanViet, example: ex.ok ? (ex.value[0] ?? null) : null };
 }
 
 /** Các dòng của một thẻ ở cấp người học chọn (nếu bộ có cấp đó), không thì cấp mặc định của thẻ. */

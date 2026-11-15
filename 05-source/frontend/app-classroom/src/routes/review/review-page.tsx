@@ -6,7 +6,7 @@
  * @standards UX-01 (một thao tác/thẻ, phím tắt), rule 6 (không chữ chê), rule 8 (lật = xoay 3D, giảm chuyển động = đổi ngay), MOB
  * @change openspec/changes/zh-learning
  */
-import { parseExamples, type ZhExample } from "@classplay/content/zh";
+import type { ZhExample, ZhPracticeExample } from "@classplay/content/zh";
 import { ok, type ZhLevel } from "@classplay/schemas";
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
@@ -23,12 +23,24 @@ import "../learn/learn.css";
 import "./review.css";
 
 
-/** Ví dụ của thẻ: từ vựng → nạp khúc chi tiết; nguồn khác → đã có sẵn. */
+const NO_EXAMPLES: readonly ZhPracticeExample[] = [];
+const PREFETCH_IDLE_MS = 400;
+
+/** Tải trước ví dụ của thẻ kế tiếp lúc trình duyệt rảnh (không phân tích gói giữa lúc thẻ đang lật/vào). */
+function prefetchWhenIdle(go: () => void): () => void {
+  const idle: unknown = Reflect.get(globalThis, "requestIdleCallback");
+  const cancelIdle: unknown = Reflect.get(globalThis, "cancelIdleCallback");
+  if (typeof idle !== "function") { const t = setTimeout(go, PREFETCH_IDLE_MS); return () => { clearTimeout(t); }; }
+  const id: unknown = Reflect.apply(idle, globalThis, [go, { timeout: PREFETCH_IDLE_MS }]);
+  return () => { if (typeof cancelIdle === "function") Reflect.apply(cancelIdle, globalThis, [id]); };
+}
+
+/** Ví dụ của thẻ: từ vựng → gói ví dụ tách sẵn (tra theo id, không phân tích chữ); nguồn khác → đã có sẵn. */
 function useExample(card: ReviewCard): ZhExample | null {
   const vocab = card.vocab;
-  const detail = useLoad(`rv-${card.kind}-${String(card.id)}`, () => (vocab ? zhPacks().detail(vocab) : Promise.resolve(ok({ example: "", usage: "" }))));
+  const examples = useLoad(`rv-${card.kind}-${String(card.id)}`, () => (vocab ? zhPacks().examples(vocab) : Promise.resolve(ok(NO_EXAMPLES))));
   if (!vocab) return card.example;
-  return detail.state === "ready" ? (parseExamples(detail.value.example)[0] ?? null) : null;
+  return examples.state === "ready" ? (examples.value[0] ?? null) : null;
 }
 
 /** Mặt sau của thẻ: pinyin, nghĩa, ghi chú (Hán Việt / chủ đề), ví dụ đầu. */
@@ -59,7 +71,7 @@ function Card({ s, onAnswer }: { readonly s: ReviewSession; readonly onAnswer: (
     return () => { removeEventListener("keydown", key); };
   }, [flipped, onAnswer]);
   const next = s.cards.at(s.index + 1);
-  useEffect(() => { if (next?.vocab) void zhPacks().detail(next.vocab); }, [next]); // tải trước ví dụ của thẻ KẾ TIẾP (không chồng lên lúc lật/vào)
+  useEffect(() => { const v = next?.vocab; return v ? prefetchWhenIdle(() => { void zhPacks().examples(v); }) : undefined; }, [next]); // tải trước ví dụ của thẻ KẾ TIẾP lúc rảnh
   if (!card) return null;
   return (
     <div className="rv-stage">

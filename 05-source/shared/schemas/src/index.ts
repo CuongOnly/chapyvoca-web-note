@@ -28,9 +28,9 @@ export type { TranslationProblem } from "./i18n/message-check";
 export { REMOTE_CODE, remoteCommandSchema, remoteStateSchema } from "./remote/messages";
 export type { RemoteCommand, RemoteState } from "./remote/messages";
 export {
-  ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, zhGrammarPackSchema, zhLexiconSchema, zhLevelOf, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
+  ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, zhGrammarPackSchema, zhLexiconSchema, zhLevelOf, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabExamplesSchema, zhVocabIndexSchema,
 } from "./zh/zh-pack.schema";
-export type { ZhDeck, ZhLexiconPack, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";
+export type { ZhDeck, ZhLexiconPack, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabExamplesPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";
 export { activitySchema, LEARN_KINDS, learnProgressSchema, MAX_ACTIVITY_XP, scheduleSchema, srsProgressSchema } from "./zh/learner.schema";
 export type { ActivityRow, LearnKind, LearnProgressRow, ScheduleRow } from "./zh/learner.schema";
 export { ZH_WORD_MAX, zhWordListSchema, zhWordSchema } from "./zh/zh-word.schema";

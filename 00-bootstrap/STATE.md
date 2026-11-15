@@ -33,6 +33,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-14: add-practice-examples shipped (1/4 of Practice zone) — 22 420 examples pre-split into 41 `vocab-*-eN.json` packs, O(1) lookup by word, `pnpm content:zh-examples`; voices = free browser voices by name (Edge Neural), Simplified only; security + perf PASS. Shell 249.9/250: move zone i18n out before the settings drawer.
 - 2026-11-14: add-support-rating shipped — 👍/👎 on Chapy/helper answers, admin inbox: helpful %, "Cần xem lại" filter (👎 without a helper reply), rating badges; security PASS. Owner: pnpm db:apply (V0004). Shell JS 249.7/250 — move zone i18n out of the shell next.
 - 2026-11-14: add-admin-activity shipped — admin tab "Người dùng & phiên": online now, sign-ups today/7d, registered users (masked email), sign-in/out history with duration; Better Auth hooks → app.session_log (SQL-verified, no IP/token), learner presence every 2 min; security PASS. Owner: pnpm db:apply. Follow-up: log retention purge.
 - 2026-11-14: fix-ui-restore shipped — restored 259 CSS blocks dropped by the Gemini redesign (illustrations, map, game thumbnails), removed clashing game CSS, trusted Google linking off.
@@ -57,4 +58,3 @@
 - 2026-11-06: phone-remote shipped (restored by owner) — server relay SSE + POST, host approval + 3-digit confirm, phone /remote (judge, volunteers, quiet, wake lock); security + perf BLOCK → fixed → PASS.
 - 2026-11-05: game-alchemist-match shipped — game 3 (pairs questions from the bank, tap-tap matching, team turns, +10 per board); host QuestionProvider; perf review BLOCK → fixed → PASS.
 - 2026-11-05: volunteer-answers shipped — volunteer tiles (least-called first), tile + Next = one judged turn, 30-second recap with positive tags.
-- 2026-11-05: sync-v1 shipped — teacher-triggered classroom sync (sign-in, class + roster + sessions mapped, batches idempotent, full-jitter retry); V0002 client keys; review PASS + 6 Medium fixed.

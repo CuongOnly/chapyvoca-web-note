@@ -39,8 +39,14 @@ describe("Chinese learning zone", () => {
 
   it("a review session of 10 cards awards only positive XP", async () => {
     const page = await open("/on-tap");
+    const examplePacks: string[] = [];
+    page.on("request", (r) => { if (/\/packs\/zh\/vocab-.+-e\d+\.json$/.test(r.url())) examplePacks.push(r.url()); });
     await page.getByTestId("review-start").click();
-    for (let i = 0; i < 10; i += 1) {
+    await page.getByTestId("review-card").click();
+    await page.locator(".rv-ex [lang=zh]").first().waitFor(); // ví dụ đến từ gói tách sẵn (add-practice-examples)
+    expect(examplePacks.length).toBeGreaterThan(0);
+    await page.getByTestId("review-good").click();
+    for (let i = 1; i < 10; i += 1) {
       await page.getByTestId("review-card").click();
       await page.getByTestId("review-good").click();
     }
