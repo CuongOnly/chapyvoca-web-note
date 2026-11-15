@@ -12,7 +12,7 @@ import { wordRowSchema } from "./export-words.contract";
 
 /** POST /api/admin/words/import/apply. */
 export const importWordsApplyContract = defineContract({
-  action: "import-words-apply", method: "POST", path: "/api/admin/words/import/apply", auth: "admin", status: 200, bodyLimit: 2_000_000,
+  action: "import-words-apply", method: "POST", path: "/api/admin/words/import/apply", auth: "admin", status: 200, rate: "reset", bodyLimit: 2_000_000,
   params: none,
   query: none,
   body: z.object({ rows: z.array(wordRowSchema).max(5000) }).strict(),

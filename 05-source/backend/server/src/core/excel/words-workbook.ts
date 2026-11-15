@@ -32,7 +32,7 @@ export async function buildWordsWorkbook(rows: readonly WordRow[]): Promise<Uint
   wb.creator = "ChapyVoca";
   const ws = wb.addWorksheet("words", { views: [{ state: "frozen", ySplit: 1 }] });
   ws.columns = COLUMNS;
-  for (const r of rows) ws.addRow([r.zh, safeText(r.pinyin), safeText(r.meaning), safeText(r.wordType), safeText(r.hanViet), ""]);
+  for (const r of rows) ws.addRow([safeText(r.zh), safeText(r.pinyin), safeText(r.meaning), safeText(r.wordType), safeText(r.hanViet), ""]);
   ws.getRow(1).font = { bold: true };
   return Uint8Array.from(new Uint8Array(await wb.xlsx.writeBuffer()));
 }

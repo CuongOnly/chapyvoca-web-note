@@ -13,3 +13,4 @@
 - [x] test · 2026-11-15 · SQL word-import (8 checks), server int (export layout, preview new/changed/rejected/duplicate, apply, formula/layout/garbage refused), admin DOM (preview → apply, export rows)
 - [x] build · 2026-11-15 · shared safe reader core/excel/read-sheet.ts (translations reuse it), words workbook, 3 actions × layers, api.apply_word_import; public word list read by keyset pages (readView cap 5000 kept), ZH_WORD_MAX 30 000; admin file-io helpers shared
 - [x] verify · 2026-11-15 · check 513/513, server 101/101, test:db 144 checks; admin screenshots 1280/390 no overflow; shell 249.4/250
+- [x] review · 2026-11-15 · security PASS; fixed Lows: zh escaped on export, export rows must be Chinese characters (apply keeps per-row rejection), apply rate 'reset'
