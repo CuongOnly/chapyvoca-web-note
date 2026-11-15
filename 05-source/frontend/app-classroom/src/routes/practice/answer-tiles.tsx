@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-classroom/src/routes/practice/answer-tiles.tsx
  * @purpose Trả lời bằng GHÉP TỪ: thẻ cụm từ (theo cách người soạn cách từ trong pinyin — căn từng chữ bằng alignPinyin, nạp lười; không căn được → tách theo từ điển dự án) hoặc từng chữ Hán, xáo bằng Rng; chạm thẻ để đặt vào câu (đọc từ đó nếu bật), chạm thẻ đã đặt để bỏ, Làm lại; Kiểm tra khi đã dùng hết thẻ → đúng/sai theo chuỗi chữ (thẻ trùng chữ đổi chỗ vẫn đúng)
  * @exports AnswerTiles
- * @reuses translate-model (tileSet, phraseTokens, TileLevel), @classplay/content/zh-speech (alignPinyin, charReadings — nạp lười), shared/glossed (useLexicon), @classplay/content/zh (segmentZh), shared/speak
+ * @reuses translate-model (tileSet, TileLevel), @classplay/content/zh-speech (alignPinyin, charReadings, phraseTokens — nạp lười), shared/glossed (useLexicon), @classplay/content/zh (segmentZh), shared/speak
  * @standards MOB (thẻ ≥ 48 px), rule 8 (thứ tự + chữ, không chỉ màu), UX-01
  * @change openspec/changes/add-practice-translate
  */
@@ -11,7 +11,7 @@ import type { Localizer, Rng } from "@classplay/contracts";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLexicon } from "../shared/glossed";
 import { speakZh } from "../shared/speak";
-import { phraseTokens, tileSet, type TileLevel, type TileSet, type TranslateItem } from "./translate-model";
+import { tileSet, type TileLevel, type TileSet, type TranslateItem } from "./translate-model";
 
 interface Props {
   readonly item: TranslateItem; readonly locked: boolean; readonly level: TileLevel; readonly speakOn: boolean;
@@ -24,7 +24,7 @@ function useAuthoredPhrases(item: TranslateItem, on: boolean): readonly string[]
   useEffect(() => {
     if (!on) return undefined;
     let live = true;
-    void import("@classplay/content/zh-speech").then(({ alignPinyin, charReadings }) => {
+    void import("@classplay/content/zh-speech").then(({ alignPinyin, charReadings, phraseTokens }) => {
       const syl = alignPinyin(item.zh, item.pinyin, charReadings);
       if (live) setGot({ id: item.id, tokens: syl ? phraseTokens(item.zh, item.pinyin, syl) : null });
     }, () => { if (live) setGot({ id: item.id, tokens: null }); });

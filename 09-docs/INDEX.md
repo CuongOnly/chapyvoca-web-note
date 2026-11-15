@@ -159,6 +159,9 @@
 - [Asset licenses — one row per imported file or pack (see MOTION-MEDIA §8)](../10-other/assets/LICENSES.md)
 
 ## openspec
+- [add-admin-zh-content — Từ điển còn thiếu + biên tập từ vựng/câu theo HSK (nhập/xuất Excel,](../openspec/changes/add-admin-zh-content/proposal.md)
+- [ADDED Requirements](../openspec/changes/add-admin-zh-content/specs/zh-content/spec.md)
+- [Files](../openspec/changes/add-admin-zh-content/tasks.md)
 - [Why](../openspec/changes/add-email-otp/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-email-otp/specs/email-otp/spec.md)
 - [Files](../openspec/changes/add-email-otp/tasks.md)

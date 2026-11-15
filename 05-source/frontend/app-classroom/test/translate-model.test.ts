@@ -8,7 +8,8 @@
  */
 import { createSeededRng, expandSeed } from "@classplay/domain";
 import { describe, expect, it } from "vitest";
-import { answerRun, currentOf, diffChars, gradeSpeech, phraseTokens, startRun, tileSet, toneOf, type TranslateItem } from "../src/routes/practice/translate-model";
+import { phraseTokens } from "@classplay/content/zh-speech";
+import { answerRun, currentOf, diffChars, gradeSpeech, startRun, tileSet, toneOf, type TranslateItem } from "../src/routes/practice/translate-model";
 
 const rng = () => createSeededRng(expandSeed(7));
 const item = (id: number, zh: string): TranslateItem => ({ id, vi: `câu ${String(id)}`, zh, pinyin: "" });

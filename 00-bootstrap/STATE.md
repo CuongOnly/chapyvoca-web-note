@@ -33,6 +33,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-14: add-dictionary-gaps shipped (1/3 of add-admin-zh-content) — admin Từ điển › "Từ còn thiếu": 22 875 words/chars from sentences missing in the lookup dictionary, pinyin + Hán Việt prefilled, filter by missing field, Fill → form → save; `pnpm content:zh-gaps`. Also: full-width site, study board full-width row < 1680 px, Luyện dịch in main nav. Next: dictionary Excel, content editor, paywall (owner prices given).
 - 2026-11-14: add-practice-translate shipped (4/4 of Practice zone, owner priority) — /luyen-dich: VI → ZH by typing (per-char diff), tiles (phrases from authored pinyin), speaking (green/orange tone hint/red), timer, repeats "lần k/N", settings dialog (prefs); own chunk zone-practice; hsk3 strings moved out of the shell (249.1/250); security + perf PASS. Next: settings drawer (tabs 1–3), memorize.
 - 2026-11-14: add-practice-examples shipped (1/4 of Practice zone) — 22 420 examples pre-split into 41 `vocab-*-eN.json` packs, O(1) lookup by word, `pnpm content:zh-examples`; voices = free browser voices by name (Edge Neural), Simplified only; security + perf PASS. Shell 249.9/250: move zone i18n out before the settings drawer.
 - 2026-11-14: add-support-rating shipped — 👍/👎 on Chapy/helper answers, admin inbox: helpful %, "Cần xem lại" filter (👎 without a helper reply), rating badges; security PASS. Owner: pnpm db:apply (V0004). Shell JS 249.7/250 — move zone i18n out of the shell next.
@@ -57,4 +58,3 @@
 - 2026-11-06: ui-sunny-shell shipped (ADR-0015) — sunny public frame (header, rail, bottom bar, footer sitemap), home = learning map + game arena + interactive Chinese board; perf BLOCK → fixed → PASS.
 - 2026-11-06: zh-content shipped (ADR-0015) — SyncLearn Chinese content as 77 static packs (12,567 words, 6,500 sentences, 519 grammar, 1 reading), Zod loader, SW runtime cache; security PASS.
 - 2026-11-06: phone-remote shipped (restored by owner) — server relay SSE + POST, host approval + 3-digit confirm, phone /remote (judge, volunteers, quiet, wake lock); security + perf BLOCK → fixed → PASS.
-- 2026-11-05: game-alchemist-match shipped — game 3 (pairs questions from the bank, tap-tap matching, team turns, +10 per board); host QuestionProvider; perf review BLOCK → fixed → PASS.
