@@ -17,6 +17,9 @@ import { route as getAdminSettings } from "./get-admin-settings/route";
 import { route as getMessages } from "./get-messages/route";
 import { route as importMessagesApply } from "./import-messages-apply/route";
 import { route as importMessagesPreview } from "./import-messages-preview/route";
+import { route as exportWords } from "./export-words/route";
+import { route as importWordsApply } from "./import-words-apply/route";
+import { route as importWordsPreview } from "./import-words-preview/route";
 import { route as resetSiteSetting } from "./reset-site-setting/route";
 import { route as setMessageEn } from "./set-message-en/route";
 import { route as setSiteSetting } from "./set-site-setting/route";
@@ -41,4 +44,4 @@ import { route as getAdminSessions } from "./get-admin-sessions/route";
 
 import { route as getSupportRatings } from "./get-support-ratings/route";
 
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings];
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, exportWords, importWordsPreview, importWordsApply, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings];

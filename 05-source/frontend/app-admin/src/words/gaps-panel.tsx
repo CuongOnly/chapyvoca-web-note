@@ -2,14 +2,15 @@
  * @file 05-source/frontend/app-admin/src/words/gaps-panel.tsx
  * @purpose Mục "Từ còn thiếu" của trang Từ điển: danh sách dựng sẵn (pnpm content:zh-gaps) các từ/chữ trong câu mà từ điển tra từ chưa có hoặc thiếu trường — pinyin + Hán Việt điền sẵn, tần suất, câu ví dụ; lọc theo trường thiếu, tìm, phân trang; từ đã lưu tự ẩn; "Điền" → form phía trên điền sẵn để quản trị nhập nghĩa/loại từ rồi lưu
  * @exports GapsPanel
- * @reuses words/gaps-model, i18n/t
+ * @reuses words/gaps-model, words/words-excel (Xuất Excel theo bộ lọc), i18n/t
  * @standards SEC (chữ thường, không innerHTML), rule 8 (thiếu = chữ, không chỉ màu), MOB (bảng cuộn ngang), UX (một thao tác: Điền)
  * @change openspec/changes/add-dictionary-gaps
  */
 import type { ZhGaps, ZhWordInput } from "@classplay/schemas";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { t } from "../i18n/t";
-import { draftOf, filterGaps, GAP_FILTERS, loadGaps, missingOf, type GapMissing } from "./gaps-model";
+import { draftOf, filterGaps, GAP_FILTERS, loadGaps, matchGaps, missingOf, type GapMissing } from "./gaps-model";
+import { ExportWordsButton } from "./words-excel";
 
 type Load = { readonly state: "loading" } | { readonly state: "error" } | { readonly state: "ready"; readonly data: ZhGaps };
 
@@ -49,7 +50,7 @@ export function GapsPanel({ saved, onPick }: { readonly saved: ReadonlySet<strin
     <section className="ad-stack" data-testid="gaps-panel">
       <p className="ad-muted">{t("admin.gaps.hint")}</p>
       <Filters missing={missing} query={query} onMissing={(m) => { setMissing(m); setPage(0); }} onQuery={(q) => { setQuery(q); setPage(0); }} />
-      <p className="ad-muted" role="status">{t("admin.gaps.count", { n: view.total })}</p>
+      <div className="ad-inline"><p className="ad-muted" role="status">{t("admin.gaps.count", { n: view.total })}</p><ExportWordsButton scope="gaps" rows={matchGaps(load.data.rows, saved, { missing, query }).map(draftOf)} /></div>
       <div className="ad-scroll"><table className="ad-table ad-table--wide">
         <thead><tr><th>{t("admin.words.zh")}</th><th>{t("admin.words.pinyin")}</th><th>{t("admin.words.hanViet")}</th><th>{t("admin.gaps.lacks")}</th><th>{t("admin.gaps.freq")}</th><th>{t("admin.gaps.example")}</th><th /></tr></thead>
         <tbody>

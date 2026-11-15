@@ -2,28 +2,19 @@
  * @file 05-source/frontend/app-admin/src/translations/translations-page.tsx
  * @purpose Trang bản dịch: tiến độ, lọc (thiếu / tất cả / lỗi thời), tìm kiếm, bảng tiếng Việt (chỉ đọc) + ô tiếng Anh lưu khi rời ô; xuất Excel; nhập Excel (xem trước → áp)
  * @exports TranslationsPage
- * @reuses api-client (getMessages, setMessageEn, exportMessages, toUserMessageKey), translations/message-row, translations/import-panel
+ * @reuses api-client (getMessages, setMessageEn, exportMessages, toUserMessageKey), translations/message-row, translations/import-panel, file-io (download)
  * @standards ADR-0013 §2–4, rule 7, MOB (bảng cuộn ngang, ô ≥ 48 px)
  * @change openspec/changes/add-translation-manager
  */
 import { exportMessages, getMessages, toUserMessageKey } from "@classplay/api-client";
 import { useCallback, useEffect, useState } from "react";
+import { download } from "../file-io";
 import { t } from "../i18n/t";
 import { ImportPanel } from "./import-panel";
 import { MessageRow, type Message } from "./message-row";
 
 type Filter = "missing" | "all" | "obsolete";
 const FILTERS: readonly Filter[] = ["missing", "all", "obsolete"];
-
-/** Tải tệp Blob về máy. */
-function download(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); }, 0);
-}
 
 /** Trang bản dịch. */
 export function TranslationsPage() {
