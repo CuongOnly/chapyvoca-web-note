@@ -306,6 +306,7 @@
   "attendance.absent": "absent",
   "learn.progress": "Studied {learned} · memorized {memorized}",
   "site.learn.speaking": "Speaking practice",
+  "site.learn.translate": "Translate VI → ZH",
   "speak.mic": "Speak",
   "speak.stop": "Stop",
   "speak.listen": "Listen",
