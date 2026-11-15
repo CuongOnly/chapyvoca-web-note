@@ -2,12 +2,12 @@
  * @file 05-source/frontend/app-classroom/src/routes/practice/settings-panel.tsx
  * @purpose Ngăn "Cài đặt luyện dịch" (TAB 4 + số lần lặp lại câu sai) dạng hộp thoại: 3 cụm — Thời gian phản xạ (giới hạn mỗi câu, khi hết giờ), Gõ phím & ghép từ (đọc khi chọn, kiểu bàn phím, độ khó thẻ), Luyện nói (hiện tiếng Việt, chấm thanh, tự bật mic) — mỗi thay đổi áp ngay, không mất câu đang làm; Khôi phục mặc định; đóng bằng nút/Esc
  * @exports SettingsPanel, Choice
- * @reuses practice-settings (usePracticeSettings, updatePracticeSettings, resetPracticeSettings), @classplay/schemas (PRACTICE_TIME_LIMITS), learn/learn-bits (Toggle)
+ * @reuses practice-settings (usePracticeSettings, updatePracticeSettings, resetPracticeSettings), @classplay/schemas/zh/practice-settings (PRACTICE_TIME_LIMITS), learn/learn-bits (Toggle)
  * @standards WCAG (dialog có nhãn, nút có aria-pressed, Esc đóng), MOB (nút ≥ 48 px, cuộn trong hộp trên điện thoại), rule 8
  * @change openspec/changes/add-practice-translate
  */
 import type { Localizer } from "@classplay/contracts";
-import { PRACTICE_TIME_LIMITS } from "@classplay/schemas";
+import { PRACTICE_TIME_LIMITS } from "@classplay/schemas/zh/practice-settings";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Toggle } from "../learn/learn-bits";
 import { resetPracticeSettings, updatePracticeSettings, usePracticeSettings, type PracticeSettings } from "./practice-settings";

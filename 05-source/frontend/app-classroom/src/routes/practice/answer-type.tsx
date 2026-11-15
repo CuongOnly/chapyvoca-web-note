@@ -14,6 +14,8 @@ import { diffChars, type CharDiff, type TranslateItem } from "./translate-model"
 
 const DISTRACTORS = Array.from("的是不了人我在有他这中大来上国个到说们为子和你地出道也时年得就那要下以生会着去过家学对可她里后小么心多天能好都没日起还发成事只作想看开手用行方又前本见头面同三老从动两长");
 const EXTRA_KEYS = 8;
+/** Giới hạn ô gõ (gấp đôi câu dài nhất) — dán chuỗi rất dài không làm chậm phép so LCS. */
+const MAX_TYPED = 80;
 const HAN = /\p{Script=Han}/u;
 
 interface Props {
@@ -67,7 +69,7 @@ export function AnswerType({ item, locked, web, speakOn, rng, t, onChecked }: Pr
   const add = (k: string): void => { setTyped((v) => v + k); if (speakOn) speakZh(k); };
   return (
     <form className="pr-answer" onSubmit={check}>
-      <input className="pr-input" lang="zh" value={typed} readOnly={web} disabled={done} placeholder={t("practice.typeHere")} aria-label={t("practice.typeHere")} autoComplete="off" autoCorrect="off" spellCheck={false}
+      <input className="pr-input" lang="zh" value={typed} readOnly={web} disabled={done} placeholder={t("practice.typeHere")} aria-label={t("practice.typeHere")} maxLength={MAX_TYPED} autoComplete="off" autoCorrect="off" spellCheck={false}
         onChange={(e) => { setTyped(e.target.value); }} onCompositionEnd={(e) => { if (speakOn && e.data) speakZh(e.data); }} data-testid="type-input" />
       {web && <WebKeys keys={keys} disabled={done} onKey={add} onBack={() => { setTyped((v) => Array.from(v).slice(0, -1).join("")); }} onClear={() => { setTyped(""); }} t={t} />}
       {!done && <div className="pr-actions"><button type="submit" className="cp-button cp-button--primary" data-testid="type-check">{t("practice.check")}</button></div>}

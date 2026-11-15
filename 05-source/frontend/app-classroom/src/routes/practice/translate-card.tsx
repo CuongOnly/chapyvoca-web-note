@@ -19,6 +19,7 @@ import type { RunEntry } from "./translate-model";
 const XP_RIGHT = 5;
 const XP_SPEAK = 3;
 const SECOND_MS = 1000;
+const TICK_MS = 250;
 
 /** Kết quả một câu (gửi lên trang khi bấm Câu tiếp). */
 export interface CardResult { readonly ok: boolean; readonly xp: number }
@@ -26,23 +27,28 @@ type Outcome = { readonly ok: boolean; readonly timedOut: boolean; readonly toPr
 
 interface Props { readonly entry: RunEntry; readonly settings: PracticeSettings; readonly rng: Rng; readonly t: Localizer["t"]; readonly onNext: (r: CardResult) => void }
 
-/** Đếm ngược theo giây khi đang trả lời; 0 giây → onEnd một lần. Đổi giới hạn giữa chừng → đếm lại, tắt → bỏ. */
+/** Đếm ngược theo HẠN CHÓT (không trôi khi tab chạy nền); 0 giây → onEnd một lần. Đổi giới hạn giữa chừng → đếm lại. Trạng thái chỉ nằm trong thanh thời gian (thẻ không vẽ lại mỗi giây). */
 function useCountdown(limit: number, running: boolean, onEnd: () => void): number {
   const [left, setLeft] = useState(limit);
   const end = useRef(onEnd);
   end.current = onEnd; // luôn gọi bản mới nhất (cài đặt "khi hết giờ" đổi giữa chừng vẫn đúng)
   useEffect(() => {
     setLeft(limit);
-    if (!running || limit <= 0) return undefined;
-    const id = setInterval(() => { setLeft((s) => Math.max(0, s - 1)); }, SECOND_MS);
+    if (!running) return undefined;
+    const deadline = performance.now() + limit * SECOND_MS;
+    const id = setInterval(() => {
+      const s = Math.max(0, Math.ceil((deadline - performance.now()) / SECOND_MS));
+      setLeft(s); // cùng giá trị → React bỏ qua lần vẽ
+      if (s === 0) { clearInterval(id); end.current(); }
+    }, TICK_MS);
     return () => { clearInterval(id); };
   }, [limit, running]);
-  useEffect(() => { if (running && limit > 0 && left === 0) end.current(); }, [left, running, limit]);
   return left;
 }
 
-/** Thanh thời gian. */
-function TimerBar({ limit, left, slow, t }: { readonly limit: number; readonly left: number; readonly slow: boolean; readonly t: Localizer["t"] }): ReactNode {
+/** Thanh thời gian (tự đếm). */
+function TimerBar({ limit, slow, t, onEnd }: { readonly limit: number; readonly slow: boolean; readonly t: Localizer["t"]; readonly onEnd: () => void }): ReactNode {
+  const left = useCountdown(limit, !slow, onEnd);
   return (
     <div className={slow ? "pr-timer is-slow" : "pr-timer"} data-testid="timer">
       <span className="pr-timer__track" aria-hidden="true"><span className="pr-timer__fill" key={limit} style={{ animationDuration: `${String(limit)}s` }} /></span>
@@ -92,7 +98,6 @@ export function TranslateCard({ entry, settings, rng, t, onNext }: Props): React
     if (ok) void awardXp(mode === "speak" ? "speaking" : "review", t("practice.logLine"), xp);
   };
   const timeUp = (): void => { if (settings.onTimeout === "warn") setSlow(true); else setOutcome({ ok: false, timedOut: true, toPractise: 0 }); };
-  const left = useCountdown(settings.timeLimit, outcome === null && !slow, timeUp);
   const locked = outcome !== null;
   const answer = mode === "tiles"
     ? <AnswerTiles item={entry.item} locked={locked} level={settings.tileLevel} speakOn={settings.speakTiles} rng={rng} t={t} onChecked={checked} />
@@ -102,7 +107,7 @@ export function TranslateCard({ entry, settings, rng, t, onNext }: Props): React
   return (
     <article className="hm-card pr-card" data-testid="translate-card">
       <Prompt entry={entry} readZh={mode === "speak" && !settings.speakShowVi} t={t} />
-      {settings.timeLimit > 0 && outcome === null && <TimerBar limit={settings.timeLimit} left={left} slow={slow} t={t} />}
+      {settings.timeLimit > 0 && outcome === null && <TimerBar limit={settings.timeLimit} slow={slow} t={t} onEnd={timeUp} />}
       {answer}
       {outcome && <Reveal entry={entry} outcome={outcome} xp={xp} t={t} onNext={() => { onNext({ ok: outcome.ok, xp: outcome.ok ? xp : 0 }); }} />}
     </article>

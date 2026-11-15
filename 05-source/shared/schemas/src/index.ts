@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/schemas/src/index.ts
  * @purpose Barrel for every Zod schema and the shared Result / parse helpers
- * @exports Result, ok, err, parseWith (THE entry point: always parse untrusted input through it, never schema.parse directly),, practiceSettingsSchema, PracticeSettings, PRACTICE_TIME_LIMITS
+ * @exports Result, ok, err, parseWith (THE entry point: always parse untrusted input through it, never schema.parse directly),
  *          ValidationError, ValidationIssue, id schemas, richTextSchema, questionSchema,
  *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType, PayloadOf, HTTP contracts (api/*: ApiContract, ERROR_KEYS, *Contract), zh content packs (ZH_*, zh*Schema)
  * @reuses -
@@ -43,5 +43,3 @@ export { CAREER_COLORS, CAREER_SLUG, careerIndexSchema, careerPackSchema } from 
 export type { CareerIndex, CareerLesson, CareerPack, CareerSummary } from "./zh/career-pack.schema";
 export { LEAGUE_PERIODS, LEAGUE_TOP, leagueRowSchema, TOPIC_GROUP_IDS, xpEventSchema } from "./zh/league.schema";
 export type { LeagueRow, TopicGroupKey, XpEvent } from "./zh/league.schema";
-export { PRACTICE_TIME_LIMITS, practiceSettingsSchema } from "./zh/practice-settings.schema";
-export type { PracticeSettings } from "./zh/practice-settings.schema";
