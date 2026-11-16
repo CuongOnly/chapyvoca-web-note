@@ -205,6 +205,7 @@
 - [i18n Specification](../openspec/specs/i18n/spec.md)
 - [learner-league Specification](../openspec/specs/learner-league/spec.md)
 - [lesson-questions Specification](../openspec/specs/lesson-questions/spec.md)
+- [paywall Specification](../openspec/specs/paywall/spec.md)
 - [phone-remote Specification](../openspec/specs/phone-remote/spec.md)
 - [public-landing Specification](../openspec/specs/public-landing/spec.md)
 - [pwa-offline Specification](../openspec/specs/pwa-offline/spec.md)

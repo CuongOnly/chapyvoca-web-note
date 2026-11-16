@@ -1,11 +1,20 @@
 /**
  * @file 05-source/backend/server/src/core/config/secrets.ts
- * @purpose Đọc bí mật từ môi trường lúc chạy (DATABASE_URL, BETTER_AUTH_SECRET, khoá Google/Gemini, khoá SePay — ADR-0019); kiểm hình dạng; không bao giờ log hay tuần tự hoá
- * @exports Secrets, loadSecrets
+ * @purpose Đọc bí mật từ môi trường lúc chạy (DATABASE_URL, BETTER_AUTH_SECRET, khoá Google/Gemini, SePay + BILLING_DATABASE_URL — ADR-0019); kiểm hình dạng; không bao giờ log hay tuần tự hoá
+ * @exports Secrets, BillingSecrets, loadSecrets
  * @reuses -
  * @standards SEC-10, SEC-11 (bí mật chỉ qua env/trình quản lý bí mật; toJSON che giá trị)
  * @change openspec/changes/server-core
  */
+import { isIP } from "node:net";
+
+/** Bí mật thanh toán SePay (ADR-0019). */
+export interface BillingSecrets {
+  readonly webhookKey: string;
+  readonly apiToken: string | null;
+  readonly databaseUrl: string;
+  readonly allowedIps: readonly string[];
+}
 
 /** Bí mật của server — toJSON/inspect chỉ in "[secrets]". */
 export interface Secrets {
@@ -17,8 +26,8 @@ export interface Secrets {
   readonly google: { readonly clientId: string; readonly clientSecret: string } | null;
   /** Khoá Gemini cho trợ lý Chapy (trống = trợ lý tắt; không bao giờ log/gửi trình duyệt). */
   readonly geminiApiKey: string | null;
-  /** SePay (ADR-0019): khoá webhook (API Key) bắt buộc để bật thanh toán; mã API dùng để đối soát (có thể trống). null = thanh toán tắt. */
-  readonly billing: { readonly webhookKey: string; readonly apiToken: string | null } | null;
+  /** SePay (ADR-0019): khoá webhook + kết nối vai trò classplay_billing bắt buộc; mã API để đối chiếu từng giao dịch (bắt buộc ở production); IP nguồn cho phép (trống = mọi IP). null = thanh toán tắt. */
+  readonly billing: BillingSecrets | null;
 }
 
 const MIN_AUTH_SECRET = 32;
@@ -64,17 +73,33 @@ const MIN_SEPAY_TOKEN = 20;
 /** Chuỗi khoá hợp lệ: đủ dài, không khoảng trắng. */
 const isToken = (v: string, min: number): boolean => v.length >= min && !/\s/u.test(v);
 
-/** Khoá SePay: SEPAY_WEBHOOK_KEY (≥ 32 ký tự, không khoảng trắng) + SEPAY_API_TOKEN (tuỳ chọn); có mã API mà thiếu khoá webhook → dừng khởi động. */
-function billingSecrets(env: Readonly<Record<string, string | undefined>>): Secrets["billing"] {
-  return checkBilling(env["SEPAY_WEBHOOK_KEY"]?.trim() ?? "", env["SEPAY_API_TOKEN"]?.trim() ?? "");
+/** Biến môi trường đã bỏ khoảng trắng ("" khi thiếu). */
+const trimmed = (v: string | undefined): string => v?.trim() ?? "";
+
+/** Danh sách IP SePay (SEPAY_ALLOWED_IPS, phẩy ngăn cách); IP sai dạng → dừng khởi động. */
+function allowedIps(raw: string): readonly string[] {
+  const ips = raw.split(",").map((v) => v.trim()).filter(Boolean);
+  if (ips.some((ip) => isIP(ip) === 0)) throw new Error("SEPAY_ALLOWED_IPS has an invalid IP");
+  return Object.freeze(ips);
 }
 
-/** Kiểm cặp khoá SePay đã đọc (cả hai trống → thanh toán tắt). */
-function checkBilling(webhookKey: string, apiToken: string): Secrets["billing"] {
+/** Khoá SePay: SEPAY_WEBHOOK_KEY (≥ 32 ký tự) + BILLING_DATABASE_URL bắt buộc; SEPAY_API_TOKEN bắt buộc (đối chiếu giao dịch) trừ SEPAY_VERIFY=off; cả hai khoá trống → thanh toán tắt. */
+function billingSecrets(env: Readonly<Record<string, string | undefined>>): Secrets["billing"] {
+  const webhookKey = trimmed(env["SEPAY_WEBHOOK_KEY"]);
+  const apiToken = trimmed(env["SEPAY_API_TOKEN"]);
   if (webhookKey === "" && apiToken === "") return null;
+  if (env["SEPAY_VERIFY"] === "off" && env["NODE_ENV"] === "production") throw new Error("SEPAY_VERIFY=off is not allowed in production");
+  checkSepayKeys(webhookKey, apiToken, env["SEPAY_VERIFY"] !== "off");
+  const databaseUrl = trimmed(env["BILLING_DATABASE_URL"]);
+  if (!POSTGRES_URL.test(databaseUrl)) throw new Error("BILLING_DATABASE_URL missing or not a postgres:// URL (role classplay_billing)");
+  return Object.freeze({ webhookKey, apiToken: apiToken === "" ? null : apiToken, databaseUrl, allowedIps: allowedIps(trimmed(env["SEPAY_ALLOWED_IPS"])) });
+}
+
+/** Kiểm khoá webhook + mã API (bắt buộc có mã API để đối chiếu từng giao dịch, trừ khi tắt rõ ràng SEPAY_VERIFY=off — chỉ dev). */
+function checkSepayKeys(webhookKey: string, apiToken: string, verify: boolean): void {
   if (!isToken(webhookKey, MIN_WEBHOOK_KEY)) throw new Error("SEPAY_WEBHOOK_KEY missing or shorter than 32 characters");
   if (apiToken !== "" && !isToken(apiToken, MIN_SEPAY_TOKEN)) throw new Error("SEPAY_API_TOKEN malformed");
-  return Object.freeze({ webhookKey, apiToken: apiToken === "" ? null : apiToken });
+  if (apiToken === "" && verify) throw new Error("SEPAY_API_TOKEN is required (payments are confirmed with the SePay API); set SEPAY_VERIFY=off only for local development");
 }
 
 /** Đọc và kiểm bí mật; thiếu DATABASE_URL → dừng khởi động (thông báo không chứa giá trị). */
