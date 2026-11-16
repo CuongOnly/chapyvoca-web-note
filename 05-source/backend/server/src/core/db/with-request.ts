@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/db/with-request.ts
  * @purpose BEGIN → api.begin_request(school, user) → fn(tx) → COMMIT/ROLLBACK; từ chối chạy khi thiếu trường hoặc người dùng
- * @exports RequestContext, Tx, withRequest, withAdminRequest, withLearnerRequest, withPublicRequest, isRequestContext
+ * @exports RequestContext, Tx, withRequest, withAdminRequest, withLearnerRequest, withPublicRequest, withBillingService, isRequestContext
  * @reuses core/db/pool (PoolLike)
  * @standards SQL-03, SEC-04 (ngữ cảnh trường mỗi yêu cầu), SEC-22, rule 12 (begin_request đầu tiên)
  * @change openspec/changes/db-data-layer
@@ -57,6 +57,11 @@ export async function withAdminRequest<T>(pool: PoolLike, userId: string, fn: (t
 /** Chạy fn trong giao dịch của học viên (api.begin_learner_request: không trường; CSDL tự kiểm vai trò learner). */
 export async function withLearnerRequest<T>(pool: PoolLike, userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
   return inTransaction(pool, "select api.begin_learner_request($1::text)", [userId], fn);
+}
+
+/** Chạy fn trong giao dịch của dịch vụ thanh toán (api.begin_service_request('billing')) — CHỈ gọi sau khi đã kiểm khoá webhook SePay. */
+export async function withBillingService<T>(pool: PoolLike, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return inTransaction(pool, "select api.begin_service_request('billing')", [], fn);
 }
 
 /** Chạy fn trong giao dịch công khai (api.begin_public_request: không trường, không người dùng). */

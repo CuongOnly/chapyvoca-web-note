@@ -45,4 +45,15 @@ describe("config and secrets", () => {
     expect(inspect(s)).not.toContain("not-a-real-secret");
     expect(() => loadSecrets({})).toThrow(/DATABASE_URL missing/);
   });
+  it("reads SePay keys, refuses short ones and never prints them (ADR-0019)", () => {
+    const DB = "postgres://app:x@db:5432/x";
+    const key = "k".repeat(40); // khoá giả
+    const token = "t".repeat(24);
+    expect(loadSecrets({ DATABASE_URL: DB }).billing).toBeNull();
+    const s = loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, SEPAY_API_TOKEN: token });
+    expect(s.billing).toEqual({ webhookKey: key, apiToken: token });
+    expect(JSON.stringify({ s }) + inspect(s)).not.toContain(key);
+    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: "short" })).toThrow(/SEPAY_WEBHOOK_KEY/);
+    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_API_TOKEN: token })).toThrow(/SEPAY_WEBHOOK_KEY/);
+  });
 });

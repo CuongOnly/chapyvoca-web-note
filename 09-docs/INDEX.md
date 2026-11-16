@@ -170,7 +170,7 @@
 - [add-paywall — design (ADR-0019)](../openspec/changes/add-paywall/design.md)
 - [add-paywall — mua gói online, tự mở và tự hết hạn chính xác (size L)](../openspec/changes/add-paywall/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-paywall/specs/paywall/spec.md)
-- [Files](../openspec/changes/add-paywall/tasks.md)
+- [Files (1/4 billing-core)](../openspec/changes/add-paywall/tasks.md)
 - [Change: brand-chapyvoca](../openspec/changes/brand-chapyvoca/proposal.md)
 - [ADDED Requirements](../openspec/changes/brand-chapyvoca/specs/brand/spec.md)
 - [Tasks — brand-chapyvoca](../openspec/changes/brand-chapyvoca/tasks.md)

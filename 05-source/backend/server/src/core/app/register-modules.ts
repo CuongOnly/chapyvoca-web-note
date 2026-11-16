@@ -9,6 +9,7 @@
 import type { FastifyInstance } from "fastify";
 import { routeFromContract, type RouteDef } from "../http/route-from-contract";
 import { adminModule } from "../../modules/admin";
+import { billingModule } from "../../modules/billing";
 import { learnerModule } from "../../modules/learner";
 import { classesModule } from "../../modules/classes";
 import { healthModule } from "../../modules/health";
@@ -19,7 +20,7 @@ import { sessionsModule } from "../../modules/sessions";
 import type { AppDeps } from "./app-deps";
 
 /** Mọi route của server. */
-export const MODULES: readonly (readonly RouteDef[])[] = [healthModule, publicModule, classesModule, sessionsModule, reportsModule, adminModule, remoteModule, learnerModule];
+export const MODULES: readonly (readonly RouteDef[])[] = [healthModule, publicModule, classesModule, sessionsModule, reportsModule, adminModule, remoteModule, learnerModule, billingModule];
 
 /** Đăng ký tất cả. */
 export function registerModules(app: FastifyInstance, deps: AppDeps): void {

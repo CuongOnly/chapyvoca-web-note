@@ -29,6 +29,7 @@ const app = await buildApp(config, {
   auth: auth ? sessionResolver(auth) : denyAll, // chưa cấu hình đăng nhập = không ai đăng nhập (đóng mặc định)
   ...(auth ? { authApi: { auth, baseURL: config.publicUrl } } : {}),
   assistant: { apiKey: secrets.geminiApiKey, packsDir: config.zhPacksDir },
+  billing: secrets.billing ? { webhookKey: secrets.billing.webhookKey } : null,
 });
 
 /** Đóng app rồi các pool (một lần). */

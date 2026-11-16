@@ -42,6 +42,17 @@ The first five lessons/topics of each corner stay free. Everything else needs a 
    - The image comes from `https://qr.sepay.vn/img` (account, bank, amount, code). The CSP `img-src` allows that host.
    - Bank details and the code are also shown as text with copy buttons, so the learner can still pay if the image fails.
 
+## Rules made explicit after the security review (2026-11-15)
+- **Late payments.** A matching payment after `pay_by` is still credited. The money was received, and the order code is unique.
+- **Period length.**
+  - A fresh purchase's last valid day is the purchase day (VN) + N calendar months, so the purchase day itself is a bonus day.
+  - A stacked purchase's last day is the previous chain anchor + N months: exactly N months after the previous last day.
+  - Day grants add N days after the current last day.
+- **Webhook gate.**
+  - The key check and the Origin exemption match the routed path (`routeOptions.url`), never the raw URL. Tests cover `?`, `?&`, a trailing `/`, upper case and `%2D`.
+  - Every `api.begin_*` clears `app.service`.
+- **Follow-up (owner DB setup needed).** A dedicated `classplay_billing` login role would be the only one granted `begin_service_request` and `record_bank_transaction`, so that a bug elsewhere in the app role could not switch billing mode on. Low risk today: the server is the only DB client and the call happens only after the key check.
+
 ## Secrets (never in repo, logs, URLs, DB or browser)
 - `SEPAY_WEBHOOK_KEY`: random value of at least 32 characters, also entered in the SePay webhook "API Key" field.
 - `SEPAY_API_TOKEN`: the SePay API access token.

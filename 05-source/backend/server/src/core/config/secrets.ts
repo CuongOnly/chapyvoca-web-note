@@ -1,6 +1,6 @@
 /**
  * @file 05-source/backend/server/src/core/config/secrets.ts
- * @purpose Đọc bí mật từ môi trường lúc chạy (DATABASE_URL, BETTER_AUTH_SECRET); kiểm hình dạng; không bao giờ log hay tuần tự hoá
+ * @purpose Đọc bí mật từ môi trường lúc chạy (DATABASE_URL, BETTER_AUTH_SECRET, khoá Google/Gemini, khoá SePay — ADR-0019); kiểm hình dạng; không bao giờ log hay tuần tự hoá
  * @exports Secrets, loadSecrets
  * @reuses -
  * @standards SEC-10, SEC-11 (bí mật chỉ qua env/trình quản lý bí mật; toJSON che giá trị)
@@ -17,6 +17,8 @@ export interface Secrets {
   readonly google: { readonly clientId: string; readonly clientSecret: string } | null;
   /** Khoá Gemini cho trợ lý Chapy (trống = trợ lý tắt; không bao giờ log/gửi trình duyệt). */
   readonly geminiApiKey: string | null;
+  /** SePay (ADR-0019): khoá webhook (API Key) bắt buộc để bật thanh toán; mã API dùng để đối soát (có thể trống). null = thanh toán tắt. */
+  readonly billing: { readonly webhookKey: string; readonly apiToken: string | null } | null;
 }
 
 const MIN_AUTH_SECRET = 32;
@@ -56,12 +58,31 @@ function geminiKey(env: Readonly<Record<string, string | undefined>>): string | 
   return key;
 }
 
+const MIN_WEBHOOK_KEY = 32;
+const MIN_SEPAY_TOKEN = 20;
+
+/** Chuỗi khoá hợp lệ: đủ dài, không khoảng trắng. */
+const isToken = (v: string, min: number): boolean => v.length >= min && !/\s/u.test(v);
+
+/** Khoá SePay: SEPAY_WEBHOOK_KEY (≥ 32 ký tự, không khoảng trắng) + SEPAY_API_TOKEN (tuỳ chọn); có mã API mà thiếu khoá webhook → dừng khởi động. */
+function billingSecrets(env: Readonly<Record<string, string | undefined>>): Secrets["billing"] {
+  return checkBilling(env["SEPAY_WEBHOOK_KEY"]?.trim() ?? "", env["SEPAY_API_TOKEN"]?.trim() ?? "");
+}
+
+/** Kiểm cặp khoá SePay đã đọc (cả hai trống → thanh toán tắt). */
+function checkBilling(webhookKey: string, apiToken: string): Secrets["billing"] {
+  if (webhookKey === "" && apiToken === "") return null;
+  if (!isToken(webhookKey, MIN_WEBHOOK_KEY)) throw new Error("SEPAY_WEBHOOK_KEY missing or shorter than 32 characters");
+  if (apiToken !== "" && !isToken(apiToken, MIN_SEPAY_TOKEN)) throw new Error("SEPAY_API_TOKEN malformed");
+  return Object.freeze({ webhookKey, apiToken: apiToken === "" ? null : apiToken });
+}
+
 /** Đọc và kiểm bí mật; thiếu DATABASE_URL → dừng khởi động (thông báo không chứa giá trị). */
 export function loadSecrets(env: Readonly<Record<string, string | undefined>>): Secrets {
   const databaseUrl = env["DATABASE_URL"] ?? "";
   if (!/^postgres(ql)?:\/\//.test(databaseUrl)) throw new Error("DATABASE_URL missing or not a postgres:// URL");
   const { authSecret, authDatabaseUrl } = authSecrets(env);
-  const s: Secrets = { databaseUrl, authSecret, authDatabaseUrl, google: googleSecrets(env), geminiApiKey: geminiKey(env) };
+  const s: Secrets = { databaseUrl, authSecret, authDatabaseUrl, google: googleSecrets(env), geminiApiKey: geminiKey(env), billing: billingSecrets(env) };
   Object.defineProperty(s, "toJSON", { value: () => "[secrets]", enumerable: false });
   Object.defineProperty(s, Symbol.for("nodejs.util.inspect.custom"), { value: () => "[secrets]", enumerable: false });
   return Object.freeze(s);

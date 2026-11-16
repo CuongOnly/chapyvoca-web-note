@@ -10,4 +10,5 @@ begin
   perform set_config('app.user_id', p_user, true);
   perform set_config('app.school_id', '', true);
   perform set_config('app.admin', 'on', true);
+  perform set_config('app.service', '', true); -- không mang cờ dịch vụ thanh toán sang yêu cầu người dùng (ADR-0019)
 end $$;
