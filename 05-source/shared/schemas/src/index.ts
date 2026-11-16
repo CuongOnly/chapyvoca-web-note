@@ -28,9 +28,9 @@ export type { TranslationProblem } from "./i18n/message-check";
 export { REMOTE_CODE, remoteCommandSchema, remoteStateSchema } from "./remote/messages";
 export type { RemoteCommand, RemoteState } from "./remote/messages";
 export {
-  ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, zhGrammarPackSchema, zhLexiconSchema, zhLevelOf, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabExamplesSchema, zhVocabIndexSchema,
+  ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, ZH_PRACTICE_CHUNK, zhGrammarPackSchema, zhLexiconSchema, zhLevelOf, zhManifestSchema, zhPracticePackSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabExamplesSchema, zhVocabIndexSchema,
 } from "./zh/zh-pack.schema";
-export type { ZhDeck, ZhLexiconPack, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabExamplesPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";
+export type { ZhDeck, ZhLexiconPack, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhPracticePack, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabExamplesPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";
 export { activitySchema, LEARN_KINDS, learnProgressSchema, MAX_ACTIVITY_XP, scheduleSchema, srsProgressSchema } from "./zh/learner.schema";
 export type { ActivityRow, LearnKind, LearnProgressRow, ScheduleRow } from "./zh/learner.schema";
 export { ZH_WORD_MAX, zhWordListSchema, zhWordSchema } from "./zh/zh-word.schema";
@@ -43,7 +43,7 @@ export { CAREER_COLORS, CAREER_SLUG, careerIndexSchema, careerPackSchema } from 
 export type { CareerIndex, CareerLesson, CareerPack, CareerSummary } from "./zh/career-pack.schema";
 export { LEAGUE_PERIODS, LEAGUE_TOP, leagueRowSchema, TOPIC_GROUP_IDS, xpEventSchema } from "./zh/league.schema";
 export type { LeagueRow, TopicGroupKey, XpEvent } from "./zh/league.schema";
-export { PRACTICE_TIME_LIMITS, practiceSettingsSchema } from "./zh/practice-settings.schema";
+export { PRACTICE_TIME_LIMITS, practiceProgressSchema, practiceSettingsSchema } from "./zh/practice-settings.schema";
 export type { PracticeSettings } from "./zh/practice-settings.schema";
 export { zhGapsSchema } from "./zh/zh-gaps.schema";
 export type { ZhGapRow, ZhGaps } from "./zh/zh-gaps.schema";

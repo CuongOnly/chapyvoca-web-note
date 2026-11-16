@@ -7,7 +7,7 @@
  * @change openspec/changes/zh-content
  */
 export { createZhPacks, ZH_PACK_BASE } from "./load-pack";
-export type { ZhFetch, ZhLoadError, ZhPacks } from "./load-pack";
+export type { PracticeKind, ZhFetch, ZhLoadError, ZhPacks } from "./load-pack";
 export type { ZhGrammar, ZhPracticeExample, ZhReading, ZhSentence, ZhVocab, ZhVocabDetail, ZhWord } from "./zh-model";
 export { MAX_WORD, segmentZh } from "./segment";
 export type { ZhToken } from "./segment";

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  parseWith, zhGrammarPackSchema, zhVocabExamplesSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema,
+  parseWith, zhGrammarPackSchema, zhVocabExamplesSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabIndexSchema, zhPracticePackSchema,
 } from "../../05-source/shared/schemas/src/index";
 import { describe, expect, it } from "vitest";
 import { buildPacks, DETAIL_CHUNK, levelOf } from "../../00-bootstrap/30-tools/content/zh-packs-lib.mjs";
@@ -21,6 +21,7 @@ function valid(kind: string, raw: unknown): boolean {
     case "readings": return parseWith(zhReadingPackSchema, raw).ok;
     case "lexicon": return parseWith(zhLexiconSchema, raw).ok;
     case "vocab-examples": return parseWith(zhVocabExamplesSchema, raw).ok;
+    case "practice-sentences": case "practice-examples": return parseWith(zhPracticePackSchema, raw).ok;
     default: return false;
   }
 }
@@ -71,9 +72,9 @@ describe("shipped zh packs", () => {
     }
   });
 
-  it("all pack files fit the offline cache (vite.config zh-packs maxEntries 160)", () => {
+  it("all pack files fit the offline cache with headroom (vite.config zh-packs maxEntries 200)", () => {
     const count = (dir: string): number => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(resolve(dir, e.name)) : 1), 0);
-    expect(count(PACKS)).toBeLessThanOrEqual(160);
+    expect(count(PACKS)).toBeLessThanOrEqual(190);
   });
 
   it("every detail chunk has an examples pack equal to the parser output", () => {

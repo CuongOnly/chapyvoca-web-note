@@ -1,14 +1,14 @@
 /**
  * @file 05-source/frontend/content/src/zh/load-pack.ts
- * @purpose Nạp gói tiếng Trung cùng nguồn (/packs/zh/…): giới hạn kích thước → JSON → parseWith (chặn khoá độc, quá sâu) → Zod; bộ nhớ đệm có trần (LRU nhỏ) để mở lại tab không tải lại; từ điển tra từ (lớn) phân tích trong Worker khi có (zh-games-plus); ví dụ tách sẵn theo khúc → Map theo id dựng MỘT lần mỗi tệp, tra O(1) (add-practice-examples); lỗi dự kiến trả Result
- * @exports ZhLoadError, ZhFetch, ZhPacks, createZhPacks, ZH_PACK_BASE
+ * @purpose Nạp gói tiếng Trung cùng nguồn (/packs/zh/…): giới hạn kích thước → JSON → parseWith (chặn khoá độc, quá sâu) → Zod; bộ nhớ đệm có trần (LRU nhỏ) để mở lại tab không tải lại; từ điển tra từ (lớn) phân tích trong Worker khi có (zh-games-plus); ví dụ tách sẵn theo khúc → Map theo id dựng MỘT lần mỗi tệp, tra O(1) (add-practice-examples); gói luyện tập theo cấp đã sắp dễ → khó (add-practice-progression); lỗi dự kiến trả Result
+ * @exports ZhLoadError, ZhFetch, ZhPacks, PracticeKind, createZhPacks, ZH_PACK_BASE
  * @reuses schemas (zh-pack schemas, Result), zh/{fetch-pack,lexicon-client,zh-model}
  * @standards SEC-24 (gói là DATA), CC-05 (Result), ALG (LRU có trần), rule 5 (chỉ cùng nguồn, không gọi mạng ngoài)
  * @change openspec/changes/zh-content
  */
 import {
-  CAREER_SLUG, careerIndexSchema, careerPackSchema, err, ok, zhGrammarPackSchema, zhLexiconSchema, zhManifestSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabExamplesSchema, zhVocabIndexSchema,
-  type CareerIndex, type CareerPack, type Result, type ZhDeck, type ZhLevel, type ZhManifest, type ZhVocabExamplesPack,
+  CAREER_SLUG, careerIndexSchema, careerPackSchema, err, ok, zhGrammarPackSchema, zhLexiconSchema, zhManifestSchema, zhPracticePackSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabExamplesSchema, zhVocabIndexSchema,
+  type CareerIndex, type CareerPack, type Result, type ZhDeck, type ZhLevel, type ZhManifest, type ZhPracticePack, type ZhVocabExamplesPack,
 } from "@classplay/schemas";
 import type { z } from "zod";
 import { fetchPack, type ZhFetch, type ZhLoadError } from "./fetch-pack";
@@ -20,6 +20,9 @@ const CACHE_FILES = 16;
 /** Gói ví dụ lớn (~350 KB) — ôn tập/luyện tập chỉ cần khúc hiện tại + kế tiếp. */
 const EXAMPLE_FILES = 4;
 
+/** Nguồn câu luyện tập. */
+export type PracticeKind = "sentences" | "examples";
+
 /** Bộ nạp gói. */
 export interface ZhPacks {
   manifest(): Promise<Result<ZhManifest, ZhLoadError>>;
@@ -30,6 +33,8 @@ export interface ZhPacks {
   /** Mọi ví dụ của một khúc 500 từ, theo id từ (dùng cho phiên luyện tập). */
   examplesPart(deck: ZhDeck, level: ZhLevel, part: number): Promise<Result<ReadonlyMap<number, readonly ZhPracticeExample[]>, ZhLoadError>>;
   sentences(level: ZhLevel): Promise<Result<ZhSentence[], ZhLoadError>>;
+  /** Một khúc gói luyện tập đã sắp dễ → khó (add-practice-progression). */
+  practice(source: PracticeKind, level: ZhLevel, part: number): Promise<Result<ZhPracticePack, ZhLoadError>>;
   grammar(level: ZhLevel): Promise<Result<ZhGrammar[], ZhLoadError>>;
   readings(): Promise<Result<ZhReading[], ZhLoadError>>;
   /** Danh sách nghề (Học theo nghề nghiệp). */
@@ -77,7 +82,7 @@ export function createZhPacks(custom?: ZhFetch): ZhPacks {
   const c = {
     manifest: new PackCache(fetcher, zhManifestSchema), index: new PackCache(fetcher, zhVocabIndexSchema), detail: new PackCache(fetcher, zhVocabDetailSchema),
     sentences: new PackCache(fetcher, zhSentencePackSchema), grammar: new PackCache(fetcher, zhGrammarPackSchema), readings: new PackCache(fetcher, zhReadingPackSchema),
-    lexicon: new PackCache(fetcher, zhLexiconSchema), examples: new PackCache(fetcher, zhVocabExamplesSchema, EXAMPLE_FILES),
+    lexicon: new PackCache(fetcher, zhLexiconSchema), examples: new PackCache(fetcher, zhVocabExamplesSchema, EXAMPLE_FILES), practice: new PackCache(fetcher, zhPracticePackSchema, EXAMPLE_FILES),
     careers: new PackCache(fetcher, careerIndexSchema), career: new PackCache(fetcher, careerPackSchema),
   };
   let lexMap: Promise<Result<ReadonlyMap<string, ZhWord>, ZhLoadError>> | null = null;
@@ -91,6 +96,7 @@ export function createZhPacks(custom?: ZhFetch): ZhPacks {
     examplesPart: async (deck, level, part) => (!Number.isInteger(part) || part < 0 ? err("invalid") : map(await c.examples.get(`vocab-${deck}-${level}-e${String(part)}.json`), mapOf)),
     examples: async (v) => map(await c.examples.get(`vocab-${v.deck}-${v.level}-e${String(v.part)}.json`), (p) => mapOf(p).get(v.id) ?? NONE),
     sentences: async (level) => map(await c.sentences.get(`sentences-${level}.json`), sentencesFrom),
+    practice: (source, level, part) => (!Number.isInteger(part) || part < 0 ? Promise.resolve(err("invalid")) : c.practice.get(`practice-${source}-${level}-${String(part)}.json`)),
     grammar: async (level) => map(await c.grammar.get(`grammar-${level}.json`), grammarFrom),
     readings: async () => map(await c.readings.get("readings.json"), (p) => p.items),
     careers: () => c.careers.get("careers/index.json"),

@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/schemas/src/zh/practice-settings.schema.ts
  * @purpose Hình dạng cài đặt Luyện dịch lưu cục bộ (preferences "practiceSettings"): từng trường có giá trị mặc định khi thiếu/hỏng (dữ liệu cũ hay bị sửa tay không làm hỏng trang), danh sách giới hạn thời gian
- * @exports practiceSettingsSchema, PracticeSettings, PRACTICE_TIME_LIMITS
+ * @exports practiceSettingsSchema, PracticeSettings, PRACTICE_TIME_LIMITS, practiceProgressSchema
  * @reuses zod, zh-pack.schema (ZH_LEVELS)
  * @standards (vite.config đưa tệp này vào chunk zone-practice — không vào JS của shell) SEC-12 (chỉ tuỳ chọn giao diện, không S1), TS-02, ADR-0015
  * @change openspec/changes/add-practice-translate
@@ -30,3 +30,6 @@ export const practiceSettingsSchema = z.object({
 
 /** Cài đặt đã kiểm. */
 export type PracticeSettings = z.output<typeof practiceSettingsSchema>;
+
+/** Tiến độ Luyện dịch (add-practice-progression): "nguồn:cấp" → vị trí câu kế tiếp trong danh sách dễ → khó. */
+export const practiceProgressSchema = z.record(z.string().regex(/^(sentences|examples):[0-9-]{1,3}$/u), z.number().int().min(0).max(100_000));

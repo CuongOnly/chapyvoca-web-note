@@ -41,6 +41,9 @@ export const SETTINGS: readonly SettingDef[] = [
   def("games.thinkSeconds", "games", z.number().int().min(0).max(HARD_LIMITS.thinkSecondsMax), 10),
   def("content.maintenanceBanner", "content", z.string().trim().max(HARD_LIMITS.textMax), ""),
   def("content.supportContact", "content", z.string().trim().max(HARD_LIMITS.textMax), ""),
+  def("content.practiceOrder", "content", z.enum(["progressive", "random"]), "progressive"), // Luyện dịch: dễ → khó theo tiến độ, hoặc ngẫu nhiên
+  def("content.practiceSessionSize", "content", z.number().int().min(5).max(30), 10),
+  def("content.practiceMaxChars", "content", z.number().int().min(10).max(80), 60), // câu dài hơn không đưa vào luyện tập
   def("limits.importMaxRows", "limits", z.number().int().min(1).max(HARD_LIMITS.importMaxRows), HARD_LIMITS.importMaxRows),
   def("limits.importMaxBytes", "limits", z.number().int().min(1024).max(HARD_LIMITS.importMaxBytes), HARD_LIMITS.importMaxBytes),
 ];

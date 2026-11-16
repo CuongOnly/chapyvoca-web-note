@@ -21,3 +21,6 @@ Chủ dự án (2026-11-15): "luyện tập… tùy cấp độ cần kiểm tra
 
 ## Out of scope
 Thêm/sửa câu HSK (add-content-editor), domain admin riêng (add-admin-domain).
+
+## Note (perf review)
+Shell JS 249.6/250 KB after the three practice settings in the shell settings registry; next shell addition must move code out first.

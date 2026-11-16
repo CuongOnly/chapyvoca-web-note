@@ -78,6 +78,8 @@
 @keyframes pr-in { from { opacity: 0; transform: translateY(6px); } }
 
 .pr-done { display: grid; gap: 12px; justify-items: start; margin-block-start: 18px; }
+.pr-done-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.pr-range { margin-block: 4px 0; }
 .pr-set { max-inline-size: min(640px, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px); overflow-y: auto; }
 .pr-set__group { display: grid; gap: 12px; padding-block: 12px; border-block-start: 2px dashed color-mix(in srgb, var(--sun-shadow) 22%, transparent); }
 .pr-set__group h3 { margin: 0; font-size: 1.05rem; }

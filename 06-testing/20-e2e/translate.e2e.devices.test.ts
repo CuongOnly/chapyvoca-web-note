@@ -1,4 +1,4 @@
-// @purpose Spec zh-practice (add-practice-translate) đầu-cuối trên bản build thật: /luyen-dich — tắt giờ trong Cài đặt (áp ngay), Gõ phím: trả lời sai → đáp án có chữ Hán + pinyin + so từng chữ, câu quay lại với nhãn "lần 1/2", "lần 2/2", gõ đúng → hết phiên, tổng kết có XP; Ghép từ: độ khó "từng chữ" → mỗi thẻ một chữ, ghép xong hiện đáp án; đổi cách trả lời giữa chừng không mất câu; 360 px không tràn, chạm ≥ 48 px.
+// @purpose Spec zh-practice (add-practice-translate) đầu-cuối trên bản build thật: /luyen-dich — tắt giờ trong Cài đặt (áp ngay), phiên đầu là câu 1–10 sắp ngắn → dài, Luyện tiếp → câu 11–20 (add-practice-progression), Gõ phím: trả lời sai → đáp án có chữ Hán + pinyin + so từng chữ, câu quay lại với nhãn "lần 1/2", "lần 2/2", gõ đúng → hết phiên, tổng kết có XP; Ghép từ: độ khó "từng chữ" → mỗi thẻ một chữ, ghép xong hiện đáp án; đổi cách trả lời giữa chừng không mất câu; 360 px không tràn, chạm ≥ 48 px.
 // @standards UX-01, MOB-01..05, rule 6, rule 8
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -36,7 +36,9 @@ describe("translation practice", () => {
     const page = await open("/luyen-dich");
     await setOptions(page, ["Tắt"]);
     expect(await page.getByTestId("timer").count()).toBe(0);
+    expect(await page.getByTestId("practice-range").textContent()).toContain("Câu 1–10 /");
     const known = new Map<string, string>();
+    const firstSeen: string[] = [];
     const tags = new Set<string>();
     for (let guard = 0; guard < 40; guard += 1) {
       if (await page.getByTestId("practice-done").count()) break;
@@ -49,7 +51,10 @@ describe("translation practice", () => {
       const zh = (await page.getByTestId("answer-zh").textContent()) ?? "";
       expect(zh.length).toBeGreaterThan(0);
       expect(((await page.getByTestId("answer-pinyin").textContent()) ?? "").length).toBeGreaterThan(0);
-      if (!known.has(vi)) expect(await page.getByTestId("type-diff").locator(".pr-ch.is-miss").count()).toBeGreaterThan(0);
+      if (!known.has(vi)) {
+        expect(await page.getByTestId("type-diff").locator(".pr-ch.is-miss").count()).toBeGreaterThan(0);
+        firstSeen.push(zh);
+      }
       known.set(vi, zh);
       await page.getByTestId("next").click();
     }
@@ -57,6 +62,11 @@ describe("translation practice", () => {
     expect([...tags].some((x) => x.includes("lần 1/2"))).toBe(true);
     expect([...tags].some((x) => x.includes("lần 2/2"))).toBe(true);
     expect(await page.getByTestId("practice-done").textContent()).toMatch(/\d+ XP/);
+    const han = (z: string) => (z.match(/[\u3400-\u9fff]/gu) ?? []).length;
+    expect(firstSeen.map(han)).toEqual([...firstSeen.map(han)].sort((a, b) => a - b)); // dễ → khó: không câu nào ngắn hơn câu trước
+    await page.getByTestId("practice-again").click();
+    await page.getByTestId("translate-card").waitFor();
+    expect(await page.getByTestId("practice-range").textContent()).toContain("Câu 11–20 /"); // tiếp từ chỗ đã dừng
     await page.close();
   }, 120_000);
 
