@@ -63,7 +63,7 @@ export async function buildApp(config: ServerConfig, given: AppDeps, opts: Build
   await app.register(securityHeadersPlugin);
   await app.register(corsPlugin, { origins: config.allowedOrigins });
   await app.register(csrfOriginCheck, { origins: config.allowedOrigins, exempt: [SEPAY_WEBHOOK_PATH] }); // webhook: không cookie, kiểm khoá ở dưới
-  await app.register(webhookKeyGate, { key: deps.billing?.webhookKey ?? null });
+  await app.register(webhookKeyGate, { billing: deps.billing ?? null });
   await app.register(rateLimitPlugin);
   await app.register(authPlugin, { resolve: deps.auth });
   if (deps.authApi) await app.register(authRoutes, deps.authApi);

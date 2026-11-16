@@ -1,5 +1,5 @@
 -- @file 05-source/database/00-roles/roles.sql
--- @purpose Vai trò cụm: owner (không BYPASSRLS), migrator, app, maint, auth — DBA chạy một lần (pnpm db:apply --roles); KHÔNG có mật khẩu ở đây
+-- @purpose Vai trò cụm: owner (không BYPASSRLS), migrator, app, maint, auth, billing (chỉ ghi giao dịch ngân hàng — ADR-0019) — DBA chạy một lần (pnpm db:apply --roles); KHÔNG có mật khẩu ở đây
 -- @sql-object roles
 -- @standards SEC-10, SQL-01
 -- @change openspec/changes/db-data-layer
@@ -10,5 +10,6 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'classplay_app') then create role classplay_app login; end if;
   if not exists (select 1 from pg_roles where rolname = 'classplay_maint') then create role classplay_maint login; end if;
   if not exists (select 1 from pg_roles where rolname = 'classplay_auth') then create role classplay_auth login; end if; -- Better Auth: chỉ schema auth
+  if not exists (select 1 from pg_roles where rolname = 'classplay_billing') then create role classplay_billing login; end if; -- webhook SePay: chỉ hàm ghi giao dịch
   execute format('grant create on database %I to classplay_owner', current_database());
 end $$;

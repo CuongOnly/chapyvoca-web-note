@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/app/app-deps.ts
  * @purpose Phụ thuộc dùng chung mà service nhận (pool CSDL, resolver đăng nhập) — tiêm vào buildApp, test thay bằng bản giả/PGlite
- * @exports AppDeps
+ * @exports AppDeps, BillingDeps
  * @reuses core/db/pool, core/auth/auth-plugin
  * @standards CC-04 (tiêm phụ thuộc), CC-08
  * @change openspec/changes/server-core
@@ -10,6 +10,16 @@ import type { AuthResolver } from "../auth/auth-plugin";
 import type { ChapyAuth } from "../auth/better-auth";
 import type { PoolLike } from "../db/pool";
 import type { RoomStore } from "../remote/room-store";
+import type { SepayFetch } from "../billing/sepay-verify";
+
+/** Phụ thuộc thanh toán (ADR-0019). */
+export interface BillingDeps {
+  readonly webhookKey: string;
+  readonly pool: PoolLike;
+  readonly apiToken: string | null;
+  readonly allowedIps: readonly string[];
+  readonly fetcher?: SepayFetch;
+}
 
 /** Phụ thuộc của ứng dụng. */
 export interface AppDeps {
@@ -22,7 +32,7 @@ export interface AppDeps {
   /** Phòng ghép điện thoại ↔ máy chiếu (buildApp tạo nếu thiếu). */
   readonly remote?: RoomStore;
   /** Trợ lý Chapy: khoá Gemini (null = tắt) + thư mục gói làm kho tri thức + fetch (test thay). */
-  /** Thanh toán SePay (ADR-0019): khoá webhook để kiểm API Key; thiếu = webhook trả 503. */
-  readonly billing?: { readonly webhookKey: string } | null;
+  /** Thanh toán SePay (ADR-0019): khoá webhook, pool vai trò classplay_billing, mã API để đối chiếu (null = không đối chiếu, chỉ dev/test), IP cho phép, fetch (test thay); thiếu = webhook trả 503. */
+  readonly billing?: BillingDeps | null;
   readonly assistant?: { readonly apiKey: string | null; readonly packsDir: string; readonly fetcher?: (url: string, init: RequestInit) => Promise<Response> };
 }

@@ -35,7 +35,8 @@ select api.begin_learner_request('lrn-b2');
 select set_config('t.c3', (select code from api.create_billing_order('m3')), false);
 select pg_temp.check(not exists (select 1 from report.my_billing_orders where code = current_setting('t.c1')), 'a learner never sees another learner''s orders');
 commit;
--- 3) Webhook (dịch vụ thanh toán)
+-- 3) Webhook (dịch vụ thanh toán, vai trò riêng classplay_billing)
+set role classplay_billing;
 begin;
 select api.begin_service_request('billing');
 select pg_temp.check(api.record_bank_transaction('sepay', jsonb_build_object('id', 9001, 'transferType', 'in', 'transferAmount', 89000, 'code', current_setting('t.c1'), 'content', current_setting('t.c1') || ' chuyen tien')) = 'matched', 'exact payment unlocks the plan');
@@ -46,17 +47,17 @@ select pg_temp.check(api.record_bank_transaction('sepay', jsonb_build_object('id
 select pg_temp.check(api.record_bank_transaction('sepay', jsonb_build_object('id', 9005, 'transferType', 'in', 'transferAmount', 267000, 'code', null, 'content', 'MBVCB.123 ' || lower(current_setting('t.c6')) || ' thanh toan')) = 'matched', 'a code found in lower-case transfer content matches');
 select pg_temp.check(api.record_bank_transaction('sepay', '{"id":9006,"transferType":"in","transferAmount":50000,"code":"CVZZZZZZZZ"}'::jsonb) = 'unmatched', 'an unknown code is unmatched');
 select pg_temp.check(api.record_bank_transaction('sepay', '{"id":9007,"transferType":"out","transferAmount":20000,"content":"phi dich vu"}'::jsonb) = 'outgoing', 'money out is kept for the ledger');
+select pg_temp.expect_error($q$select api.begin_learner_request('lrn-b1')$q$, '42501', 'the billing role can do nothing but record transactions');
 select pg_temp.expect_error($q$select api.record_bank_transaction('sepay', '{"id":9008,"transferType":"in","transferAmount":1000.5}'::jsonb)$q$, '22023', 'a fractional amount is refused');
 select pg_temp.expect_error($q$select api.record_bank_transaction('sepay', '{"transferType":"in","transferAmount":1000}'::jsonb)$q$, '22023', 'a transaction without id is refused');
 select pg_temp.expect_error($q$select api.record_bank_transaction('sepay', '{"id":9.5,"transferType":"in","transferAmount":1000}'::jsonb)$q$, '22023', 'a fractional id is refused');
 commit;
+set role classplay_app;
 begin;
 select api.begin_public_request();
 select pg_temp.expect_error($q$select api.record_bank_transaction('sepay', '{"id":9009,"transferType":"in","transferAmount":1}'::jsonb)$q$, '42501', 'a public request cannot record bank transactions');
 select pg_temp.expect_error($q$select api.begin_service_request('admin')$q$, '42501', 'only the billing service context exists');
-select api.begin_service_request('billing');
-select api.begin_learner_request('lrn-b1');
-select pg_temp.expect_error($q$select api.record_bank_transaction('sepay', '{"id":9010,"transferType":"in","transferAmount":1}'::jsonb)$q$, '42501', 'a user request clears the billing service flag');
+select pg_temp.expect_error($q$select api.begin_service_request('billing')$q$, '42501', 'the app role cannot switch to the billing service');
 commit;
 -- 4) Học viên thấy khoảng dùng của mình (1 tháng + 6 tháng nối tiếp = 7 tháng lịch)
 begin;
@@ -86,3 +87,8 @@ commit;
 reset role;
 select pg_temp.check((select count(*) from app.admin_audit where action in ('billing.grant', 'billing.revoke')) = 2, 'grant and revoke are audited');
 select pg_temp.check((select count(*) from app.access_periods where order_id is not null) = 3, 'each paid order opened exactly one period');
+begin;
+select api.begin_service_request('billing');
+select api.begin_learner_request('lrn-b1');
+select pg_temp.check(not app.is_billing_service(), 'a user request clears the billing service flag');
+commit;

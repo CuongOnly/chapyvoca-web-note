@@ -24,12 +24,15 @@ const authPool = secrets.authSecret && secrets.authDatabaseUrl ? createAuthPool(
 const auth = authPool && secrets.authSecret
   ? createAuth({ pool: authPool, secret: secrets.authSecret, baseURL: config.publicUrl, origins: config.allowedOrigins, production: config.env === "production", google: secrets.google, sessionLog: sessionLogger(pool) })
   : null;
+const billingPool = secrets.billing ? createPool({ connectionString: secrets.billing.databaseUrl, max: 3 }) : null; // vai trò classplay_billing (ADR-0019)
 const app = await buildApp(config, {
   pool, ping: () => ping(pool),
   auth: auth ? sessionResolver(auth) : denyAll, // chưa cấu hình đăng nhập = không ai đăng nhập (đóng mặc định)
   ...(auth ? { authApi: { auth, baseURL: config.publicUrl } } : {}),
   assistant: { apiKey: secrets.geminiApiKey, packsDir: config.zhPacksDir },
-  billing: secrets.billing ? { webhookKey: secrets.billing.webhookKey } : null,
+  billing: secrets.billing && billingPool
+    ? { webhookKey: secrets.billing.webhookKey, apiToken: secrets.billing.apiToken, allowedIps: secrets.billing.allowedIps, pool: billingPool }
+    : null,
 });
 
 /** Đóng app rồi các pool (một lần). */
@@ -37,6 +40,7 @@ async function shutdown(): Promise<void> {
   await app.close();
   await pool.end();
   await authPool?.end();
+  await billingPool?.end();
 }
 process.once("SIGINT", () => { void shutdown(); });
 process.once("SIGTERM", () => { void shutdown(); });

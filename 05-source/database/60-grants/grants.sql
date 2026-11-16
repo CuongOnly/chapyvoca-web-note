@@ -11,6 +11,10 @@ grant execute on all functions in schema api to classplay_app;
 grant select on all tables in schema report to classplay_app;
 grant usage on schema app to classplay_app;
 grant execute on function app.current_school(), app.current_user_id(), app.is_platform_admin(), app.assistant_used_today(), app.is_billing_service() to classplay_app;
+-- Thanh toán (ADR-0019): CHỈ classplay_billing được bật ngữ cảnh dịch vụ và ghi giao dịch ngân hàng; app bị thu quyền (lỗi ở chỗ khác không giả được tiền).
+revoke execute on function api.begin_service_request(text), api.record_bank_transaction(text, jsonb) from classplay_app;
+grant usage on schema api to classplay_billing;
+grant execute on function api.begin_service_request(text), api.record_bank_transaction(text, jsonb) to classplay_billing;
 grant usage on schema maint to classplay_maint;
 grant execute on procedure maint.purge_class(uuid, uuid) to classplay_maint;
 grant execute on function maint.create_school(text) to classplay_maint;

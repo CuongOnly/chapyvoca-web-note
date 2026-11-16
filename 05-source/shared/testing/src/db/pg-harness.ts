@@ -27,6 +27,8 @@ export interface TestDb {
   readonly pool: TestPool;
   /** Pool vai trò classplay_auth (schema auth) cho Better Auth. */
   readonly authPool: TestPool;
+  /** Pool vai trò classplay_billing (chỉ ghi giao dịch ngân hàng — ADR-0019). */
+  readonly billingPool: TestPool;
   /** Tạo một trường (bằng quyền bảo trì) và trả id. */
   newSchool(name: string): Promise<string>;
   /** Chạy SQL bằng superuser của test (dựng dữ liệu giả, vd. tài khoản quản trị). */
@@ -35,7 +37,7 @@ export interface TestDb {
   close(): Promise<void>;
 }
 
-type Role = "classplay_app" | "classplay_auth";
+type Role = "classplay_app" | "classplay_auth" | "classplay_billing";
 
 /** Dựng CSDL test đã áp lược đồ. Một kết nối PGlite: vai trò đổi theo pool trước mỗi câu lệnh. */
 export async function withTestDb(): Promise<TestDb> {
@@ -47,7 +49,7 @@ export async function withTestDb(): Promise<TestDb> {
   let current: Role | "superuser" = "superuser";
   const use = async (role: Role): Promise<void> => {
     if (current === role) return;
-    await db.exec(role === "classplay_auth" ? "set role classplay_auth; set search_path = auth" : "set role classplay_app; set search_path = \"$user\", public");
+    await db.exec(role === "classplay_auth" ? "set role classplay_auth; set search_path = auth" : `set role ${role}; set search_path = "$user", public`);
     current = role;
   };
   const poolFor = (role: Role): TestPool => {
@@ -63,7 +65,7 @@ export async function withTestDb(): Promise<TestDb> {
   };
   return {
     pool: poolFor("classplay_app"),
-    authPool: poolFor("classplay_auth"),
+    authPool: poolFor("classplay_auth"), billingPool: poolFor("classplay_billing"),
     async newSchool(name) {
       await db.exec("reset role; reset search_path");
       current = "superuser";

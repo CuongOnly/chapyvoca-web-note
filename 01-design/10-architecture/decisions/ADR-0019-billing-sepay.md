@@ -51,11 +51,18 @@ The first five lessons/topics of each corner stay free. Everything else needs a 
 - **Webhook gate.**
   - The key check and the Origin exemption match the routed path (`routeOptions.url`), never the raw URL. Tests cover `?`, `?&`, a trailing `/`, upper case and `%2D`.
   - Every `api.begin_*` clears `app.service`.
-- **Follow-up (owner DB setup needed).** A dedicated `classplay_billing` login role would be the only one granted `begin_service_request` and `record_bank_transaction`, so that a bug elsewhere in the app role could not switch billing mode on. Low risk today: the server is the only DB client and the call happens only after the key check.
+- **Defence in depth (harden-billing, 2026-11-15).**
+  - **Role.** A dedicated `classplay_billing` login role (`BILLING_DATABASE_URL`) is the ONLY role with EXECUTE on `api.begin_service_request` and `api.record_bank_transaction`. They are revoked from `classplay_app`, so a bug anywhere else in the app cannot record a payment.
+  - **SePay check.**
+    - With `SEPAY_API_TOKEN` (required in production), each webhook transaction is first confirmed through `GET https://my.sepay.vn/userapi/transactions/details/{id}`. The id, direction, exact integer amount and content must match.
+    - A mismatch returns 403 and nothing is recorded, so a leaked webhook key cannot forge money.
+    - If the SePay API is unreachable, the webhook returns 503 so that SePay resends it.
+  - **Optional IP list.** `SEPAY_ALLOWED_IPS` holds SePay's published source IPs. It requires a correct `TRUST_PROXY`.
 
 ## Secrets (never in repo, logs, URLs, DB or browser)
 - `SEPAY_WEBHOOK_KEY`: random value of at least 32 characters, also entered in the SePay webhook "API Key" field.
-- `SEPAY_API_TOKEN`: the SePay API access token.
+- `SEPAY_API_TOKEN`: the SePay API access token (confirms every webhook; required in production).
+- `BILLING_DATABASE_URL`: connection of role `classplay_billing` (`pnpm db:setup-env --billing` appends it to `.env`).
 - Bank account details (`BILLING_BANK_ACCOUNT`, `BILLING_BANK_CODE`, `BILLING_ACCOUNT_NAME`) are public by nature but configured in env as well.
 
 ## Consequences

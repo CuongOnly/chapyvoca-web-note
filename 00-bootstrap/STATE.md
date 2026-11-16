@@ -33,6 +33,7 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-15: harden-billing shipped — DB role classplay_billing is the only one that can record payments; every SePay webhook is re-read from the SePay API and recorded from SePay's data (leaked key cannot forge/swap); optional SePay IP list; security PASS. Owner: db:apply --roles, db:setup-env --billing, BILLING_DATABASE_URL + SEPAY_API_TOKEN on Render.
 - 2026-11-15: billing-core shipped (1/4 of add-paywall, ADR-0019) — plans/orders/bank transactions/access periods in DB (integer VND, VN calendar months, stacking without drift, idempotent by SePay id), SePay webhook with Apikey gate; security PASS after fixing a query-string bypass. Owner: pnpm db:apply + SEPAY_WEBHOOK_KEY on Render. Next: admin Thanh toán page, checkout, content gate.
 - 2026-11-15: fix-gates-word-sync shipped — full audit (check, devices, db, conformance, docs, media, spec, agents); media:check no longer crashes without media; public word list sends ETag → 304 when unchanged (cached sorted response, fetch-first client); question-bank save no longer flashes "0 câu" (flaky e2e root cause). add-paywall plan waiting for owner approval.
 - 2026-11-15: add-dictionary-excel shipped (2/3 of add-admin-zh-content) — dictionary Excel export (saved / filtered gaps) + import with preview → api.apply_word_import; shared safe xlsx reader; admin word cap 30 000 (keyset reads); security PASS. Owner: pnpm db:apply. Next: content editor (+ versioned word sync), paywall, SEO.
@@ -57,4 +58,3 @@
 - 2026-11-06: home layout follows the owner mockup — two columns from 900 px (map + compact game row left, study board right), container queries per block.
 - 2026-11-06: wheel-showtime shipped — magic wheel suspense prelude (dim stage, sweeping spotlights, drumroll, converge), winner highlighted; perf PASS.
 - 2026-11-06: zh-games shipped — Khu trò chơi /tro-choi: ghép thẻ, đua xe, xếp pinyin, bong bóng (positive-only XP, decided first, leak-free Kit); perf PASS.
-- 2026-11-06: zh-learning shipped — Góc học tập (decks, grammar, sentences, reading; toneless search), SRS review (1/4/14/30/90), study plan, XP/streak in IndexedDB; security PASS, perf BLOCK×2 → fixed → PASS.

@@ -50,10 +50,16 @@ describe("config and secrets", () => {
     const key = "k".repeat(40); // khoá giả
     const token = "t".repeat(24);
     expect(loadSecrets({ DATABASE_URL: DB }).billing).toBeNull();
-    const s = loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, SEPAY_API_TOKEN: token });
-    expect(s.billing).toEqual({ webhookKey: key, apiToken: token });
+    const BILL = "postgres://billing:x@db:5432/x";
+    const s = loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, SEPAY_API_TOKEN: token, BILLING_DATABASE_URL: BILL, SEPAY_ALLOWED_IPS: "172.236.138.20, 2400:8905::2000:8cff:fe98:45cd" });
+    expect(s.billing).toEqual({ webhookKey: key, apiToken: token, databaseUrl: BILL, allowedIps: ["172.236.138.20", "2400:8905::2000:8cff:fe98:45cd"] });
+    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, SEPAY_API_TOKEN: token })).toThrow(/BILLING_DATABASE_URL/);
+    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, BILLING_DATABASE_URL: BILL })).toThrow(/SEPAY_API_TOKEN is required/);
+    expect(loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, BILLING_DATABASE_URL: BILL, SEPAY_VERIFY: "off" }).billing?.apiToken).toBeNull();
+    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, BILLING_DATABASE_URL: BILL, SEPAY_VERIFY: "off", NODE_ENV: "production", BETTER_AUTH_SECRET: "s".repeat(40), AUTH_DATABASE_URL: BILL })).toThrow(/not allowed in production/);
+    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: key, SEPAY_API_TOKEN: token, BILLING_DATABASE_URL: BILL, SEPAY_ALLOWED_IPS: "not-an-ip" })).toThrow(/SEPAY_ALLOWED_IPS/);
     expect(JSON.stringify({ s }) + inspect(s)).not.toContain(key);
-    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: "short" })).toThrow(/SEPAY_WEBHOOK_KEY/);
+    expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_WEBHOOK_KEY: "short", SEPAY_API_TOKEN: token })).toThrow(/SEPAY_WEBHOOK_KEY/);
     expect(() => loadSecrets({ DATABASE_URL: DB, SEPAY_API_TOKEN: token })).toThrow(/SEPAY_WEBHOOK_KEY/);
   });
 });
