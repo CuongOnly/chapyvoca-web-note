@@ -17,6 +17,7 @@ import { loggerOptions } from "../observability/logger";
 import { correlationIdPlugin, genCorrelationId } from "../security/correlation-id";
 import { corsPlugin } from "../security/cors";
 import { csrfOriginCheck } from "../security/csrf-origin-check";
+import { SEPAY_WEBHOOK_PATH, webhookKeyGate } from "../billing/webhook-key";
 import { rateLimitPlugin } from "../security/rate-limit";
 import { securityHeadersPlugin } from "../security/security-headers";
 import type { AppDeps } from "./app-deps";
@@ -61,7 +62,8 @@ export async function buildApp(config: ServerConfig, given: AppDeps, opts: Build
   await app.register(correlationIdPlugin);
   await app.register(securityHeadersPlugin);
   await app.register(corsPlugin, { origins: config.allowedOrigins });
-  await app.register(csrfOriginCheck, { origins: config.allowedOrigins });
+  await app.register(csrfOriginCheck, { origins: config.allowedOrigins, exempt: [SEPAY_WEBHOOK_PATH] }); // webhook: không cookie, kiểm khoá ở dưới
+  await app.register(webhookKeyGate, { key: deps.billing?.webhookKey ?? null });
   await app.register(rateLimitPlugin);
   await app.register(authPlugin, { resolve: deps.auth });
   if (deps.authApi) await app.register(authRoutes, deps.authApi);

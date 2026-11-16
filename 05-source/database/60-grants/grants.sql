@@ -10,7 +10,7 @@ grant usage on schema api, report to classplay_app;
 grant execute on all functions in schema api to classplay_app;
 grant select on all tables in schema report to classplay_app;
 grant usage on schema app to classplay_app;
-grant execute on function app.current_school(), app.current_user_id(), app.is_platform_admin(), app.assistant_used_today() to classplay_app;
+grant execute on function app.current_school(), app.current_user_id(), app.is_platform_admin(), app.assistant_used_today(), app.is_billing_service() to classplay_app;
 grant usage on schema maint to classplay_maint;
 grant execute on procedure maint.purge_class(uuid, uuid) to classplay_maint;
 grant execute on function maint.create_school(text) to classplay_maint;

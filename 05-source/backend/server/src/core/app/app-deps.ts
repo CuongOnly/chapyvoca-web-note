@@ -22,5 +22,7 @@ export interface AppDeps {
   /** Phòng ghép điện thoại ↔ máy chiếu (buildApp tạo nếu thiếu). */
   readonly remote?: RoomStore;
   /** Trợ lý Chapy: khoá Gemini (null = tắt) + thư mục gói làm kho tri thức + fetch (test thay). */
+  /** Thanh toán SePay (ADR-0019): khoá webhook để kiểm API Key; thiếu = webhook trả 503. */
+  readonly billing?: { readonly webhookKey: string } | null;
   readonly assistant?: { readonly apiKey: string | null; readonly packsDir: string; readonly fetcher?: (url: string, init: RequestInit) => Promise<Response> };
 }
