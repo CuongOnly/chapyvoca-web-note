@@ -77,3 +77,11 @@ Owner approval 2026-11-15: "cần làm gì tiếp theo… trong admin tạo tran
    - "Tự động gửi lại khi lỗi" ON;
    - content type JSON.
 3. Render env: `SEPAY_WEBHOOK_KEY`, `SEPAY_API_TOKEN`, `BILLING_BANK_ACCOUNT`, `BILLING_BANK_CODE`, `BILLING_ACCOUNT_NAME`. Local: the same keys in `.env.local` (git-ignored).
+
+## Owner decisions 2026-11-15 (content gate + learning UX)
+- HSK 1–2: fully free, no sign-in needed.
+- HSK 3 → HSK 7–9: locked; the first 5 lessons/topics of each corner (vocabulary, sentences, practice, grammar, …) stay open as a preview; everything after needs sign-in + an active plan (server-checked, locked packs served by an authenticated endpoint).
+- Interactive study board (home): show the open parts attractively; locked parts show a lock badge + "Mở khoá" leading to Mua gói.
+- Learning start: every corner (sentences, practice, vocabulary) gets a "Bắt đầu học" button that offers the existing modes: flashcards (lật thẻ ghi nhớ), type Chinese (Việt → Trung), translate to Vietnamese (Trung → Việt), tiles, speaking.
+- Scrolling: hide the browser scrollbar site-wide (scrolling by wheel/touch/keyboard unchanged) + an animated mouse "scroll" hint centred at the bottom; hidden at the end of the page, for reduced motion and quiet mode.
+- Order agreed: content gate + checkout → admin Thanh toán → Start chooser → scroll hint → SEO → admin domain.
