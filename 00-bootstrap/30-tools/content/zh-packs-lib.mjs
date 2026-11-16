@@ -1,5 +1,5 @@
 // @purpose Dựng gói nội dung tiếng Trung từ bản xuất SyncLearn (vocabulary/sentences/grammar/readings.json): chuẩn hoá cấp HSK, tách bộ từ thành chỉ mục + khúc chi tiết 500 từ + khúc ví dụ tách sẵn cùng ranh giới (add-practice-examples), sắp xếp ổn định (cùng đầu vào → cùng byte), manifest có sha256. Không đọc mạng, không đọc bí mật.
-// @exports buildPacks, levelOf, DETAIL_CHUNK, examplesPack
+// @exports buildPacks, levelOf, DETAIL_CHUNK, examplesPack, pack
 // @standards ADR-0015, SEC-24 (dữ liệu là DATA), CC (thuần, có test ở 06-testing/60-repo-gates/zh-packs.test.ts)
 import { createHash } from "node:crypto";
 import { examplesRows } from "./zh-examples-lib.mjs";
@@ -31,8 +31,8 @@ function groupBy(rows, keyOf) {
   return out;
 }
 
-/** Một tệp gói: tên, nội dung JSON (một dòng), mục manifest. */
-function pack(file, entry, body) {
+/** Một tệp gói: tên, nội dung JSON (một dòng), mục manifest (dùng chung với zh-practice-lib). */
+export function pack(file, entry, body) {
   const json = JSON.stringify(body);
   const ids = (body.rows ?? body.items ?? []).map((r) => (Array.isArray(r) ? r[0] : r.id));
   if (ids.length && ids.every(Number.isInteger) && entry.kind !== "vocab-detail" && entry.kind !== "vocab-examples") Object.assign(entry, { minId: Math.min(...ids), maxId: Math.max(...ids) }); // dải id: tính tiến độ theo góc mà không cần nạp gói

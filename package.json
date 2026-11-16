@@ -45,7 +45,8 @@
     "test:db": "node 00-bootstrap/30-tools/db/run-sql-tests.mjs",
     "content:zh": "node 00-bootstrap/30-tools/content/zh-packs.mjs",
     "content:zh-examples": "node 00-bootstrap/30-tools/content/zh-examples.mjs",
-    "content:zh-gaps": "node 00-bootstrap/30-tools/content/zh-gaps.mjs"
+    "content:zh-gaps": "node 00-bootstrap/30-tools/content/zh-gaps.mjs",
+    "content:zh-practice": "node 00-bootstrap/30-tools/content/zh-practice.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.11",

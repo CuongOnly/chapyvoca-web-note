@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/schemas/src/zh/zh-pack.schema.ts
  * @purpose Hình dạng gói nội dung tiếng Trung (tĩnh, cùng nguồn, kiểm Zod khi nạp): manifest, chỉ mục từ vựng + chi tiết theo khúc 500 từ, mẫu câu, ngữ pháp, bài đọc — dạng hàng mảng gọn; giới hạn độ dài để gói hỏng/độc không làm treo trang
- * @exports zhLexiconSchema, ZhLexiconPack, ZH_DECKS, ZH_LEVELS, ZH_DETAIL_CHUNK, ZhDeck, ZhLevel, zhManifestSchema, ZhManifest, ZhPackEntry, zhVocabIndexSchema, zhVocabDetailSchema, zhVocabExamplesSchema, ZhVocabExamplesPack, zhSentencePackSchema, zhGrammarPackSchema, zhReadingPackSchema, ZhVocabIndexPack, ZhVocabDetailPack, ZhSentencePack, ZhGrammarPack, ZhReadingPack, zhLevelOf
+ * @exports zhLexiconSchema, ZhLexiconPack, zhPracticePackSchema, ZhPracticePack, ZH_PRACTICE_CHUNK, ZH_DECKS, ZH_LEVELS, ZH_DETAIL_CHUNK, ZhDeck, ZhLevel, zhManifestSchema, ZhManifest, ZhPackEntry, zhVocabIndexSchema, zhVocabDetailSchema, zhVocabExamplesSchema, ZhVocabExamplesPack, zhSentencePackSchema, zhGrammarPackSchema, zhReadingPackSchema, ZhVocabIndexPack, ZhVocabDetailPack, ZhSentencePack, ZhGrammarPack, ZhReadingPack, zhLevelOf
  * @reuses zod
  * @standards SEC-24 (dữ liệu là DATA: giới hạn kích thước, strict), TS-02, ADR-0015
  * @change openspec/changes/zh-content
@@ -37,7 +37,7 @@ const file = z.string().regex(/^[a-z0-9_-]{1,80}\.json$/);
 
 /** Một dòng manifest. */
 const packEntry = z.object({
-  file, kind: z.enum(["vocab-index", "vocab-detail", "vocab-examples", "sentences", "grammar", "readings", "lexicon"]),
+  file, kind: z.enum(["vocab-index", "vocab-detail", "vocab-examples", "sentences", "grammar", "readings", "lexicon", "practice-sentences", "practice-examples"]),
   deck: deck.optional(), level: level.optional(), part: z.number().int().nonnegative().optional(),
   count: z.number().int().nonnegative(), sha256: z.string().regex(/^[0-9a-f]{64}$/),
   /** Dải id trong gói (tiến độ theo góc không cần nạp gói). */
@@ -74,6 +74,18 @@ export const zhSentencePackSchema = z.object({
   v: z.literal(1), kind: z.literal("sentences"), level,
   rows: z.array(z.tuple([id, mid, mid, mid, short])).max(MAX_ROWS),
 }).strict();
+
+/** Số câu mỗi khúc gói luyện tập (khớp 00-bootstrap/30-tools/content/zh-practice-lib). */
+export const ZH_PRACTICE_CHUNK = 1000;
+
+/** Gói luyện tập theo cấp (add-practice-progression): câu đã làm sạch, sắp DỄ → KHÓ, chia khúc; total = tổng số câu của nguồn + cấp. Dòng: [id, chữ Hán, pinyin, nghĩa]. */
+export const zhPracticePackSchema = z.object({
+  v: z.literal(1), kind: z.enum(["practice-sentences", "practice-examples"]), level, part: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative().max(MAX_ROWS * 10),
+  rows: z.array(z.tuple([id, mid, mid, mid])).max(ZH_PRACTICE_CHUNK),
+}).strict();
+/** Gói luyện tập. */
+export type ZhPracticePack = z.output<typeof zhPracticePackSchema>;
 
 /** Ngữ pháp: [id, tiêu đề, giải thích, ví dụ]. */
 export const zhGrammarPackSchema = z.object({

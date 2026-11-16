@@ -45,7 +45,7 @@
   "practice.okMark": "chuẩn",
   "practice.done": "Hoàn thành! Đúng {n} lượt · nhận {xp} XP",
   "practice.doneNote": "Câu sai đã được luyện lại đủ số lần.",
-  "practice.again": "Luyện tiếp 10 câu",
+  "practice.again": "Luyện tiếp {n} câu",
   "practice.empty": "Chưa có câu nào ở cấp này — chọn cấp khác nhé.",
   "practice.logLine": "Luyện dịch",
   "practice.set.timer": "Thời gian phản xạ",
@@ -71,5 +71,9 @@
   "practice.set.reset": "Khôi phục mặc định",
   "practice.set.close": "Đóng",
   "practice.loadingTiles": "Đang chuẩn bị thẻ…",
-  "practice.passed": "Đạt! +{n} XP — còn {miss} chữ tô màu cần luyện thêm"
+  "practice.passed": "Đạt! +{n} XP — còn {miss} chữ tô màu cần luyện thêm",
+  "practice.range": "Câu {from}–{to} / {total} của cấp · từ dễ đến khó",
+  "practice.levelDone": "Bạn đã luyện hết {n} câu của cấp này!",
+  "practice.nextLevel": "Lên HSK {level} →",
+  "practice.restart": "Luyện lại từ đầu"
 }

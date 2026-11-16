@@ -18,13 +18,20 @@ export function kindOf(d: SettingDef): { readonly kind: "bool" | "number" | "tex
   return { kind: typeof d.defaultValue === "number" ? "number" : "text" };
 }
 
+/** Nhãn một lựa chọn: khoá i18n `<nhãn>.<giá trị>` nếu có, không thì chính giá trị. */
+function optionLabel(def: SettingDef, option: string): string {
+  const key = def.labelKey + "." + option;
+  const label = t(key);
+  return label === key ? option : label;
+}
+
 /** Ô nhập (giá trị nháp là chuỗi/boolean). */
 function Input({ def, value, onChange }: { readonly def: SettingDef; readonly value: unknown; readonly onChange: (v: unknown) => void }) {
   const k = kindOf(def);
   const id = "set-" + def.key;
   if (k.kind === "bool") return <input id={id} type="checkbox" checked={value === true} onChange={(e) => { onChange(e.currentTarget.checked); }} />;
   if (k.kind === "choice") {
-    return <select id={id} className="cp-select" value={String(value)} onChange={(e) => { onChange(e.currentTarget.value); }}>{k.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+    return <select id={id} className="cp-select" value={String(value)} onChange={(e) => { onChange(e.currentTarget.value); }}>{k.options.map((o) => <option key={o} value={o}>{optionLabel(def, o)}</option>)}</select>;
   }
   return <input id={id} type={k.kind === "number" ? "number" : "text"} value={String(value)} onChange={(e) => { onChange(k.kind === "number" ? Number(e.currentTarget.value) : e.currentTarget.value); }} />;
 }

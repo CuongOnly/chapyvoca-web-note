@@ -45,7 +45,7 @@
   "practice.okMark": "right",
   "practice.done": "Done! {n} right answers · {xp} XP earned",
   "practice.doneNote": "Missed sentences were practised the set number of times.",
-  "practice.again": "Practise 10 more",
+  "practice.again": "Practise {n} more",
   "practice.empty": "No sentences at this level yet — pick another level.",
   "practice.logLine": "Translation practice",
   "practice.set.timer": "Reaction time",
@@ -71,5 +71,9 @@
   "practice.set.reset": "Restore defaults",
   "practice.set.close": "Close",
   "practice.loadingTiles": "Preparing tiles…",
-  "practice.passed": "Passed! +{n} XP — {miss} highlighted characters to practise"
+  "practice.passed": "Passed! +{n} XP — {miss} highlighted characters to practise",
+  "practice.range": "Sentences {from}–{to} of {total} in this level · easy to hard",
+  "practice.levelDone": "You have practised all {n} sentences of this level!",
+  "practice.nextLevel": "Go to HSK {level} →",
+  "practice.restart": "Start the level again"
 }
