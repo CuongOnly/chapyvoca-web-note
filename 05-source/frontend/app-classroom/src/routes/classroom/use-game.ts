@@ -12,8 +12,9 @@ import { createEventLog, createSeededRng, expandSeed, type EventLog } from "@cla
 import { createLocalizer, createQualityGovernor, createSynthAudio, mergeDictionaries, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useShell } from "../../app/shell-context";
+import { createAssetLoader } from "../../host/asset-loader";
 import { mountGame } from "../../host/game-host";
-import { createLessonRun, type LessonRun } from "../../features/lesson-run";
+import { createLessonRun, lessonOptions, type LessonRun } from "../../features/lesson-run";
 import { findGame, type GameMessages, type LoadedGame } from "../../host/registry";
 import en from "../../i18n/en.json";
 import vi from "../../i18n/vi.json";
@@ -94,13 +95,16 @@ function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Ro
   const { roster, shell, quality, onEvent } = ctx;
   const base = hostDeps(el, roster, shell, { quality, onEvent, messages: g.messages });
   const reduced = (): boolean => base.theme.reducedMotion;
-  const lesson = createLessonRun({ log: base.log, students: roster.students, teams: roster.teams, revealMs: () => (reduced() ? 0 : REVEAL_MS.get(g.plugin.manifest.suspense) ?? 0) });
+  const lesson = createLessonRun({ log: base.log, students: roster.students, teams: roster.teams, revealMs: () => (reduced() ? 0 : REVEAL_MS.get(g.plugin.manifest.suspense) ?? 0), flow: () => lessonOptions().flow });
   const bank = createHostQuestions();
   const persisted = persist(base.log, lesson, { classId: roster.classId, bank, gameAsks: g.plugin.manifest.requiresKinds.length > 0, questions: ctx.questions });
+  const assets = createAssetLoader();
+  const imagesReady = ctx.questions.then((qs) => assets.load(qs), () => undefined); // ảnh câu hỏi → URL blob: trước khi game cần
   const audio = createSynthAudio({ silent: () => shell.current.quiet }); // một AudioContext cho cả phiên; yên tĩnh = im lặng
   const stopCheer = base.log.subscribe((e) => { if (e.type === "points.awarded") audio.play(e.payload.verdict === "correct" ? "correct" : "ui-tap"); });
-  const stop = (): void => { stopCheer(); persisted.stop(); lesson.dispose(); audio.dispose(); };
-  return { deps: { ...base, audio, questions: bank.provider, onDraw: (r: DrawResult) => { lesson.onDraw(r); } }, lesson, stop, ready: persisted.ready };
+  const stop = (): void => { stopCheer(); persisted.stop(); lesson.dispose(); audio.dispose(); assets.release(); };
+  const deps = { ...base, audio, questions: bank.provider, assets: assets.port, confetti: lessonOptions().confetti, onDraw: (r: DrawResult) => { lesson.onDraw(r); } };
+  return { deps, lesson, stop, ready: Promise.all([persisted.ready, imagesReady]).then(() => undefined) };
 }
 
 /** Trạng thái vùng game + lượt học của phiên đang chạy. */

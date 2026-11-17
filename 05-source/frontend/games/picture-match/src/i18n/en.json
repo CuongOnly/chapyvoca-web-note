@@ -1,0 +1,14 @@
+{
+  "game.pictureMatch.title": "Picture – word match",
+  "game.pictureMatch.newRound": "New board",
+  "game.pictureMatch.hint": "Drag each word under the picture it matches (or tap a word, then a picture).",
+  "game.pictureMatch.turn": "{team}'s turn",
+  "game.pictureMatch.practice": "Whole class",
+  "game.pictureMatch.progress": "Correct! Matched {done}/{total}",
+  "game.pictureMatch.done": "Done! +{points} for {team}",
+  "game.pictureMatch.donePractice": "Done!",
+  "game.pictureMatch.tryAgain": "Not that one — try another picture!",
+  "game.pictureMatch.empty": "No picture questions yet. Open Questions → \"Write a question\" → type \"Picture – word\" to add pictures and words.",
+  "game.pictureMatch.words": "Words",
+  "game.pictureMatch.slot": "Word slot for picture {n}"
+}

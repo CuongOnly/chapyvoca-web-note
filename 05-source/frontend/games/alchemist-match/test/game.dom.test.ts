@@ -31,6 +31,7 @@ function setup(questions: readonly PairsQuestion[], opts: { readonly reducedMoti
     audio: { play: () => undefined, stopAll: () => undefined },
     i18n: { locale: "vi", t: (k, p) => (p ? `${k}:${JSON.stringify(p)}` : k) },
     quality: { tier: opts.tier ?? "low", onChange: () => () => undefined },
+    assets: { url: () => null },
     theme: { gradeBand: "g6-9", intensity: "normal", reducedMotion: opts.reducedMotion ?? true },
     settings: {}, emit: () => undefined,
   };

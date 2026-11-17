@@ -39,3 +39,4 @@ export { getAdminActivityStatsContract } from "./get-admin-activity-stats.contra
 export { getAdminUsersContract } from "./get-admin-users.contract";
 export { getAdminSessionsContract } from "./get-admin-sessions.contract";
 export { getSupportRatingsContract } from "./get-support-ratings.contract";
+export { setFreeAccessContract } from "./set-free-access.contract";

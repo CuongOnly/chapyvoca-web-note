@@ -10,7 +10,8 @@ import type { Question } from "@classplay/contracts";
 import { animate, createScope } from "@classplay/engine-kit";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useShell } from "../../app/shell-context";
-import type { LessonRun, QuestionSnap } from "./model";
+import { pickOptions, type PickOption } from "./answer-pick";
+import type { LessonRun, LessonSnapshot, QuestionSnap } from "./model";
 import { RichText } from "./rich-text";
 
 const LETTER_A = 65;
@@ -44,29 +45,74 @@ function useFlip(view: QuestionSnap["view"] | null) {
   return box;
 }
 
-/** Thẻ câu hỏi theo trạng thái. */
-export function QuestionCard(props: { readonly q: QuestionSnap }): ReactNode {
+/** Phương án: nút bấm khi đang chấm (chế độ quay chọn người → câu hỏi), chữ tĩnh khi không. */
+function Options(props: { readonly options: readonly PickOption[]; readonly onPick: ((id: string) => void) | null }): ReactNode {
   const { t } = useShell();
-  const { q } = props;
+  const label = (o: PickOption): ReactNode => (o.text ? <RichText value={o.text} /> : t(o.id === "true" ? "lesson.true" : "lesson.false"));
+  return (
+    <ol className={props.onPick ? "lq-card__options is-pickable" : "lq-card__options"}>
+      {props.options.map((o, i) => {
+        const inner = <><span className="lq-card__letter">{String.fromCharCode(LETTER_A + i)}</span><span className="lq-card__text">{label(o)}</span></>;
+        const pick = props.onPick;
+        return <li key={o.id}>{pick ? <button type="button" className="lq-card__pick" data-testid={`pick-option-${o.id}`} onClick={() => { pick(o.id); }}>{inner}</button> : inner}</li>;
+      })}
+    </ol>
+  );
+}
+
+/** Dòng kết quả sau khi học sinh bấm đáp án (lời lẽ tích cực, rule 6). */
+function Verdict(props: { readonly picked: LessonSnapshot["picked"] }): ReactNode {
+  const { t } = useShell();
+  if (!props.picked) return null;
+  return <p className={props.picked.correct ? "lq-card__verdict is-ok" : "lq-card__verdict is-miss"} role="status" data-testid="answer-verdict">{t(props.picked.correct ? "lesson.pickRight" : "lesson.pickWrong")}</p>;
+}
+
+/** Hàm bấm đáp án khi được phép (đang chấm, chưa bấm, câu có lựa chọn); null = chỉ hiển thị. */
+function pickHandler(run: LessonRun | undefined, snap: LessonSnapshot | undefined, count: number): ((id: string) => void) | null {
+  if (!run || snap?.phase !== "judging" || snap.picked || count === 0) return null;
+  return (id) => { run.answer(id); };
+}
+
+/** Thẻ câu hỏi theo trạng thái; `run` + đang chấm → bấm đáp án để tự chấm. */
+export function QuestionCard(props: { readonly q: QuestionSnap; readonly run?: LessonRun; readonly snap?: LessonSnapshot }): ReactNode {
+  const { t } = useShell();
+  const { q, run, snap } = props;
   const box = useFlip(q.view);
   const question = q.question;
+  const options = pickOptions(question);
+  const canPick = pickHandler(run, snap, options.length);
+  const who = canPick ? (snap?.student?.displayName ?? null) : null;
   return (
     <section ref={box} className={`lq-card is-${q.view}`} aria-live="polite" data-testid="question-card" data-view={q.view}>
       <p className="lq-card__count">{t("lesson.questionOf", { index: q.index, total: q.total })}</p>
+      {who && <p className="lq-card__who" data-testid="answering">{t("lesson.answering", { name: who })}</p>}
       <p className="lq-card__prompt"><RichText value={question.prompt} /></p>
-      {q.view === "full" && question.kind === "mcq" && (
-        <ol className="lq-card__options">
-          {question.options.map((o, i) => <li key={o.id}><span className="lq-card__letter">{String.fromCharCode(LETTER_A + i)}</span><RichText value={o.text} /></li>)}
-        </ol>
-      )}
-      {q.view === "full" && <p className="lq-card__hint">{t("lesson.questionHint")}</p>}
-      {q.view === "answer" && (
-        <div className="lq-card__answer" data-testid="question-answer">
-          <p><strong>✓ {t("lesson.answer")}: </strong><Answer q={question} /></p>
-          <p className="lq-card__why"><RichText value={question.explanation} /></p>
-        </div>
-      )}
+      {q.view === "full" && <FullBody q={question} options={options} canPick={canPick} />}
+      {q.view === "answer" && <AnswerBlock q={question} picked={snap?.picked ?? null} />}
     </section>
+  );
+}
+
+/** Câu hỏi đang chiếm màn: phương án (bấm được khi đang chấm) + lời nhắc. */
+function FullBody({ q, options, canPick }: { readonly q: Question; readonly options: readonly PickOption[]; readonly canPick: ((id: string) => void) | null }): ReactNode {
+  const { t } = useShell();
+  return (
+    <>
+      {(q.kind === "mcq" || canPick) && <Options options={options} onPick={canPick} />}
+      <p className="lq-card__hint">{t(canPick ? "lesson.pickHint" : "lesson.questionHint")}</p>
+    </>
+  );
+}
+
+/** Sau khi chấm: kết quả bấm (nếu có) + đáp án + giải thích (bỏ "—" khi không có giải thích riêng). */
+function AnswerBlock({ q, picked }: { readonly q: Question; readonly picked: LessonSnapshot["picked"] }): ReactNode {
+  const { t } = useShell();
+  return (
+    <div className="lq-card__answer" data-testid="question-answer">
+      <Verdict picked={picked} />
+      <p><strong>✓ {t("lesson.answer")}: </strong><Answer q={q} /></p>
+      {q.explanation.text !== "—" && <p className="lq-card__why"><RichText value={q.explanation} /></p>}
+    </div>
   );
 }
 

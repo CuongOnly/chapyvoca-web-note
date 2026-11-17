@@ -50,6 +50,7 @@
     "70-migrations/V0002__client-keys.sql",
     "70-migrations/V0003__learner-role.sql",
     "70-migrations/V0004__support-rating.sql",
+    "70-migrations/V0005__free-accounts-first-price.sql",
     "40-functions/app/assert-platform-admin.sql",
     "40-functions/app/assert-teacher.sql",
     "40-functions/app/assert-learner.sql",
@@ -105,6 +106,7 @@
     "40-functions/api/record-bank-transaction.sql",
     "40-functions/api/grant-access.sql",
     "40-functions/api/revoke-access.sql",
+    "40-functions/api/set-free-access.sql",
     "40-functions/maint/create-school.sql",
     "40-functions/maint/purge-class.sql",
     "40-functions/maint/publish-code-messages.sql",
@@ -136,6 +138,7 @@
     "50-views/report/admin-activity-stats.sql",
     "50-views/report/billing-plans.sql",
     "50-views/report/my-access.sql",
+    "50-views/report/my-entitlement.sql",
     "50-views/report/my-billing-orders.sql",
     "50-views/report/billing-ledger.sql",
     "60-grants/grants.sql"

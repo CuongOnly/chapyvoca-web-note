@@ -10,14 +10,14 @@ import { z } from "zod";
 import { ZH_LEVELS } from "./zh-pack.schema";
 
 /** Giới hạn thời gian mỗi câu (giây; 0 = tắt). */
-export const PRACTICE_TIME_LIMITS = [0, 10, 15, 20] as const;
+export const PRACTICE_TIME_LIMITS = [0, 10, 15, 20, 30, 45, 60] as const;
 
 /** Cài đặt Luyện dịch (TAB 4 + số lần lặp lại + lựa chọn trên trang). */
 export const practiceSettingsSchema = z.object({
   mode: z.enum(["type", "tiles", "speak"]).catch("type"),
   source: z.enum(["sentences", "examples"]).catch("sentences"),
   level: z.enum(ZH_LEVELS).catch("1"),
-  timeLimit: z.union([z.literal(0), z.literal(10), z.literal(15), z.literal(20)]).catch(20),
+  timeLimit: z.union([z.literal(0), z.literal(10), z.literal(15), z.literal(20), z.literal(30), z.literal(45), z.literal(60)]).catch(20),
   onTimeout: z.enum(["requeue", "warn"]).catch("requeue"),
   speakTiles: z.boolean().catch(true),
   keyboard: z.enum(["device", "web"]).catch("device"),

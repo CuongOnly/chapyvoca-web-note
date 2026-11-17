@@ -26,6 +26,8 @@ export interface QuestionBank {
   cancel(): void;
   /** Từ chối file trước khi đọc (vd. quá lớn). */
   reject(code: string): void;
+  /** Đếm lại số câu (sau khi soạn tay). */
+  reload(): Promise<void>;
 }
 
 /** Ngân hàng câu hỏi trên kho `repos`. */
@@ -54,5 +56,6 @@ export function useQuestionBank(repos: Repos): QuestionBank {
     },
     cancel() { setPreview(null); setFileError(null); },
     reject(code) { setPreview(null); setFileError(code); },
+    reload: refresh,
   };
 }

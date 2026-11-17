@@ -1,5 +1,5 @@
 /**
- * @file 05-source/frontend/app-classroom/src/features/lesson-run/test/model.test.ts
+ * @file 05-source/frontend/app-classroom/src/features/lesson-run/test/model.dom.test.ts
  * @purpose lesson-run: lượt mở khi bốc thăm, chấm ghi answer.judged + points.awarded hợp lệ, điểm tổ cộng dồn, phím chỉ bị nuốt khi đang chấm
  * @exports -
  * @reuses domain (createEventLog, createFixedClock)

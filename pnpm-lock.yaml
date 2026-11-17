@@ -214,6 +214,9 @@ importers:
       '@classplay/game-magic-wheel':
         specifier: workspace:*
         version: link:../games/magic-wheel
+      '@classplay/game-picture-match':
+        specifier: workspace:*
+        version: link:../games/picture-match
       '@classplay/game-radar-spotlight':
         specifier: workspace:*
         version: link:../games/radar-spotlight
@@ -329,6 +332,18 @@ importers:
       gsap:
         specifier: 3.15.0
         version: 3.15.0
+
+  05-source/frontend/games/picture-match:
+    dependencies:
+      '@classplay/contracts':
+        specifier: workspace:*
+        version: link:../../../shared/contracts
+      '@classplay/engine-kit':
+        specifier: workspace:*
+        version: link:../../engine-kit
+      '@classplay/ui':
+        specifier: workspace:*
+        version: link:../../ui
 
   05-source/frontend/games/radar-spotlight:
     dependencies:

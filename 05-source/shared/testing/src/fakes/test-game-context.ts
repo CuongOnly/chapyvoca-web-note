@@ -44,6 +44,7 @@ export function createTestGameContext(o: TestContextOptions = {}): { readonly ct
     selection: { draw, heat: () => new Map() },
     scores: { award: (a) => { if (a.points < 0) probe.negativeAwards += 1; probe.awards.push(a); } },
     rng: fakeRng(o.seed), clock: { now: () => performance.now() }, audio: fakeAudio(probe.cues), i18n: fakeI18n(), quality: fakeQuality(o.tier),
+    assets: { url: () => null },
     theme: { gradeBand: o.gradeBand ?? "g3-5", intensity: "normal", reducedMotion: o.reducedMotion ?? false },
     settings: {}, emit: (e) => { probe.events.push(e); },
   };

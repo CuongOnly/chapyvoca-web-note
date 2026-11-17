@@ -9,6 +9,7 @@
 import type { ZhLoadError, ZhVocab } from "@classplay/content/zh";
 import type { SrsProgress } from "@classplay/domain";
 import type { Result, ZhDeck, ZhLevel } from "@classplay/schemas";
+import { createDexiePreferenceStore, type PreferenceStore } from "@classplay/storage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePreferredLevel } from "../../app/account";
 import { awardXp, learner } from "../../app/learner";
@@ -37,7 +38,34 @@ async function gameWords(deck: ZhDeck, level: ZhLevel, game: ArcadeGameId): Prom
 const DECKS = LEARN_TABS.flatMap((t) => (t.view === "deck" ? [t] : []));
 
 /** Trò được chọn từ ?game=… (mặc định trò đầu). */
-const gameFromUrl = (): ArcadeGameId => ARCADE_GAMES.find((g) => typeof location !== "undefined" && new URLSearchParams(location.search).get("game") === g.id)?.id ?? "bubbles";
+let prefStore: PreferenceStore | null = null;
+/** MỘT kho preferences cho trang (một kết nối IndexedDB). */
+const prefs = (): PreferenceStore => { prefStore ??= createDexiePreferenceStore(); return prefStore; };
+
+/** Trò theo ?game=… (null = không chỉ định). */
+const askedGame = (): ArcadeGameId | null => ARCADE_GAMES.find((g) => typeof location !== "undefined" && new URLSearchParams(location.search).get("game") === g.id)?.id ?? null;
+const gameFromUrl = (): ArcadeGameId => askedGame() ?? "bubbles";
+
+/** Ghi trò vừa chơi (preferences "lastGame"; lỗi bộ nhớ → bỏ qua). */
+function rememberGame(id: ArcadeGameId): void {
+  void prefs().set("lastGame", id).catch(() => undefined);
+}
+
+/** Không chỉ định trò → mở trò KẾ TIẾP sau trò lần trước; người xem tự chọn trò trước khi đọc xong → giữ lựa chọn đó. Trả hàm chọn trò. */
+function useNextGame(setGame: (g: ArcadeGameId) => void): (g: ArcadeGameId) => void {
+  const picked = useRef(false);
+  useEffect(() => {
+    if (askedGame()) return undefined;
+    let live = true;
+    void prefs().get("lastGame").then((last) => {
+      const i = ARCADE_GAMES.findIndex((g) => g.id === last);
+      const next = i < 0 ? null : ARCADE_GAMES.at((i + 1) % ARCADE_GAMES.length)?.id;
+      if (live && next && !picked.current) setGame(next);
+    }, () => undefined);
+    return () => { live = false; };
+  }, [setGame]);
+  return (g) => { picked.current = true; setGame(g); };
+}
 
 /** Sân chơi: gắn module, gỡ khi đổi/rời. */
 function Stage({ game, deck, level, onDone }: { readonly game: ArcadeGameId; readonly deck: ZhDeck; readonly level: ZhLevel; readonly onDone: (r: ArcadeResult) => void }): ReactNode {
@@ -107,13 +135,21 @@ function Setup({ onPlay }: { readonly onPlay: (deck: ZhDeck, level: ZhLevel) => 
 export function ArcadePage(): ReactNode {
   const t = useT();
   const [game, setGame] = useState<ArcadeGameId>(gameFromUrl);
+  const pick = useNextGame(setGame);
   const [run, setRun] = useState<{ readonly deck: ZhDeck; readonly level: ZhLevel; readonly n: number } | null>(null);
   const [result, setResult] = useState<ArcadeResult | null>(null);
-  const done = (r: ArcadeResult): void => { setResult(r); void awardXp("game", t(`home.arena.${game}.name`), r.xp); };
+  const locale = useShell().state.locale;
+  const done = (r: ArcadeResult): void => {
+    setResult(r);
+    void awardXp("game", t(`home.arena.${game}.name`), r.xp);
+    rememberGame(game);
+    const level = run?.level;
+    if (level) void import("../../features/delight/level-done").then((m) => { m.afterGame(level, locale); }, () => undefined); // pháo + kiểm học xong cấp (chunk lười)
+  };
   return (
     <SiteLayout testId="arcade-ready">
       <div className="hm-hello"><h1 className="hm-h1">{t("site.nav.games")}</h1><p className="hm-lead">{t("arcade.lead")}</p></div>
-      <Picker game={game} onPick={(g) => { setGame(g); setRun(null); setResult(null); }} />
+      <Picker game={game} onPick={(g) => { pick(g); setRun(null); setResult(null); }} />
       <section className="ln-panel">
         {!run && <Setup onPlay={(deck, level) => { setResult(null); setRun({ deck, level, n: 1 }); }} />}
         {run && !result && <Stage key={`${game}-${String(run.n)}`} game={game} deck={run.deck} level={run.level} onDone={done} />}

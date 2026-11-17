@@ -21,8 +21,8 @@ export async function run(_i: RouteInput<typeof getAdminUsersContract>, deps: Ap
   const rows = await withAdminRequest(deps.pool, user.id, (tx) => query(tx));
   return {
     users: rows.map((r) => ({
-      name: r.name.slice(0, MAX_NAME), maskedEmail: r.masked_email.slice(0, MAX_EMAIL), role: r.role, hskLevel: r.hsk_level, persona: r.persona,
-      createdAt: r.created_at.toISOString(), google: r.google, lastSeenAt: r.last_seen_at ? r.last_seen_at.toISOString() : null, sessions: r.sessions, online: r.online,
+      key: r.user_key, name: r.name.slice(0, MAX_NAME), maskedEmail: r.masked_email.slice(0, MAX_EMAIL), role: r.role, hskLevel: r.hsk_level, persona: r.persona,
+      createdAt: r.created_at.toISOString(), google: r.google, lastSeenAt: r.last_seen_at ? r.last_seen_at.toISOString() : null, sessions: r.sessions, online: r.online, free: r.free, accessLastDay: r.access_last_day,
     })),
   };
 }

@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/question-bank/view.tsx
- * @purpose Thẻ "Câu hỏi" trong bảng thiết lập: số câu đã lưu, môn mặc định, nhập file (.csv/.xlsx) → xem trước (hợp lệ + lỗi theo dòng/cột) → Lưu/Huỷ, tải file mẫu
+ * @purpose Thẻ "Câu hỏi" trong bảng thiết lập: số câu đã lưu, môn mặc định, nhập file (.csv/.xlsx) → xem trước (hợp lệ + lỗi theo dòng/cột) → Lưu/Huỷ, tải file mẫu; ✏️ Soạn câu hỏi thủ công (kể cả Ghép ảnh – từ có tải ảnh)
  * @exports QuestionBankCard
  * @reuses ./model, content (questionTemplateCsv, LIMITS), app/download, shell-context
  * @standards UX-01..03, MOB-01..05, SEC-24 (kiểm tra dung lượng trước khi đọc), rule 7 (lỗi qua khoá i18n)
@@ -8,10 +8,11 @@
  */
 import type { Subject } from "@classplay/contracts";
 import { LIMITS, questionTemplateCsv } from "@classplay/content";
-import type { Repos } from "@classplay/storage";
+import type { AssetRepo, Repos } from "@classplay/storage";
 import { useRef, useState, type ReactNode } from "react";
 import { downloadText } from "../../app/download";
 import { useShell } from "../../app/shell-context";
+import { QuestionEditor } from "./editor-view";
 import { useQuestionBank, type Preview } from "./model";
 
 const SUBJECTS: readonly Subject[] = ["math", "literature", "english", "history", "physics", "chemistry"];
@@ -39,10 +40,11 @@ function PreviewBox(props: { readonly p: Preview; readonly busy: boolean; readon
 }
 
 /** Thẻ ngân hàng câu hỏi. */
-export function QuestionBankCard(props: { readonly repos: Repos }): ReactNode {
+export function QuestionBankCard(props: { readonly repos: Repos; readonly assets: AssetRepo }): ReactNode {
   const { state, t } = useShell();
   const bank = useQuestionBank(props.repos);
   const [subject, setSubject] = useState<Subject>("math");
+  const [writing, setWriting] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const onFile = (f: File | undefined): void => {
     if (!f) return;
@@ -61,9 +63,11 @@ export function QuestionBankCard(props: { readonly repos: Repos }): ReactNode {
       <div className="cp-toolbar">
         <button type="button" className="cp-button cp-button--accent" data-testid="qb-import" disabled={bank.busy} onClick={() => { input.current?.click(); }}>{bank.busy ? t("qbank.reading") : t("qbank.import")}</button>
         <button type="button" className="cp-button cp-button--quiet" data-testid="qb-template" onClick={() => { downloadText("mau-cau-hoi-chapyvoca.csv", questionTemplateCsv(), "text/csv;charset=utf-8"); }}>{t("qbank.template")}</button>
+        <button type="button" className="cp-button" data-testid="qb-write" aria-expanded={writing} onClick={() => { setWriting((w) => !w); }}>✏️ {t("qedit.open")}</button>
         <input ref={input} type="file" accept=".csv,.xlsx,text/csv" hidden data-testid="qb-file" onChange={(e) => { onFile(e.target.files?.[0]); if (input.current) input.current.value = ""; }} />
       </div>
       {bank.fileError && <p className="cr-error" role="alert" data-testid="qb-error">{t(`qbank.file.${bank.fileError}`)}</p>}
+      {writing && <QuestionEditor repos={props.repos} assets={props.assets} subject={subject} onDone={(saved) => { setWriting(false); if (saved) void bank.reload(); }} />}
       {bank.preview && <PreviewBox p={bank.preview} busy={bank.busy} onSave={() => { void bank.save(); }} onCancel={() => { bank.cancel(); }} />}
     </section>
   );

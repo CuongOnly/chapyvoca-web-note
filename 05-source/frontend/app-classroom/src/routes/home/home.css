@@ -88,8 +88,22 @@
 .hm-deck__cta { justify-self: start; inline-size: 100%; justify-content: space-between; padding-inline: 20px; }
 
 /* Thẻ lật 3D Từ vựng hôm nay */
-.hm-deck__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.hm-wotd__next { min-block-size: 48px; padding-inline: 12px; font-size: .86rem; }
+.hm-deck__tools { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; } /* xuống dòng trên điện thoại vẫn nằm bên phải */
+.hm-wotd__next {
+  display: inline-flex; align-items: center; gap: 6px; min-block-size: 48px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--sun-strong); background: var(--sun-soft); color: var(--sun-on);
+  font: 800 .9rem/1 var(--font-display); box-shadow: 0 3px 0 var(--sun-strong); /* cùng kiểu nổi 3D với nút loa */
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+.hm-wotd__next:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sun-strong); }
+.hm-wotd__next:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.hm-wotd__spin { display: inline-block; font-size: 1.05rem; transition: transform 300ms var(--ease-out); }
+.hm-wotd__next:hover .hm-wotd__spin { transform: rotate(180deg); }
+.hm-wotd-card.is-flipped .hm-wotd__hint { display: none; }
+.hm-wotd-card.is-flipped .hm-wotd__back { animation: hm-wotd-flip 420ms var(--ease-out); }
+@keyframes hm-wotd-flip { from { opacity: 0; transform: perspective(600px) rotateX(-70deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-wotd-card.is-flipped .hm-wotd__back, .hm-wotd__spin { animation: none; transition: none; } }
+:root[data-motion="reduced"] .hm-wotd-card.is-flipped .hm-wotd__back { animation: none; }
 .hm-wotd-card {
   position: relative; display: grid; gap: 8px; align-content: center; justify-items: center;
   inline-size: 100%; min-block-size: 7.5rem; padding: 14px 18px; border-radius: 22px;

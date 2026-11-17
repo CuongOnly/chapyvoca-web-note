@@ -4,6 +4,7 @@ import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { layoutProblems } from "../50-devices/viewports";
 import { serveDist, type DistServer } from "../50-devices/serve-dist";
+import { servePacks } from "../50-devices/fake-packs";
 
 let browser: Browser;
 let site: DistServer;
@@ -18,6 +19,7 @@ afterAll(async () => {
 
 const open = async (path: string, width = 1280, height = 800): Promise<Page> => {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce", isMobile: width < 768, hasTouch: width < 768 });
+  await servePacks(page, true); // HSK 3+ do máy chủ phục vụ (add-paywall): học viên đã mở khoá
   await page.goto(`${site.url}${path}`);
   return page;
 };

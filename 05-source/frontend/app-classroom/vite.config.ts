@@ -6,15 +6,16 @@
  * @standards SEC-10 (envPrefix VITE_PUBLIC_), SEC-14 (hidden maps moved out of dist), SEC-20 (strict CSP, ADR-0011)
  * @change openspec/changes/pwa-offline
  */
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { isLockedFile } from "../../shared/domain/src/zh/pack-gate";
 
 /** Strict CSP for the built app (frame-ancestors/HSTS are HTTP headers set by the host, see 07-deployment). */
 const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: https://*.googleusercontent.com", "font-src 'self'",
+  "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: blob: https://*.googleusercontent.com https://vietqr.app", "font-src 'self'",
   "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join("; ");
 
@@ -28,6 +29,21 @@ function cspMeta(): Plugin {
 }
 
 /** SEC-14: keep hidden source maps OUT of dist (publish dir) — written to dist-sourcemaps/ for error tracking only. */
+/** Gói tiếng Trung HSK 3+ không lên hosting tĩnh: chỉ máy chủ phục vụ (đủ gói khi đã mở khoá, bản xem trước khi chưa — add-paywall). */
+function dropLockedPacks(): Plugin {
+  let outDir = "";
+  return {
+    name: "classplay-drop-locked-packs",
+    apply: "build",
+    configResolved(c) { outDir = c.build.ssr ? "" : resolve(c.root, c.build.outDir); },
+    closeBundle() {
+      const dir = outDir && join(outDir, "packs", "zh");
+      if (!dir || !existsSync(dir)) return;
+      for (const f of readdirSync(dir)) if (isLockedFile(f)) rmSync(join(dir, f));
+    },
+  };
+}
+
 function moveSourceMaps(): Plugin {
   const maps = new Map<string, string>();
   return {
@@ -69,7 +85,7 @@ function offline() {
 }
 
 export default defineConfig({
-  plugins: [react(), cspMeta(), moveSourceMaps(), offline()],
+  plugins: [react(), cspMeta(), moveSourceMaps(), dropLockedPacks(), offline()],
   envPrefix: "VITE_PUBLIC_",
   ssr: { noExternal: true }, // build-time prerender bundles React as ESM (react-dom/static is CJS in Node)
   build: {
@@ -79,8 +95,11 @@ export default defineConfig({
       { name: "pinyin", test: /node_modules.+pinyin-pro/ },
       // Góc học tập / khu trò chơi tiếng Trung: ngân sách riêng (PERFORMANCE §3, ADR-0015)
       { name: "zone-arcade", test: /src.(features.zh-arcade.(?!arcade-logic)|routes.arcade)./ }, // arcade-logic (thuần) dùng chung với Học theo nghề → không đưa vào nhóm (tránh chunk vòng)
+      { name: "zone-fx", test: /engine-kit.src.fx./ }, // pháo giấy dùng chung (trò chơi + chúc mừng) — chunk nhỏ riêng, trò chơi không kéo theo cả gói hiệu ứng
+      { name: "zone-delight", test: /src.features.delight./ }, // con trỏ sinh động, Chapy chạy quanh trang, pháo chúc mừng — nạp lười sau khi trang rảnh (add-delight-effects)
+      { name: "zone-checkout", test: /src.routes.checkout./ }, // Mua gói + thẻ quyền dùng (add-paywall): chunk riêng, không cộng vào shell
       { name: "zone-practice", test: /src.routes.practice.|schemas.src.zh.practice-settings/ }, // Luyện dịch: chunk riêng — trang chủ (tải tĩnh zone-learn vì daily-deck) không tải kèm
-      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t)|app.(zh-words|xp-sync))/ }, // + trang cá nhân học viên & Bento deck (ADR-0017)
+      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t|pack-unlock|lock-banner|lock-i18n|zh-store)|app.(zh-words|xp-sync))|shared.domain.src.zh.pack-gate|frontend.content.src.zh.(load-pack|fetch-pack|lexicon-client)/ }, // + trang cá nhân học viên & Bento deck (ADR-0017) + khoá HSK 3+ (add-paywall)
     ] } } },
   },
   server: { port: 5173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)

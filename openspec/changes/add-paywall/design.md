@@ -85,3 +85,8 @@ Owner approval 2026-11-15: "cần làm gì tiếp theo… trong admin tạo tran
 - Learning start: every corner (sentences, practice, vocabulary) gets a "Bắt đầu học" button that offers the existing modes: flashcards (lật thẻ ghi nhớ), type Chinese (Việt → Trung), translate to Vietnamese (Trung → Việt), tiles, speaking.
 - Scrolling: hide the browser scrollbar site-wide (scrolling by wheel/touch/keyboard unchanged) + an animated mouse "scroll" hint centred at the bottom; hidden at the end of the page, for reduced motion and quiet mode.
 - Order agreed: content gate + checkout → admin Thanh toán → Start chooser → scroll hint → SEO → admin domain.
+
+## Owner decisions 2026-11-17 (free accounts + first-purchase price)
+- Admin "Miễn phí" switch per account (search by name/email): no end date, can be turned off, reason required, audited; a free account unlocks everything exactly like an active plan.
+- First purchase: plan m1 costs 49 000 ₫ (list 89 000 ₫ struck) once per account — only while the account has never had a paid order; afterwards the normal price. The promo price is admin-editable. Server decides the price (never the browser).
+- Class games (separate changes): teacher images stored in the teacher's own Google Drive (owner choice over local/R2); manual question entry besides Excel; new picture–word matching game; spin/flashlight games split into "pick a student" then "show question" with multi-line questions/answers; confetti on every correct answer as a game setting.

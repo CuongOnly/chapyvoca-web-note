@@ -21,6 +21,7 @@
 .cr-game__name { flex: 1; font-weight: 600; }
 .cr-game__pick { inline-size: 100%; justify-content: flex-start; }
 .cp-stage-area__game { position: absolute; inset: 0; }
+.cp-game-root { position: absolute; inset: 0; } /* gốc host tạo cho mỗi game: chiều cao xác định để block-size: 100% của game bám đúng vùng chiếu */
 .cp-stage-area__game[hidden] { display: none; }
 
 /* ── Vùng game (thứ cả lớp nhìn thấy) ──────────────────── */
@@ -217,3 +218,35 @@
 .att-chip.is-away { background: var(--color-surface); border-style: dashed; }
 .att-chip.is-away .att-name { text-decoration: line-through; color: var(--color-muted); }
 .att-tag { font-size: .8rem; font-weight: 700; color: var(--color-warn); }
+
+/* Quay chọn người → câu hỏi (add-lesson-pick-first): câu hỏi/đáp án nhiều dòng, đáp án bấm được, dòng kết quả */
+.lq-card__prompt, .lq-card__text, .lq-card__answer, .lq-card__why { white-space: pre-line; }
+.lq-card__options.is-pickable li { padding: 0; background: none; }
+.lq-card__pick {
+  display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 56px; padding: var(--space-2) var(--space-3);
+  border: 2px solid color-mix(in srgb, var(--color-accent) 35%, transparent); border-radius: var(--radius-button); cursor: pointer;
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface-raised)); color: inherit; font: inherit; text-align: start;
+  transition: transform 120ms ease-out, border-color 120ms ease-out;
+}
+.lq-card__pick:hover { border-color: var(--color-accent); }
+.lq-card__pick:active { transform: scale(.98); }
+.lq-card__pick:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.lq-card__verdict { margin: 0 0 var(--space-2); font: 800 clamp(1.2rem, 4vmin, 2.4rem)/1.2 var(--font-display); }
+.lq-card__verdict.is-ok { color: var(--color-success); }
+.lq-card__verdict.is-miss { color: var(--color-warn, #b45309); }
+@media (prefers-reduced-motion: reduce) { .lq-card__pick { transition: none; } .lq-card__pick:active { transform: none; } }
+
+/* Soạn câu hỏi thủ công (add-picture-match) */
+.qe { display: grid; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-button); border: 2px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface-raised)); }
+.qe-text { inline-size: 100%; box-sizing: border-box; resize: vertical; font: inherit; white-space: pre-wrap; }
+.qe-group { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.qe-group legend { font-weight: 700; margin-block-end: var(--space-1); }
+.qe-option { display: grid; gap: var(--space-1); }
+.qe-correct { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; font-weight: 600; }
+.qe-correct input { inline-size: 22px; block-size: 22px; }
+.qe-pic { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-2); align-items: center; }
+.qe-pic .cp-input { grid-column: 2; }
+.qe-thumb { grid-row: span 3; inline-size: 72px; block-size: 72px; object-fit: contain; border-radius: 10px; background: var(--color-surface); }
+.qe-thumb--empty { display: grid; place-items: center; font-size: 1.8rem; border: 2px dashed color-mix(in srgb, var(--color-accent) 40%, transparent); }
+.qe-file { justify-self: start; min-block-size: 44px; }
+.lq-card__who { margin: 0; font: 800 clamp(1rem, 3vmin, 1.8rem)/1.2 var(--font-display); color: var(--color-primary); }

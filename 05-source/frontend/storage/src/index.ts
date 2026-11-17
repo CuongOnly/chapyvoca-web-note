@@ -2,7 +2,7 @@
  * @file 05-source/frontend/storage/src/index.ts
  * @purpose Barrel: cổng + cài đặt (tuỳ chọn giao diện; kho lớp/sự kiện/câu hỏi memory + Dexie; sao lưu lớp)
  * @exports PreferenceKey, PreferenceStore, createDexiePreferenceStore, createMemoryPreferenceStore, ClassRepo, EventKey, EventRepo, QuestionRepo, Repos,
- *          ClassLink, LessonLink, SyncRepo, createMemoryRepos, createDb, DataDb, createDexieRepos, exportClass, importClass, ImportError, ImportOptions, BACKUP_MAX_BYTES, MAX_BATCH
+ *          ClassLink, LessonLink, SyncRepo, createMemoryRepos, createDb, DataDb, createDexieRepos, exportClass, importClass, ImportError, ImportOptions, BACKUP_MAX_BYTES, MAX_BATCH, AssetRepo, createDexieAssetRepo, createMemoryAssetRepo
  * @reuses -
  * @standards TS-07 (chỉ bề mặt công khai), CC-01
  * @change openspec/changes/storage-local
@@ -26,3 +26,6 @@ export { MAX_ACTIVITY_ROWS } from "./ports/learner-repo";
 export type { LearnerRepo, LearnerTotals } from "./ports/learner-repo";
 export { createMemoryLearnerRepo } from "./learner/learner.memory";
 export { createDexieLearnerRepo } from "./learner/learner.dexie";
+export { ASSET_MAX_BYTES, ASSET_TYPES, checkAsset, type AssetError, type AssetRepo } from "./ports/asset-repo";
+export { createDexieAssetRepo } from "./dexie/assets.dexie";
+export { createMemoryAssetRepo } from "./memory/assets.memory";

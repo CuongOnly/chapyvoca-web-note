@@ -1,0 +1,35 @@
+/* @file 05-source/frontend/games/picture-match/src/scene/view.css
+   @purpose Ghép ảnh – từ trên màn chiếu: hàng ảnh lớn (ảnh gốc thu vừa khung, không méo — object-fit: contain), ô đặt từ dưới mỗi ảnh, khay từ to dễ chạm; đúng = viền xanh + dấu ✓ (không chỉ dựa màu), sai = lắc nhẹ; giảm chuyển động = không lắc
+   @standards rule 8 (reduced-motion), MOTION-MEDIA §9 (chỉ transform/opacity), MOB (chạm ≥ 48 px, 360 px không tràn), WCAG (focus rõ)
+   @change openspec/changes/add-picture-match */
+.pm { position: relative; container-type: inline-size; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(6px, 1.4cqi, 16px); block-size: 100%; padding: clamp(52px, 7cqi, 72px) clamp(10px, 2cqi, 22px) clamp(10px, 2cqi, 22px); /* trên: chừa chỗ cho bảng điểm tổ của host */ box-sizing: border-box; overflow: auto; color: var(--color-on-surface); }
+.pm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.pm-turn { margin: 0; font-weight: 800; }
+.pm-prompt { margin: 0; flex: 1 1 12rem; font: 700 clamp(1rem, 3vmin, 1.8rem)/1.25 var(--font-display, inherit); white-space: pre-line; }
+.pm-status { margin: 0; flex: 1 1 14rem; font-weight: 700; min-block-size: 1.4em; }
+.pm-new { margin-inline-start: auto; min-block-size: 48px; padding-inline: 18px; border-radius: 999px; border: 0; cursor: pointer; font: inherit; font-weight: 800; background: var(--color-primary); color: var(--color-on-primary, #fff); }
+.pm-gallery { list-style: none; margin: 0; padding: 0; min-block-size: 0; display: grid; gap: clamp(8px, 2cqi, 20px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); grid-auto-rows: minmax(150px, 1fr); }
+.pm-pic { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; gap: 8px; padding: 8px; border-radius: 18px; background: var(--color-surface-raised); border: 3px solid color-mix(in srgb, var(--color-accent) 30%, transparent); cursor: pointer; }
+.pm-pic[data-done] { border-color: var(--color-success); }
+.pm-pic__frame { display: grid; place-items: center; min-block-size: 0; block-size: 100%; overflow: hidden; /* ảnh co theo chiều cao còn lại: ô đặt từ + khay từ luôn hiện */ border-radius: 12px; background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface)); }
+.pm-pic__img { inline-size: 100%; block-size: 100%; max-block-size: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.pm-pic__caption { padding: 8px; font: 800 clamp(1rem, 3vmin, 1.8rem)/1.2 var(--font-display, inherit); text-align: center; white-space: pre-line; }
+.pm-slot { display: grid; place-items: center; min-block-size: 60px; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--color-accent) 45%, transparent); }
+.pm-pic[data-done] .pm-slot { border-style: solid; border-color: var(--color-success); }
+.pm-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-block-size: 64px; }
+.pm-word {
+  min-block-size: 52px; min-inline-size: 52px; padding: 8px 18px; border-radius: 14px; cursor: grab; touch-action: none;
+  font: 800 clamp(1rem, 3vmin, 1.8rem)/1.1 var(--font-display, inherit); color: var(--color-on-surface);
+  background: var(--color-surface-raised); border: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--color-primary) 35%, transparent); transition: transform 160ms ease-out, border-color 120ms ease-out;
+}
+.pm-word[data-dragging] { cursor: grabbing; transition: none; z-index: 2; position: relative; box-shadow: 0 10px 22px rgb(0 0 0 / .2); }
+.pm-word[data-state="selected"] { border-color: var(--color-primary); outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent); }
+.pm-word[data-state="placed"] { cursor: default; border-color: var(--color-success); box-shadow: none; }
+.pm-word[data-state="placed"]::before { content: "✓ "; color: var(--color-success); }
+.pm-word[data-state="miss"] { border-color: var(--color-warn, #b45309); animation: pm-shake 400ms ease-in-out; }
+.pm-word:focus-visible, .pm-new:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.pm-empty { grid-column: 1 / -1; padding: 24px; text-align: center; font-weight: 700; }
+.pm-confetti { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+@keyframes pm-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .pm-word { transition: none; } .pm-word[data-state="miss"] { animation: none; } }

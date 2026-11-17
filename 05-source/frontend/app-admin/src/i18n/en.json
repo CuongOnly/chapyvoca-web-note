@@ -236,5 +236,14 @@
   "admin.rating.needsReview": "Threads to review",
   "admin.rating.up": "Learner found it helpful",
   "admin.rating.down": "Learner says not right",
-  "admin.rating.review": "Needs review"
+  "admin.rating.review": "Needs review",
+  "admin.free.col": "Plan",
+  "admin.free.on": "Free",
+  "admin.free.until": "Until {day}",
+  "admin.free.none": "No plan",
+  "admin.free.turnOn": "Make free",
+  "admin.free.turnOff": "Turn off free",
+  "admin.free.reason": "Reason (required)",
+  "admin.free.save": "Turn on",
+  "admin.free.cancel": "Cancel"
 }

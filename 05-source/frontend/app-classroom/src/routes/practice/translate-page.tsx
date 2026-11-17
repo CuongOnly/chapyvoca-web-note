@@ -7,8 +7,8 @@
  * @change openspec/changes/add-practice-translate
  */
 import type { Localizer, Rng } from "@classplay/contracts";
-import { ZH_LEVELS, type ZhLevel } from "@classplay/schemas";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { PRACTICE_TIME_LIMITS, ZH_LEVELS, type ZhLevel } from "@classplay/schemas";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { LevelChips, LoadState } from "../learn/learn-bits";
 import { newRng } from "../review/review-model";
 import { useLoad } from "../shared/zh-store";
@@ -25,12 +25,13 @@ import "../learn/learn.css";
 import "./practice.css";
 
 /** Thanh điều khiển: nguồn, cấp, cách trả lời, cài đặt. */
-function Controls({ s, levels, t, onSettings }: { readonly s: PracticeSettings; readonly levels: readonly (typeof ZH_LEVELS)[number][]; readonly t: Localizer["t"]; readonly onSettings: () => void }): ReactNode {
+function Controls({ s, levels, t, onSettings, onLevel }: { readonly s: PracticeSettings; readonly levels: readonly (typeof ZH_LEVELS)[number][]; readonly t: Localizer["t"]; readonly onSettings: () => void; readonly onLevel: (l: ZhLevel) => void }): ReactNode {
   return (
     <div className="hm-card pr-controls">
       <Choice label={t("practice.source")} value={s.source} options={[["sentences", t("practice.source.sentences")], ["examples", t("practice.source.examples")]]} onPick={(source) => { updatePracticeSettings({ source }); }} />
-      <LevelChips levels={[...levels]} value={s.level} onChange={(level) => { updatePracticeSettings({ level }); }} />
+      <LevelChips levels={[...levels]} value={s.level} onChange={onLevel} />
       <Choice label={t("practice.mode")} value={s.mode} options={[["type", t("practice.mode.type")], ["tiles", t("practice.mode.tiles")], ["speak", t("practice.mode.speak")]]} onPick={(mode) => { updatePracticeSettings({ mode }); }} />
+      <Choice label={t("practice.set.timeLimit")} value={s.timeLimit} options={PRACTICE_TIME_LIMITS.map((n) => [n, n === 0 ? t("practice.set.off") : t("practice.seconds", { n })] as const)} onPick={(timeLimit) => { updatePracticeSettings({ timeLimit }); }} />
       <button type="button" className="cp-button pr-gear" onClick={onSettings} data-testid="open-settings">{t("practice.settings")}</button>
     </div>
   );
@@ -97,6 +98,19 @@ function BatchView({ batch, after, rng, s, t, progressKey: pk }: { readonly batc
   );
 }
 
+/** Chọn cấp HSK xong → khi câu đã nạp, cuộn xuống khung luyện (giảm chuyển động → nhảy thẳng, không trượt). */
+function useJumpToStage(ready: boolean): { readonly stage: RefObject<HTMLDivElement | null>; readonly jump: RefObject<boolean> } {
+  const stage = useRef<HTMLDivElement>(null);
+  const jump = useRef(false);
+  useEffect(() => {
+    if (!ready || !jump.current) return;
+    jump.current = false;
+    const still = document.documentElement.dataset["motion"] === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stage.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  });
+  return { stage, jump };
+}
+
 /** Trang Luyện dịch. */
 export function TranslatePage(): ReactNode {
   const t = usePracticeT();
@@ -110,6 +124,7 @@ export function TranslatePage(): ReactNode {
   const key = progressKey(s.source, level);
   const data = useLoad(`${key}:${plan.order}:${String(plan.size)}:${String(plan.maxChars)}:${String(round)}`, async () => loadBatch({ source: s.source, level, plan, cursor: await readCursor(key) }, rng));
   const nextLevel = levels.at(levels.indexOf(level) + 1) ?? null;
+  const { stage, jump } = useJumpToStage(data.state === "ready");
   const after = (batch: Batch): After => ({
     batch, plan, nextLevel,
     onAgain: () => { setRound((n) => n + 1); },
@@ -119,11 +134,13 @@ export function TranslatePage(): ReactNode {
   return (
     <SiteLayout testId="translate-ready">
       <div className="hm-hello"><h1 className="hm-h1">{t("practice.title")}</h1><p className="hm-lead">{t("practice.lead")}</p></div>
-      <Controls s={{ ...s, level }} levels={levels} t={t} onSettings={() => { setSettingsOpen(true); }} />
+      <Controls s={{ ...s, level }} levels={levels} t={t} onSettings={() => { setSettingsOpen(true); }} onLevel={(l) => { jump.current = true; updatePracticeSettings({ level: l }); }} />
       {settingsOpen && <SettingsPanel t={t} onClose={() => { setSettingsOpen(false); }} />}
-      {data.state === "ready"
-        ? <BatchView key={`${key}:${String(round)}`} batch={data.value} after={after(data.value)} rng={rng} s={s} t={t} progressKey={key} />
-        : <LoadState data={data} />}
+      <div className="pr-stage" ref={stage}>
+        {data.state === "ready"
+          ? <BatchView key={`${key}:${String(round)}`} batch={data.value} after={after(data.value)} rng={rng} s={s} t={t} progressKey={key} />
+          : <LoadState data={data} />}
+      </div>
     </SiteLayout>
   );
 }

@@ -35,6 +35,10 @@ export const GAMES: readonly GameEntry[] = [
     id: "alchemist-match", titleKey: "game.alchemistMatch.title", icon: "⚗️",
     load: async () => { const m = await import("@classplay/game-alchemist-match"); return { plugin: m.default, messages: m.messages }; },
   },
+  {
+    id: "picture-match", titleKey: "game.pictureMatch.title", icon: "🖼️",
+    load: async () => { const m = await import("@classplay/game-picture-match"); return { plugin: m.default, messages: m.messages }; },
+  },
 ];
 
 /** Tìm game theo id. */

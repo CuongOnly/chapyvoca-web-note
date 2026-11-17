@@ -42,6 +42,7 @@ export function fakeContext(opts: { container: HTMLElement; n?: number; pick?: n
     audio: { play: () => undefined, stopAll: () => undefined },
     i18n: { locale: "vi", t: (k, p) => (p ? `${k}:${JSON.stringify(p)}` : k) },
     quality: { tier: "high", onChange: () => () => undefined },
+    assets: { url: () => null },
     theme: { gradeBand: "g3-5", intensity: "normal", reducedMotion: opts.reducedMotion ?? false },
     settings: {},
     emit: (e) => { if (e.type === "game.error") probe.errors.push(e.code); },

@@ -21,7 +21,7 @@ export const BOARD_TABS: readonly BoardTab[] = [
 ];
 
 /** Số dòng hiện trên trang chủ. */
-export const BOARD_ROWS = 5;
+export const BOARD_ROWS = 3; // 3 dòng: bảng cao vừa bằng hàng "Bản đồ học tập · Đấu trường trò chơi" phía trên
 
 /** Một dòng của bảng. */
 export interface BoardRow { readonly id: number; readonly head: string; readonly sub: string; readonly meaning: string; readonly note: string; readonly example: ZhExample | null }

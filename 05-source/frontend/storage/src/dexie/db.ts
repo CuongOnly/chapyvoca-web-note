@@ -21,6 +21,9 @@ export interface EventRow {
   readonly event: ClassEvent;
 }
 
+/** Ảnh câu hỏi (ADR-0020): Blob gốc, không nén lại. */
+export interface AssetRow { readonly id: string; readonly blob: Blob; readonly type: string; readonly createdAt: number }
+
 /** CSDL dữ liệu lớp học. */
 export interface DataDb {
   readonly dexie: Dexie;
@@ -29,6 +32,7 @@ export interface DataDb {
   readonly questions: Table<Question, string>;
   readonly lessons: Table<LessonLink, string>;
   readonly links: Table<ClassLink, string>;
+  readonly assets: Table<AssetRow, string>;
 }
 
 /** Mở (hoặc tạo) CSDL `name`. Thêm version mới ở cuối, không sửa version cũ. */
@@ -40,6 +44,7 @@ export function createDb(name = "classplay-data"): DataDb {
     questions: "id",
   });
   dexie.version(2).stores({ lessons: "sessionId, classId", links: "classId" }); // sync-v1: tiết học → lớp, liên kết máy chủ
+  dexie.version(3).stores({ assets: "id" }); // add-picture-match: ảnh câu hỏi (ADR-0020)
   return {
     dexie,
     classes: dexie.table<ClassRecord, string>("classes"),
@@ -47,5 +52,6 @@ export function createDb(name = "classplay-data"): DataDb {
     questions: dexie.table<Question, string>("questions"),
     lessons: dexie.table<LessonLink, string>("lessons"),
     links: dexie.table<ClassLink, string>("links"),
+    assets: dexie.table<AssetRow, string>("assets"),
   };
 }

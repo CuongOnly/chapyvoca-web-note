@@ -7,7 +7,11 @@
  * @change openspec/changes/add-paywall
  */
 import type { RouteDef } from "../../core/http/route-from-contract";
+import { route as createBillingOrder } from "./create-billing-order/route";
+import { route as getBillingOrder } from "./get-billing-order/route";
+import { route as getBillingPlans } from "./get-billing-plans/route";
+import { route as getMyAccess } from "./get-my-access/route";
 import { route as sepayWebhook } from "./sepay-webhook/route";
 
 /** Route của nhóm billing. */
-export const billingModule: readonly RouteDef[] = [sepayWebhook];
+export const billingModule: readonly RouteDef[] = [sepayWebhook, getBillingPlans, createBillingOrder, getBillingOrder, getMyAccess];

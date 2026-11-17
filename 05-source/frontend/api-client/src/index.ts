@@ -13,6 +13,7 @@ export * from "./endpoints/learner";
 export * from "./endpoints/reports";
 export * from "./endpoints/sessions";
 export * from "./endpoints/auth";
+export * from "./endpoints/billing";
 export * from "./endpoints/public";
 export * from "./endpoints/remote";
 export { toUserMessageKey } from "./http/error-map";

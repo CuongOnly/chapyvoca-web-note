@@ -34,5 +34,9 @@ export interface AppDeps {
   /** Trợ lý Chapy: khoá Gemini (null = tắt) + thư mục gói làm kho tri thức + fetch (test thay). */
   /** Thanh toán SePay (ADR-0019): khoá webhook, pool vai trò classplay_billing, mã API để đối chiếu (null = không đối chiếu, chỉ dev/test), IP cho phép, fetch (test thay); thiếu = webhook trả 503. */
   readonly billing?: BillingDeps | null;
+  /** Tài khoản nhận tiền cho VietQR (từ cấu hình; null = chưa cấu hình → Mua gói 503). */
+  readonly bank?: { readonly account: string; readonly bankCode: string; readonly accountName: string } | null;
+  /** Thư mục gói tiếng Trung (…/packs/zh) để phục vụ gói HSK 3+ có kiểm quyền (get-zh-pack); thiếu → dùng thư mục của trợ lý. */
+  readonly zhPacksDir?: string;
   readonly assistant?: { readonly apiKey: string | null; readonly packsDir: string; readonly fetcher?: (url: string, init: RequestInit) => Promise<Response> };
 }

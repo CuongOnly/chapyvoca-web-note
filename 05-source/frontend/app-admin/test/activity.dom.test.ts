@@ -13,8 +13,8 @@ const flush = async () => { for (let i = 0; i < 6; i += 1) await act(() => Promi
 const AT = "2026-11-14T01:00:00.000Z";
 const STATS = { online: 1, users: 3, learners: 2, newToday: 1, new7d: 2, sessionsToday: 4 };
 const USERS = { users: [
-  { name: "Bạn Mây", maskedEmail: "m***@example.test", role: "learner", hskLevel: "3", persona: "student", createdAt: AT, google: true, lastSeenAt: AT, sessions: 2, online: true },
-  { name: "Bạn Gió", maskedEmail: "g***@example.test", role: "learner", hskLevel: null, persona: null, createdAt: AT, google: true, lastSeenAt: null, sessions: 0, online: false },
+  { key: "u-1", free: true, accessLastDay: null, name: "Bạn Mây", maskedEmail: "m***@example.test", role: "learner", hskLevel: "3", persona: "student", createdAt: AT, google: true, lastSeenAt: AT, sessions: 2, online: true },
+  { key: "u-2", free: false, accessLastDay: "2027-02-16", name: "Bạn Gió", maskedEmail: "g***@example.test", role: "learner", hskLevel: null, persona: null, createdAt: AT, google: true, lastSeenAt: null, sessions: 0, online: false },
 ] };
 const SESSIONS = { sessions: [
   { id: 2, name: "Bạn Mây", role: "learner", method: "google", startedAt: AT, endedAt: null, lastSeenAt: AT, seconds: 3900, state: "online" },

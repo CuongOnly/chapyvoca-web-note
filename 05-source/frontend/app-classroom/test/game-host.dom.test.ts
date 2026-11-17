@@ -112,7 +112,7 @@ describe("Decisions are logged before games animate", () => {
   it("Game built for another contract", async () => {
     let mounted = false;
     const other = Object.assign({}, fakeGame, {
-      manifest: Object.assign({}, fakeManifest, { contractVersion: 2 }),
+      manifest: Object.assign({}, fakeManifest, { contractVersion: 1 }), // game cũ (hợp đồng v1) — host v2 từ chối (ADR-0020)
       mount: (ctx: Parameters<typeof fakeGame.mount>[0]) => { mounted = true; return fakeGame.mount(ctx); },
     });
     const r = await mountGame(other, deps(document.createElement("div")));

@@ -12,3 +12,5 @@ export { createQuestionDeck } from "./question-deck";
 export type { LessonRun, LessonSnapshot } from "./model";
 export { LessonOverlay } from "./view";
 export { VolunteerCard } from "./participation-view";
+export { lessonOptions, setLessonOptions, useLessonOptions, type LessonFlow, type LessonOptions } from "./lesson-options";
+export { LessonOptionsCard } from "./options-view";

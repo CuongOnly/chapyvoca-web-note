@@ -103,3 +103,7 @@
 
 /* Từ còn thiếu (add-dictionary-gaps): câu ví dụ hai dòng, chữ Hán + nghĩa */
 .ad-gap-ex { display: grid; gap: 2px; white-space: normal; min-inline-size: 16rem; }
+
+/* Gói / Dùng miễn phí trong bảng người dùng (add-paywall) */
+.ad-small { min-block-size: 36px; padding-inline: 10px; font-size: .85rem; }
+.ad-free { color: var(--color-success, #1b7f3a); }

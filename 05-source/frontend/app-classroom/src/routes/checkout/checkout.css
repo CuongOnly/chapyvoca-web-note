@@ -1,0 +1,64 @@
+/* @file 05-source/frontend/app-classroom/src/routes/checkout/checkout.css
+   @purpose Trang Mua gói: lưới thẻ gói (1 cột điện thoại → 5 cột máy tính), nhãn % giảm, giá niêm yết gạch, khung VietQR + bảng thông tin sao chép, thẻ quyền dùng, chấm "đang chờ" nhấp nháy chậm
+   @standards rule 8 (≤ 3 nháy/giây, reduced-motion), MOTION-MEDIA §9 (chỉ transform/opacity), MOB (chạm ≥ 48 px, 320 px không tràn), không chỉ dựa màu (biểu tượng + chữ)
+   @change openspec/changes/add-paywall */
+.co-plans {
+  display: grid; gap: 14px; margin: 0; padding: 0; list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.co-plan {
+  position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 18px 18px; border-radius: 22px;
+  background: linear-gradient(160deg, var(--color-surface-raised), var(--sun-soft));
+  border: 1.5px solid color-mix(in srgb, var(--sun-strong) 40%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--sun-shadow) 14%, transparent);
+  transition: transform 160ms var(--ease-out);
+}
+.co-plan:hover { transform: translateY(-3px); }
+.co-plan__off {
+  position: absolute; inset-block-start: -10px; inset-inline-end: 14px; padding: 4px 10px; border-radius: 999px;
+  background: var(--sun-orange); color: var(--sun-on-tab); font: 800 .82rem/1.2 var(--font-display);
+}
+.co-plan__name { margin: 0; font: 800 1.1rem/1.2 var(--font-display); }
+.co-plan__price { margin: 0; font: 900 1.5rem/1.1 var(--font-display); color: var(--color-on-surface); }
+.co-plan__list { margin: 0; opacity: .7; }
+.co-plan__per { margin: 0 0 8px; font-weight: 700; }
+.co-plan__go { min-block-size: 48px; margin-block-start: auto; } /* nút luôn ở đáy thẻ (gói không có giá gạch vẫn thẳng hàng) */
+.co-plan__go:disabled { opacity: .6; cursor: progress; }
+.co-error { margin-block-end: 12px; }
+
+.co-badge {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  margin-block-end: 16px; padding: 14px 20px; border-radius: 20px; font-weight: 700;
+  background: linear-gradient(160deg, var(--color-surface-raised), var(--sun-soft));
+  border: 1.5px solid color-mix(in srgb, var(--sun-strong) 55%, var(--sun-orange));
+}
+.co-badge--none { border-style: dashed; }
+.co-badge__go { min-block-size: 48px; }
+
+.co-pay { display: grid; gap: 14px; }
+.co-pay__grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.co-qr { margin: 0; display: grid; justify-items: center; gap: 8px; text-align: center; }
+.co-qr img { inline-size: min(100%, 240px); block-size: auto; border-radius: 16px; background: #fff; padding: 8px; }
+.co-info { display: grid; gap: 10px; margin: 0; }
+.co-row { display: grid; gap: 2px; }
+.co-row dt { font-size: .88rem; opacity: .75; }
+.co-row dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.co-row__val { font: 800 1.08rem/1.3 var(--font-display); overflow-wrap: anywhere; }
+.co-copy {
+  min-block-size: 48px; min-inline-size: 48px; padding-inline: 14px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--sun-strong) 50%, transparent); background: var(--sun-soft); color: var(--color-on-surface); font-weight: 700;
+}
+.co-copy:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.co-warn { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--sun-soft); font-weight: 600; }
+.co-wait, .co-timer { margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.co-timer { font-variant-numeric: tabular-nums; opacity: .8; }
+.co-dot { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--sun-orange); animation: co-pulse 1.6s ease-in-out infinite; }
+@keyframes co-pulse { 50% { opacity: .3; transform: scale(.8); } }
+.co-paid { text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .co-plan, .co-dot { transition: none; animation: none; }
+  .co-plan:hover { transform: none; }
+}
+:root[data-motion="reduced"] .co-dot { animation: none; }
+:root[data-motion="reduced"] .co-plan:hover { transform: none; }

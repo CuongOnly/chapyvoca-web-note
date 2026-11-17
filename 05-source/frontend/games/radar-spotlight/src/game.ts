@@ -73,7 +73,7 @@ export function createSpotlightGame(ctx: GameContext): GameInstance {
     ctx.audio.play("celebrate"); const card = view.cards.at(i);
     if (reduced || !card) return;
     motion.reveal(card, view.cards.filter((_, k) => k !== i));
-    confetti.burst(...CONFETTI_AT);
+    if (ctx.settings["confetti"] !== false) confetti.burst(...CONFETTI_AT); // cài đặt pháo hoa (ADR-0020)
   };
   const go = (): void => {
     if (busy || scope.disposed) return;

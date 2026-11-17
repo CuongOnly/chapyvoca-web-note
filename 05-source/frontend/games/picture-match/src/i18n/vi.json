@@ -1,0 +1,14 @@
+{
+  "game.pictureMatch.title": "Ghép ảnh – từ",
+  "game.pictureMatch.newRound": "Bàn mới",
+  "game.pictureMatch.hint": "Kéo từ vào dưới bức ảnh hợp với nó (hoặc chạm từ, rồi chạm ảnh).",
+  "game.pictureMatch.turn": "Lượt của {team}",
+  "game.pictureMatch.practice": "Cả lớp cùng ghép",
+  "game.pictureMatch.progress": "Đúng rồi! Đã ghép {done}/{total}",
+  "game.pictureMatch.done": "Hoàn thành! +{points} cho {team}",
+  "game.pictureMatch.donePractice": "Hoàn thành!",
+  "game.pictureMatch.tryAgain": "Chưa khớp — thử ảnh khác nhé!",
+  "game.pictureMatch.empty": "Chưa có câu ghép ảnh. Vào bảng Câu hỏi → \"Soạn câu hỏi\" → loại \"Ghép ảnh – từ\" để thêm ảnh và từ.",
+  "game.pictureMatch.words": "Các từ",
+  "game.pictureMatch.slot": "Ô đặt từ cho ảnh {n}"
+}

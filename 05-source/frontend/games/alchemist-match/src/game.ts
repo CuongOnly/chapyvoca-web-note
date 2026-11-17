@@ -137,7 +137,7 @@ export function createMatchGame(ctx: GameContext): GameInstance {
   scope.add(() => { view.root.remove(); });
   const confetti = createConfetti(view.canvas, scope, { rng: ctx.rng, quality: ctx.quality });
   const motion = createChoreo(scope);
-  const rounds = new Rounds(ctx, view, motion, () => { confetti.burst(...CONFETTI_AT); });
+  const rounds = new Rounds(ctx, view, motion, () => { if (ctx.settings["confetti"] !== false) confetti.burst(...CONFETTI_AT); }); // cài đặt pháo hoa (ADR-0020)
   bind(scope, view, rounds);
   return {
     start() { rounds.newRound(); ctx.emit({ type: "game.ready" }); return Promise.resolve(); },

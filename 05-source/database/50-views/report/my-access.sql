@@ -3,9 +3,10 @@
 -- @sql-object report.my_access
 -- @standards SEC-04 (chỉ chính chủ), SQL-06, ADR-0019 §5
 -- @change openspec/changes/add-paywall
-create or replace view report.my_access as
+drop view if exists report.my_access; -- last_day đổi sang chữ YYYY-MM-DD (không lệch múi giờ khi đọc)
+create view report.my_access as
 select a.id, a.plan_code, a.source, a.starts_at, a.ends_at,
-       ((a.ends_at at time zone 'Asia/Ho_Chi_Minh')::date - 1) as last_day,
+       to_char((a.ends_at at time zone 'Asia/Ho_Chi_Minh')::date - 1, 'YYYY-MM-DD') as last_day,
        (a.starts_at <= now() and now() < a.ends_at) as active,
        greatest(((a.ends_at at time zone 'Asia/Ho_Chi_Minh')::date - (now() at time zone 'Asia/Ho_Chi_Minh')::date), 0) as days_left
 from app.access_periods as a

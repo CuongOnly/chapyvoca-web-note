@@ -8,10 +8,12 @@
  */
 import { useState } from "react";
 import { t } from "../i18n/t";
+import { FreeAccessCell } from "./free-access";
 import { when } from "./format";
 
 /** Một người dùng. */
 export interface UserRow {
+  readonly key: string; readonly free: boolean; readonly accessLastDay: string | null;
   readonly name: string; readonly maskedEmail: string; readonly role: string; readonly hskLevel: string | null; readonly persona: string | null;
   readonly createdAt: string; readonly google: boolean; readonly lastSeenAt: string | null; readonly sessions: number; readonly online: boolean;
 }
@@ -31,6 +33,7 @@ function Row({ u }: { readonly u: UserRow }) {
       <td>{u.maskedEmail}{u.google ? <small className="ad-muted"> · Google</small> : null}</td>
       <td>{t("admin.activity.role." + u.role)}</td><td>{level(u)}</td>
       <td>{when(u.createdAt)}</td><td>{u.lastSeenAt ? when(u.lastSeenAt) : "—"}</td><td>{u.sessions}</td>
+      <FreeAccessCell userKey={u.key} role={u.role} free={u.free} accessLastDay={u.accessLastDay} />
     </tr>
   );
 }
@@ -46,8 +49,8 @@ export function UsersTable({ rows }: { readonly rows: readonly UserRow[] }) {
       <p className="ad-muted">{t("admin.activity.count", { n: shown.length })}</p>
       <div className="ad-scroll">
         <table className="ad-table ad-table--wide">
-          <thead><tr><th>{t("admin.activity.col.name")}</th><th>{t("admin.activity.col.email")}</th><th>{t("admin.activity.col.role")}</th><th>{t("admin.activity.col.level")}</th><th>{t("admin.activity.col.joined")}</th><th>{t("admin.activity.col.lastSeen")}</th><th>{t("admin.activity.col.sessions")}</th></tr></thead>
-          <tbody>{shown.map((u, i) => <Row key={String(i) + u.createdAt} u={u} />)}</tbody>
+          <thead><tr><th>{t("admin.activity.col.name")}</th><th>{t("admin.activity.col.email")}</th><th>{t("admin.activity.col.role")}</th><th>{t("admin.activity.col.level")}</th><th>{t("admin.activity.col.joined")}</th><th>{t("admin.activity.col.lastSeen")}</th><th>{t("admin.activity.col.sessions")}</th><th>{t("admin.free.col")}</th></tr></thead>
+          <tbody>{shown.map((u, i) => <Row key={u.key || String(i)} u={u} />)}</tbody>
         </table>
       </div>
     </section>

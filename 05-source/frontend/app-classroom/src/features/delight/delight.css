@@ -1,0 +1,98 @@
+/*
+ * @file 05-source/frontend/app-classroom/src/features/delight/delight.css
+ * @purpose Kiểu cho hiệu ứng trang công khai (chunk lười): con trỏ chấm + vòng (Pointer khi rê thẻ học), Chapy đi dạo dọc mép dưới (transform + transition, nhún bằng keyframes), bong bóng thoại, tổ, dấu biểu cảm; pháo chúc mừng phủ màn hình; chỉ animate transform/opacity; giảm chuyển động → tắt hết chuyển động
+ * @standards PERFORMANCE §4, rule 8, MOB (≥ 48 px chạm, an toàn mép), DESIGN-SYSTEM (token màu)
+ * @change openspec/changes/add-delight-effects
+ */
+
+/* ── con trỏ ── */
+.dl-cursor-dot, .dl-cursor-ring {
+  position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 60; pointer-events: none;
+  border-radius: 50%; opacity: 0; transition: opacity 0.2s ease-out; will-change: transform;
+}
+[data-cursor="on"] .dl-cursor-dot, [data-cursor="on"] .dl-cursor-ring { opacity: 1; }
+.dl-cursor-dot { inline-size: 8px; block-size: 8px; margin: -4px 0 0 -4px; background: var(--color-primary, #a85a24); }
+.dl-cursor-ring {
+  inline-size: 34px; block-size: 34px; margin: -17px 0 0 -17px;
+  border: 2px solid color-mix(in srgb, var(--color-primary, #a85a24) 55%, transparent);
+}
+.dl-cursor-ring::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent, #2b727b) 22%, transparent);
+  transform: scale(0.3); opacity: 0; transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.18s ease-out;
+}
+.dl-cursor-ring[data-mode="card"]::after { transform: scale(1.7); opacity: 1; }
+[data-cursor="on"] .dl-cursor-ring[data-mode="card"] ~ .dl-cursor-dot, .dl-cursor-ring[data-mode="card"] { border-color: transparent; }
+
+/* ── Chapy ── */
+.dl-chapy {
+  --dl-dur: 0s; --dl-floor: max(14px, env(safe-area-inset-bottom));
+  position: fixed; inset-block-end: var(--dl-floor); inset-inline-start: 0; z-index: 18;
+  inline-size: 96px; pointer-events: none; transition: transform var(--dl-dur) linear; will-change: transform;
+}
+.dl-chapy-body {
+  pointer-events: auto; display: block; inline-size: 96px; block-size: 96px; padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: 50%; -webkit-tap-highlight-color: transparent;
+}
+.dl-chapy-body:focus-visible { outline: 3px solid var(--color-accent, #2b727b); outline-offset: 2px; }
+.dl-art { position: relative; display: block; inline-size: 96px; block-size: 96px; transform-origin: 50% 100%; }
+.dl-art img { inline-size: 100%; block-size: 100%; display: block; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.18)); }
+.dl-chapy[data-dir="left"] .dl-art img { transform: scaleX(-1); }
+.dl-marks { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.dl-mark { opacity: 0; transition: opacity 0.2s ease-out; }
+.dl-chapy[data-mood="angry"] .dl-mark--angry, .dl-chapy[data-mood="cry"] .dl-mark--cry, .dl-chapy[data-mood="sleep"] .dl-mark--sleep { opacity: 1; }
+.dl-chapy[data-moving="yes"] .dl-art { animation: dl-hop 0.42s ease-in-out infinite alternate; }
+.dl-chapy[data-mood="angry"] .dl-art { animation: dl-shake 0.36s ease-in-out 3; }
+.dl-chapy[data-mood="cry"] .dl-mark--cry { animation: dl-drip 1.2s ease-in 3; } /* có giới hạn: SVG không được tăng tốc phần cứng */
+.dl-chapy[data-mood="sleep"] .dl-art { transform: rotate(-8deg) translateY(10px) scale(0.92); }
+.dl-chapy[data-mood="sleep"] .dl-mark--sleep { animation: dl-float 2.4s ease-in-out 3; } /* ngủ lâu: dừng hẳn sau 3 nhịp — không vẽ lại mãi */
+@keyframes dl-hop { from { transform: translateY(0); } to { transform: translateY(-6px) rotate(2deg); } }
+@keyframes dl-shake { 25% { transform: translateX(-4px) rotate(-4deg); } 75% { transform: translateX(4px) rotate(4deg); } }
+@keyframes dl-drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(12px); opacity: 0; } }
+@keyframes dl-float { 50% { transform: translateY(-5px); } }
+
+.dl-bubble {
+  position: absolute; inset-block-end: 100%; inset-inline-start: 6px; margin: 0 0 6px; inline-size: max-content; max-inline-size: min(240px, 70vw);
+  padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--color-surface, #fff); color: var(--color-text, #2a1d10);
+  font-size: 0.9rem; line-height: 1.35; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14); pointer-events: auto;
+  animation: dl-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.dl-chapy[data-side="right"] .dl-bubble { inset-inline-start: auto; inset-inline-end: 6px; border-radius: 14px 14px 4px 14px; }
+@keyframes dl-pop { from { transform: scale(0.85) translateY(4px); opacity: 0; } }
+.dl-hide { /* vùng chạm 48 × 48 px (MOB), vòng tròn nhìn thấy 26 px */
+  pointer-events: auto; position: absolute; inset-block-start: -18px; inset-inline-end: -22px; inline-size: 48px; block-size: 48px;
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; font-size: 18px; line-height: 1; cursor: pointer;
+  opacity: 0; transition: opacity 0.15s ease-out;
+}
+.dl-hide::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: rgb(0 0 0 / 0.5); z-index: -1; }
+.dl-hide { isolation: isolate; }
+.dl-chapy:hover .dl-hide, .dl-chapy:focus-within .dl-hide { opacity: 1; }
+@media (hover: none) { .dl-hide { opacity: 0.75; } }
+
+.dl-nest {
+  position: fixed; inset-block-end: calc(var(--dl-nest-floor, max(14px, env(safe-area-inset-bottom))) - 6px); inset-inline-start: 4px; z-index: 17;
+  inline-size: 112px; block-size: 34px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #8a5a2b 0 55%, #b07a43 56% 75%, transparent 76%);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.15);
+}
+
+/* ── pháo chúc mừng ── */
+.dl-confetti { position: fixed; inset: 0; inline-size: 100vw; block-size: 100vh; z-index: 70; pointer-events: none; }
+.dl-cheer {
+  position: fixed; inset-inline: 16px; inset-block-start: max(16px, env(safe-area-inset-top)); z-index: 71; margin: 0 auto; inline-size: fit-content; max-inline-size: 560px;
+  padding: 12px 18px; border-radius: 16px; background: var(--color-surface, #fff); color: var(--color-text, #2a1d10);
+  font-weight: 700; text-align: center; box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); animation: dl-pop 0.25s ease-out;
+}
+
+/* ── điện thoại: đi phía trên thanh điều hướng dưới ── */
+@media (max-width: 767.98px) {
+  .dl-chapy { --dl-floor: calc(104px + env(safe-area-inset-bottom)); inline-size: 72px; }
+  .dl-chapy-body, .dl-art { inline-size: 72px; block-size: 72px; }
+  .dl-nest { --dl-nest-floor: calc(104px + env(safe-area-inset-bottom)); inline-size: 88px; }
+}
+
+/* ── giảm chuyển động / chế độ yên tĩnh ── */
+[data-motion="reduced"] .dl-chapy, [data-motion="reduced"] .dl-chapy *, [data-tier="low"] .dl-chapy, [data-tier="low"] .dl-chapy * { animation: none !important; transition: none !important; } /* máy yếu: đứng yên hẳn */
+@media (prefers-reduced-motion: reduce) {
+  .dl-chapy, .dl-chapy *, .dl-cheer { animation: none !important; transition: none !important; }
+}

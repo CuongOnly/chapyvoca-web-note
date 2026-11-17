@@ -236,5 +236,14 @@
   "admin.rating.needsReview": "Cuộc cần xem lại",
   "admin.rating.up": "Học viên thấy hữu ích",
   "admin.rating.down": "Học viên thấy chưa đúng",
-  "admin.rating.review": "Cần xem lại"
+  "admin.rating.review": "Cần xem lại",
+  "admin.free.col": "Gói",
+  "admin.free.on": "Miễn phí",
+  "admin.free.until": "Đến {day}",
+  "admin.free.none": "Chưa có gói",
+  "admin.free.turnOn": "Cho dùng miễn phí",
+  "admin.free.turnOff": "Tắt miễn phí",
+  "admin.free.reason": "Lý do (bắt buộc)",
+  "admin.free.save": "Bật",
+  "admin.free.cancel": "Huỷ"
 }

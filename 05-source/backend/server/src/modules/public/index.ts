@@ -12,6 +12,7 @@ import { route as getPublicVersion } from "./get-public-version/route";
 import { route as getSiteSettings } from "./get-site-settings/route";
 import { route as getZhWords } from "./get-zh-words/route";
 import { route as getLeague } from "./get-league/route";
+import { route as getZhPack } from "./get-zh-pack/route";
 
 /** Route của nhóm public. */
-export const publicModule: readonly RouteDef[] = [getI18n, getPublicVersion, getSiteSettings, getZhWords, getLeague];
+export const publicModule: readonly RouteDef[] = [getI18n, getPublicVersion, getSiteSettings, getZhWords, getLeague, getZhPack];

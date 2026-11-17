@@ -52,7 +52,7 @@ export const NAV_MOBILE: { readonly left: readonly NavItem[]; readonly center: N
 
 /** Cột của sơ đồ trang (chân trang + /so-do-trang). */
 export const NAV_SITEMAP: readonly { readonly key: string; readonly items: readonly NavItem[] }[] = [
-  { key: "site.nav.home", items: [{ href: "/", key: "site.nav.home", icon: "home" }, { href: "/on-tap", key: "site.nav.review", icon: "review" }, { href: "/lich-hoc", key: "site.nav.schedule", icon: "calendar" }, { href: "/ca-nhan", key: "account.title", icon: "star" }, { href: "/thi-dua", key: "site.nav.league", icon: "trophy" }, { href: "/hoi-dap", key: "support.title", icon: "chat" }] },
+  { key: "site.nav.home", items: [{ href: "/", key: "site.nav.home", icon: "home" }, { href: "/on-tap", key: "site.nav.review", icon: "review" }, { href: "/lich-hoc", key: "site.nav.schedule", icon: "calendar" }, { href: "/ca-nhan", key: "account.title", icon: "star" }, { href: "/mua-goi", key: "checkout.title", icon: "star" }, { href: "/thi-dua", key: "site.nav.league", icon: "trophy" }, { href: "/hoi-dap", key: "support.title", icon: "chat" }] },
   { key: "site.nav.games", items: NAV_GAMES },
   { key: "site.nav.learn", items: NAV_LEARN },
 ];

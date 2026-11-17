@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/domain/src/index.ts
  * @purpose Barrel: the public domain use-cases (pure, deterministic; inject Rng/Clock)
- * @exports fixed-point, clock, rng, selection, events, scoring, turn (machine + policy), srs (thang ôn + hàng đợi) (answers/search/timing → domain-answers)
+ * @exports fixed-point, clock, rng, selection, events, scoring, turn (machine + policy), srs (thang ôn + hàng đợi), zh/pack-gate (khoá HSK 3+) (answers/search/timing → domain-answers)
  * @reuses -
  * @standards TS-07 (public surface only), CC-01
  * @change openspec/changes/domain-core
@@ -43,3 +43,4 @@ export type { SrsProgress, SrsStatus } from "./srs/srs-ladder";
 export { reviewQueue, TIER, tierOf } from "./srs/review-queue";
 export type { QueueContext, SrsTier } from "./srs/review-queue";
 export { previousDay, streakDays } from "./srs/streak";
+export { isLockedFile, isLockedLevel, LOCKED_LEVELS, packLevelOf, PREVIEW_GROUPS, previewIdsOf, previewRows, vocabIndexOf } from "./zh/pack-gate";

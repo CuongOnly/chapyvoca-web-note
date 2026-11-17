@@ -11,3 +11,4 @@ export { getSiteSettingsContract } from "./get-site-settings.contract";
 export { getI18nContract } from "./get-i18n.contract";
 export { getZhWordsContract } from "./get-zh-words.contract";
 export { getLeagueContract } from "./get-league.contract";
+export { getZhPackContract } from "./get-zh-pack.contract";

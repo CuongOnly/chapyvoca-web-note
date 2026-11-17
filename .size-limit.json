@@ -96,5 +96,16 @@
       "@classplay/engine-kit",
       "@classplay/ui"
     ]
+  },
+  {
+    "name": "game picture-match (without engine)",
+    "path": "05-source/frontend/games/picture-match/src/index.ts",
+    "limit": "150 KB",
+    "gzip": true,
+    "ignore": [
+      "@classplay/contracts",
+      "@classplay/engine-kit",
+      "@classplay/ui"
+    ]
   }
 ]

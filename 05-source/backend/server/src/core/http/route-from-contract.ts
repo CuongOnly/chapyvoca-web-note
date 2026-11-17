@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/http/route-from-contract.ts
  * @purpose Dựng route Fastify từ hợp đồng dùng chung: kiểm params/query/body bằng Zod (sai → 400), đòi đăng nhập theo contract.auth, kiểm phản hồi
- * @exports RouteInput, RouteDef, teacherRoute, adminRoute, learnerRoute, publicRoute, routeFromContract
+ * @exports RouteInput, RouteDef, teacherRoute, adminRoute, learnerRoute, publicRoute, publicUserRoute, routeFromContract
  * @reuses core/auth/require-teacher, core/http/serialize-response, core/http/error-body, core/http/revalidate
  * @standards SEC-01, SEC-04, TS-03 (dữ liệu vào luôn qua Zod)
  * @change openspec/changes/server-core
@@ -54,6 +54,14 @@ export function publicRoute<C extends ApiContract>(contract: C, run: (input: Rou
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- như trên
   const typed = run as unknown as (input: RouteInput<ApiContract>, deps: AppDeps) => Promise<unknown>;
   return { contract, run: (input, deps) => typed(input, deps) };
+}
+
+/** Route công khai nhưng biết người đang đăng nhập (nếu có) — ví dụ phục vụ đủ gói cho tài khoản đã mở khoá, bản xem trước cho khách. */
+export function publicUserRoute<C extends ApiContract>(contract: C, run: (input: RouteInput<C>, deps: AppDeps, user: AuthUser | null) => Reply<C>): RouteDef {
+  if (contract.auth !== "public") throw new Error(`publicUserRoute needs a public contract: ${contract.action}`);
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- như trên
+  const typed = run as unknown as RouteDef["run"];
+  return { contract, run: typed };
 }
 
 const BAD_REQUEST = 400;

@@ -30,6 +30,8 @@ const app = await buildApp(config, {
   auth: auth ? sessionResolver(auth) : denyAll, // chưa cấu hình đăng nhập = không ai đăng nhập (đóng mặc định)
   ...(auth ? { authApi: { auth, baseURL: config.publicUrl } } : {}),
   assistant: { apiKey: secrets.geminiApiKey, packsDir: config.zhPacksDir },
+  zhPacksDir: config.zhPacksDir,
+  bank: config.bank,
   billing: secrets.billing && billingPool
     ? { webhookKey: secrets.billing.webhookKey, apiToken: secrets.billing.apiToken, allowedIps: secrets.billing.allowedIps, pool: billingPool }
     : null,

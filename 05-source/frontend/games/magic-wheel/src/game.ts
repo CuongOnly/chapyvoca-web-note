@@ -80,7 +80,7 @@ export function createWheelGame(ctx: GameContext): GameInstance {
     busy = false;
     view.finish(win, resultOf(ctx, s));
     ctx.audio.play("celebrate"); // âm thanh kèm hình (thẻ tên + ô sáng) — yên tĩnh thì host tắt tiếng
-    if (!reduced) { motion.reveal(); confetti.burst(...CONFETTI_AT); }
+    if (!reduced) { motion.reveal(); if (ctx.settings["confetti"] !== false) confetti.burst(...CONFETTI_AT); } // cài đặt pháo hoa (ADR-0020)
   };
   const spin = (): void => {
     if (busy || scope.disposed) return;

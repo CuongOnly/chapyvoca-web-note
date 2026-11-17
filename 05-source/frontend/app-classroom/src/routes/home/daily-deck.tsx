@@ -95,7 +95,7 @@ function WordOfTheDayPod(): ReactNode {
         <span className="hm-deck__badge hm-deck__badge--jade">✦ {t("home.deck.wotdBadge")}</span>
         <div className="hm-deck__tools">
           {canSpeak() && <button type="button" className="hm-speak" aria-label={t("home.board.listen", { text: w.zh })} onClick={() => { speakZh(w.zh); }}><Icon name="speak" size={22} /></button>}
-          <button type="button" className="ln-chip hm-wotd__next" onClick={() => { setFlipped(false); setIdx((i) => (i + 1) % DAILY_WORDS.length); }}>{t("learn.next")} ↻</button>
+          <button type="button" className="hm-wotd__next" onClick={() => { setFlipped(false); setIdx((i) => (i + 1) % DAILY_WORDS.length); }} data-testid="daily-word-next">{t("learn.next")} <span className="hm-wotd__spin" aria-hidden="true">↻</span></button>
         </div>
       </div>
       <button type="button" className={`hm-wotd-card${flipped ? " is-flipped" : ""}`} aria-pressed={flipped} onClick={() => { setFlipped((f) => !f); }} data-testid="daily-word-card">

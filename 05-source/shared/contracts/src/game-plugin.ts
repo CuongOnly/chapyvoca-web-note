@@ -5,7 +5,7 @@
  * This file imports nothing. Games receive everything through `GameContext`.
  */
 
-export const CONTRACT_VERSION = 1 as const;
+export const CONTRACT_VERSION = 2 as const; // 2: GameContext.assets + settings.confetti (ADR-0020)
 
 /* ───────────── ids ───────────── */
 
@@ -192,6 +192,11 @@ export interface AudioPort {
   stopAll(): void;
 }
 
+/** Media of the questions (MediaRef.assetId), loaded by the host BEFORE mount: a read-only URL (blob: or same origin) or null. Games never fetch (ADR-0020). */
+export interface AssetPort {
+  url(assetId: string): string | null;
+}
+
 export interface Localizer {
   readonly locale: 'vi' | 'en';
   t(key: string, params?: Readonly<Record<string, string | number>>): string;
@@ -235,12 +240,14 @@ export interface GameContext {
   readonly audio: AudioPort;
   readonly i18n: Localizer;
   readonly quality: QualityPort;
+  /** Question media resolved by the host (ADR-0020). */
+  readonly assets: AssetPort;
   readonly theme: {
     readonly gradeBand: GradeBand;
     readonly intensity: Intensity;
     readonly reducedMotion: boolean;
   };
-  /** Validated by the host against the game's own settings schema. */
+  /** Validated by the host against the game's own settings schema. The host always sets `confetti: boolean` (teacher option "confetti on a correct answer"); games burst confetti only when it is true (ADR-0020). */
   readonly settings: Readonly<Record<string, unknown>>;
   emit(event: GameEvent): void;
 }

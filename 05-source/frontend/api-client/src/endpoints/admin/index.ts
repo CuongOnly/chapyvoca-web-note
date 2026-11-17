@@ -38,3 +38,4 @@ export { getAdminActivityStats } from "./get-admin-activity-stats.api";
 export { getAdminUsers } from "./get-admin-users.api";
 export { getAdminSessions } from "./get-admin-sessions.api";
 export { getSupportRatings } from "./get-support-ratings.api";
+export { setFreeAccess } from "./set-free-access.api";

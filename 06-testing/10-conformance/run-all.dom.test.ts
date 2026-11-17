@@ -10,7 +10,9 @@ import { describeGameConformance, mcqQuestion, pairsQuestion } from "../../05-so
 import alchemistMatch from "../../05-source/frontend/games/alchemist-match/src/index";
 import magicWheel from "../../05-source/frontend/games/magic-wheel/src/index";
 import radarSpotlight from "../../05-source/frontend/games/radar-spotlight/src/index";
+import pictureMatch from "../../05-source/frontend/games/picture-match/src/index";
 
 describeGameConformance(magicWheel);
 describeGameConformance(radarSpotlight);
 describeGameConformance(alchemistMatch, { questions: [pairsQuestion(), mcqQuestion()] });
+describeGameConformance(pictureMatch, { questions: [pairsQuestion(), mcqQuestion()] });

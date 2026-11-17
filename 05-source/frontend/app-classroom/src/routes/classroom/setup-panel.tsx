@@ -13,6 +13,7 @@ import { useShell } from "../../app/shell-context";
 import { GAMES } from "../../host/registry";
 import { gameEnabled } from "../../app/site-settings";
 import { useSiteSettings } from "../../app/site-settings-context";
+import { LessonOptionsCard } from "../../features/lesson-run";
 
 const isBand = (v: string): v is GradeBand => THEME_IDS.some((id) => id === v);
 /** Game đang phát triển (hiện "Sắp có" cho tới khi vào registry). */
@@ -54,6 +55,7 @@ export function SetupPanel(props: { readonly gameId: string | null; readonly onP
       {props.roster}
       {props.questions}
       {props.sync}
+      <LessonOptionsCard />
       <DisplayOptions />
       <section className="cp-card cp-stack" aria-labelledby="cr-games-h">
         <h2 id="cr-games-h">{t("classroom.games")}</h2>

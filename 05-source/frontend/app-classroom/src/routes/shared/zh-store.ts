@@ -1,20 +1,38 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/shared/zh-store.ts
- * @purpose Một bộ nạp gói tiếng Trung cho cả app (bộ nhớ đệm dùng chung giữa trang chủ, Góc học tập, Khu trò chơi) + hook nạp bất đồng bộ có trạng thái (đang tải / lỗi / dữ liệu) và huỷ khi đổi tham số
+ * @purpose Một bộ nạp gói tiếng Trung cho cả app (bộ nhớ đệm dùng chung giữa trang chủ, Góc học tập, Khu trò chơi) + hook nạp bất đồng bộ có trạng thái (đang tải / lỗi / dữ liệu) và huỷ khi đổi tham số; gói HSK 3+ tải qua máy chủ (/api/learn/packs, kèm phiên đăng nhập — đủ gói hoặc bản xem trước), đổi trạng thái mở khoá → bỏ bộ đệm + nạp lại
  * @exports zhPacks, Loadable, useLoad
- * @reuses @classplay/content/zh (createZhPacks)
+ * @reuses @classplay/content/zh (createZhPacks, ZH_PACK_BASE), @classplay/domain (isLockedFile), pack-unlock (onUnlockChange)
  * @standards rule 4 (bỏ kết quả cũ khi đổi tham số/huỷ), CC-05 (Result → trạng thái), ADR-0015
  * @change openspec/changes/ui-sunny-shell
  */
-import { createZhPacks, type ZhLoadError, type ZhPacks } from "@classplay/content/zh";
+import { createZhPacks, ZH_PACK_BASE, type ZhFetch, type ZhLoadError, type ZhPacks } from "@classplay/content/zh";
+import { isLockedFile } from "@classplay/domain";
 import type { Result } from "@classplay/schemas";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { onUnlockChange } from "./pack-unlock";
 
 let packs: ZhPacks | null = null;
+let epoch = 0;
+const epochListeners = new Set<() => void>();
+const subscribeEpoch = (l: () => void): (() => void) => { epochListeners.add(l); return () => { epochListeners.delete(l); }; };
+
+/** Gói HSK 3+ → máy chủ (cookie phiên; bỏ cờ preview trước khi kiểm bằng schema gói); gói khác → tệp tĩnh. */
+const gatedFetch: ZhFetch = async (url) => {
+  const file = url.startsWith(ZH_PACK_BASE) ? url.slice(ZH_PACK_BASE.length) : "";
+  if (!isLockedFile(file)) return fetch(url);
+  const res = await fetch("/api/learn/packs/" + encodeURIComponent(file), { credentials: "include" });
+  if (!res.ok) return res;
+  const body: unknown = await res.json();
+  const pack = typeof body === "object" && body !== null ? Object.fromEntries(Object.entries(body).filter(([k]) => k !== "preview")) : body;
+  return new Response(JSON.stringify(pack), { headers: { "content-type": "application/json" } });
+};
+
+onUnlockChange(() => { packs = null; epoch += 1; for (const l of epochListeners) l(); }); // vừa mở khoá / khoá lại → nạp lại gói
 
 /** Bộ nạp dùng chung (tạo khi cần — không chạy lúc prerender). */
 export function zhPacks(): ZhPacks {
-  packs ??= createZhPacks();
+  packs ??= createZhPacks(gatedFetch);
   return packs;
 }
 
@@ -23,11 +41,13 @@ export type Loadable<T> = { readonly state: "loading" } | { readonly state: "err
 
 /** Nạp `load()` mỗi khi `key` đổi; kết quả đến muộn của key cũ bị bỏ. */
 export function useLoad<T>(key: string, load: () => Promise<Result<T, ZhLoadError>>): Loadable<T> {
-  const [s, setS] = useState<{ readonly key: string; readonly value: Loadable<T> }>({ key, value: { state: "loading" } });
+  const e = useSyncExternalStore(subscribeEpoch, () => epoch, () => 0);
+  const k = key + "#" + String(e);
+  const [s, setS] = useState<{ readonly key: string; readonly value: Loadable<T> }>({ key: k, value: { state: "loading" } });
   useEffect(() => {
     let live = true;
-    void load().then((r) => { if (live) setS({ key, value: r.ok ? { state: "ready", value: r.value } : { state: "error", error: r.error } }); });
+    void load().then((r) => { if (live) setS({ key: k, value: r.ok ? { state: "ready", value: r.value } : { state: "error", error: r.error } }); });
     return () => { live = false; };
-  }, [key]); // `load` đổi danh tính mỗi lần vẽ; `key` mô tả đủ tham số
-  return s.key === key ? s.value : { state: "loading" };
+  }, [k]); // `load` đổi danh tính mỗi lần vẽ; `key` + lượt mở khoá mô tả đủ tham số
+  return s.key === k ? s.value : { state: "loading" };
 }

@@ -7,7 +7,7 @@
  * @change openspec/changes/turn-flow
  */
 import type {
-  AudioPort, AwardInput, Clock, DrawResult, SelectionService, GameContext, GameEvent, Localizer, QualityPort, QuestionProvider, Rng, ScoreSink, StudentId, StudentPublic, TeamId, TeamPublic,
+  AssetPort, AudioPort, AwardInput, Clock, DrawResult, SelectionService, GameContext, GameEvent, Localizer, QualityPort, QuestionProvider, Rng, ScoreSink, StudentId, StudentPublic, TeamId, TeamPublic,
 } from "@classplay/contracts";
 import { checkAward, createSelectionService, type EventLog } from "@classplay/domain";
 
@@ -30,10 +30,15 @@ export interface HostDeps {
   readonly onDraw?: (result: DrawResult) => void;
   /** Câu hỏi từ ngân hàng (không có = game chạy không cần câu hỏi). */
   readonly questions?: QuestionProvider;
+  /** Ảnh của câu hỏi đã nạp sẵn (ADR-0020; không có = không ảnh). */
+  readonly assets?: AssetPort;
+  /** Cài đặt "Pháo hoa khi trả lời đúng" (mặc định bật). */
+  readonly confetti?: boolean;
 }
 
 /** Âm thanh im lặng (engine-audio sẽ thay); mỗi cue vẫn có tín hiệu hình ảnh trong game (rule 13). */
 const silentAudio: AudioPort = { play: () => undefined, stopAll: () => undefined };
+const noAssets: AssetPort = { url: () => null };
 
 /** Chưa có ngân hàng câu hỏi (content-import sẽ thay). */
 const noQuestions: QuestionProvider = { next: () => null, byId: () => undefined };
@@ -92,8 +97,9 @@ export function createGameContext(deps: HostDeps): GameContext {
     audio: deps.audio ?? silentAudio,
     i18n: deps.i18n,
     quality: deps.quality,
+    assets: deps.assets ?? noAssets,
     theme: deps.theme,
-    settings: {},
+    settings: { confetti: deps.confetti ?? true },
     emit: deps.onEvent,
   };
 }

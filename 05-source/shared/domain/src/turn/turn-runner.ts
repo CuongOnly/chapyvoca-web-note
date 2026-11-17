@@ -26,18 +26,22 @@ export interface TurnRunner {
 /** Tuỳ chọn: thời gian chờ (đọc lúc dùng), nơi nhận kết quả chấm, đồng hồ (test dùng SimulatedClock). */
 export interface TurnRunnerOptions {
   readonly revealMs: () => number;
-  readonly judgeMs: number;
+  /** Thời gian chấm (số cố định, hoặc hàm đọc lúc vào bước chấm — ví dụ lâu hơn khi có câu hỏi để đọc). */
+  readonly judgeMs: number | (() => number);
   readonly onJudged: (j: Judgement) => void;
   readonly clock?: NonNullable<Parameters<typeof createActor>[1]>["clock"];
 }
+
+/** Thời gian chấm hiện tại. */
+const judgeMsOf = (o: TurnRunnerOptions): number => Math.max(0, typeof o.judgeMs === "function" ? o.judgeMs() : o.judgeMs);
 
 /** Khởi động máy lượt. */
 export function createTurnRunner(o: TurnRunnerOptions): TurnRunner {
   const machine = turnMachine.provide({
     actions: { judged: (_, j: Judgement | null) => { if (j) o.onJudged(j); } },
-    delays: { reveal: () => Math.max(0, o.revealMs()), judge: () => o.judgeMs },
+    delays: { reveal: () => Math.max(0, o.revealMs()), judge: () => judgeMsOf(o) },
   });
-  const actor = createActor(machine, { input: { revealMs: 0, judgeMs: o.judgeMs }, ...(o.clock ? { clock: o.clock } : {}) });
+  const actor = createActor(machine, { input: { revealMs: 0, judgeMs: judgeMsOf(o) }, ...(o.clock ? { clock: o.clock } : {}) });
   actor.start();
   return {
     send: (e) => { actor.send(e); },

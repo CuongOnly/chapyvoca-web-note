@@ -1,0 +1,128 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/checkout/checkout-page.tsx
+ * @purpose Trang Mua gói /mua-goi: thẻ quyền dùng hiện tại (học viên) + 5 thẻ gói (giá, giá niêm yết gạch, % giảm, giá mỗi tháng); bấm Chọn → khách thì đăng nhập Google rồi quay lại, học viên thì tạo đơn → khung chuyển khoản VietQR; đã thanh toán → "Đã mở đến hết ngày dd/mm/yyyy"
+ * @exports CheckoutPage
+ * @reuses @classplay/api-client (getBillingPlans, createBillingOrder), app/account, site/site-layout, access-badge, pay-panel, checkout-model
+ * @standards UX-01 (một hành động chính mỗi bước), WCAG (giá gạch có chữ đọc được, role=status/alert), MOB (thẻ 1 cột ở 360 px), SEC-04 (server kiểm quyền), ADR-0019
+ * @change openspec/changes/add-paywall
+ */
+import type { BillingOrder, BillingPlan } from "@classplay/schemas";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { startGoogleSignIn, useAccount } from "../../app/account";
+import { useCheckoutT as useT } from "./checkout-t";
+import { refreshUnlock } from "../shared/pack-unlock";
+import { SiteLayout } from "../site/site-layout";
+import { AccessBadge, useMyAccess } from "./access-badge";
+import { discountPercent, formatDay, formatVnd } from "./checkout-model";
+import { PayPanel } from "./pay-panel";
+import "../home/home.css";
+import "../learn/learn.css";
+
+const MONTHS_PER_YEAR = 12;
+const UNAVAILABLE = 503;
+const api = () => import("@classplay/api-client");
+type Plans = { readonly state: "loading" } | { readonly state: "error" } |{ readonly state: "ready"; readonly plans: readonly BillingPlan[] };
+type Step = { readonly kind: "pick"; readonly error: string | null; readonly busy: boolean } | { readonly kind: "pay"; readonly order: BillingOrder } | { readonly kind: "paid" };
+
+/** Danh sách gói (công khai). */
+function usePlans(): Plans {
+  const [plans, setPlans] = useState<Plans>({ state: "loading" });
+  useEffect(() => {
+    const stop = new AbortController();
+    void api().then((m) => m.getBillingPlans({}, { signal: stop.signal })).then((r) => { if (!stop.signal.aborted) setPlans(r.ok ? { state: "ready", plans: r.value.plans } : { state: "error" }); }, () => { if (!stop.signal.aborted) setPlans({ state: "error" }); });
+    return () => { stop.abort(); };
+  }, []);
+  return plans;
+}
+
+/** Giá hiện trên thẻ: giá lần đầu (nếu còn được) gạch giá thường; không thì giá thường gạch giá niêm yết. Máy chủ tự áp đúng giá khi tạo đơn. */
+function priceOf(plan: BillingPlan, first: boolean): { readonly price: number; readonly list: number; readonly promo: boolean; readonly off: number } {
+  const promo = first && plan.firstPriceVnd !== null;
+  const price = promo && plan.firstPriceVnd !== null ? plan.firstPriceVnd : plan.priceVnd;
+  const list = promo ? plan.priceVnd : plan.listPriceVnd;
+  return { price, list, promo, off: discountPercent(price, list) };
+}
+
+/** "3 tháng" / "1 năm". */
+function planName(months: number, t: (k: string, p?: Record<string, string | number>) => string): string {
+  return months % MONTHS_PER_YEAR === 0 ? t("checkout.years", { n: months / MONTHS_PER_YEAR }) : t("checkout.months", { n: months });
+}
+
+/** Đã thanh toán: ngày cuối (khi đã tải lại quyền dùng). */
+function PaidCard({ lastDay }: { readonly lastDay: string | null }): ReactNode {
+  const t = useT();
+  return (
+    <section className="ln-panel co-paid" role="status" data-testid="pay-done">
+      <h2 className="hm-title">🎉 {t("checkout.paidTitle")}</h2>
+      <p>{lastDay ? t("checkout.paidUntil", { day: formatDay(lastDay) }) : t("checkout.paidSoon")}</p>
+    </section>
+  );
+}
+
+/** Thẻ một gói. */
+function PlanCard({ plan, busy, first, onPick }: { readonly plan: BillingPlan; readonly busy: boolean; readonly first: boolean; readonly onPick: (code: string) => void }): ReactNode {
+  const t = useT();
+  const { price, list, promo, off } = priceOf(plan, first);
+  const badge = promo ? `${t("checkout.first")} · ${t("checkout.off", { n: off })}` : t("checkout.off", { n: off });
+  return (
+    <li className={promo ? "co-plan co-plan--first" : "co-plan"} data-testid={`plan-${plan.code}`}>
+      {off > 0 && <span className="co-plan__off">{badge}</span>}
+      <h3 className="co-plan__name">{planName(plan.months, t)}</h3>
+      <p className="co-plan__price">{formatVnd(price)}</p>
+      {off > 0 && <p className="co-plan__list"><s aria-label={t("checkout.listPrice", { price: formatVnd(list) })}>{formatVnd(list)}</s></p>}
+      <p className="co-plan__per">{promo ? t("checkout.firstNote") : t("checkout.perMonth", { price: formatVnd(plan.perMonthVnd) })}</p>
+      <button type="button" className="hm-play co-plan__go" disabled={busy} onClick={() => { onPick(plan.code); }}>{t("checkout.pick")}</button>
+    </li>
+  );
+}
+
+/** Tạo đơn cho gói (khách → đăng nhập trước). */
+function usePick(learner: boolean, setStep: (s: Step) => void): (code: string) => void {
+  return useCallback((code: string) => {
+    if (!learner) { void startGoogleSignIn("/mua-goi"); return; }
+    setStep({ kind: "pick", error: null, busy: true });
+    void api().then((m) => m.createBillingOrder({ body: { plan: code } })).then((r) => {
+      if (r.ok) { setStep({ kind: "pay", order: r.value }); scrollTo({ top: 0 }); return; }
+      setStep({ kind: "pick", busy: false, error: r.error.status === UNAVAILABLE ? "checkout.unavailable" : r.error.errorKey });
+    }, () => { setStep({ kind: "pick", busy: false, error: "error.network" }); });
+  }, [learner, setStep]);
+}
+
+/** Bảng chọn gói. */
+function PlanList({ plans, step, first, onPick }: { readonly plans: Plans; readonly step: Step & { readonly kind: "pick" }; readonly first: boolean; readonly onPick: (code: string) => void }): ReactNode {
+  const t = useT();
+  if (plans.state === "loading") return <p className="ln-msg" role="status">{t("learn.loading")}</p>;
+  if (plans.state === "error") return <p className="ln-msg" role="alert">{t("checkout.plansError")}</p>;
+  return (
+    <section className="ln-panel" aria-label={t("checkout.plans")}>
+      {step.error && <p className="ac-error co-error" role="alert">{t(step.error)}</p>}
+      <ul className="co-plans">{plans.plans.map((p) => <PlanCard key={p.code} plan={p} busy={step.busy} first={first} onPick={onPick} />)}</ul>
+      <p className="hm-note">{t("checkout.note")}</p>
+    </section>
+  );
+}
+
+/** Trang Mua gói. */
+export function CheckoutPage(): ReactNode {
+  const t = useT();
+  const account = useAccount();
+  const learner = account.kind === "learner";
+  const [step, setStep] = useState<Step>({ kind: "pick", error: null, busy: false });
+  const [version, setVersion] = useState(0);
+  const access = useMyAccess(learner, version);
+  const plans = usePlans();
+  const pick = usePick(learner, setStep);
+  const onPaid = useCallback(() => { setStep({ kind: "paid" }); setVersion((v) => v + 1); void refreshUnlock(); }, []); // mở khoá HSK 3+ ngay (tải lại gói đầy đủ)
+  const first = access?.firstPurchase ?? true; // khách: hiện giá lần đầu (máy chủ vẫn kiểm khi tạo đơn)
+  const back = useCallback(() => { setStep({ kind: "pick", error: null, busy: false }); }, []);
+  const body = step.kind === "pick" ? <PlanList plans={plans} step={account.kind === "loading" ? { ...step, busy: true } : step} first={first} onPick={pick} />
+    : step.kind === "pay" ? <PayPanel order={step.order} onPaid={onPaid} onBack={back} />
+    : <PaidCard lastDay={access?.lastDay ?? null} />;
+  return (
+    <SiteLayout testId="checkout-ready">
+      <div className="hm-hello"><h1 className="hm-h1">{t("checkout.title")}</h1><p className="hm-lead">{t(learner ? "checkout.lead" : "checkout.leadGuest")}</p></div>
+      {step.kind !== "paid" && <AccessBadge access={access} buy={false} />}
+      {body}
+    </SiteLayout>
+  );
+}

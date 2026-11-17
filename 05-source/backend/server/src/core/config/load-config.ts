@@ -24,6 +24,9 @@ const schema = z.object({
   PUBLIC_URL: z.url().default("http://localhost:8787"),
   TRUST_PROXY: z.coerce.number().int().min(0).max(MAX_HOPS).default(0),
   ZH_PACKS_DIR: z.string().max(MAX_PATH).optional(),
+  BILLING_BANK_ACCOUNT: z.string().regex(/^[0-9]{6,20}$/).optional(),
+  BILLING_BANK_CODE: z.string().regex(/^[A-Za-z0-9]{2,30}$/).optional(),
+  BILLING_ACCOUNT_NAME: z.string().regex(/^[A-Z ]{2,80}$/).optional(),
 });
 
 /** Cấu hình server (không chứa bí mật). */
@@ -39,6 +42,14 @@ export interface ServerConfig {
   readonly publicUrl: string;
   /** Thư mục gói tiếng Trung (…/packs/zh) cho kho tri thức của trợ lý Chapy; trống = thư mục public của app-classroom trong repo. */
   readonly zhPacksDir: string;
+  /** Tài khoản nhận tiền cho VietQR (ADR-0019; không phải bí mật) — thiếu một trường → null (Mua gói trả 503). */
+  readonly bank: { readonly account: string; readonly bankCode: string; readonly accountName: string } | null;
+}
+
+/** Tài khoản nhận tiền: đủ ba trường mới bật. */
+function bankOf(e: z.output<typeof schema>): ServerConfig["bank"] {
+  const { BILLING_BANK_ACCOUNT: account, BILLING_BANK_CODE: bankCode, BILLING_ACCOUNT_NAME: accountName } = e;
+  return account && bankCode && accountName ? { account, bankCode, accountName } : null;
 }
 
 /** Đọc cấu hình từ env; origin phải là http(s)://host[:port] chính xác, không '*'. */
@@ -50,5 +61,5 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     const u = new URL(o);
     if (u.origin !== o) throw new Error("ALLOWED_ORIGINS: exact origins only (" + o + ")");
   }
-  return { port: e.PORT, host: e.HOST, env: e.NODE_ENV, allowedOrigins: origins, logLevel: e.LOG_LEVEL, trustProxy: e.TRUST_PROXY, publicUrl: e.PUBLIC_URL, zhPacksDir: e.ZH_PACKS_DIR ?? DEFAULT_PACKS };
+  return { port: e.PORT, host: e.HOST, env: e.NODE_ENV, allowedOrigins: origins, logLevel: e.LOG_LEVEL, trustProxy: e.TRUST_PROXY, publicUrl: e.PUBLIC_URL, zhPacksDir: e.ZH_PACKS_DIR ?? DEFAULT_PACKS, bank: bankOf(e) };
 }

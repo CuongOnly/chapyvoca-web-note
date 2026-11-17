@@ -28,8 +28,8 @@ const RosterCard = lazy(async () => {
 
 /** Thẻ câu hỏi + bộ nhập (content, read-excel-file chạy trong Worker) nạp lười. */
 const QuestionCard = lazy(async () => {
-  const [{ QuestionBankCard }, { appRepos }] = await Promise.all([import("../../features/question-bank"), import("../../app/repos")]);
-  return { default: () => <QuestionBankCard repos={appRepos()} /> };
+  const [{ QuestionBankCard }, { appRepos, appAssets }] = await Promise.all([import("../../features/question-bank"), import("../../app/repos")]);
+  return { default: () => <QuestionBankCard repos={appRepos()} assets={appAssets()} /> };
 });
 
 /** Thẻ đồng bộ lên máy chủ (api-client + zod) nạp lười. */

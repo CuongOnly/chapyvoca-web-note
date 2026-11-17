@@ -9,8 +9,9 @@
 import { POINTS } from "@classplay/domain";
 import { createScope, presets } from "@classplay/engine-kit";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { useT } from "../../app/shell-context";
+import { useShell, useT } from "../../app/shell-context";
 import { bindJudgeKeys } from "./keys";
+import { useLessonOptions } from "./lesson-options";
 import type { LessonRun, LessonSnapshot } from "./model";
 import { NextQuestionButton, QuestionCard } from "./question-card";
 
@@ -21,14 +22,14 @@ function JudgeBar(props: { readonly run: LessonRun; readonly snap: LessonSnapsho
   if (snap.phase !== "judging" || !snap.student) return null;
   return (
     <div className="lr-judge" role="group" aria-label={t("lesson.judging", { name: snap.student.displayName })} data-testid="judge-bar">
-      <span className="lr-judge__timer" aria-hidden="true" key={snap.student.id} />
+      {snap.question?.view !== "full" && <span className="lr-judge__timer" aria-hidden="true" key={snap.student.id} />}
       <button type="button" className="cp-button cp-button--primary lr-judge__btn" data-testid="judge-correct" onClick={() => { run.send({ type: "CORRECT" }); }}>
         {t("lesson.correct", { n: POINTS.correct })}
       </button>
       <button type="button" className="cp-button lr-judge__btn" data-testid="judge-thanks" onClick={() => { run.send({ type: "PARTICIPATED" }); }}>
         {t("lesson.thanks", { n: POINTS.participated })}
       </button>
-      <span className="lr-judge__hint">{t("lesson.judgeHint")}</span>
+      {snap.question?.view !== "full" && <span className="lr-judge__hint">{t("lesson.judgeHint")}</span>}
     </div>
   );
 }
@@ -59,15 +60,26 @@ function Scoreboard(props: { readonly snap: LessonSnapshot }): ReactNode {
   );
 }
 
+/** Trả lời đúng → pháo hoa (cài đặt bật, không ở chế độ im lặng; giảm chuyển động / máy yếu: celebrate tự bỏ hạt). Chunk pháo nạp lười. */
+function useConfetti(verdict: LessonSnapshot["verdict"]): void {
+  const { state } = useShell();
+  const { confetti } = useLessonOptions();
+  useEffect(() => {
+    if (!verdict?.correct || !confetti || state.quiet) return;
+    void import("../delight/celebrate").then((m) => { m.celebrate("game"); }, () => undefined);
+  }, [verdict, confetti, state.quiet]);
+}
+
 /** Lớp phủ lượt học trong vùng trình chiếu. */
 export function LessonOverlay(props: { readonly run: LessonRun }): ReactNode {
   const { run } = props;
   const snap = useSyncExternalStore((l) => run.subscribe(l), () => run.getSnapshot());
   useEffect(() => bindJudgeKeys(window, run), [run]);
+  useConfetti(snap.verdict);
   return (
     <div className="lr-overlay">
       <Scoreboard snap={snap} />
-      {snap.question && <QuestionCard q={snap.question} />}
+      {snap.question && <QuestionCard q={snap.question} run={run} snap={snap} />}
       {snap.questionsLeft > 0 && snap.phase === "idle" && snap.question?.view !== "full" && <NextQuestionButton run={run} left={snap.questionsLeft} />}
       <JudgeBar run={run} snap={snap} />
     </div>

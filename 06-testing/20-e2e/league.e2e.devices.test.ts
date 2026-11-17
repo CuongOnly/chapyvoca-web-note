@@ -4,6 +4,7 @@ import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { layoutProblems } from "../50-devices/viewports";
 import { serveDist, type DistServer } from "../50-devices/serve-dist";
+import { servePacks } from "../50-devices/fake-packs";
 
 let browser: Browser;
 let site: DistServer;
@@ -23,6 +24,7 @@ const PROFILE = { displayName: "Nguyễn Thử", hskLevel: "3", persona: "worker
 async function page(width: number, signedIn: boolean): Promise<{ readonly p: Page; readonly sent: unknown[] }> {
   const p = await browser.newPage({ viewport: { width, height: 860 }, reducedMotion: "reduce", isMobile: width < 768, hasTouch: width < 768 });
   const sent: unknown[] = [];
+  await servePacks(p, false); // hồ sơ HSK 3 chưa mua gói → trò chơi dùng bản xem trước do máy chủ phục vụ
   await p.route("**/api/public/league**", (r) => r.fulfill({ json: { rows: ROWS, total: 4 } }));
   await p.route("**/api/learner/league**", (r) => r.fulfill({ json: { rank: 5, xp: 90, sections: 0, total: 9 } }));
   await p.route("**/api/learner/profile", (r) => (signedIn ? r.fulfill({ json: { googleName: "Nguyễn Thử", profile: PROFILE } }) : r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "x" } })));
