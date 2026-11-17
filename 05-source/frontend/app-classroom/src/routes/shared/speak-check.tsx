@@ -7,6 +7,8 @@
  * @change openspec/changes/zh-learning-plus
  */
 import type { SpeechCheck } from "@classplay/content/zh-speech";
+import type { LearnKind } from "@classplay/schemas";
+import { recordAnswer } from "../../app/answers";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { awardXp } from "../../app/learner";
 import { useT } from "../../app/shell-context";
@@ -43,7 +45,7 @@ function Marks({ check }: { readonly check: SpeechCheck }): ReactNode {
 }
 
 /** Chạy nghe + soát cho `target`; trạng thái, bắt đầu, dừng. */
-function useSpeakRun(target: string): { readonly s: State; readonly start: () => void; readonly stop: () => void } {
+function useSpeakRun(target: string, record?: SpeakRecord): { readonly s: State; readonly start: () => void; readonly stop: () => void } {
   const t = useT();
   const [s, setS] = useState<State>({ kind: "idle" });
   const run = useRef<Listening | null>(null);
@@ -59,7 +61,9 @@ function useSpeakRun(target: string): { readonly s: State; readonly start: () =>
         if (my !== gen.current) return;
         const check = bestOf(target, r.texts);
         setS({ kind: "done", check });
-        void awardXp("speaking", t("speak.logLine"), check.total > 0 && check.correct / check.total >= PASS ? XP_GOOD : XP_TRY);
+        const passed = check.total > 0 && check.correct / check.total >= PASS;
+        void awardXp("speaking", t("speak.logLine"), passed ? XP_GOOD : XP_TRY);
+        if (passed && record) void recordAnswer(record.kind, record.id, true); // nói đạt = đã học; nói chưa đạt KHÔNG ghi sai (máy nghe có thể nhầm)
       }, () => { setS({ kind: "error", error: "failed" }); });
     });
   };
@@ -79,10 +83,13 @@ function Buttons({ target, listening, onMic }: { readonly target: string; readon
   );
 }
 
-/** Ô luyện nói cho một câu/từ. */
-export function SpeakCheck({ target, compact = false }: { readonly target: string; readonly compact?: boolean }): ReactNode {
+/** Mục học được ghi khi nói đạt. */
+export interface SpeakRecord { readonly kind: LearnKind; readonly id: number }
+
+/** Ô luyện nói cho một câu/từ; `record` = ghi "đã học" khi nói đạt. */
+export function SpeakCheck({ target, compact = false, record }: { readonly target: string; readonly compact?: boolean; readonly record?: SpeakRecord }): ReactNode {
   const t = useT();
-  const { s, start, stop } = useSpeakRun(target);
+  const { s, start, stop } = useSpeakRun(target, record);
   if (!canListen()) return compact ? null : <p className="hm-note sk-note">{t("speak.unsupported")}</p>;
   const listening = s.kind === "listening";
   return (

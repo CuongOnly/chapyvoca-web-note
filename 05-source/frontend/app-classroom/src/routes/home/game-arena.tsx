@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/home/game-arena.tsx
- * @purpose "Đấu trường trò chơi": 4 thẻ trò chơi học tiếng Trung (ảnh SVG, tên, mô tả ngắn, nút "Chơi ngay" cam) dẫn tới Khu trò chơi
+ * @purpose Đấu trường trò chơi trang chủ: đủ 12 trò trong lưới gọn (mỗi thẻ là MỘT liên kết lớn — ảnh + tên, mô tả hiện khi rê/đọc màn hình) → /tro-choi?game=…; 4 cột máy tính (cân chiều cao Bản đồ học tập), 2–3 cột điện thoại, không cuộn ngang (MOB)
  * @exports GameArena, ARENA_GAMES
  * @reuses home/arena-art, site/site-link, shell-context
  * @standards ADR-0015, MOB (thẻ ≥ 48 px, lưới tự co), rule 7
@@ -18,6 +18,13 @@ export const ARENA_GAMES: readonly { readonly id: string; readonly art: ArenaArt
   { id: "race", art: "race" },
   { id: "pinyin", art: "pinyin" },
   { id: "listen", art: "listen" },
+  { id: "mole", art: "mole" },
+  { id: "hanzi", art: "hanzi" },
+  { id: "truefalse", art: "truefalse" },
+  { id: "fill", art: "fill" },
+  { id: "tone", art: "tone" },
+  { id: "order", art: "order" },
+  { id: "sprint", art: "sprint" },
 ];
 
 /** Đấu trường trò chơi. */
@@ -29,10 +36,11 @@ export function GameArena(): ReactNode {
       <ul className="hm-games">
         {ARENA_GAMES.map((g) => (
           <li key={g.id} className="hm-game">
-            <ArenaArt id={g.art} />
-            <h3 className="hm-game__name">{t(`home.arena.${g.id}.name`)}</h3>
-            <p className="hm-game__desc">{t(`home.arena.${g.id}.desc`)}</p>
-            <SiteLink href={`/tro-choi?game=${g.id}`} className="hm-play" testId={`play-${g.id}`}>{t("home.arena.play")}</SiteLink>
+            <SiteLink href={`/tro-choi?game=${g.id}`} className="hm-game__link" testId={`play-${g.id}`}>
+              <ArenaArt id={g.art} />
+              <span className="hm-game__name">{t(`home.arena.${g.id}.name`)}</span>
+              <span className="hm-game__desc">{t(`home.arena.${g.id}.desc`)}</span>
+            </SiteLink>
           </li>
         ))}
       </ul>

@@ -13,7 +13,7 @@ import type { ActivityRow, LearnKind, Result, ScheduleRow, ValidationError } fro
 export const MAX_ACTIVITY_ROWS = 5000;
 
 /** Số liệu tổng cho thẻ học viên + bản đồ. */
-export interface LearnerTotals { readonly xp: number; readonly memorized: number; readonly reviewed: number; readonly days: readonly string[] }
+export interface LearnerTotals { readonly xp: number; readonly memorized: number; readonly reviewed: number; /** Đã trả lời đúng ≥ 1 lần ở bất kỳ đâu. */ readonly learned: number; readonly days: readonly string[] }
 
 /** Kho dữ liệu người học. */
 export interface LearnerRepo {

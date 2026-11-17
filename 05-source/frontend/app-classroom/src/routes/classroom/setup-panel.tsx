@@ -42,41 +42,49 @@ function DisplayOptions(): ReactNode {
   );
 }
 
-/** Bảng thiết lập (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
-export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode; readonly questions?: ReactNode; readonly sync?: ReactNode; readonly volunteers?: ReactNode; readonly remote?: ReactNode; readonly attendance?: ReactNode }): ReactNode {
+/** Thẻ chọn trò chơi (việc chính của giáo viên → đứng đầu lưới). */
+function GamesCard(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void }): ReactNode {
   const { t } = useShell();
   const site = useSiteSettings();
   const games = GAMES.filter((g) => gameEnabled(site, g.id)); // quản trị có thể tắt từng trò chơi
   return (
-    <aside className="cr-panel cp-stack" aria-label={t("classroom.setup")}>
+    <section className="cp-card cp-stack cr-card--games" aria-labelledby="cr-games-h">
+      <h2 id="cr-games-h">{t("classroom.games")}</h2>
+      <ul className="cr-games">
+        {games.map((g) => (
+          <li key={g.id} className="cr-game">
+            <button type="button" className="cp-button cp-toggle cr-game__pick" aria-pressed={props.gameId === g.id} data-testid={`pick-${g.id}`}
+              onClick={() => { props.onPickGame(props.gameId === g.id ? null : g.id); }}>
+              <span aria-hidden="true">{g.icon}</span> {t(g.titleKey)}
+            </button>
+          </li>
+        ))}
+        {UPCOMING.filter(([g]) => !GAMES.some((e) => e.id.includes(g))).map(([g, icon]) => (
+          <li key={g} className="cr-game">
+            <span aria-hidden="true">{icon}</span>
+            <span className="cr-game__name">{t(`landing.games.${g}.title`)}</span>
+            <span className="lp-badge">{t("landing.games.soon")}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Bảng thiết lập dưới vùng chiếu, các thẻ xếp NGANG thành lưới (không bao giờ nằm trong phần tử toàn màn hình, nên không có thông tin riêng nào bị chiếu lên). */
+export function SetupPanel(props: { readonly gameId: string | null; readonly onPickGame: (id: string | null) => void; readonly roster?: ReactNode; readonly questions?: ReactNode; readonly sync?: ReactNode; readonly volunteers?: ReactNode; readonly remote?: ReactNode; readonly attendance?: ReactNode }): ReactNode {
+  const { t } = useShell();
+  return (
+    <aside className="cr-panel" aria-label={t("classroom.setup")}>
+      <GamesCard gameId={props.gameId} onPickGame={props.onPickGame} />
+      {props.roster}
+      {props.questions}
+      <LessonOptionsCard />
       {props.attendance}
       {props.volunteers}
       {props.remote}
-      {props.roster}
-      {props.questions}
-      {props.sync}
-      <LessonOptionsCard />
       <DisplayOptions />
-      <section className="cp-card cp-stack" aria-labelledby="cr-games-h">
-        <h2 id="cr-games-h">{t("classroom.games")}</h2>
-        <ul className="cr-games">
-          {games.map((g) => (
-            <li key={g.id} className="cr-game">
-              <button type="button" className="cp-button cp-toggle cr-game__pick" aria-pressed={props.gameId === g.id} data-testid={`pick-${g.id}`}
-                onClick={() => { props.onPickGame(props.gameId === g.id ? null : g.id); }}>
-                <span aria-hidden="true">{g.icon}</span> {t(g.titleKey)}
-              </button>
-            </li>
-          ))}
-          {UPCOMING.filter(([g]) => !GAMES.some((e) => e.id.includes(g))).map(([g, icon]) => (
-            <li key={g} className="cr-game">
-              <span aria-hidden="true">{icon}</span>
-              <span className="cr-game__name">{t(`landing.games.${g}.title`)}</span>
-              <span className="lp-badge">{t("landing.games.soon")}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {props.sync}
     </aside>
   );
 }

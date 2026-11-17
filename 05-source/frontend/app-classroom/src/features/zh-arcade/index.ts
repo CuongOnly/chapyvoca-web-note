@@ -12,21 +12,26 @@ import { createMatchGame } from "./match-game";
 import { createPinyinGame } from "./pinyin-game";
 import { createListenGame } from "./listen-game";
 import { createRaceGame } from "./race-game";
+import { createMoleGame } from "./mole-game";
+import { createOrderGame } from "./order-game";
+import { createQuizGame } from "./quiz-game";
 import "./arcade-games.css";
 
 export type { ArcadeGame, ArcadeOptions, ArcadeResult } from "./arcade-kit";
 export { GAME_POOL, pickWords, recordAnswer } from "./srs-feed";
 
 /** Mã trò chơi (trùng mã ở Đấu trường trang chủ). */
-export type ArcadeGameId = "bubbles" | "match" | "race" | "pinyin" | "listen";
+export type ArcadeGameId = "bubbles" | "match" | "race" | "pinyin" | "listen" | "hanzi" | "truefalse" | "fill" | "tone" | "sprint" | "mole" | "order";
 
 /** Trò chơi theo thứ tự hiển thị + ảnh thu nhỏ. */
-export const ARCADE_GAMES: readonly { readonly id: ArcadeGameId; readonly art: "bubbles" | "cards" | "race" | "pinyin" | "listen" }[] = [
+export const ARCADE_GAMES: readonly { readonly id: ArcadeGameId; readonly art: Exclude<ArcadeGameId, "match"> | "cards" }[] = [
   { id: "bubbles", art: "bubbles" }, { id: "match", art: "cards" }, { id: "race", art: "race" }, { id: "pinyin", art: "pinyin" }, { id: "listen", art: "listen" },
+  { id: "mole", art: "mole" }, { id: "hanzi", art: "hanzi" }, { id: "truefalse", art: "truefalse" }, { id: "fill", art: "fill" }, { id: "tone", art: "tone" }, { id: "order", art: "order" }, { id: "sprint", art: "sprint" },
 ];
 
 const CREATE: ReadonlyMap<ArcadeGameId, (c: HTMLElement, o: ArcadeOptions) => ArcadeGame> = new Map([
   ["bubbles", createBubbleGame], ["match", createMatchGame], ["race", createRaceGame], ["pinyin", createPinyinGame], ["listen", createListenGame],
+  ["mole", createMoleGame], ["order", createOrderGame], ["hanzi", createQuizGame("hanzi")], ["truefalse", createQuizGame("truefalse")], ["fill", createQuizGame("fill")], ["tone", createQuizGame("tone")], ["sprint", createQuizGame("sprint")],
 ]);
 
 /** Gắn trò `id` vào `container`. */

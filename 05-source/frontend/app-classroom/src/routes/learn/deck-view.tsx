@@ -13,6 +13,7 @@ import { useT } from "../../app/shell-context";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { useLevel } from "./use-level";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
+import { LevelProgress, useStatusFilter } from "./progress-bits";
 import { useProgress, type ProgressApi } from "./use-progress";
 import { WordCard } from "./word-card";
 
@@ -40,17 +41,19 @@ function useFiltered(words: readonly ZhVocab[], query: string, starredOnly: bool
 }
 
 /** Danh sách đã nạp. */
-function WordList({ words }: { readonly words: readonly ZhVocab[] }): ReactNode {
+function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
   const progress = useProgress("vocab");
+  const status = useStatusFilter(words, progress);
   const [query, setQuery] = useState("");
   const [starredOnly, setStarredOnly] = useState(false);
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<ZhVocab | null>(null);
-  const filtered = useFiltered(words, query, starredOnly, progress);
+  const filtered = useFiltered(status.shown, query, starredOnly, progress);
   const view = pageOf(filtered, page);
   return (
     <>
+      <LevelProgress level={level} unit="word" counts={status.counts} filter={status.filter} onFilter={(f) => { status.setFilter(f); setPage(0); }} />
       <div className="ln-tools">
         <SearchBox value={query} onChange={(v) => { setQuery(v); setPage(0); }} />
         <Toggle on={starredOnly} onChange={(v) => { setStarredOnly(v); setPage(0); }} label={t("learn.starredOnly")} />
@@ -70,7 +73,7 @@ export function DeckView({ deck, levels }: { readonly deck: ZhDeck; readonly lev
   return (
     <>
       <LevelChips levels={levels} value={level} onChange={setLevel} />
-      {data.state === "ready" ? <WordList key={`${deck}-${level}`} words={data.value} /> : <LoadState data={data} />}
+      {data.state === "ready" ? <WordList key={`${deck}-${level}`} words={data.value} level={level} /> : <LoadState data={data} level={level} />}
     </>
   );
 }

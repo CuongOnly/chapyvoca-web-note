@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-classroom/src/routes/learn/learn-bits.tsx
  * @purpose Mảnh giao diện dùng chung của Góc học tập: chip cấp HSK (radio), ô tìm kiếm, phân trang (≤ 50 dòng/trang — không vẽ cả nghìn dòng), trạng thái đang tải/lỗi, nút nghe, nút sao
  * @exports LevelChips, SearchBox, Pager, PAGE_SIZE, pageOf, LoadState, SpeakBtn, StarBtn, Toggle
- * @reuses learn/hsk-note, shared/{lock-banner,pack-unlock}, shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
+ * @reuses learn/hsk-note, shared/{lock-banner,locked-help,pack-unlock}, shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
  * @standards ALG-16 (không vẽ > 50 dòng), WCAG (radiogroup, nhãn), MOB (≥ 48 px), rule 13
  * @change openspec/changes/zh-learning
  */
@@ -14,6 +14,7 @@ import { HskNote } from "./hsk-note";
 import { Icon } from "../site/site-icons";
 import { canSpeak, speakZh } from "../shared/speak";
 import { LockBanner, useLockT } from "../shared/lock-banner";
+import { LockedHelp } from "../shared/locked-help";
 import { useUnlocked } from "../shared/pack-unlock";
 import type { Loadable } from "../shared/zh-store";
 
@@ -70,11 +71,16 @@ export function Pager({ page, pages, onChange }: { readonly page: number; readon
 }
 
 /** Đang tải / lỗi (null = đã sẵn sàng → người gọi tự vẽ). */
-export function LoadState<T>({ data }: { readonly data: Loadable<T> }): ReactNode {
+export function LoadState<T>({ data, level }: { readonly data: Loadable<T>; readonly level?: string }): ReactNode {
   const t = useT();
   if (data.state === "loading") return <p className="ln-msg" role="status">{t("learn.loading")}</p>;
-  if (data.state === "error") return <p className="ln-msg" role="alert">{t("home.board.error")}</p>;
-  return null;
+  if (data.state !== "error") return null;
+  return (
+    <div className="ln-msg" role="alert">
+      <p>{t("home.board.error")}</p>
+      {level !== undefined && isLockedLevel(level) && <LockedHelp level={level} />}
+    </div>
+  );
 }
 
 /** Nút nghe (ẩn khi máy không đọc được). */

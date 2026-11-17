@@ -10,7 +10,7 @@ import { z } from "zod";
 import { err, ok, type Result } from "../result";
 
 /** Nhóm cài đặt (owner chọn). */
-export const SETTING_GROUPS = ["look", "games", "content", "limits"] as const;
+export const SETTING_GROUPS = ["look", "mascot", "games", "content", "limits"] as const;
 /** Một nhóm. */
 export type SettingGroup = (typeof SETTING_GROUPS)[number];
 
@@ -36,6 +36,17 @@ export const SETTINGS: readonly SettingDef[] = [
   def("look.defaultTheme", "look", z.enum(["preschool", "g1-2", "g3-5", "g6-9", "g10-11"]), "g3-5"),
   def("look.effects", "look", z.enum(["full", "light", "off"]), "full"),
   def("look.quietByDefault", "look", z.boolean(), false),
+  def("mascot.enabled", "mascot", z.boolean(), true), // linh vật Chapy trên trang công khai (add-mascot-studio)
+  def("mascot.roam", "mascot", z.boolean(), true),
+  def("mascot.size", "mascot", z.enum(["small", "medium", "large"]), "medium"),
+  def("mascot.mobile", "mascot", z.enum(["hidden", "tiny", "small"]), "small"),
+  def("mascot.speed", "mascot", z.enum(["slow", "normal", "fast"]), "normal"),
+  def("mascot.palette", "mascot", z.enum(["original", "milktea", "sakura", "mocha"]), "original"),
+  def("mascot.ground", "mascot", z.boolean(), true),
+  def("mascot.auto", "mascot", z.boolean(), true),
+  def("mascot.actionSeconds", "mascot", z.number().int().min(4).max(60), 8),
+  def("mascot.idleSeconds", "mascot", z.number().int().min(15).max(600), 60),
+  def("mascot.greeting", "mascot", z.string().trim().max(120), ""),
   def("games.magicWheel.enabled", "games", z.boolean(), true),
   def("games.radarSpotlight.enabled", "games", z.boolean(), true),
   def("games.thinkSeconds", "games", z.number().int().min(0).max(HARD_LIMITS.thinkSecondsMax), 10),

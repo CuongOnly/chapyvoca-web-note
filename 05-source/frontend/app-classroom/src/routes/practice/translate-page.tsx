@@ -20,6 +20,7 @@ import { TranslateCard, type CardResult } from "./translate-card";
 import { answerRun, currentOf, startRun, type Run, type TranslateItem } from "./translate-model";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { progressKey, readCursor, saveCursor } from "./practice-progress";
+import { recordPractice } from "./practice-record";
 import { loadBatch, practicePlan, sentenceLevels, type Batch, type PracticePlan } from "./translate-source";
 import "../learn/learn.css";
 import "./practice.css";
@@ -76,7 +77,10 @@ function Session({ items, rng, s, t, after }: { readonly items: readonly Transla
   if (items.length === 0) return <p className="hm-card hm-note">{t("practice.empty")}</p>;
   if (!entry) return <Done run={run} xp={xp} t={t} after={after} />;
   const fresh = run.queue.filter((e) => !e.repeat).length;
-  const next = (r: CardResult): void => { setRun((x) => answerRun(x, r.ok)); setXp((v) => v + r.xp); setTurn((n) => n + 1); };
+  const next = (r: CardResult): void => {
+    void recordPractice(s.source, s.level, entry.item, r.ok); // đúng ở đây cũng tính "đã học" (mẫu câu / từ trong câu ví dụ)
+    setRun((x) => answerRun(x, r.ok)); setXp((v) => v + r.xp); setTurn((n) => n + 1);
+  };
   return (
     <>
       <p className="pr-progress" role="status" data-testid="practice-progress">{t("practice.progress", { n: Math.min(items.length, items.length - fresh + (entry.repeat ? 0 : 1)), total: items.length })} · {t("practice.score", { n: run.correct })} · ⭐ {xp} XP</p>
@@ -139,7 +143,7 @@ export function TranslatePage(): ReactNode {
       <div className="pr-stage" ref={stage}>
         {data.state === "ready"
           ? <BatchView key={`${key}:${String(round)}`} batch={data.value} after={after(data.value)} rng={rng} s={s} t={t} progressKey={key} />
-          : <LoadState data={data} />}
+          : <LoadState data={data} level={level} />}
       </div>
     </SiteLayout>
   );

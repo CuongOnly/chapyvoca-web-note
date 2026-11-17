@@ -43,3 +43,10 @@
 /* ── .za-stage, .za-hud, .za-prompt, .za-fb, .za-match, .za-track, .za-options, .za-option, .za-slots, .za-bank, .za-slot, .za-chip, .za-sky, [data-scheme="dark"] .za-sky, .za-bubble: dùng lại bản ổn định (fix/ui-restore) ── */
 
 .za-pick__card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+/* 12 trò (add-arcade-seven): thẻ chọn dạng đứng — ảnh trên, tên dưới, lưới tự co (6 cột máy tính · 3 cột tablet · 2 cột điện thoại) */
+.za-pick { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+.za-pick .za-pick__card { grid-template-columns: 1fr; grid-template-rows: auto auto; justify-items: center; gap: 8px; padding: 10px 10px 12px; text-align: center; }
+.za-pick .za-pick__card .hm-game__art { grid-row: auto; inline-size: 100%; max-inline-size: 140px; block-size: auto; aspect-ratio: 13 / 8; }
+.za-pick .za-pick__card .hm-game__name { font: 800 .92rem/1.25 var(--font-display, var(--font-body, sans-serif)); text-wrap: balance; }
+@media (max-width: 420px) { .za-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

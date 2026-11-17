@@ -60,6 +60,46 @@ const shot = async (page: Page, name: string): Promise<void> => {
 };
 
 describe("Mua gói", () => {
+  it("displays plan prices when the valid public plans response omits firstPriceVnd", async () => {
+    const page = await browser.newPage({ locale: "vi-VN", viewport: { width: 1280, height: 900 } });
+    const plansWithoutFirstPrice = PLANS.map((plan) => Object.fromEntries(Object.entries(plan).filter(([key]) => key !== "firstPriceVnd")));
+    await page.route("**/api/learner/profile", (r) => r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "synthetic" } }));
+    await page.route("**/api/billing/plans", (r) => r.fulfill({ json: { plans: plansWithoutFirstPrice } }));
+    await page.route("**/api/billing/access", (r) => r.fulfill({ json: NONE }));
+    await page.goto(`${site.url}/mua-goi`);
+
+    const monthlyPlan = page.getByTestId("plan-m1");
+    await monthlyPlan.waitFor({ state: "visible", timeout: 15_000 });
+    expect(await monthlyPlan.textContent()).toContain("89.000");
+    await page.close();
+  }, 30_000);
+
+  it("signed-in Google learner can retry a failed public plans request without signing in again", async () => {
+    const page = await browser.newPage({ locale: "vi-VN", viewport: { width: 1280, height: 900 } });
+    await page.route("**/api/learner/profile", (r) => r.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: null, googleLinked: true, profile: null } }));
+    let planRequests = 0;
+    await page.route("**/api/billing/plans", (r) => {
+      planRequests += 1;
+      return planRequests === 1
+        ? r.fulfill({ status: 503, json: { errorKey: "error.service.unavailable", correlationId: "synthetic" } })
+        : r.fulfill({ json: { plans: PLANS } });
+    });
+    let signInRequests = 0;
+    await page.route("**/api/auth/sign-in/social", (r) => {
+      signInRequests += 1;
+      return r.fulfill({ json: { url: "/ca-nhan", redirect: true } });
+    });
+    await page.route("**/api/billing/access", (r) => r.fulfill({ json: NONE }));
+    await page.goto(`${site.url}/mua-goi`);
+
+    await page.getByRole("button", { name: /thử lại|tải lại/i }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByRole("button", { name: /thử lại|tải lại/i }).click();
+    await page.getByTestId("plan-y3").waitFor({ timeout: 15_000 });
+    expect(planRequests).toBe(2);
+    expect(signInRequests).toBe(0);
+    await page.close();
+  }, 30_000);
+
   it("guest sees five plans with prices and is sent to Google sign-in", async () => {
     const { page } = await open("/mua-goi", false);
     await page.getByTestId("plan-y3").waitFor({ timeout: 15_000 });

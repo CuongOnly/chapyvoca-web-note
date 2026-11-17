@@ -24,7 +24,44 @@ const open = async (path: string, width = 1280, height = 800): Promise<Page> => 
   return page;
 };
 
+const openHsk6WithFailedContent = async (entitled: boolean): Promise<Page> => {
+  const page = await browser.newPage({ locale: "vi-VN", viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  page.setDefaultTimeout(4_000);
+  page.setDefaultNavigationTimeout(10_000);
+  await servePacks(page, entitled);
+  await page.route("**/api/learner/profile", (r) => r.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: null, googleLinked: true, profile: { displayName: "Nguyễn Thử", hskLevel: "6", persona: "worker", goal: "talk", dailyMinutes: 15, hideName: false } } }));
+  await page.route("**/api/billing/access", (r) => r.fulfill({ json: { active: entitled, free: false, unlocked: entitled, firstPurchase: !entitled, lastDay: entitled ? "2026-12-31" : null, daysLeft: entitled ? 44 : 0, periods: [] } }));
+  await page.route("**/api/learn/packs/**", (r) => r.abort("failed"));
+  await page.goto(`${site.url}/`, { waitUntil: "domcontentloaded", timeout: 10_000 });
+  await page.getByTestId("study-board").waitFor({ state: "visible", timeout: 4_000 });
+  await page.getByTestId("board-tab-business").click({ timeout: 4_000 });
+  return page;
+};
+
 describe("Chinese learning zone", () => {
+  it("home study board explains locked HSK 6 after a content load failure and links to plans", async () => {
+    const page = await openHsk6WithFailedContent(false);
+    const loadFailure = page.getByText(/Chưa tải được bài học/i);
+    await loadFailure.waitFor({ state: "visible", timeout: 4_000 });
+    expect(await loadFailure.textContent()).not.toMatch(/kiểm tra mạng|mất kết nối|lỗi mạng|do mạng/i);
+    const lockHelp = page.getByTestId("lock-help");
+    await lockHelp.waitFor({ state: "visible", timeout: 4_000 });
+    expect(await lockHelp.textContent()).toMatch(/HSK 6/);
+    expect(await lockHelp.textContent()).toMatch(/từ vựng khó hơn/i);
+    await page.getByTestId("lock-help-go").click({ timeout: 4_000 });
+    await page.waitForURL("**/mua-goi");
+    await page.close();
+  }, 30_000);
+
+  it("entitled learner sees an HSK 6 load failure without an unlock purchase prompt", async () => {
+    const page = await openHsk6WithFailedContent(true);
+    const loadFailure = page.getByText(/Chưa tải được bài học/i);
+    await loadFailure.waitFor({ state: "visible", timeout: 15_000 });
+    expect(await loadFailure.textContent()).not.toMatch(/kiểm tra mạng|mất kết nối|lỗi mạng|do mạng/i);
+    expect(await page.getByTestId("lock-help").count()).toBe(0);
+    await page.close();
+  }, 30_000);
+
   it("browse a deck, search without tones, open a card, star it", async () => {
     const page = await open("/hoc");
     await page.getByTestId("learn-ready").waitFor();

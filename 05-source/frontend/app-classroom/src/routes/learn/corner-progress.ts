@@ -6,9 +6,10 @@
  * @standards ALG-10 (đếm một lần, không nạp gói), ADR-0015
  * @change openspec/changes/zh-learning-plus
  */
-import type { SrsProgress } from "@classplay/domain";
+import { isLearned, type SrsProgress } from "@classplay/domain";
 import type { LearnKind, ZhManifest } from "@classplay/schemas";
 import { useEffect, useState } from "react";
+import { PROGRESS_EVENT } from "../../app/answers";
 import { learner } from "../../app/learner";
 import { packKindOf, type LearnTab } from "./learn-tabs";
 
@@ -23,6 +24,12 @@ function rangesOf(m: ZhManifest, tab: LearnTab): readonly (readonly [number, num
   return m.packs.flatMap((p) => (p.kind === kind && (tab.view !== "deck" || p.deck === tab.deck) && p.minId !== undefined && p.maxId !== undefined ? [[p.minId, p.maxId] as const] : []));
 }
 
+/** Tổng số mục của một góc (theo manifest). */
+export function cornerTotal(m: ZhManifest, tab: LearnTab): number {
+  const kind = packKindOf(tab);
+  return m.packs.filter((p) => p.kind === kind && (tab.view !== "deck" || p.deck === tab.deck)).reduce((n, p) => n + p.count, 0);
+}
+
 /** Đếm (thuần, để test). */
 export function cornerProgress(m: ZhManifest, tab: LearnTab, all: ProgressByKind): CornerProgress {
   const kind: LearnKind = tab.view === "deck" ? "vocab" : tab.view === "sentences" ? "sentence" : tab.view === "grammar" ? "grammar" : "reading";
@@ -30,7 +37,7 @@ export function cornerProgress(m: ZhManifest, tab: LearnTab, all: ProgressByKind
   let learned = 0;
   let memorized = 0;
   for (const [id, p] of all.get(kind) ?? new Map<number, SrsProgress>()) {
-    if (p.reviews === 0 || !ranges.some(([a, b]) => id >= a && id <= b)) continue;
+    if (!isLearned(p) || !ranges.some(([a, b]) => id >= a && id <= b)) continue; // đã học = đã đúng ít nhất 1 lần ở bất kỳ đâu
     learned += 1;
     if (p.status === "memorized") memorized += 1;
   }
@@ -43,8 +50,10 @@ export function useCornerProgress(): ProgressByKind | null {
   useEffect(() => {
     let live = true;
     const kinds: readonly LearnKind[] = ["vocab", "sentence", "grammar"];
-    void Promise.all(kinds.map((k) => learner().progressOf(k))).then((maps) => { if (live) setAll(new Map(kinds.map((k, i) => [k, maps.at(i) ?? new Map()]))); }, () => undefined);
-    return () => { live = false; };
+    const load = (): void => { void Promise.all(kinds.map((k) => learner().progressOf(k))).then((maps) => { if (live) setAll(new Map(kinds.map((k, i) => [k, maps.at(i) ?? new Map()]))); }, () => undefined); };
+    load();
+    addEventListener(PROGRESS_EVENT, load); // vừa trả lời ở đâu đó → cập nhật thanh tiến độ
+    return () => { live = false; removeEventListener(PROGRESS_EVENT, load); };
   }, []);
   return all;
 }

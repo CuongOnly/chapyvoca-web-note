@@ -7,6 +7,7 @@
  * @change openspec/changes/zh-learning
  */
 import { toggleFlag, type SrsProgress } from "@classplay/domain";
+import { PROGRESS_EVENT } from "../../app/answers";
 import type { LearnKind } from "@classplay/schemas";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { learner } from "../../app/learner";
@@ -24,8 +25,11 @@ export function useProgress(kind: LearnKind): ProgressApi {
   latest.current = map;
   useEffect(() => {
     let live = true;
-    void learner().progressOf(kind).then((m) => { if (live) setMap(m); }, () => undefined);
-    return () => { live = false; };
+    const load = (): void => { void learner().progressOf(kind).then((m) => { if (live) setMap(m); }, () => undefined); };
+    const onChange = (e: Event): void => { if (!(e instanceof CustomEvent) || e.detail === kind) load(); };
+    load();
+    addEventListener(PROGRESS_EVENT, onChange); // vừa trả lời ở đâu đó → đọc lại
+    return () => { live = false; removeEventListener(PROGRESS_EVENT, onChange); };
   }, [kind]);
   return useMemo(() => ({
     of: (id: number) => map.get(id),

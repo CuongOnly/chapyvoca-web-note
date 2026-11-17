@@ -38,7 +38,7 @@ export { turnMachine } from "./turn/turn-machine";
 export type { TurnEvent, TurnInput } from "./turn/turn-machine";
 export { createTurnRunner } from "./turn/turn-runner";
 export type { TurnPhase, TurnRunner, TurnRunnerOptions } from "./turn/turn-runner";
-export { isDue, MEMORIZED_DAYS, NEW_PROGRESS, nextInterval, recordReview, REVIEW_XP, SRS_LADDER_DAYS, toggleFlag } from "./srs/srs-ladder";
+export { isDue, MEMORIZED_DAYS, NEW_PROGRESS, nextInterval, recordReview, REVIEW_XP, SRS_LADDER_DAYS, toggleFlag, correctOf, isLearned } from "./srs/srs-ladder";
 export type { SrsProgress, SrsStatus } from "./srs/srs-ladder";
 export { reviewQueue, TIER, tierOf } from "./srs/review-queue";
 export type { QueueContext, SrsTier } from "./srs/review-queue";

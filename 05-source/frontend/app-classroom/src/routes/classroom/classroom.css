@@ -14,9 +14,11 @@
 }
 .cr-bar > .cp-spacer { flex: 1 1 0; }
 .cr-main { display: grid; gap: var(--space-4); align-items: start; }
-@media (min-width: 1024px) { .cr-main { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } }
-
-.cr-games { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+/* Bảng thiết lập: các thẻ xếp ngang thành lưới tự co (1 cột điện thoại → 2–4 cột máy tính), thẻ trò chơi rộng gấp đôi khi đủ chỗ */
+.cr-panel { display: grid; gap: var(--space-4); align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.cr-panel > .cp-card { margin: 0; min-inline-size: 0; }
+@media (min-width: 900px) { .cr-card--games { grid-column: span 2; } }
+.cr-games { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
 .cr-game { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--target-min); }
 .cr-game__name { flex: 1; font-weight: 600; }
 .cr-game__pick { inline-size: 100%; justify-content: flex-start; }
@@ -28,7 +30,7 @@
 .cp-stage-area {
   inline-size: 100%;
   position: relative; display: grid; place-content: center; justify-items: center; gap: var(--space-4);
-  aspect-ratio: 16 / 9; min-block-size: 220px; padding: var(--space-5); text-align: center;
+  aspect-ratio: 16 / 9; min-block-size: 220px; max-block-size: 72vh; padding: var(--space-5); text-align: center; /* rộng hết trang nhưng không đẩy bảng thiết lập quá xa */
   background:
     radial-gradient(ellipse 60% 70% at 15% 20%, color-mix(in srgb, var(--color-decor) 28%, transparent), transparent 70%),
     radial-gradient(ellipse 55% 60% at 90% 85%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),

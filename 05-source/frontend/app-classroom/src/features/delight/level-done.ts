@@ -7,7 +7,7 @@
  * @change openspec/changes/add-delight-effects
  */
 import type { Localizer } from "@classplay/contracts";
-import type { SrsProgress } from "@classplay/domain";
+import { isLearned, type SrsProgress } from "@classplay/domain";
 import { ZH_LEVELS, type ZhLevel, type ZhManifest } from "@classplay/schemas";
 import { createLocalizer } from "@classplay/engine-kit";
 import en from "./i18n/en.json";
@@ -27,7 +27,7 @@ export function levelLearned(m: ZhManifest, level: ZhLevel, progress: ReadonlyMa
   if (!entry || entry.minId === undefined || entry.maxId === undefined || entry.count === 0) return false;
   const { minId, maxId } = entry;
   let learned = 0;
-  for (const [id, p] of progress) if (id >= minId && id <= maxId && p.reviews > 0) learned += 1;
+  for (const [id, p] of progress) if (id >= minId && id <= maxId && isLearned(p)) learned += 1;
   return learned >= entry.count;
 }
 

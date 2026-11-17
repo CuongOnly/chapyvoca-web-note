@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { createSeededRng } from "../src/rng/seeded-rng";
 import { expandSeed } from "../src/rng/splitmix32";
 import { reviewQueue, tierOf } from "../src/srs/review-queue";
-import { isDue, MEMORIZED_DAYS, NEW_PROGRESS, nextInterval, recordReview, toggleFlag, type SrsProgress } from "../src/srs/srs-ladder";
+import { correctOf, isDue, isLearned, MEMORIZED_DAYS, NEW_PROGRESS, nextInterval, recordReview, toggleFlag, type SrsProgress } from "../src/srs/srs-ladder";
 
 const rngOf = (n: number) => createSeededRng(expandSeed(n));
 const DAY = 86_400_000;
@@ -77,5 +77,25 @@ describe("streak", () => {
     expect(streakDays(["2026-11-04", "2026-11-05"], "2026-11-06")).toBe(2);
     expect(streakDays(["2026-11-03"], "2026-11-06")).toBe(0);
     expect(streakDays(["2026-02-28", "2026-03-01"], "2026-03-01")).toBe(2);
+  });
+});
+
+describe("learned = answered right at least once, anywhere", () => {
+  it("counts right answers; a later miss keeps the word learned but due for review", () => {
+    expect(isLearned(null)).toBe(false);
+    const miss = recordReview(null, false, 0);
+    expect(isLearned(miss)).toBe(false);
+    const right = recordReview(miss, true, 1);
+    expect([right.correct, isLearned(right)]).toEqual([1, true]);
+    const again = recordReview(right, false, 2);
+    expect([again.status, isLearned(again), correctOf(again)]).toEqual(["needs_review", true, 1]);
+    expect(recordReview(again, true, 3).correct).toBe(2);
+  });
+
+  it("reads old rows without the counter from their status", () => {
+    const base = { reviews: 2, intervalDays: 3, lastAt: 1, dueAt: 2, flagged: false } as const;
+    expect(isLearned({ ...base, status: "learning" })).toBe(true);
+    expect(isLearned({ ...base, status: "memorized" })).toBe(true);
+    expect(isLearned({ ...base, status: "needs_review" })).toBe(false);
   });
 });

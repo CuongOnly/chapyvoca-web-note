@@ -27,6 +27,8 @@ export interface SrsProgress {
   readonly lastAt: number | null;
   readonly dueAt: number | null;
   readonly flagged: boolean;
+  /** Số lần trả lời ĐÚNG ở bất kỳ đâu (thẻ, trò chơi, luyện dịch, luyện nói); thiếu = dữ liệu cũ. */
+  readonly correct?: number;
 }
 
 /** Mục chưa học. */
@@ -44,7 +46,17 @@ export function recordReview(p: SrsProgress | null, remembered: boolean, now: nu
   const reviews = base.reviews + 1;
   if (!remembered) return { ...base, status: "needs_review", reviews, intervalDays: 0, lastAt: now, dueAt: now };
   const intervalDays = nextInterval(base.intervalDays);
-  return { ...base, status: intervalDays >= MEMORIZED_DAYS ? "memorized" : "learning", reviews, intervalDays, lastAt: now, dueAt: now + intervalDays * DAY_MS };
+  return { ...base, status: intervalDays >= MEMORIZED_DAYS ? "memorized" : "learning", reviews, intervalDays, lastAt: now, dueAt: now + intervalDays * DAY_MS, correct: correctOf(base) + 1 };
+}
+
+/** Số lần đúng (dữ liệu cũ chưa có bộ đếm: đang học / đã thuộc nghĩa là đã đúng ít nhất 1 lần). */
+export function correctOf(p: SrsProgress): number {
+  return p.correct ?? (p.status === "learning" || p.status === "memorized" ? 1 : 0);
+}
+
+/** "Đã học" = đã trả lời đúng ít nhất một lần ở bất kỳ đâu (sai sau đó vẫn là đã học, chỉ cần ôn lại). */
+export function isLearned(p: SrsProgress | null | undefined): boolean {
+  return p ? correctOf(p) > 0 : false;
 }
 
 /** Bật/tắt sao (không đổi lịch ôn). */

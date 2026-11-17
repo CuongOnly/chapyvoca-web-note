@@ -14,7 +14,7 @@ const vnd = z.number().int().min(0).max(100_000_000);
 /** Một gói. */
 export const billingPlanSchema = z.object({
   code: z.string().regex(/^[a-z0-9]{2,8}$/), months: z.number().int().min(1).max(120), priceVnd: vnd, listPriceVnd: vnd, perMonthVnd: vnd,
-  firstPriceVnd: vnd.nullable(), // giá lần mua đầu (null = không ưu đãi); server tự áp khi tạo đơn
+  firstPriceVnd: vnd.nullable().default(null), // giá lần mua đầu (null = không ưu đãi); server tự áp khi tạo đơn; thiếu (máy chủ bản cũ) → null
 }).strict();
 /** Gói đã kiểm. */
 export type BillingPlan = z.output<typeof billingPlanSchema>;

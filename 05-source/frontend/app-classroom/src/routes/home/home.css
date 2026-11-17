@@ -461,3 +461,26 @@
   .hm-tab[aria-selected="false"] { transform: none; opacity: .8; }
   .hm-panel { border-radius: 26px; margin-block-start: 8px; }
 }
+
+/* 7 trò mới (add-arcade-seven): ảnh thu nhỏ + Đấu trường thành dải cuộn ngang 2 hàng (giữ chiều cao cân với Bản đồ học tập) */
+.art-hole { fill: #5b3a1e; }
+.art-mole { fill: #a87445; stroke: #3d2516; stroke-width: 3; }
+.art-hammer { fill: #e8505b; stroke: #3d2516; stroke-width: 3; }
+.art-bg--a { fill: #fde7c4; } .art-bg--b { fill: #dff1ff; } .art-bg--c { fill: #e5f7df; } .art-bg--d { fill: #f3e6ff; }
+:root[data-scheme="dark"] .art-bg--a, :root[data-scheme="dark"] .art-bg--b, :root[data-scheme="dark"] .art-bg--c, :root[data-scheme="dark"] .art-bg--d { fill: var(--art-cards); }
+/* 12 trò: lưới gọn, thẻ = một liên kết lớn (không cuộn ngang — mọi thẻ trong màn hình, MOB) */
+.hm-games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+@container (min-width: 26rem) { .hm-games { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@container (min-width: 34rem) { .hm-games { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+.hm-game__link {
+  display: grid; justify-items: center; align-content: start; gap: 6px; block-size: 100%; min-block-size: 48px; padding: 8px 8px 10px;
+  border-radius: 18px; color: inherit; text-decoration: none; text-align: center; transition: transform .16s var(--ease-out, ease-out);
+}
+.hm-game__link .hm-game__art { inline-size: 100%; block-size: auto; aspect-ratio: 13 / 8; border-radius: 12px; }
+.hm-game__link .hm-game__name { font: 800 .86rem/1.2 var(--font-display, var(--font-body, sans-serif)); text-wrap: balance; }
+.hm-game__link .hm-game__desc { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* trình đọc màn hình vẫn đọc */
+.hm-game__link:hover { transform: translateY(-3px); }
+.hm-game__link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.hm-games > .hm-game { padding: 0; }
+@media (prefers-reduced-motion: reduce) { .hm-game__link { transition: none; } .hm-game__link:hover { transform: none; } }
+

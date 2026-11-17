@@ -16,6 +16,7 @@ import { GoogleMark, Icon } from "../site/site-icons";
 import type { SiteIcon } from "../site/site-nav";
 import { SiteLayout } from "../site/site-layout";
 import { AccessBadge, useMyAccess } from "../checkout/access-badge";
+import { LearnedSummary } from "../learn/learned-summary";
 import { ProfileForm } from "./profile-form";
 import "../home/home.css";
 import "../learn/learn.css";
@@ -137,6 +138,7 @@ export function AccountPage(): ReactNode {
       <div className="hm-hello"><h1 className="hm-h1">{t("account.title")}</h1><p className="hm-lead">{t("account.lead")}</p></div>
       <AccessBadge access={access} buy />
       {body}
+      {a.kind !== "loading" && <LearnedSummary />}
     </SiteLayout>
   );
 }

@@ -1,46 +1,70 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/delight/chapy-art.ts
- * @purpose Hình Chapy: ảnh chính chủ (public/brand/chapy-256.webp, ADR-0012) + lớp SVG biểu cảm vẽ bằng createElementNS (dấu cáu 💢, hai giọt nước mắt, chữ "Z z") — CSS bật/tắt theo data-mood, chỉ animate transform/opacity
- * @exports chapyArt
- * @reuses -
- * @standards rule 5 (không innerHTML), MOTION-MEDIA §1 (bậc thấp nhất: ảnh + SVG + CSS), BRAND.md (Chapy chính chủ)
- * @change openspec/changes/add-delight-effects
+ * @purpose Hình Chapy (bản thiết kế mascot studio): MỘT <svg> 240×230 gồm đảo cỏ (sau) + ĐÚNG MỘT tư thế + cỏ (trước); mỗi tệp /mascot/chapy/*.svg chỉ tải khi cần rồi giữ bản đã phân tích (tối đa 11 mảnh ~1 KB) — không bao giờ có 10 tư thế trong DOM; nhập bằng DOMParser + importNode (không innerHTML), từ chối nội dung có mã chạy
+ * @exports ChapyArt, createChapyArt
+ * @reuses chapy-model (ChapyAction)
+ * @standards rule 5 (không innerHTML, không script), PERFORMANCE (ít nút DOM, nạp lười), rule 4 (huỷ = gỡ)
+ * @change openspec/changes/add-mascot-studio
  */
+import type { ChapyAction } from "./chapy-model";
+
 const NS = "http://www.w3.org/2000/svg";
-const SIZE = 96;
+const BASE = "/mascot/chapy/";
+const cache = new Map<string, Promise<Element[] | null>>();
 
-/** Một phần tử SVG với thuộc tính. */
-function svg(tag: string, attrs: Readonly<Record<string, string>>, text?: string): SVGElement {
-  const el = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  if (text !== undefined) el.textContent = text;
-  return el;
+/** Các nhóm <g> cấp cao của một tệp SVG (null = lỗi / không an toàn). */
+function load(name: string): Promise<Element[] | null> {
+  const hit = cache.get(name);
+  if (hit) return hit;
+  const p = fetch(BASE + name + ".svg").then((r) => (r.ok ? r.text() : null)).then((text) => {
+    if (!text) return null;
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    if (doc.querySelector("parsererror, script, foreignObject") || /\son[a-z]+\s*=/i.test(text)) return null;
+    return [...doc.documentElement.children];
+  }, () => null);
+  cache.set(name, p);
+  return p;
 }
 
-/** Lớp biểu cảm phủ lên ảnh (toạ độ trên khung 96 × 96). */
-function marks(): SVGElement {
-  const root = svg("svg", { class: "dl-marks", viewBox: `0 0 ${String(SIZE)} ${String(SIZE)}`, "aria-hidden": "true" });
-  const angry = svg("g", { class: "dl-mark dl-mark--angry" });
-  angry.append(svg("path", { d: "M70 10 l6 6 m0 -6 l-6 6 M82 14 l5 5 m0 -5 l-5 5", stroke: "#d33a2c", "stroke-width": "3.5", "stroke-linecap": "round", fill: "none" }));
-  const tears = svg("g", { class: "dl-mark dl-mark--cry" });
-  tears.append(svg("path", { d: "M36 46 q-4 8 0 11 q4 -3 0 -11z", fill: "#5aa9e6" }), svg("path", { d: "M58 46 q-4 8 0 11 q4 -3 0 -11z", fill: "#5aa9e6" }));
-  const zzz = svg("g", { class: "dl-mark dl-mark--sleep", fill: "#6b5bd6", "font-weight": "700" });
-  zzz.append(svg("text", { x: "66", y: "22", "font-size": "16" }, "Z"), svg("text", { x: "80", y: "10", "font-size": "11" }, "z"));
-  root.append(angry, tears, zzz);
-  return root;
+/** Hình đang gắn. */
+export interface ChapyArt {
+  readonly svg: SVGSVGElement;
+  /** Đổi tư thế (giữ đảo cỏ); trả true khi đã vẽ. */
+  show(action: ChapyAction): Promise<boolean>;
 }
 
-/** Hình Chapy (ảnh + biểu cảm). */
-export function chapyArt(): HTMLElement {
-  const wrap = document.createElement("span");
-  wrap.className = "dl-art";
-  const img = document.createElement("img");
-  img.src = "/brand/chapy-256.webp";
-  img.width = SIZE;
-  img.height = SIZE;
-  img.alt = "";
-  img.decoding = "async";
-  img.draggable = false;
-  wrap.append(img, marks());
-  return wrap;
+/** Tạo khung SVG; `ground` = có đảo cỏ. */
+export function createChapyArt(ground: boolean): ChapyArt {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 240 230");
+  svg.setAttribute("class", "dl-svg");
+  svg.setAttribute("aria-hidden", "true");
+  const rig = document.createElementNS(NS, "g");
+  rig.setAttribute("class", "capy-rig");
+  const back = document.createElementNS(NS, "g");
+  const pose = document.createElementNS(NS, "g");
+  const front = document.createElementNS(NS, "g");
+  rig.append(back, pose, front);
+  svg.append(rig);
+  let want: ChapyAction | null = null;
+  if (ground) {
+    void load("island").then((parts) => {
+      if (!parts) return;
+      const [defs, ...layers] = parts.filter((p) => p.localName === "defs" || p.localName === "g");
+      if (defs?.localName === "defs") svg.prepend(document.importNode(defs, true));
+      const [b, f] = defs?.localName === "defs" ? layers : [defs, ...layers];
+      if (b) back.append(document.importNode(b, true));
+      if (f) front.append(document.importNode(f, true));
+    });
+  }
+  return {
+    svg,
+    async show(action) {
+      want = action;
+      const parts = await load("pose-" + action);
+      if (want !== action || !parts) return false; // đổi ý giữa chừng → bỏ kết quả cũ
+      pose.replaceChildren(...parts.map((p) => document.importNode(p, true)));
+      return true;
+    },
+  };
 }

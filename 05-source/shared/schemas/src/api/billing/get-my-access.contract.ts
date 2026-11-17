@@ -12,7 +12,7 @@ import { defineContract, none } from "../contract";
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const accessSchema = z.object({
   active: z.boolean(), lastDay: day.nullable(), daysLeft: z.number().int().min(0),
-  free: z.boolean(), unlocked: z.boolean(), firstPurchase: z.boolean(), // miễn phí do quản trị bật · mở khoá (gói còn hạn hoặc miễn phí) · còn giá lần mua đầu
+  free: z.boolean().default(false), unlocked: z.boolean().default(false), firstPurchase: z.boolean().default(true), // thiếu (máy chủ bản cũ) → mặc định an toàn; miễn phí do quản trị bật · mở khoá (gói còn hạn hoặc miễn phí) · còn giá lần mua đầu
   periods: z.array(z.object({ plan: z.string().nullable(), source: z.enum(["purchase", "grant"]), startsAt: z.string().max(40), lastDay: day, active: z.boolean() }).strict()).max(200),
 }).strict();
 /** Quyền dùng của học viên. */

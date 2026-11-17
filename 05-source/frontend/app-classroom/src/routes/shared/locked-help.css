@@ -1,0 +1,6 @@
+/* @file 05-source/frontend/app-classroom/src/routes/shared/locked-help.css
+ * @purpose Bố cục lời nhắc mở khoá dùng ở trang chủ và Góc học tập
+ * @standards MOB-04, WCAG
+ * @change openspec/changes/fix-hsk6-paywall-entry
+ */
+.ln-lock__help { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 400; }

@@ -58,7 +58,7 @@ function Drill({ items }: { readonly items: readonly ZhSentence[] }): ReactNode 
           <p className="hm-note sk-hint">{t("gloss.hint")}</p>
           {showPinyin && <p className="hm-pinyin sk-py">{s.pinyin}</p>}
           <p className="sk-vi">{s.meaning}</p>
-          <SpeakCheck target={s.zh} />
+          <SpeakCheck target={s.zh} record={{ kind: "sentence", id: s.id }} />
         </article>
       )}
       <div className="ln-pager">
@@ -73,5 +73,5 @@ function Drill({ items }: { readonly items: readonly ZhSentence[] }): ReactNode 
 export function SpeakingView({ levels }: { readonly levels: readonly ZhLevel[] }): ReactNode {
   const [level, setLevel] = useLevel(levels);
   const data = useLoad(`sentences-${level}`, () => zhPacks().sentences(level));
-  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <Drill key={level} items={data.value} /> : <LoadState data={data} />}</>;
+  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <Drill key={level} items={data.value} /> : <LoadState data={data} level={level} />}</>;
 }

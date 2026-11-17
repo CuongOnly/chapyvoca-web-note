@@ -8,12 +8,14 @@
  */
 import type { KeyboardEvent, ReactNode } from "react";
 import { useState } from "react";
+import { isLockedLevel } from "@classplay/domain";
 import { usePreferredLevel } from "../../app/account";
 import { useT } from "../../app/shell-context";
 import { canSpeak, speakZh } from "../shared/speak";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { Icon } from "../site/site-icons";
 import { SiteLink } from "../site/site-link";
+import { LockedHelp } from "../shared/locked-help";
 import { BOARD_ROWS, BOARD_TABS, loadBoardRows, type BoardRow, type BoardTab } from "./board-data";
 
 /** Nút nghe (ẩn khi máy không đọc được). */
@@ -57,8 +59,9 @@ function Row({ row }: { readonly row: BoardRow }): ReactNode {
 function Panel({ tab }: { readonly tab: BoardTab }): ReactNode {
   const t = useT();
   const preferred = usePreferredLevel();
+  const level = preferred ?? tab.level;
   const data = useLoad(`${tab.id}-${preferred ?? "-"}`, () => loadBoardRows(zhPacks(), tab, preferred));
-  if (data.state === "error") return <p className="hm-board__msg" role="alert">{t("home.board.error")}</p>;
+  if (data.state === "error") return <div className="hm-board__msg" role="alert"><p>{t("home.board.error")}</p>{isLockedLevel(level) && <LockedHelp level={level} />}</div>;
   const rows = data.state === "ready" ? data.value : null;
   return (
     <table className="hm-table" aria-busy={rows ? undefined : true}>

@@ -59,10 +59,11 @@ export function rollIn(r: Rollup, rows: readonly ActivityRow[]): Rollup {
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null;
 
 /** Kiểm nhanh (không Zod) đúng các trường dùng để tính tổng — đọc cả bảng phải rẻ. */
-function progressBits(x: unknown): { readonly memorized: boolean; readonly reviewed: boolean } | null {
+function progressBits(x: unknown): { readonly memorized: boolean; readonly reviewed: boolean; readonly learned: boolean } | null {
   const p = isObj(x) ? x["progress"] : null;
   if (!isObj(p) || typeof p["status"] !== "string" || typeof p["reviews"] !== "number") return null;
-  return { memorized: p["status"] === "memorized", reviewed: p["reviews"] > 0 };
+  const correct = typeof p["correct"] === "number" ? p["correct"] : p["status"] === "learning" || p["status"] === "memorized" ? 1 : 0; // đã học = đúng ≥ 1 lần (dữ liệu cũ: theo trạng thái)
+  return { memorized: p["status"] === "memorized", reviewed: p["reviews"] > 0, learned: correct > 0 };
 }
 
 /** Như trên cho một dòng hoạt động. */
@@ -74,15 +75,17 @@ function activityBits(x: unknown): { readonly xp: number; readonly day: string }
 
 /** Tổng = phần đã gộp + các dòng còn lại (dòng hỏng bị bỏ qua). */
 export function totalsOf(progress: Iterable<unknown>, activity: Iterable<unknown>, rollup: Rollup = EMPTY_ROLLUP): LearnerTotals {
-  let memorized = 0;
-  let reviewed = 0;
+  const n = { memorized: 0, reviewed: 0, learned: 0 };
   for (const row of progress) {
     const b = progressBits(row);
-    if (b?.memorized) memorized += 1;
-    if (b?.reviewed) reviewed += 1;
+    if (!b) continue;
+    n.memorized += Number(b.memorized);
+    n.reviewed += Number(b.reviewed);
+    n.learned += Number(b.learned);
   }
+  const { memorized, reviewed, learned } = n;
   let xp = rollup.xp;
   const days = new Set(rollup.days);
   for (const row of activity) { const a = activityBits(row); if (a) { xp += a.xp; days.add(a.day); } }
-  return { xp, memorized, reviewed, days: [...days].sort() };
+  return { xp, memorized, reviewed, learned, days: [...days].sort() };
 }

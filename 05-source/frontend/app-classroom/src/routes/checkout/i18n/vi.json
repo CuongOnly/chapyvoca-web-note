@@ -3,6 +3,7 @@
   "checkout.leadGuest": "Đăng nhập bằng Google rồi chọn gói — thanh toán bằng chuyển khoản QR, mở khoá tự động.",
   "checkout.plans": "Các gói học",
   "checkout.plansError": "Chưa tải được bảng giá, vui lòng thử lại sau.",
+  "checkout.retry": "Thử tải lại",
   "checkout.note": "Gói mới cộng nối tiếp vào thời gian còn lại. Ngày cuối được tính trọn ngày theo giờ Việt Nam.",
   "checkout.months": "{n} tháng",
   "checkout.years": "{n} năm",

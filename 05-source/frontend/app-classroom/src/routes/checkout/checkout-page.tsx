@@ -25,14 +25,15 @@ type Plans = { readonly state: "loading" } | { readonly state: "error" } |{ read
 type Step = { readonly kind: "pick"; readonly error: string | null; readonly busy: boolean } | { readonly kind: "pay"; readonly order: BillingOrder } | { readonly kind: "paid" };
 
 /** Danh sách gói (công khai). */
-function usePlans(): Plans {
+function usePlans(): { readonly plans: Plans; readonly retry: () => void } {
   const [plans, setPlans] = useState<Plans>({ state: "loading" });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const stop = new AbortController();
     void api().then((m) => m.getBillingPlans({}, { signal: stop.signal })).then((r) => { if (!stop.signal.aborted) setPlans(r.ok ? { state: "ready", plans: r.value.plans } : { state: "error" }); }, () => { if (!stop.signal.aborted) setPlans({ state: "error" }); });
     return () => { stop.abort(); };
-  }, []);
-  return plans;
+  }, [attempt]);
+  return { plans, retry: () => { setPlans({ state: "loading" }); setAttempt((n) => n + 1); } };
 }
 
 /** Giá hiện trên thẻ: giá lần đầu (nếu còn được) gạch giá thường; không thì giá thường gạch giá niêm yết. Máy chủ tự áp đúng giá khi tạo đơn. */
@@ -89,10 +90,10 @@ function usePick(learner: boolean, setStep: (s: Step) => void): (code: string) =
 }
 
 /** Bảng chọn gói. */
-function PlanList({ plans, step, first, onPick }: { readonly plans: Plans; readonly step: Step & { readonly kind: "pick" }; readonly first: boolean; readonly onPick: (code: string) => void }): ReactNode {
+function PlanList({ plans, step, first, onPick, onRetry }: { readonly plans: Plans; readonly step: Step & { readonly kind: "pick" }; readonly first: boolean; readonly onPick: (code: string) => void; readonly onRetry: () => void }): ReactNode {
   const t = useT();
   if (plans.state === "loading") return <p className="ln-msg" role="status">{t("learn.loading")}</p>;
-  if (plans.state === "error") return <p className="ln-msg" role="alert">{t("checkout.plansError")}</p>;
+  if (plans.state === "error") return <div className="ln-msg" role="alert"><p>{t("checkout.plansError")}</p><button type="button" className="hm-play" onClick={onRetry}>{t("checkout.retry")}</button></div>;
   return (
     <section className="ln-panel" aria-label={t("checkout.plans")}>
       {step.error && <p className="ac-error co-error" role="alert">{t(step.error)}</p>}
@@ -110,12 +111,12 @@ export function CheckoutPage(): ReactNode {
   const [step, setStep] = useState<Step>({ kind: "pick", error: null, busy: false });
   const [version, setVersion] = useState(0);
   const access = useMyAccess(learner, version);
-  const plans = usePlans();
+  const { plans, retry } = usePlans();
   const pick = usePick(learner, setStep);
   const onPaid = useCallback(() => { setStep({ kind: "paid" }); setVersion((v) => v + 1); void refreshUnlock(); }, []); // mở khoá HSK 3+ ngay (tải lại gói đầy đủ)
   const first = access?.firstPurchase ?? true; // khách: hiện giá lần đầu (máy chủ vẫn kiểm khi tạo đơn)
   const back = useCallback(() => { setStep({ kind: "pick", error: null, busy: false }); }, []);
-  const body = step.kind === "pick" ? <PlanList plans={plans} step={account.kind === "loading" ? { ...step, busy: true } : step} first={first} onPick={pick} />
+  const body = step.kind === "pick" ? <PlanList plans={plans} step={account.kind === "loading" ? { ...step, busy: true } : step} first={first} onPick={pick} onRetry={retry} />
     : step.kind === "pay" ? <PayPanel order={step.order} onPaid={onPaid} onBack={back} />
     : <PaidCard lastDay={access?.lastDay ?? null} />;
   return (

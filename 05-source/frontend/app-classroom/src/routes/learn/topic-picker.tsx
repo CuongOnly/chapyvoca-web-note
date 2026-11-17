@@ -7,6 +7,7 @@
  * @change openspec/changes/add-hsk-topic-groups
  */
 import { TOPIC_GROUPS, topicGroupOf, type TopicGroupId, type ZhSentence } from "@classplay/content/zh";
+import { isLearned } from "@classplay/domain";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { reportSection } from "../../app/xp-sync";
 import { useT } from "../../app/shell-context";
@@ -43,7 +44,7 @@ export interface TopicFilter {
 export function useTopicFilter(items: readonly ZhSentence[], progress: ProgressApi | null, firstGroup = false): TopicFilter {
   const groupOf = useMemo(() => new Map(items.map((x) => [x.id, topicGroupOf(x.topic)])), [items]);
   const base = useMemo(() => groupBase(items, groupOf), [items, groupOf]);
-  const groups = useMemo(() => base.map((g) => ({ ...g, learned: progress ? g.ids.filter((id) => (progress.of(id)?.reviews ?? 0) > 0).length : 0 })), [base, progress]);
+  const groups = useMemo(() => base.map((g) => ({ ...g, learned: progress ? g.ids.filter((id) => isLearned(progress.of(id))).length : 0 })), [base, progress]);
   const [group, setGroupState] = useState<TopicGroupId | null>(firstGroup ? (groups.at(0)?.id ?? null) : null);
   const [topic, setTopic] = useState("");
   const match = useMemo(() => (x: ZhSentence) => (!group || groupOf.get(x.id) === group) && (!topic || x.topic === topic), [group, topic, groupOf]);

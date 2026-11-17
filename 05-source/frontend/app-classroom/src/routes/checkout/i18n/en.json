@@ -3,6 +3,7 @@
   "checkout.leadGuest": "Sign in with Google, then pick a plan — pay by QR bank transfer, unlocks automatically.",
   "checkout.plans": "Plans",
   "checkout.plansError": "Could not load prices, please try again later.",
+  "checkout.retry": "Try again",
   "checkout.note": "A new plan is added after your remaining time. The last day counts in full, Vietnam time.",
   "checkout.months": "{n} months",
   "checkout.years": "{n} years",

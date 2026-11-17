@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capybara Web Mascot Studio — 10 Hành Động Kawaii & Đất Cỏ Parallax</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --capy-speed: 1;
+            --capy-size: 235px;
+            /* EXACT COLOR DNA FROM USER REFERENCE IMAGE */
+            --capy-coat: #F3BE86;
+            --capy-highlight: #FFE1BC;
+            --capy-shadow: #E0A364;
+            --capy-belly: #F9D6AC;
+            --capy-snout: #6F4A28;
+            --capy-stripes: #B58250;
+            --capy-blush: #F4B8C4;
+            --capy-outline: #3D2516;
+            /* Turtle Reference Palette */
+            --turtle-skin: #A3D94E;
+            --turtle-skin-shadow: #88BE36;
+            --turtle-shell: #8A5229;
+            --turtle-shell-light: #A56938;
+            --turtle-rim: #D28538;
+            --turtle-belly: #F9CF9B;
+            --tear-blue: #9EE8FF;
+            /* Grass Terrain Palette */
+            --grass-top: #78C850;
+            --grass-light: #9AE66E;
+            --grass-dark: #569E32;
+            --soil-brown: #8C5828;
+            --soil-dark: #693F18;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Background Preview Patterns */
+        .bg-checkerboard-dark {
+            background-color: #1e293b;
+            background-image: 
+                linear-gradient(45deg, #0f172a 25%, transparent 25%), 
+                linear-gradient(-45deg, #0f172a 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #0f172a 75%), 
+                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+            background-size: 24px 24px;
+            background-position: 0 0, 0 12px, 12px -12px, -12px 0px;
+        }
+
+        .bg-ref-lavender {
+            background: radial-gradient(circle at 50% 35%, #E5E3FF 0%, #D8D6F9 65%, #C6C3F0 100%);
+        }
+
+        .bg-sky-meadow {
+            background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 65%, #DCFCE7 100%);
+        }
+
+        /* Cel-shading toggle visibility */
+        .cel-layer {
+            transition: opacity 0.25s ease;
+        }
+        .no-cel-shading .cel-layer {
+            opacity: 0 !important;
+        }
+
+        /* =========================================================
+           CAPYBARA MASCOT WIDGET & 10-POSE ANIMATION ENGINE
+           ========================================================= */
+        .capy-widget-wrapper {
+            width: var(--capy-size);
+            height: var(--capy-size);
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 30;
+            filter: drop-shadow(0 10px 16px rgba(25, 14, 7, 0.16));
+        }
+
+        .capy-widget-wrapper:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .capy-widget-wrapper:active,
+        .capy-poke-jump {
+            animation: pokeBounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes pokeBounce {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            25% { transform: translateY(6px) scale(1.12, 0.88); }
+            55% { transform: translateY(-22px) scale(0.94, 1.08); }
+            80% { transform: translateY(3px) scale(1.04, 0.96); }
+        }
+
+        .capy-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Default reference faces LEFT. Flip when moving right */
+        .capy-face-right .capy-rig {
+            transform: scaleX(-1);
+        }
+
+        /* Keep text upright even if character flips right */
+        .capy-face-right .keep-upright {
+            transform: scaleX(-1);
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .capy-rig {
+            transform-origin: 120px 125px;
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .pose-group {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.88) translateY(8px);
+            transform-origin: 120px 155px;
+            transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .capy-state-turtle .pose-turtle,
+        .capy-state-walk .pose-walk,
+        .capy-state-play .pose-play,
+        .capy-state-sleep .pose-sleep,
+        .capy-state-onsen .pose-onsen,
+        .capy-state-study .pose-study,
+        .capy-state-eat .pose-eat,
+        .capy-state-dance .pose-dance,
+        .capy-state-skate .pose-skate,
+        .capy-state-wave .pose-wave {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+        }
+
+        /* =========================================================
+           PARALLAX GRASS ISLAND & BOTTOM STRIP ANIMATIONS
+           ========================================================= */
+        @keyframes grassScrollLeft {
+            0% { transform: translateX(0px); }
+            100% { transform: translateX(-60px); }
+        }
+        @keyframes grassSway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(5deg); }
+        }
+        @keyframes dustPuff {
+            0% { transform: translate(0, 0) scale(0.4); opacity: 0.85; }
+            100% { transform: translate(22px, -12px) scale(1.4); opacity: 0; }
+        }
+
+        /* Scroll grass when walking, riding turtle, or skating */
+        .capy-state-walk .grass-scroll-track,
+        .capy-state-turtle .grass-scroll-track {
+            animation: grassScrollLeft calc(1.05s / var(--capy-speed)) infinite linear;
+        }
+        .capy-state-skate .grass-scroll-track {
+            animation: grassScrollLeft calc(0.48s / var(--capy-speed)) infinite linear;
+        }
+
+        .grass-flower-sway {
+            transform-origin: 120px 190px;
+            animation: grassSway calc(1.8s / var(--capy-speed)) infinite ease-in-out;
+        }
+
+        .step-dust-1, .step-dust-2 {
+            opacity: 0;
+        }
+        .capy-state-walk .step-dust-1,
+        .capy-state-turtle .step-dust-1,
+        .capy-state-skate .step-dust-1 {
+            animation: dustPuff calc(0.75s / var(--capy-speed)) infinite ease-out;
+        }
+        .capy-state-walk .step-dust-2,
+        .capy-state-turtle .step-dust-2,
+        .capy-state-skate .step-dust-2 {
+            animation: dustPuff calc(0.75s / var(--capy-speed)) infinite ease-out;
+            animation-delay: calc(0.37s / var(--capy-speed));
+        }
+
+        /* Full-width bottom strip grass scrolling */
+        @keyframes stripGrassScroll {
+            0% { background-position-x: 0px; }
+            100% { background-position-x: 120px; }
+        }
+        .strip-scrolling {
+            animation: stripGrassScroll calc(2.2s / var(--capy-speed)) infinite linear;
+        }
+
+        /* --------------- 1. TURTLE RIDE & 2. WALK KEYFRAMES --------------- */
+        @keyframes flatWalkBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(1.3deg); }
+            50% { transform: translateY(1px) rotate(-0.5deg); }
+            75% { transform: translateY(-5px) rotate(-1.3deg); }
+        }
+        @keyframes flatEarTwitch {
+            0%, 100% { transform: rotate(0deg); }
+            30% { transform: rotate(9deg); }
+            60% { transform: rotate(-6deg); }
+        }
+        @keyframes stubbyLegA {
+            0%, 100% { transform: rotate(-18deg) translateY(-1px); }
+            50% { transform: rotate(18deg) translateY(1px); }
+        }
+        @keyframes stubbyLegB {
+            0%, 100% { transform: rotate(18deg) translateY(1px); }
+            50% { transform: rotate(-18deg) translateY(-1px); }
+        }
+        @keyframes turtleShellBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-4px) rotate(0.9deg); }
+            50% { transform: translateY(0.5px) rotate(0deg); }
+            75% { transform: translateY(-4px) rotate(-0.9deg); }
+        }
+        @keyframes capyRiderBounce {
+            0%, 100% { transform: translateY(0px); }
+            25%, 75% { transform: translateY(-5.5px); }
+            50% { transform: translateY(1px); }
+        }
+        @keyframes turtleHeadNod {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(-3.5deg) translateY(2px); }
+        }
+        @keyframes tearDropBob {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(3px) scale(0.9, 1.1); }
+        }
+
+        .capy-state-walk .solo-body-group {
+            transform-origin: 120px 125px;
+            animation: flatWalkBob calc(0.7s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-walk .solo-ears {
+            transform-origin: 118px 56px;
+            animation: flatEarTwitch calc(0.7s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-walk .solo-leg-fl, .capy-state-walk .solo-leg-br {
+            animation: stubbyLegA calc(0.7s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-walk .solo-leg-fr, .capy-state-walk .solo-leg-bl {
+            animation: stubbyLegB calc(0.7s / var(--capy-speed)) infinite ease-in-out;
+        }
+
+        .capy-state-turtle .turtle-body-rig {
+            transform-origin: 120px 155px;
+            animation: turtleShellBob calc(0.9s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-turtle .capy-rider-rig {
+            transform-origin: 125px 95px;
+            animation: capyRiderBounce calc(0.9s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-turtle .turtle-head-rig {
+            transform-origin: 85px 155px;
+            animation: turtleHeadNod calc(0.9s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-turtle .turtle-tear {
+            transform-origin: 79px 142px;
+            animation: tearDropBob calc(0.9s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-turtle .turtle-leg-1, .capy-state-turtle .turtle-leg-3 {
+            transform-origin: 125px 175px;
+            animation: stubbyLegA calc(0.9s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-turtle .turtle-leg-2, .capy-state-turtle .turtle-leg-4 {
+            transform-origin: 125px 175px;
+            animation: stubbyLegB calc(0.9s / var(--capy-speed)) infinite ease-in-out;
+        }
+
+        /* --------------- 3. PLAYFUL JUGGLE KEYFRAMES --------------- */
+        @keyframes playRearBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1.02, 0.98); }
+            30% { transform: translateY(-9px) rotate(3deg) scale(0.98, 1.03); }
+            60% { transform: translateY(0px) rotate(0deg) scale(1.02, 0.98); }
+            85% { transform: translateY(-7px) rotate(-2.5deg) scale(0.98, 1.02); }
+        }
+        @keyframes playPawWaveL {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(25deg) translateY(-4px); }
+        }
+        @keyframes playPawWaveR {
+            0%, 100% { transform: rotate(22deg) translateY(-4px); }
+            50% { transform: rotate(-18deg); }
+        }
+        @keyframes yuzuToss {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-28px) rotate(180deg); }
+        }
+        @keyframes kawaiiPopSparkle {
+            0%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0.4; }
+            50% { transform: scale(1.2) rotate(22deg); opacity: 1; }
+        }
+
+        .capy-state-play .play-rig {
+            transform-origin: 125px 175px;
+            animation: playRearBounce calc(0.85s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-play .play-paw-l {
+            transform-origin: 96px 132px;
+            animation: playPawWaveL calc(0.42s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-play .play-paw-r {
+            transform-origin: 114px 136px;
+            animation: playPawWaveR calc(0.42s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-play .play-yuzu {
+            transform-origin: 72px 72px;
+            animation: yuzuToss calc(0.85s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-play .play-sparkle-1 {
+            transform-origin: 52px 54px;
+            animation: kawaiiPopSparkle calc(0.75s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-play .play-sparkle-2 {
+            transform-origin: 178px 66px;
+            animation: kawaiiPopSparkle calc(0.75s / var(--capy-speed)) infinite ease-in-out;
+            animation-delay: 0.35s;
+        }
+
+        /* --------------- 4. SLEEPING BELLY-UP KEYFRAMES --------------- */
+        @keyframes sleepBellyBreath {
+            0%, 100% { transform: scale(1, 1) translateY(0px); }
+            50% { transform: scale(1.03, 1.08) translateY(-4px); }
+        }
+        @keyframes sleepBubblePulse {
+            0%, 100% { transform: scale(0.45) translate(0, 0); }
+            50% { transform: scale(1.22) translate(-4px, -5px); }
+        }
+        @keyframes sleepFootTwitch {
+            0%, 80%, 100% { transform: rotate(0deg); }
+            85% { transform: rotate(13deg); }
+            90% { transform: rotate(-9deg); }
+            95% { transform: rotate(10deg); }
+        }
+        @keyframes flatZzzFloat {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+            25% { opacity: 1; }
+            80% { opacity: 0.9; }
+            100% { transform: translate(-18px, -42px) scale(1.15); opacity: 0; }
+        }
+
+        .capy-state-sleep .sleep-belly-group {
+            transform-origin: 130px 148px;
+            animation: sleepBellyBreath calc(2.5s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-sleep .sleep-snot {
+            transform-origin: 72px 102px;
+            animation: sleepBubblePulse calc(2.5s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-sleep .sleep-twitch-leg {
+            transform-origin: 162px 128px;
+            animation: sleepFootTwitch calc(3.0s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-sleep .zzz-1 {
+            animation: flatZzzFloat calc(2.7s / var(--capy-speed)) infinite linear;
+        }
+        .capy-state-sleep .zzz-2 {
+            animation: flatZzzFloat calc(2.7s / var(--capy-speed)) infinite linear;
+            animation-delay: calc(0.9s / var(--capy-speed));
+        }
+        .capy-state-sleep .zzz-3 {
+            animation: flatZzzFloat calc(2.7s / var(--capy-speed)) infinite linear;
+            animation-delay: calc(1.8s / var(--capy-speed));
+        }
+
+        /* --------------- 5. ONSEN HOT SPRING KEYFRAMES --------------- */
+        @keyframes onsenRelaxDip {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(3.5px); }
+        }
+        @keyframes onsenSteamRise {
+            0% { transform: translateY(0px) scale(0.7); opacity: 0; }
+            35% { opacity: 0.75; }
+            100% { transform: translateY(-34px) scale(1.25); opacity: 0; }
+        }
+        @keyframes waterRippleBob {
+            0%, 100% { transform: translateX(0px) scaleX(1); }
+            50% { transform: translateX(4px) scaleX(1.05); }
+        }
+
+        .capy-state-onsen .onsen-capy-head {
+            transform-origin: 120px 120px;
+            animation: onsenRelaxDip calc(2.4s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-onsen .onsen-steam-1 {
+            animation: onsenSteamRise calc(2.4s / var(--capy-speed)) infinite ease-out;
+        }
+        .capy-state-onsen .onsen-steam-2 {
+            animation: onsenSteamRise calc(2.4s / var(--capy-speed)) infinite ease-out;
+            animation-delay: calc(1.2s / var(--capy-speed));
+        }
+        .capy-state-onsen .onsen-water-wave {
+            transform-origin: 120px 140px;
+            animation: waterRippleBob calc(1.8s / var(--capy-speed)) infinite ease-in-out;
+        }
+
+        /* --------------- 6. STUDY / VOCAB READING KEYFRAMES --------------- */
+        @keyframes studyHeadNod {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            40% { transform: rotate(-3.5deg) translateY(2.5px); }
+            75% { transform: rotate(1.5deg) translateY(-1px); }
+        }
+        @keyframes studyBookFlip {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.92) translateY(2px); }
+        }
+        @keyframes vocabFloatUp {
+            0% { transform: translateY(0px) scale(0.7); opacity: 0; }
+            25% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-32px) scale(1.08); opacity: 0; }
+        }
+
+        .capy-state-study .study-head-rig {
+            transform-origin: 125px 110px;
+            animation: studyHeadNod calc(1.6s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-study .study-book-rig {
+            transform-origin: 78px 155px;
+            animation: studyBookFlip calc(1.6s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-study .vocab-float-1 {
+            animation: vocabFloatUp calc(2.6s / var(--capy-speed)) infinite ease-out;
+        }
+        .capy-state-study .vocab-float-2 {
+            animation: vocabFloatUp calc(2.6s / var(--capy-speed)) infinite ease-out;
+            animation-delay: calc(1.3s / var(--capy-speed));
+        }
+
+        /* --------------- 7. EATING WATERMELON KEYFRAMES --------------- */
+        @keyframes munchCheek {
+            0%, 100% { transform: scale(1, 1) translateY(0px); }
+            50% { transform: scale(1.05, 0.94) translateY(2.5px); }
+        }
+        @keyframes melonBiteBob {
+            0%, 100% { transform: rotate(-6deg) translateY(0px); }
+            50% { transform: rotate(8deg) translateY(-4px); }
+        }
+        @keyframes crumbSplash {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-14px, 16px) scale(0.3); opacity: 0; }
+        }
+
+        .capy-state-eat .eat-head-munch {
+            transform-origin: 115px 110px;
+            animation: munchCheek calc(0.42s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-eat .eat-melon-hands {
+            transform-origin: 85px 135px;
+            animation: melonBiteBob calc(0.42s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-eat .eat-crumb {
+            animation: crumbSplash calc(0.65s / var(--capy-speed)) infinite ease-out;
+        }
+
+        /* --------------- 8. DISCO DANCE PARTY KEYFRAMES --------------- */
+        @keyframes discoGroove {
+            0%, 100% { transform: translateX(-4px) translateY(0px) rotate(-4deg) scale(1.03, 0.97); }
+            25% { transform: translateX(0px) translateY(-10px) rotate(0deg) scale(0.97, 1.04); }
+            50% { transform: translateX(4px) translateY(0px) rotate(4deg) scale(1.03, 0.97); }
+            75% { transform: translateX(0px) translateY(-10px) rotate(0deg) scale(0.97, 1.04); }
+        }
+        @keyframes noteBounceFloat {
+            0% { transform: translate(0, 0) rotate(-12deg) scale(0.6); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translate(-16px, -36px) rotate(18deg) scale(1.2); opacity: 0; }
+        }
+
+        .capy-state-dance .dance-rig {
+            transform-origin: 125px 168px;
+            animation: discoGroove calc(0.8s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-dance .dance-note-1 {
+            animation: noteBounceFloat calc(1.4s / var(--capy-speed)) infinite ease-out;
+        }
+        .capy-state-dance .dance-note-2 {
+            animation: noteBounceFloat calc(1.4s / var(--capy-speed)) infinite ease-out;
+            animation-delay: calc(0.7s / var(--capy-speed));
+        }
+
+        /* --------------- 9. SKATEBOARD ZOOM KEYFRAMES --------------- */
+        @keyframes skateCrouchBob {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-4px) rotate(1deg); }
+        }
+        @keyframes wheelSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+        @keyframes speedLineDash {
+            0% { transform: translateX(0px); opacity: 0.9; }
+            100% { transform: translateX(32px); opacity: 0; }
+        }
+
+        .capy-state-skate .skate-capy-rig {
+            transform-origin: 120px 140px;
+            animation: skateCrouchBob calc(0.45s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-skate .skate-wheel-1 {
+            transform-origin: 86px 178px;
+            animation: wheelSpin calc(0.4s / var(--capy-speed)) infinite linear;
+        }
+        .capy-state-skate .skate-wheel-2 {
+            transform-origin: 156px 178px;
+            animation: wheelSpin calc(0.4s / var(--capy-speed)) infinite linear;
+        }
+        .capy-state-skate .skate-wind {
+            animation: speedLineDash calc(0.45s / var(--capy-speed)) infinite linear;
+        }
+
+        /* --------------- 10. WAVE HELLO / GIVE LOVE KEYFRAMES --------------- */
+        @keyframes wavePawFriendly {
+            0%, 100% { transform: rotate(-28deg); }
+            50% { transform: rotate(32deg); }
+        }
+        @keyframes waveHeadTilt {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-3.5deg) translateY(-2px); }
+        }
+        @keyframes loveHeartFloat {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translate(-18px, -38px) scale(1.25); opacity: 0; }
+        }
+
+        .capy-state-wave .wave-paw {
+            transform-origin: 96px 134px;
+            animation: wavePawFriendly calc(0.48s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-wave .wave-body-rig {
+            transform-origin: 125px 150px;
+            animation: waveHeadTilt calc(0.96s / var(--capy-speed)) infinite ease-in-out;
+        }
+        .capy-state-wave .wave-heart-1 {
+            animation: loveHeartFloat calc(1.8s / var(--capy-speed)) infinite ease-out;
+        }
+        .capy-state-wave .wave-heart-2 {
+            animation: loveHeartFloat calc(1.8s / var(--capy-speed)) infinite ease-out;
+            animation-delay: calc(0.9s / var(--capy-speed));
+        }
+
+        /* Click Burst Particle */
+        @keyframes clickPopBurst {
+            0% { transform: translate(-50%, 0) scale(0.4); opacity: 1; }
+            100% { transform: translate(-50%, -52px) scale(1.4); opacity: 0; }
+        }
+        .heart-burst-particle {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            pointer-events: none;
+            animation: clickPopBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 50;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #334155;
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #F3BE86;
+            cursor: pointer;
+            border: 2.5px solid #3D2516;
+        }
+
+        /* Custom Scrollbar for Control Panel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#F3BE86] border-2 border-[#3D2516] flex items-center justify-center shadow-md text-xl">
+                    🐢
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-extrabold text-base sm:text-lg text-white tracking-tight">Capybara Web Mascot Studio</h1>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                            10 Hành Động Kawaii + Đất Cỏ Parallax
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">Icon động không nền chuẩn nét vẽ ảnh mẫu — Cưỡi Rùa, Đi bộ, Ngâm Onsen, Học bài, Ăn dưa hấu, Trượt ván, Quẩy & Ngủ</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="btnAiDirector" onclick="toggleAiDirector()" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 transition flex items-center gap-2">
+                    <span id="aiDot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    <span>AI Pet Tự Động: <strong id="aiLabel">BẬT</strong></span>
+                </button>
+                <button id="btnToggleRoam" onclick="toggleRoaming()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2">
+                    <span id="roamDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Đi dạo đáy: <strong id="roamLabel">BẬT</strong></span>
+                </button>
+                <button onclick="openCodeModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#F3BE86] hover:bg-[#f7ca99] text-[#3D2516] border-2 border-[#3D2516] shadow-lg transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    Lấy Code Nhúng Web
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Studio Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left/Center Column: Preview Stage (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- Stage Container -->
+            <div id="stageContainer" class="relative flex-1 min-h-[470px] sm:min-h-[530px] rounded-2xl border border-slate-800 bg-ref-lavender overflow-hidden flex flex-col justify-between shadow-2xl transition-colors duration-300">
+                
+                <!-- Top Floating Status & Background Bar -->
+                <div class="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 z-30 pointer-events-none">
+                    <div class="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700/80 shadow-lg">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#F3BE86] animate-ping"></span>
+                        <span class="text-xs font-medium text-slate-300">Đang diễn:</span>
+                        <span id="currentStateBadge" class="text-xs font-bold text-[#F3BE86]">🐢 Cưỡi Rùa Xanh</span>
+                    </div>
+
+                    <!-- Stage Background Mode Switcher -->
+                    <div class="pointer-events-auto flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 backdrop-blur-md border border-slate-700/80">
+                        <button onclick="setStageBg('ref-lavender')" id="bg-ref-lavender" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F3BE86] text-[#3D2516] transition">
+                            Tím Ảnh Mẫu
+                        </button>
+                        <button onclick="setStageBg('checker-dark')" id="bg-checker-dark" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">
+                            Trong Suốt (Caro)
+                        </button>
+                        <button onclick="setStageBg('sky-meadow')" id="bg-sky-meadow" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">
+                            Đồng Cỏ Web
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Optional Web Mockup Card Overlay -->
+                <div id="webMockupLayer" class="hidden absolute inset-x-0 top-16 pointer-events-none flex justify-center px-6 z-10">
+                    <div class="max-w-lg w-full bg-white/90 backdrop-blur-md p-5 rounded-2xl shadow-xl border-2 border-[#3D2516]/15 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-[#3D2516] flex items-center justify-center text-2xl shrink-0">
+                            📚
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">chapyvoca.io.vn</span>
+                                <span class="text-xs text-slate-500 font-semibold">Mascot Góc Dưới Trang Web</span>
+                            </div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">
+                                Học từ vựng mỗi ngày cùng thú cưng Capybara!
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Chú Capybara đi dạo dọc mép cỏ dưới chân trang, tự động đọc sách, ngâm suối nước nóng, ăn dưa hấu và cổ vũ người học.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Track Where Capybara Walks/Plays -->
+                <div id="roamTrack" class="relative w-full flex-1 flex items-end justify-center overflow-hidden px-6 pb-5 pt-12 z-20">
+                    
+                    <div id="capyStageWrapper" class="relative flex flex-col items-center will-change-transform">
+                        <!-- Interactive Speech Bubble -->
+                        <div id="capySpeechBubble" class="mb-1 px-3.5 py-1.5 rounded-2xl bg-white text-[#3D2516] text-xs font-extrabold shadow-lg border-2 border-[#3D2516] transition-all duration-300 transform opacity-100 translate-y-0 pointer-events-none whitespace-nowrap relative">
+                            <span id="speechText">🐢 Đi chậm mà chắc, học vui mỗi ngày~</span>
+                            <div class="w-2.5 h-2.5 bg-white border-r-2 border-b-2 border-[#3D2516] rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+                        </div>
+
+                        <!-- ===============================================================
+                             100% TRANSPARENT SVG MASCOT (10 POSES + PARALLAX GRASS ISLAND)
+                             =============================================================== -->
+                        <div id="capyMascot" class="capy-widget-wrapper capy-state-turtle" onclick="triggerCapyClick()" title="Chạm vào Capybara để tương tác & đổi hành động!">
+                            <svg id="capyMasterSvg" class="capy-svg" viewBox="0 0 240 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <!-- Clip path for scrolling grass details inside the floating island -->
+                                    <clipPath id="islandGrassClip">
+                                        <rect x="28" y="155" width="184" height="65" rx="30" />
+                                    </clipPath>
+                                </defs>
+
+                                <g class="capy-rig">
+
+                                    <!-- =======================================================
+                                         BACK PARALLAX LAYER OF FLOATING GRASS ISLAND
+                                         ======================================================= -->
+                                    <g class="grass-island-layer">
+                                        <!-- Ground Drop Shadow -->
+                                        <ellipse cx="120" cy="215" rx="84" ry="8" fill="#3D2516" opacity="0.20" />
+
+                                        <!-- Back Swaying Grass & Daisy -->
+                                        <g class="grass-flower-sway">
+                                            <!-- Left Back Bush -->
+                                            <path d="M52 192 C44 176, 56 170, 62 186 C64 172, 76 175, 72 190 Z" fill="#569E32" stroke="#3D2516" stroke-width="3.6" stroke-linejoin="round" />
+                                            <!-- Cute Daisy on Right Back -->
+                                            <path d="M180 192 Q186 175 190 166" stroke="#569E32" stroke-width="3.8" stroke-linecap="round" />
+                                            <circle cx="190" cy="164" r="7.5" fill="#FFFFFF" stroke="#3D2516" stroke-width="3.2" />
+                                            <circle cx="190" cy="164" r="3" fill="#FACC15" />
+                                        </g>
+
+                                        <!-- Soil Mound Base (#8C5828) -->
+                                        <path d="M40 193 C40 212, 74 215, 120 215 C166 215, 200 212, 200 193 Z" fill="var(--soil-brown)" stroke="#3D2516" stroke-width="4" stroke-linejoin="round" />
+                                        <!-- Soil Cel-Shade Bottom Shadow -->
+                                        <path class="cel-layer" d="M48 201 C75 212, 165 212, 192 201 C184 211, 156 214, 120 214 C84 214, 56 211, 48 201 Z" fill="var(--soil-dark)" />
+                                        <!-- Soil Pebbles -->
+                                        <circle cx="82" cy="205" r="2.5" fill="#693F18" />
+                                        <circle cx="152" cy="204" r="3" fill="#693F18" />
+                                        <circle cx="118" cy="207" r="2" fill="#A56938" />
+
+                                        <!-- Lush Green Grass Cap (#78C850) -->
+                                        <path d="M34 190
+                                                 C34 179, 68 175, 120 175
+                                                 C172 175, 206 179, 206 190
+                                                 C206 197, 194 200, 182 197
+                                                 C172 202, 156 202, 146 197
+                                                 C134 203, 106 203, 94 197
+                                                 C84 202, 68 202, 58 197
+                                                 C46 200, 34 197, 34 190 Z" 
+                                              fill="var(--grass-top)" stroke="#3D2516" stroke-width="4" stroke-linejoin="round" />
+
+                                        <!-- Grass Rim Highlight -->
+                                        <path class="cel-layer" d="M48 183 C82 178, 158 178, 192 183" stroke="var(--grass-light)" stroke-width="3.5" stroke-linecap="round" />
+
+                                        <!-- Scrolling Grass Blades & Tiny Flowers Inside Island -->
+                                        <g clip-path="url(#islandGrassClip)">
+                                            <g class="grass-scroll-track">
+                                                <!-- Tile 1 -->
+                                                <path d="M55 190 L52 182 M59 190 L62 183" stroke="#3D2516" stroke-width="2.8" stroke-linecap="round" />
+                                                <circle cx="85" cy="188" r="2.8" fill="#FEF08A" />
+                                                <path d="M115 191 L112 183 M119 191 L122 184" stroke="#3D2516" stroke-width="2.8" stroke-linecap="round" />
+                                                <circle cx="145" cy="187" r="2.8" fill="#F4B8C4" />
+                                                <path d="M175 190 L172 182 M179 190 L182 183" stroke="#3D2516" stroke-width="2.8" stroke-linecap="round" />
+                                                <!-- Tile 2 (+60px for seamless loop) -->
+                                                <circle cx="205" cy="188" r="2.8" fill="#FEF08A" />
+                                                <path d="M235 191 L232 183 M239 191 L242 184" stroke="#3D2516" stroke-width="2.8" stroke-linecap="round" />
+                                            </g>
+                                        </g>
+
+                                        <!-- Footstep Dust Puffs -->
+                                        <g class="step-dust-1">
+                                            <circle cx="168" cy="184" r="6" fill="#FFFBEB" stroke="#3D2516" stroke-width="2.6" />
+                                            <circle cx="176" cy="180" r="4" fill="#FFFBEB" stroke="#3D2516" stroke-width="2.4" />
+                                        </g>
+                                        <g class="step-dust-2">
+                                            <circle cx="162" cy="186" r="5" fill="#FFFBEB" stroke="#3D2516" stroke-width="2.6" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 1: TURTLE RIDE ("CƯỠI RÙA XANH" - EXACT REFERENCE ART)
+                                         ======================================================= -->
+                                    <g class="pose-group pose-turtle">
+                                        <!-- Far Turtle Legs -->
+                                        <g class="turtle-leg-2">
+                                            <path d="M110 164 C106 176, 108 188, 118 188 C126 188, 128 176, 124 164 Z" fill="var(--turtle-skin-shadow)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                        </g>
+                                        <g class="turtle-leg-4">
+                                            <path d="M138 164 C136 176, 140 188, 149 188 C157 188, 158 176, 152 164 Z" fill="var(--turtle-skin-shadow)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                        </g>
+
+                                        <!-- Turtle Head & Neck (With Cute Sweat/Tear Drop from Reference!) -->
+                                        <g class="turtle-head-rig">
+                                            <path d="M98 154
+                                                     C84 146, 82 128, 80 114
+                                                     C78 98, 56 97, 52 114
+                                                     C48 134, 56 160, 78 167
+                                                     C88 170, 96 166, 102 160 Z" 
+                                                  fill="var(--turtle-skin)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                            <!-- Head Highlight -->
+                                            <path class="cel-layer" d="M57 110 C63 104, 72 105, 75 113" stroke="#C8F576" stroke-width="3" stroke-linecap="round" />
+                                            <!-- Turtle Eyes & Smile -->
+                                            <ellipse cx="59" cy="119" rx="2.7" ry="3.7" fill="var(--capy-outline)" />
+                                            <circle class="cel-layer" cx="58" cy="117.5" r="1" fill="#FFFFFF" />
+                                            <ellipse cx="73" cy="119" rx="2.7" ry="3.7" fill="var(--capy-outline)" />
+                                            <circle class="cel-layer" cx="72" cy="117.5" r="1" fill="#FFFFFF" />
+                                            <path d="M63 124 C64 128, 68 128, 69 124" stroke="var(--capy-outline)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                                            <!-- Iconic Light Blue Tear Drop (#9EE8FF) -->
+                                            <path class="turtle-tear" d="M78 123 C75.5 128, 75.5 131.5, 78.5 131.5 C81.5 131.5, 81.5 128, 78 123 Z" fill="var(--tear-blue)" />
+                                        </g>
+
+                                        <!-- Turtle Shell & Rim -->
+                                        <g class="turtle-body-rig">
+                                            <!-- Cream Plastron (Under-belly) -->
+                                            <path d="M96 160 C114 174, 162 174, 178 156 L168 148 L98 150 Z" fill="var(--turtle-belly)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Brown Dome Shell (#8A5229) -->
+                                            <path d="M94 140 C98 96, 166 96, 174 140 Z" fill="var(--turtle-shell)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                            <!-- Shell Sun Highlight -->
+                                            <path class="cel-layer" d="M108 112 C122 103, 146 103, 158 112" stroke="var(--turtle-shell-light)" stroke-width="4" stroke-linecap="round" />
+
+                                            <!-- Shell Hexagonal Pattern Lines -->
+                                            <path d="M122 106 L115 121 L126 136 L145 136 L152 120 L142 106 Z" fill="var(--turtle-shell)" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linejoin="round" />
+                                            <path d="M115 121 L98 126 M126 136 L118 146 M145 136 L152 146 M152 120 L169 125 M122 106 L116 100 M142 106 L148 100" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" />
+
+                                            <!-- Golden-Orange Shell Rim (#D28538) -->
+                                            <path d="M86 138
+                                                     C98 150, 162 152, 180 136
+                                                     C186 134, 188 144, 181 150
+                                                     C162 166, 102 164, 84 147
+                                                     C79 142, 81 135, 86 138 Z" 
+                                                  fill="var(--turtle-rim)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                        </g>
+
+                                        <!-- Near Turtle Legs -->
+                                        <g class="turtle-leg-1">
+                                            <path d="M100 158 C92 170, 92 188, 104 188 C114 188, 118 174, 114 161 Z" fill="var(--turtle-skin)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                        </g>
+                                        <g class="turtle-leg-3">
+                                            <path d="M148 160 C146 174, 152 188, 163 188 C173 188, 173 172, 164 158 Z" fill="var(--turtle-skin)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                        </g>
+
+                                        <!-- Capybara Rider Perched on Top of the Shell (Exact Reference Pose!) -->
+                                        <g class="capy-rider-rig">
+                                            <!-- Far Ear -->
+                                            <path d="M109 34 C106 19, 117 19, 120 33 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4" stroke-linejoin="round" />
+
+                                            <!-- Capybara Body & Head -->
+                                            <path d="M98 32
+                                                     C108 32, 118 33, 123 37
+                                                     C128 43, 131 54, 132 64
+                                                     C141 59, 160 61, 168 73
+                                                     C176 85, 176 104, 165 113
+                                                     C155 120, 115 120, 105 112
+                                                     C99 107, 96 95, 95 84
+                                                     C82 86, 68 80, 64 63
+                                                     C60 45, 74 32, 98 32 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Cel-Shading Rim Highlight & Belly Shadow -->
+                                            <path class="cel-layer" d="M78 36 C94 34, 112 35, 121 40" stroke="var(--capy-highlight)" stroke-width="3.5" stroke-linecap="round" />
+                                            <path class="cel-layer" d="M102 108 C118 117, 152 117, 164 107" stroke="var(--capy-shadow)" stroke-width="5" stroke-linecap="round" />
+
+                                            <!-- Snout Patch -->
+                                            <path d="M75 39 C86 38, 91 49, 91 63 C91 76, 85 83, 76 81 C67 79, 64 70, 64 60 C64 48, 67 40, 75 39 Z" fill="var(--capy-snout)" />
+
+                                            <!-- Body Outline -->
+                                            <path d="M98 32 C108 32, 118 33, 123 37 C128 43, 131 54, 132 64 C141 59, 160 61, 168 73 C176 85, 176 104, 165 113 C155 120, 115 120, 105 112 C99 107, 96 95, 95 84 C82 86, 68 80, 64 63 C60 45, 74 32, 98 32 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <!-- Jawline -->
+                                            <path d="M95 84 C104 82, 114 76, 119 67" stroke="var(--capy-outline)" stroke-width="4" stroke-linecap="round" fill="none" />
+
+                                            <!-- Nostrils & Mouth -->
+                                            <path d="M74 52 L74 55 M81 52 L81 55" stroke="var(--capy-outline)" stroke-width="3.2" stroke-linecap="round" />
+                                            <path d="M77.5 63 L77.5 71 M73 69 C74.5 73, 77.5 73, 77.5 70 C77.5 73, 80.5 73, 82 69" stroke="var(--capy-outline)" stroke-width="3" stroke-linecap="round" fill="none" />
+
+                                            <!-- Eye & Blush -->
+                                            <path d="M108 49 C111 53, 116 53, 119 49" stroke="var(--capy-outline)" stroke-width="3.8" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="112" cy="60" rx="4.2" ry="3" fill="var(--capy-blush)" />
+
+                                            <!-- Near Ear -->
+                                            <path d="M120 36 C121 22, 134 21, 131 36 C129 41, 122 40, 120 36 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4" stroke-linejoin="round" />
+                                            <path d="M124 35 C125 29, 129 29, 128 35" stroke="var(--capy-stripes)" stroke-width="3" stroke-linecap="round" fill="none" />
+
+                                            <!-- Back Stripes -->
+                                            <path d="M137 68 C143 66, 149 67, 154 69" stroke="var(--capy-stripes)" stroke-width="3.6" stroke-linecap="round" />
+                                            <path d="M146 73 C152 73, 158 75, 162 78" stroke="var(--capy-stripes)" stroke-width="3.6" stroke-linecap="round" />
+                                            <path d="M154 80 C159 82, 164 84, 166 87" stroke="var(--capy-stripes)" stroke-width="3.6" stroke-linecap="round" />
+
+                                            <!-- 4 Stubby Brown-Tipped Paws Standing on Shell -->
+                                            <path d="M105 106 L105 118 C105 124 117 124 117 118 L117 106 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                            <path d="M114 106 L114 119 C114 125 127 125 127 119 L127 106 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                            <path d="M144 106 L144 118 C144 124 156 124 156 118 L156 106 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                            <path d="M152 105 L152 119 C152 125 165 125 165 119 L165 105 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 2: SOLO WALK ("ĐI BỘ DẠO CHƠI")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-walk">
+                                        <!-- Far-Side Stubby Legs -->
+                                        <g class="solo-leg-bl" style="transform-origin: 102px 158px;">
+                                            <path d="M93 153 L93 174 C93 183 110 183 110 174 L110 153 Z" fill="var(--capy-shadow)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            <path d="M93 165 Q101.5 162 110 165 L110 174 C110 183 93 183 93 174 Z" fill="var(--capy-snout)" />
+                                            <path d="M93 153 L93 174 C93 183 110 183 110 174 L110 153" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                                        </g>
+
+                                        <g class="solo-leg-fl" style="transform-origin: 140px 158px;">
+                                            <path d="M131 153 L131 174 C131 183 148 183 148 174 L148 153 Z" fill="var(--capy-shadow)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            <path d="M131 165 Q139.5 162 148 165 L148 174 C148 183 131 183 131 174 Z" fill="var(--capy-snout)" />
+                                            <path d="M131 153 L131 174 C131 183 148 183 148 174 L148 153" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                                        </g>
+
+                                        <!-- Main Bouncing Capybara Body & Head -->
+                                        <g class="solo-body-group">
+                                            <g class="solo-ears">
+                                                <path d="M108 68 C105 50, 117 50, 121 67 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            </g>
+
+                                            <!-- Seamless Head + Torso Silhouette -->
+                                            <path d="M96 66
+                                                     C108 66, 120 67, 125 71
+                                                     C131 78, 134 92, 136 104
+                                                     C146 98, 168 100, 178 114
+                                                     C188 128, 188 154, 174 164
+                                                     C162 172, 114 172, 102 163
+                                                     C95 157, 92 142, 91 129
+                                                     C76 131, 59 124, 54 104
+                                                     C49 82, 66 66, 96 66 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Cel-Shading Highlight & Shadow -->
+                                            <path class="cel-layer" d="M74 71 C92 69, 112 70, 122 75" stroke="var(--capy-highlight)" stroke-width="4" stroke-linecap="round" />
+                                            <path class="cel-layer" d="M104 159 C122 168, 158 168, 172 157" stroke="var(--capy-shadow)" stroke-width="6" stroke-linecap="round" />
+
+                                            <!-- Snout Dark Brown Patch -->
+                                            <path d="M67 74 C80 73, 86 86, 86 103 C86 119, 79 127, 68 125 C58 122, 54 112, 54 100 C54 86, 58 75, 67 74 Z" fill="var(--capy-snout)" />
+
+                                            <!-- Outer Body & Head Contour -->
+                                            <path d="M96 66 C108 66, 120 67, 125 71 C131 78, 134 92, 136 104 C146 98, 168 100, 178 114 C188 128, 188 154, 174 164 C162 172, 114 172, 102 163 C95 157, 92 142, 91 129 C76 131, 59 124, 54 104 C49 82, 66 66, 96 66 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <!-- Jawline Crease Curve -->
+                                            <path d="M91 129 C102 127, 114 119, 120 109" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" fill="none" />
+
+                                            <!-- Nostrils & Mouth -->
+                                            <path d="M66 90 L66 94 M74 90 L74 94" stroke="var(--capy-outline)" stroke-width="3.8" stroke-linecap="round" />
+                                            <path d="M70 103 L70 113 M64 111 C66 116, 70 116, 70 112 C70 116, 74 116, 76 111" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <!-- Chill Closed Crescent Eye & Blush -->
+                                            <path d="M107 86 C110 91, 116 91, 119 86" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="111" cy="100" rx="4.8" ry="3.4" fill="var(--capy-blush)" />
+
+                                            <!-- Near Ear -->
+                                            <g class="solo-ears">
+                                                <path d="M121 70 C122 53, 138 52, 134 70 C132 76, 123 75, 121 70 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                                <path d="M126 69 C127 62, 132 62, 130 69" stroke="var(--capy-stripes)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                                            </g>
+
+                                            <!-- 3 Back Fur Dash Marks -->
+                                            <path d="M141 109 C148 107, 155 108, 161 110" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+                                            <path d="M152 115 C159 115, 166 117, 171 120" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+                                            <path d="M161 123 C167 125, 173 128, 176 131" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+
+                                            <!-- Near-Side Stubby Legs -->
+                                            <g class="solo-leg-fr" style="transform-origin: 114px 158px;">
+                                                <path d="M105 154 L105 177 C105 186 123 186 123 177 L123 154" fill="var(--capy-coat)" />
+                                                <path d="M105 166 Q114 163 123 166 L123 177 C123 186 105 186 105 177 Z" fill="var(--capy-snout)" />
+                                                <path d="M105 152 L105 177 C105 186 123 186 123 177 L123 153" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                                            </g>
+
+                                            <g class="solo-leg-br" style="transform-origin: 158px 158px;">
+                                                <path d="M149 154 L149 177 C149 186 167 186 167 177 L167 154" fill="var(--capy-coat)" />
+                                                <path d="M149 166 Q158 163 167 166 L167 177 C167 186 149 186 149 177 Z" fill="var(--capy-snout)" />
+                                                <path d="M149 152 L149 177 C149 186 167 186 167 177 L167 153" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                                            </g>
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 3: PLAYFUL ("NGHỊCH NGỢM TUNG QUÝT")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-play">
+                                        <!-- Flat Kawaii Sparkles -->
+                                        <g class="play-sparkle-1">
+                                            <path d="M52 42 L55 51 L64 54 L55 57 L52 66 L49 57 L40 54 L49 51 Z" fill="#FDE047" stroke="var(--capy-outline)" stroke-width="3" stroke-linejoin="round" />
+                                        </g>
+                                        <g class="play-sparkle-2">
+                                            <path d="M178 56 L180 63 L187 65 L180 67 L178 74 L176 67 L169 65 L176 63 Z" fill="var(--capy-blush)" stroke="var(--capy-outline)" stroke-width="2.8" stroke-linejoin="round" />
+                                        </g>
+
+                                        <!-- Tossed Tangerine / Yuzu -->
+                                        <g class="play-yuzu">
+                                            <circle cx="72" cy="74" r="14" fill="#FB923C" stroke="var(--capy-outline)" stroke-width="4" />
+                                            <circle class="cel-layer" cx="67" cy="69" r="3.5" fill="#FDBA74" />
+                                            <path d="M72 60 C74 52, 83 52, 81 59 C79 62, 74 62, 72 60 Z" fill="#A3D94E" stroke="var(--capy-outline)" stroke-width="3" stroke-linejoin="round" />
+                                        </g>
+
+                                        <!-- Rearing Capybara Rig -->
+                                        <g class="play-rig">
+                                            <path d="M114 48 C111 31, 123 31, 127 47 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+
+                                            <path d="M102 46
+                                                     C114 46, 126 47, 131 52
+                                                     C137 59, 140 72, 142 84
+                                                     C156 88, 172 104, 174 128
+                                                     C176 152, 166 172, 148 176
+                                                     C130 180, 110 178, 102 166
+                                                     C95 154, 96 132, 98 110
+                                                     C82 112, 65 104, 60 84
+                                                     C55 62, 72 46, 102 46 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Snout Dark Brown Patch -->
+                                            <path d="M73 54 C86 53, 92 66, 92 83 C92 99, 85 107, 74 105 C64 102, 60 92, 60 80 C60 66, 64 55, 73 54 Z" fill="var(--capy-snout)" />
+
+                                            <!-- Outer Contour -->
+                                            <path d="M102 46 C114 46, 126 47, 131 52 C137 59, 140 72, 142 84 C156 88, 172 104, 174 128 C176 152, 166 172, 148 176 C130 180, 110 178, 102 166 C95 154, 96 132, 98 110 C82 112, 65 104, 60 84 C55 62, 72 46, 102 46 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <path d="M98 110 C108 108, 120 100, 126 90" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" fill="none" />
+
+                                            <!-- Nostrils & Happy Mouth -->
+                                            <path d="M72 70 L72 74 M80 70 L80 74" stroke="var(--capy-outline)" stroke-width="3.8" stroke-linecap="round" />
+                                            <path d="M76 83 L76 92 M70 90 C72 95, 76 95, 76 91 C76 95, 80 95, 82 90" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" fill="none" />
+
+                                            <!-- Cheerful Eye & Blush -->
+                                            <path d="M113 68 C116 63, 122 63, 125 68" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="117" cy="80" rx="4.8" ry="3.4" fill="var(--capy-blush)" />
+
+                                            <!-- Near Ear -->
+                                            <path d="M127 50 C128 33, 144 32, 140 50 C138 56, 129 55, 127 50 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            <path d="M132 49 C133 42, 138 42, 136 49" stroke="var(--capy-stripes)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+
+                                            <!-- 3 Back Stripes -->
+                                            <path d="M152 102 C157 107, 161 113, 163 119" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+                                            <path d="M158 115 C162 121, 165 128, 166 135" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+                                            <path d="M154 128 C157 134, 159 141, 159 147" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+
+                                            <!-- Waving Front Paws -->
+                                            <g class="play-paw-l">
+                                                <path d="M98 124 L78 120 C70 119, 68 133, 76 135 L98 138 Z" fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                                <path d="M84 121 L78 120 C70 119, 68 133, 76 135 L83 136 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            </g>
+                                            <g class="play-paw-r">
+                                                <path d="M114 130 L94 128 C86 127, 84 141, 92 143 L114 144 Z" fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                                <path d="M100 128 L94 128 C86 127, 84 141, 92 143 L99 143 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            </g>
+
+                                            <!-- Planted Hind Paws -->
+                                            <path d="M106 164 L106 180 C106 188, 124 188, 124 180 L124 166" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                            <path d="M138 164 L138 180 C138 188, 156 188, 156 180 L156 164" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 4: SLEEPING BELLY-UP ("NẰM PHƠI BỤNG KHI NGỦ")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-sleep">
+                                        <!-- Flopped Ears Resting on Grass -->
+                                        <path d="M98 172 C92 186, 106 189, 110 175 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                        <path d="M110 174 C108 189, 124 189, 123 174 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+
+                                        <!-- Far Stubby Paws Sticking Up -->
+                                        <path d="M118 134 L118 116 C118 108, 133 108, 133 116 L133 134 Z" fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.5" />
+                                        <path d="M118 124 L118 116 C118 108, 133 108, 133 116 L133 124 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" />
+
+                                        <g class="sleep-twitch-leg">
+                                            <path d="M158 136 L158 118 C158 110, 173 110, 173 118 L173 136 Z" fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.5" />
+                                            <path d="M158 126 L158 118 C158 110, 173 110, 173 118 L173 126 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" />
+                                        </g>
+
+                                        <!-- Main Upside-Down Bean Body + Head -->
+                                        <path d="M54 136
+                                                 C50 158, 68 176, 96 176
+                                                 C114 176, 124 180, 152 180
+                                                 C176 180, 188 166, 184 146
+                                                 C180 128, 158 124, 132 126
+                                                 C124 127, 118 134, 112 138
+                                                 C106 120, 92 108, 74 108
+                                                 C58 108, 57 122, 54 136 Z" 
+                                              fill="var(--capy-coat)" />
+
+                                        <!-- Snout Dark Brown Patch (Facing Up-Left) -->
+                                        <path d="M54 134 C54 116, 62 108, 74 108 C86 108, 92 117, 90 130 C88 142, 76 146, 64 144 C56 142, 54 138, 54 134 Z" fill="var(--capy-snout)" />
+
+                                        <!-- Breathing Cream Belly Patch + Yuzu Resting on Belly -->
+                                        <g class="sleep-belly-group">
+                                            <path d="M116 132 C132 120, 166 120, 178 136 C172 148, 126 148, 116 132 Z" fill="var(--capy-belly)" />
+                                            <!-- Cute Yuzu Rising & Falling on Belly -->
+                                            <circle cx="146" cy="116" r="11.5" fill="#FB923C" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                            <path d="M146 104 C148 98, 155 98, 153 103 Z" fill="#A3D94E" stroke="var(--capy-outline)" stroke-width="2.8" />
+                                        </g>
+
+                                        <!-- Re-stroke Upside-Down Body Outline -->
+                                        <path d="M54 136 C50 158, 68 176, 96 176 C114 176, 124 180, 152 180 C176 180, 188 166, 184 146 C180 128, 158 124, 132 126 C124 127, 118 134, 112 138 C106 120, 92 108, 74 108 C58 108, 57 122, 54 136 Z" 
+                                              stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                        <!-- Sleeping Eye, Blush & Nostrils -->
+                                        <path d="M92 150 C95 155, 102 155, 105 150" stroke="var(--capy-outline)" stroke-width="4" stroke-linecap="round" fill="none" />
+                                        <ellipse cx="98" cy="140" rx="4.5" ry="3.2" fill="var(--capy-blush)" />
+                                        <path d="M68 118 L68 122 M76 118 L76 122" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" />
+
+                                        <!-- 3 Back Stripes Along Bottom Edge -->
+                                        <path d="M136 168 C143 170, 150 170, 156 168" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+                                        <path d="M148 162 C155 163, 162 162, 167 160" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+
+                                        <!-- Near Stubby Paws Up in the Air -->
+                                        <path d="M108 142 L108 122 C108 114, 124 114, 124 122 L124 142" fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                        <path d="M108 130 L108 122 C108 114, 124 114, 124 122 L124 130 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" />
+
+                                        <path d="M148 144 L148 124 C148 116, 164 116, 164 124 L164 144" fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                        <path d="M148 132 L148 124 C148 116, 164 116, 164 124 L164 132 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" />
+
+                                        <!-- Snot Bubble Expanding & Shrinking -->
+                                        <circle class="sleep-snot" cx="72" cy="100" r="11" fill="#E0F2FE" fill-opacity="0.88" stroke="var(--capy-outline)" stroke-width="3.4" />
+
+                                        <!-- Floating Zzz Letters -->
+                                        <g class="keep-upright">
+                                            <text class="zzz-1" x="88" y="88" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="18" fill="#FFF" stroke="var(--capy-outline)" stroke-width="4" paint-order="stroke">Z</text>
+                                            <text class="zzz-2" x="108" y="72" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="15" fill="#FDE047" stroke="var(--capy-outline)" stroke-width="3.6" paint-order="stroke">z</text>
+                                            <text class="zzz-3" x="124" y="58" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="12" fill="#FFF" stroke="var(--capy-outline)" stroke-width="3.2" paint-order="stroke">z</text>
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 5: ONSEN ("NGÂM SUỐI NƯỚC NÓNG YUZU")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-onsen">
+                                        <!-- Rising Steam Clouds -->
+                                        <path class="onsen-steam-1" d="M62 110 C56 98, 68 92, 64 80" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.8" />
+                                        <path class="onsen-steam-2" d="M176 106 C182 94, 170 88, 174 76" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.8" />
+
+                                        <!-- Hinoki Wooden Tub Back Rim -->
+                                        <ellipse cx="120" cy="138" rx="68" ry="18" fill="#B57B42" stroke="var(--capy-outline)" stroke-width="4.2" />
+                                        <!-- Warm Spring Turquoise Water -->
+                                        <ellipse cx="120" cy="140" rx="62" ry="14" fill="#7DD3FC" />
+
+                                        <!-- Blissful Capybara Soaking in Water -->
+                                        <g class="onsen-capy-head">
+                                            <!-- Far Ear -->
+                                            <path d="M112 58 C109 42, 121 42, 125 57 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Capybara Head & Shoulders Emerging from Water -->
+                                            <path d="M100 56
+                                                     C114 56, 128 58, 134 65
+                                                     C140 74, 142 88, 146 104
+                                                     C156 110, 162 124, 160 140
+                                                     C142 148, 96 148, 82 140
+                                                     C82 128, 86 118, 92 112
+                                                     C76 114, 60 106, 56 86
+                                                     C52 66, 70 56, 100 56 Z" 
+                                                  fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Snout Dark Brown Patch -->
+                                            <path d="M69 64 C82 63, 88 76, 88 92 C88 106, 81 114, 70 112 C60 110, 56 100, 56 88 C56 75, 60 65, 69 64 Z" fill="var(--capy-snout)" />
+                                            <path d="M100 56 C114 56, 128 58, 134 65 C140 74, 142 88, 146 104 C156 110, 162 124, 160 140 C142 148, 96 148, 82 140 C82 128, 86 118, 92 112 C76 114, 60 106, 56 86 C52 66, 70 56, 100 56 Z" stroke="var(--capy-outline)" stroke-width="4.2" fill="none" />
+
+                                            <!-- Nostrils, Mouth, Relaxed Eye & Extra Warm Blush -->
+                                            <path d="M68 78 L68 82 M76 78 L76 82" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" />
+                                            <path d="M72 91 L72 99 M66 97 C68 102, 72 102, 72 98 C72 102, 76 102, 78 97" stroke="var(--capy-outline)" stroke-width="3.4" stroke-linecap="round" fill="none" />
+                                            <path d="M110 76 C113 81, 119 81, 122 76" stroke="var(--capy-outline)" stroke-width="4" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="114" cy="89" rx="6.2" ry="4" fill="#F497B6" />
+
+                                            <!-- Near Ear -->
+                                            <path d="M124 60 C125 44, 140 43, 136 60 C134 66, 126 65, 124 60 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Folded White Onsen Towel & Yuzu Perched on Head! -->
+                                            <rect x="92" y="45" width="32" height="11" rx="5.5" fill="#FFFFFF" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                            <circle cx="108" cy="35" r="10.5" fill="#FB923C" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                            <path d="M108 24 C110 18, 117 18, 115 24 Z" fill="#A3D94E" stroke="var(--capy-outline)" stroke-width="2.6" />
+                                        </g>
+
+                                        <!-- Floating Yuzu & Water Ripples -->
+                                        <g class="onsen-water-wave">
+                                            <circle cx="156" cy="138" r="9.5" fill="#FB923C" stroke="var(--capy-outline)" stroke-width="3.4" />
+                                            <path d="M76 142 Q96 146 118 142" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+                                            <path d="M132 145 Q150 148 168 143" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+                                        </g>
+
+                                        <!-- Hinoki Wooden Tub Front Staves -->
+                                        <path d="M52 138 L58 178 C58 190, 182 190, 182 178 L188 138 C188 152, 52 152, 52 138 Z" fill="#D99B58" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                        <!-- Wooden Plank Lines & Dark Bands -->
+                                        <path d="M84 149 L86 184 M120 151 L120 186 M156 149 L154 184" stroke="var(--capy-outline)" stroke-width="3.2" />
+                                        <path d="M55 158 C88 168, 152 168, 185 158" stroke="var(--capy-outline)" stroke-width="4" fill="none" />
+                                        <path d="M57 171 C88 181, 152 181, 183 171" stroke="var(--capy-outline)" stroke-width="4" fill="none" />
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 6: STUDY ("ĐỌC SÁCH HỌC BÀI" - PERFECT FOR CHAPYVOCA)
+                                         ======================================================= -->
+                                    <g class="pose-group pose-study">
+                                        <!-- Floating Vocab Cards ('你好', 'A+') -->
+                                        <g class="keep-upright">
+                                            <g class="vocab-float-1">
+                                                <rect x="44" y="54" width="44" height="24" rx="8" fill="#FEF08A" stroke="var(--capy-outline)" stroke-width="3.2" />
+                                                <text x="66" y="70" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="12" fill="var(--capy-outline)">你好!</text>
+                                            </g>
+                                            <g class="vocab-float-2">
+                                                <rect x="156" y="48" width="40" height="24" rx="8" fill="#A7F3D0" stroke="var(--capy-outline)" stroke-width="3.2" />
+                                                <text x="176" y="64" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="12" fill="var(--capy-outline)">A+ ✨</text>
+                                            </g>
+                                        </g>
+
+                                        <!-- Sitting Capybara Scholar -->
+                                        <g class="study-head-rig">
+                                            <!-- Far Ear -->
+                                            <path d="M114 54 C111 37, 123 37, 127 53 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.4" stroke-linejoin="round" />
+
+                                            <!-- Scholar Capybara Body -->
+                                            <path d="M102 52
+                                                     C114 52, 126 53, 131 58
+                                                     C137 65, 140 78, 142 90
+                                                     C158 94, 174 110, 176 134
+                                                     C178 158, 168 176, 148 180
+                                                     C130 184, 108 182, 100 170
+                                                     C94 158, 95 136, 98 116
+                                                     C82 118, 65 110, 60 90
+                                                     C55 68, 72 52, 102 52 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Snout Dark Brown Patch -->
+                                            <path d="M73 60 C86 59, 92 72, 92 89 C92 105, 85 113, 74 111 C64 108, 60 98, 60 86 C60 72, 64 61, 73 60 Z" fill="var(--capy-snout)" />
+
+                                            <!-- Body Outline -->
+                                            <path d="M102 52 C114 52, 126 53, 131 58 C137 65, 140 78, 142 90 C158 94, 174 110, 176 134 C178 158, 168 176, 148 180 C130 184, 108 182, 100 170 C94 158, 95 136, 98 116 C82 118, 65 110, 60 90 C55 68, 72 52, 102 52 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <!-- Nostrils, Mouth & Blush -->
+                                            <path d="M72 76 L72 80 M80 76 L80 80" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" />
+                                            <path d="M76 89 L76 97 M70 95 C72 100, 76 100, 76 96 C76 100, 80 100, 82 95" stroke="var(--capy-outline)" stroke-width="3.4" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="117" cy="88" rx="4.8" ry="3.4" fill="var(--capy-blush)" />
+
+                                            <!-- Round Scholar Glasses! -->
+                                            <circle cx="96" cy="76" r="9.5" fill="#E0F2FE" fill-opacity="0.55" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                            <circle cx="118" cy="76" r="9.5" fill="#E0F2FE" fill-opacity="0.55" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                            <path d="M105.5 76 L108.5 76 M127.5 75 L136 71" stroke="var(--capy-outline)" stroke-width="3.4" stroke-linecap="round" />
+                                            <!-- Focused Eye Inside Glasses -->
+                                            <circle cx="118" cy="76" r="3" fill="var(--capy-outline)" />
+
+                                            <!-- Near Ear -->
+                                            <path d="M127 56 C128 39, 144 38, 140 56 C138 62, 129 61, 127 56 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.4" stroke-linejoin="round" />
+
+                                            <!-- 3 Back Stripes -->
+                                            <path d="M152 108 C157 113, 161 119, 163 125" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+                                            <path d="M158 121 C162 127, 165 134, 166 141" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+                                        </g>
+
+                                        <!-- Open Red Hardcover Book Held in Paws -->
+                                        <g class="study-book-rig">
+                                            <!-- Book Cover -->
+                                            <path d="M50 144 L80 136 L110 144 L110 174 L80 166 L50 174 Z" fill="#EF4444" stroke="var(--capy-outline)" stroke-width="4" stroke-linejoin="round" />
+                                            <!-- Cream Book Pages -->
+                                            <path d="M54 140 L80 133 L106 140 L106 168 L80 161 L54 168 Z" fill="#FFFBEB" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linejoin="round" />
+                                            <path d="M80 133 L80 161" stroke="var(--capy-outline)" stroke-width="3.4" />
+                                            <!-- Text lines on page -->
+                                            <path d="M61 146 L73 143 M61 153 L73 150 M87 143 L99 146 M87 150 L99 153" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round" />
+                                            <!-- Brown Paws Holding Book -->
+                                            <circle cx="54" cy="156" r="7.5" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                            <circle cx="106" cy="156" r="7.5" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 7: EATING ("GẶM DƯA HẤU NGON LÀNH")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-eat">
+                                        <!-- Flying Juice Drops / Crumbs -->
+                                        <circle class="eat-crumb" cx="56" cy="122" r="3.5" fill="#EF4444" stroke="var(--capy-outline)" stroke-width="2.4" />
+                                        <circle class="eat-crumb" cx="48" cy="134" r="2.8" fill="#A3D94E" stroke="var(--capy-outline)" stroke-width="2.2" />
+
+                                        <g class="eat-head-munch">
+                                            <!-- Far Ear -->
+                                            <path d="M114 54 C111 37, 123 37, 127 53 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.4" stroke-linejoin="round" />
+
+                                            <!-- Sitting Body -->
+                                            <path d="M102 52
+                                                     C114 52, 126 53, 131 58
+                                                     C137 65, 140 78, 142 90
+                                                     C158 94, 174 110, 176 134
+                                                     C178 158, 168 176, 148 180
+                                                     C130 184, 108 182, 100 170
+                                                     C94 158, 95 136, 98 116
+                                                     C82 118, 65 110, 60 90
+                                                     C55 68, 72 52, 102 52 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Snout Dark Brown Patch -->
+                                            <path d="M73 60 C86 59, 92 72, 92 89 C92 105, 85 113, 74 111 C64 108, 60 98, 60 86 C60 72, 64 61, 73 60 Z" fill="var(--capy-snout)" />
+
+                                            <!-- Outline -->
+                                            <path d="M102 52 C114 52, 126 53, 131 58 C137 65, 140 78, 142 90 C158 94, 174 110, 176 134 C178 158, 168 176, 148 180 C130 184, 108 182, 100 170 C94 158, 95 136, 98 116 C82 118, 65 110, 60 90 C55 68, 72 52, 102 52 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <!-- Happy Eating Eye (> < style arc) & Puffy Cheek Blush -->
+                                            <path d="M111 73 L118 77 L111 81" stroke="var(--capy-outline)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                                            <ellipse cx="116" cy="91" rx="6" ry="4.2" fill="var(--capy-blush)" />
+
+                                            <!-- Nostrils & Munching Open Mouth -->
+                                            <path d="M72 74 L72 78 M80 74 L80 78" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" />
+                                            <path d="M68 94 C72 104, 82 104, 84 94 Z" fill="#F43F5E" stroke="var(--capy-outline)" stroke-width="3.4" stroke-linejoin="round" />
+
+                                            <!-- Near Ear -->
+                                            <path d="M127 56 C128 39, 144 38, 140 56 C138 62, 129 61, 127 56 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.4" stroke-linejoin="round" />
+
+                                            <!-- Back Stripes -->
+                                            <path d="M152 108 C157 113, 161 119, 163 125" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+                                            <path d="M158 121 C162 127, 165 134, 166 141" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+                                        </g>
+
+                                        <!-- Juicy Watermelon Slice Held in Paws -->
+                                        <g class="eat-melon-hands">
+                                            <!-- Green Rind -->
+                                            <path d="M52 122 C62 152, 98 152, 108 122 Z" fill="#78C850" stroke="var(--capy-outline)" stroke-width="4" stroke-linejoin="round" />
+                                            <!-- Red Flesh -->
+                                            <path d="M58 120 C66 142, 94 142, 102 120 L80 96 Z" fill="#EF4444" stroke="var(--capy-outline)" stroke-width="3.8" stroke-linejoin="round" />
+                                            <!-- Black Seeds -->
+                                            <circle cx="76" cy="116" r="2" fill="var(--capy-outline)" />
+                                            <circle cx="85" cy="118" r="2" fill="var(--capy-outline)" />
+                                            <circle cx="80" cy="126" r="2" fill="var(--capy-outline)" />
+                                            <!-- Paws Holding Watermelon -->
+                                            <ellipse cx="64" cy="132" rx="8" ry="6" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                            <ellipse cx="98" cy="132" rx="8" ry="6" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 8: DANCE ("NHẢY DISCO QUẨY ĐEO KÍNH & TAI NGHE")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-dance">
+                                        <!-- Floating Musical Notes -->
+                                        <g class="keep-upright">
+                                            <text class="dance-note-1" x="48" y="72" font-size="24" font-weight="800" fill="#F43F5E" stroke="var(--capy-outline)" stroke-width="3" paint-order="stroke">♪</text>
+                                            <text class="dance-note-2" x="174" y="68" font-size="22" font-weight="800" fill="#38BDF8" stroke="var(--capy-outline)" stroke-width="3" paint-order="stroke">♫</text>
+                                        </g>
+
+                                        <g class="dance-rig">
+                                            <!-- Far Ear -->
+                                            <path d="M114 48 C111 31, 123 31, 127 47 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+
+                                            <!-- Grooving Body -->
+                                            <path d="M102 46
+                                                     C114 46, 126 47, 131 52
+                                                     C137 59, 140 72, 142 84
+                                                     C156 88, 172 104, 174 128
+                                                     C176 152, 166 172, 148 176
+                                                     C130 180, 110 178, 102 166
+                                                     C95 154, 96 132, 98 110
+                                                     C82 112, 65 104, 60 84
+                                                     C55 62, 72 46, 102 46 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Snout Patch -->
+                                            <path d="M73 54 C86 53, 92 66, 92 83 C92 99, 85 107, 74 105 C64 102, 60 92, 60 80 C60 66, 64 55, 73 54 Z" fill="var(--capy-snout)" />
+
+                                            <!-- Body Outline -->
+                                            <path d="M102 46 C114 46, 126 47, 131 52 C137 59, 140 72, 142 84 C156 88, 172 104, 174 128 C176 152, 166 172, 148 176 C130 180, 110 178, 102 166 C95 154, 96 132, 98 110 C82 112, 65 104, 60 84 C55 62, 72 46, 102 46 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <!-- Cool Dark Shades / Sunglasses! -->
+                                            <path d="M86 64 L126 64 L122 78 C118 82, 110 82, 107 76 L104 76 C101 82, 92 82, 88 78 Z" fill="#1E293B" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linejoin="round" />
+                                            <path d="M126 66 L138 62" stroke="var(--capy-outline)" stroke-width="3.8" stroke-linecap="round" />
+                                            <path d="M92 68 L96 74 M112 68 L116 74" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+
+                                            <!-- Red DJ Headphones -->
+                                            <path d="M98 46 C112 26, 138 30, 138 62" stroke="#EF4444" stroke-width="6" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="135" cy="64" rx="9" ry="12" fill="#EF4444" stroke="var(--capy-outline)" stroke-width="3.8" />
+                                            <ellipse cx="133" cy="64" rx="4" ry="6" fill="#FCA5A5" />
+
+                                            <!-- Nostrils, Cool Smile & Blush -->
+                                            <path d="M72 70 L72 74 M80 70 L80 74" stroke="var(--capy-outline)" stroke-width="3.8" stroke-linecap="round" />
+                                            <path d="M72 90 C76 96, 84 94, 86 88" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="117" cy="86" rx="4.8" ry="3.4" fill="var(--capy-blush)" />
+
+                                            <!-- Upbeat Dancing Paws -->
+                                            <path d="M98 122 L72 104 C64 100, 58 112, 66 118 L96 136 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                            <path d="M122 128 L100 112 C92 108, 86 120, 94 126 L118 140 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Dancing Feet -->
+                                            <path d="M106 164 L102 180 C100 188, 118 188, 120 180 L124 166" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                            <path d="M138 164 L142 180 C144 188, 162 188, 158 180 L154 164" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 9: SKATEBOARD ("TRƯỢT VÁN SIÊU TỐC")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-skate">
+                                        <!-- Speed Wind Lines -->
+                                        <g class="skate-wind">
+                                            <path d="M178 82 L204 82 M186 112 L214 112 M174 142 L198 142" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" opacity="0.85" />
+                                        </g>
+
+                                        <!-- Skateboard Deck & Spinning Wheels -->
+                                        <g>
+                                            <!-- Wooden Skateboard Deck -->
+                                            <path d="M60 158 C68 165, 172 165, 180 158 C186 154, 190 162, 182 168 C170 174, 70 174, 58 168 C50 162, 54 154, 60 158 Z" fill="#EF4444" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+                                            <path d="M70 164 L170 164" stroke="#FDE047" stroke-width="3" stroke-linecap="round" />
+                                            <!-- Trucks -->
+                                            <rect x="82" y="169" width="8" height="6" fill="#94A3B8" stroke="var(--capy-outline)" stroke-width="3" />
+                                            <rect x="152" y="169" width="8" height="6" fill="#94A3B8" stroke="var(--capy-outline)" stroke-width="3" />
+                                            <!-- Wheels -->
+                                            <g class="skate-wheel-1">
+                                                <circle cx="86" cy="178" r="7.5" fill="#FACC15" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                                <path d="M86 173 L86 183 M81 178 L91 178" stroke="var(--capy-outline)" stroke-width="2.4" />
+                                            </g>
+                                            <g class="skate-wheel-2">
+                                                <circle cx="156" cy="178" r="7.5" fill="#FACC15" stroke="var(--capy-outline)" stroke-width="3.6" />
+                                                <path d="M156 173 L156 183 M151 178 L161 178" stroke="var(--capy-outline)" stroke-width="2.4" />
+                                            </g>
+                                        </g>
+
+                                        <!-- Skater Capybara with Red Sport Headband -->
+                                        <g class="skate-capy-rig">
+                                            <path d="M108 58 C105 42, 117 42, 121 57 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Crouching Skater Body -->
+                                            <path d="M96 56
+                                                     C108 56, 120 57, 125 61
+                                                     C131 68, 134 80, 136 92
+                                                     C146 86, 168 88, 178 102
+                                                     C188 116, 188 140, 174 150
+                                                     C162 158, 114 158, 102 149
+                                                     C95 143, 92 128, 91 116
+                                                     C76 118, 59 112, 54 92
+                                                     C49 70, 66 56, 96 56 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Snout Patch -->
+                                            <path d="M67 64 C80 63, 86 76, 86 92 C86 108, 79 116, 68 114 C58 111, 54 101, 54 89 C54 75, 58 65, 67 64 Z" fill="var(--capy-snout)" />
+
+                                            <path d="M96 56 C108 56, 120 57, 125 61 C131 68, 134 80, 136 92 C146 86, 168 88, 178 102 C188 116, 188 140, 174 150 C162 158, 114 158, 102 149 C95 143, 92 128, 91 116 C76 118, 59 112, 54 92 C49 70, 66 56, 96 56 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <!-- Red Ninja/Sport Headband & Fluttering Tails -->
+                                            <path d="M84 62 C98 59, 118 60, 131 66" stroke="#EF4444" stroke-width="7" stroke-linecap="round" />
+                                            <path d="M84 62 C98 59, 118 60, 131 66" stroke="var(--capy-outline)" stroke-width="2" stroke-linecap="round" />
+                                            <path d="M132 65 C144 58, 154 62, 162 56 M132 67 C144 66, 152 72, 160 68" stroke="#EF4444" stroke-width="5" stroke-linecap="round" />
+
+                                            <!-- Determined Eye, Blush & Mouth -->
+                                            <path d="M107 76 C110 81, 116 81, 119 76" stroke="var(--capy-outline)" stroke-width="4" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="111" cy="89" rx="4.5" ry="3.2" fill="var(--capy-blush)" />
+                                            <path d="M66 78 L66 82 M74 78 L74 82" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" />
+                                            <path d="M70 91 L70 99 M64 97 C66 102, 70 102, 70 98 C70 102, 74 102, 76 97" stroke="var(--capy-outline)" stroke-width="3.4" stroke-linecap="round" fill="none" />
+
+                                            <!-- Near Ear -->
+                                            <path d="M121 60 C122 44, 138 43, 134 60 C132 66, 123 65, 121 60 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Back Stripes -->
+                                            <path d="M141 97 C148 95, 155 96, 161 98" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+                                            <path d="M152 103 C159 103, 166 105, 171 108" stroke="var(--capy-stripes)" stroke-width="4" stroke-linecap="round" />
+
+                                            <!-- Paws Planted on Skateboard -->
+                                            <path d="M102 144 L102 160 C102 166 118 166 118 160 L118 144 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" />
+                                            <path d="M148 144 L148 160 C148 166 164 166 164 160 L164 144 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         POSE 10: WAVE HELLO ("VẪY TAY CHÀO & TẶNG TIM")
+                                         ======================================================= -->
+                                    <g class="pose-group pose-wave">
+                                        <!-- Floating Love Hearts -->
+                                        <path class="wave-heart-1" d="M62 72 C56 62, 44 68, 52 78 L62 88 L72 78 C80 68, 68 62, 62 72 Z" fill="#F43F5E" stroke="var(--capy-outline)" stroke-width="3.2" stroke-linejoin="round" />
+                                        <path class="wave-heart-2" d="M168 64 C164 56, 154 60, 160 68 L168 76 L176 68 C182 60, 172 56, 168 64 Z" fill="#FB7185" stroke="var(--capy-outline)" stroke-width="3" stroke-linejoin="round" />
+
+                                        <g class="wave-body-rig">
+                                            <!-- Far Ear -->
+                                            <path d="M114 48 C111 31, 123 31, 127 47 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+
+                                            <!-- Sitting Body -->
+                                            <path d="M102 46
+                                                     C114 46, 126 47, 131 52
+                                                     C137 59, 140 72, 142 84
+                                                     C156 88, 172 104, 174 128
+                                                     C176 152, 166 172, 148 176
+                                                     C130 180, 110 178, 102 166
+                                                     C95 154, 96 132, 98 110
+                                                     C82 112, 65 104, 60 84
+                                                     C55 62, 72 46, 102 46 Z" 
+                                                  fill="var(--capy-coat)" />
+
+                                            <!-- Snout Dark Brown Patch -->
+                                            <path d="M73 54 C86 53, 92 66, 92 83 C92 99, 85 107, 74 105 C64 102, 60 92, 60 80 C60 66, 64 55, 73 54 Z" fill="var(--capy-snout)" />
+
+                                            <!-- Body Outline -->
+                                            <path d="M102 46 C114 46, 126 47, 131 52 C137 59, 140 72, 142 84 C156 88, 172 104, 174 128 C176 152, 166 172, 148 176 C130 180, 110 178, 102 166 C95 154, 96 132, 98 110 C82 112, 65 104, 60 84 C55 62, 72 46, 102 46 Z" 
+                                                  stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+                                            <path d="M98 110 C108 108, 120 100, 126 90" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" fill="none" />
+
+                                            <!-- Nostrils, Sweet Smile & Blush -->
+                                            <path d="M72 70 L72 74 M80 70 L80 74" stroke="var(--capy-outline)" stroke-width="3.8" stroke-linecap="round" />
+                                            <path d="M76 83 L76 92 M70 90 C72 95, 76 95, 76 91 C76 95, 80 95, 82 90" stroke="var(--capy-outline)" stroke-width="3.6" stroke-linecap="round" fill="none" />
+                                            <path d="M113 68 C116 73, 122 73, 125 68" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linecap="round" fill="none" />
+                                            <ellipse cx="117" cy="81" rx="5.5" ry="3.8" fill="var(--capy-blush)" />
+
+                                            <!-- Near Ear + Cute Sprout Leaf on Head -->
+                                            <path d="M127 50 C128 33, 144 32, 140 50 C138 56, 129 55, 127 50 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            <path d="M106 46 Q106 32 114 28 C120 26, 120 36, 108 38 C104 28, 94 28, 98 36" fill="#78C850" stroke="var(--capy-outline)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+
+                                            <!-- 3 Back Stripes -->
+                                            <path d="M152 102 C157 107, 161 113, 163 119" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+                                            <path d="M158 115 C162 121, 165 128, 166 135" stroke="var(--capy-stripes)" stroke-width="4.2" stroke-linecap="round" />
+
+                                            <!-- Enthusiastic Waving Front Paw -->
+                                            <g class="wave-paw">
+                                                <path d="M98 128 L70 108 C62 102, 54 114, 64 122 L94 140 Z" fill="var(--capy-coat)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                                <path d="M78 114 L70 108 C62 102, 54 114, 64 122 L72 127 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linejoin="round" />
+                                            </g>
+
+                                            <!-- Resting Other Paw -->
+                                            <path d="M116 136 L102 146 C96 150, 102 160, 110 156 L124 146 Z" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.2" stroke-linejoin="round" />
+
+                                            <!-- Planted Hind Paws -->
+                                            <path d="M106 164 L106 180 C106 188, 124 188, 124 180 L124 166" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                            <path d="M138 164 L138 180 C138 188, 156 188, 156 180 L156 164" fill="var(--capy-snout)" stroke="var(--capy-outline)" stroke-width="4.5" stroke-linecap="round" />
+                                        </g>
+                                    </g>
+
+                                    <!-- =======================================================
+                                         FOREGROUND GRASS TUFT OVERLAY (For Depth Over Feet)
+                                         ======================================================= -->
+                                    <g class="grass-island-layer pointer-events-none">
+                                        <path d="M84 191 L80 182 L88 187 L92 180 L95 191 Z" fill="var(--grass-top)" stroke="#3D2516" stroke-width="3" stroke-linejoin="round" />
+                                        <path d="M148 192 L145 183 L152 188 L156 182 L159 192 Z" fill="var(--grass-top)" stroke="#3D2516" stroke-width="3" stroke-linejoin="round" />
+                                    </g>
+
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional Full-Width Bottom Grass Strip (Hidden unless Terrain = 'strip') -->
+                <div id="bottomGrassStrip" class="hidden relative w-full h-12 z-25 pointer-events-none overflow-hidden">
+                    <div id="bottomStripTrack" class="w-full h-full strip-scrolling" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2248%22 viewBox=%220 0 120 48%22 fill=%22none%22><path d=%22M0 16 Q15 8 30 16 T60 16 T90 16 T120 16 L120 48 L0 48 Z%22 fill=%22%2378C850%22 stroke=%22%233D2516%22 stroke-width=%223.5%22/><path d=%22M0 30 L120 30 L120 48 L0 48 Z%22 fill=%22%238C5828%22 stroke=%22%233D2516%22 stroke-width=%223.5%22/><circle cx=%2225%22 cy=%2221%22 r=%223%22 fill=%22%23FEF08A%22/><circle cx=%2285%22 cy=%2222%22 r=%223%22 fill=%22%23F4B8C4%22/><path d=%22M52 24 L49 17 M56 24 L59 18%22 stroke=%22%233D2516%22 stroke-width=%222.5%22 stroke-linecap=%22round%22/></svg>'); background-repeat: repeat-x;"></div>
+                </div>
+
+                <!-- Bottom Info Bar -->
+                <div class="px-4 py-2.5 bg-slate-900/90 backdrop-blur-md border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 z-30">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Mẹo</span>
+                        <span>Bấm trực tiếp vào chú Capybara để thả tim & nghe tiếng kêu đáng yêu!</span>
+                    </div>
+                    <div class="font-mono text-[11px] text-slate-400">
+                        10 Poses • Pure Vector SVG • Zero External Images
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: 10 Actions & Customization Controls (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+            
+            <!-- 1. 10 Action Switcher Grid -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#F3BE86]"></span>
+                        1. Bộ 10 Hành Động Mascot (Chạm Để Đổi)
+                    </h2>
+                    <span class="text-[11px] text-amber-300 font-semibold">10/10 Hoạt cảnh</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-2 gap-2">
+                    <button onclick="setCapyAction('turtle', true)" id="act-turtle" class="action-btn p-2.5 rounded-xl border-2 border-[#F3BE86] bg-[#F3BE86]/15 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">🐢</span>
+                        <div class="min-w-0">
+                            <div class="font-extrabold text-white text-xs truncate">1. Cưỡi Rùa Xanh</div>
+                            <div class="text-[10px] text-amber-200/80 truncate">Chuẩn mẫu ảnh 100%</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('walk', true)" id="act-walk" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">🐾</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">2. Đi Bộ Dạo Chơi</div>
+                            <div class="text-[10px] text-slate-400 truncate">Bước đi + bụi cỏ</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('play', true)" id="act-play" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">🍊</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">3. Tung Hứng Quýt</div>
+                            <div class="text-[10px] text-slate-400 truncate">Đứng 2 chân nghịch</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('sleep', true)" id="act-sleep" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">💤</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">4. Phơi Bụng Ngủ</div>
+                            <div class="text-[10px] text-slate-400 truncate">Thở bụng + Bong bóng</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('onsen', true)" id="act-onsen" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">♨️</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">5. Ngâm Suối Nóng</div>
+                            <div class="text-[10px] text-slate-400 truncate">Bồn gỗ + Khói bốc</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('study', true)" id="act-study" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">📖</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">6. Đọc Sách Học Bài</div>
+                            <div class="text-[10px] text-slate-400 truncate">Đeo kính + Từ vựng</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('eat', true)" id="act-eat" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">🍉</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">7. Gặm Dưa Hấu</div>
+                            <div class="text-[10px] text-slate-400 truncate">Nhai phúng phính</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('dance', true)" id="act-dance" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">🎧</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">8. Nhảy Disco Quẩy</div>
+                            <div class="text-[10px] text-slate-400 truncate">Đeo kính + Tai nghe</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('skate', true)" id="act-skate" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">🛹</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">9. Trượt Ván Lướt</div>
+                            <div class="text-[10px] text-slate-400 truncate">Băng đô đỏ + Gió</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setCapyAction('wave', true)" id="act-wave" class="action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5">
+                        <span class="text-xl shrink-0">👋</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-200 text-xs truncate">10. Vẫy Tay Tặng Tim</div>
+                            <div class="text-[10px] text-slate-400 truncate">Chào đón khách web</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Terrain & Cel-Shading Switcher -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-3.5">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    2. Chế Độ Đất Cỏ Bên Dưới & Đổ Bóng
+                </h2>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setTerrainMode('island')" id="ter-island" class="p-2 rounded-xl border-2 border-emerald-400 bg-emerald-400/15 text-center transition">
+                        <div class="text-base">🏝️</div>
+                        <div class="text-[11px] font-bold text-white mt-0.5">Đảo Cỏ Nổi</div>
+                    </button>
+                    <button onclick="setTerrainMode('strip')" id="ter-strip" class="p-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-center transition">
+                        <div class="text-base">🌿</div>
+                        <div class="text-[11px] font-bold text-slate-200 mt-0.5">Dải Cỏ Đáy</div>
+                    </button>
+                    <button onclick="setTerrainMode('none')" id="ter-none" class="p-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-center transition">
+                        <div class="text-base">✨</div>
+                        <div class="text-[11px] font-bold text-slate-200 mt-0.5">Không Đất Cỏ</div>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-xs text-slate-300 font-medium">Lớp bóng Cel-Shading & Viền sáng:</span>
+                    <button id="btnCelShade" onclick="toggleCelShading()" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">
+                        Đang BẬT ✨
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Color Palette, Speed, Size & Custom Speech -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-4">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    3. Màu Lông, Kích Thước & Lời Thoại
+                </h2>
+
+                <!-- Fur Palettes -->
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="setFurPalette('original')" class="p-1.5 rounded-xl border border-slate-700 hover:border-amber-300 bg-slate-800/70 flex flex-col items-center gap-1 transition">
+                        <span class="w-6 h-6 rounded-full bg-[#F3BE86] border-2 border-[#3D2516]"></span>
+                        <span class="text-[10px] font-bold text-slate-200">Mật Ong</span>
+                    </button>
+                    <button onclick="setFurPalette('milktea')" class="p-1.5 rounded-xl border border-slate-700 hover:border-amber-300 bg-slate-800/70 flex flex-col items-center gap-1 transition">
+                        <span class="w-6 h-6 rounded-full bg-[#F6DFC4] border-2 border-[#3D2516]"></span>
+                        <span class="text-[10px] font-bold text-slate-200">Trà Sữa</span>
+                    </button>
+                    <button onclick="setFurPalette('sakura')" class="p-1.5 rounded-xl border border-slate-700 hover:border-amber-300 bg-slate-800/70 flex flex-col items-center gap-1 transition">
+                        <span class="w-6 h-6 rounded-full bg-[#F9C6D3] border-2 border-[#3D2516]"></span>
+                        <span class="text-[10px] font-bold text-slate-200">Sakura</span>
+                    </button>
+                    <button onclick="setFurPalette('mocha')" class="p-1.5 rounded-xl border border-slate-700 hover:border-amber-300 bg-slate-800/70 flex flex-col items-center gap-1 transition">
+                        <span class="w-6 h-6 rounded-full bg-[#C68B59] border-2 border-[#3D2516]"></span>
+                        <span class="text-[10px] font-bold text-slate-200">Mocha</span>
+                    </button>
+                </div>
+
+                <!-- Sliders -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Kích thước:</span>
+                            <span id="sizeValueLabel" class="font-mono font-bold text-[#F3BE86]">235px</span>
+                        </div>
+                        <input type="range" min="130" max="310" value="235" oninput="updateSize(this.value)" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Tốc độ diễn:</span>
+                            <span id="speedValueLabel" class="font-mono font-bold text-[#F3BE86]">1.0x</span>
+                        </div>
+                        <input type="range" min="0.5" max="2.2" step="0.1" value="1.0" oninput="updateSpeed(this.value)" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Speech Input -->
+                <div class="flex items-center gap-2">
+                    <input id="customSpeechInput" type="text" placeholder="Nhập lời thoại cho Capybara..." value="Học từ vựng cùng Chapy nhé! 🍊" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-[#F3BE86]">
+                    <button onclick="applyCustomSpeech()" class="px-3 py-2 rounded-xl bg-[#F3BE86] text-[#3D2516] font-extrabold text-xs hover:bg-[#f7ca99] transition shrink-0">
+                        Nói Ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Embed Code Export Modal -->
+    <div id="codeModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">📦</span>
+                    <div>
+                        <h3 class="font-extrabold text-white text-sm sm:text-base">Mã Nhúng Capybara Web Mascot (Đầy Đủ 10 Hành Động & Đất Cỏ)</h3>
+                        <p class="text-xs text-slate-400">Copy đoạn code độc lập dưới đây và dán trước thẻ <code>&lt;/body&gt;</code> của website bạn</p>
+                    </div>
+                </div>
+                <button onclick="closeCodeModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="p-4 flex-1 overflow-y-auto bg-slate-950 font-mono text-xs text-emerald-300">
+                <pre id="embedCodeOutput" class="whitespace-pre-wrap break-all select-all"></pre>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-900 flex items-center justify-between gap-3">
+                <span id="copyConfirmMsg" class="text-xs text-emerald-400 font-bold opacity-0 transition">✅ Đã sao chép vào Clipboard!</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeCodeModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Đóng</button>
+                    <button onclick="copyEmbedCode()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#F3BE86] text-[#3D2516] border-2 border-[#3D2516] hover:bg-[#f7ca99]">
+                        Sao Chép Toàn Bộ Code
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===============================================================
+         STUDIO INTERACTIVE JAVASCRIPT ENGINE
+         =============================================================== -->
+    <script>
+        const ACTIONS = {
+            turtle: {
+                badge: '🐢 Cưỡi Rùa Xanh',
+                speech: '🐢 Đi chậm mà chắc, học vui mỗi ngày~',
+                canMove: true,
+                moveSpeed: 0.75
+            },
+            walk: {
+                badge: '🐾 Đi Bộ Dạo Chơi',
+                speech: '🐾 Lạch bạch... dạo quanh trang web chút nào!',
+                canMove: true,
+                moveSpeed: 1.15
+            },
+            play: {
+                badge: '🍊 Tung Hứng Quýt',
+                speech: '🍊 Xem Chapy biểu diễn tung hứng quýt Yuzu nè!',
+                canMove: false,
+                moveSpeed: 0
+            },
+            sleep: {
+                badge: '💤 Phơi Bụng Ngủ',
+                speech: '💤 Khò khò... nằm phơi bụng trên cỏ êm quá~',
+                canMove: false,
+                moveSpeed: 0
+            },
+            onsen: {
+                badge: '♨️ Ngâm Suối Nóng',
+                speech: '♨️ Ahhh~ Ngâm suối nước nóng Yuzu thư giãn tuyệt vời!',
+                canMove: false,
+                moveSpeed: 0
+            },
+            study: {
+                badge: '📖 Đọc Sách Học Bài',
+                speech: '📖 你好! Ôn tập từ vựng mỗi ngày đạt A+ nhé!',
+                canMove: false,
+                moveSpeed: 0
+            },
+            eat: {
+                badge: '🍉 Gặm Dưa Hấu',
+                speech: '🍉 Nhồm nhoàm... dưa hấu mát ngọt tiếp thêm năng lượng!',
+                canMove: false,
+                moveSpeed: 0
+            },
+            dance: {
+                badge: '🎧 Nhảy Disco Quẩy',
+                speech: '🎧 Lên nhạc nào! Quẩy tưng bừng mừng thuộc hết bài~',
+                canMove: false,
+                moveSpeed: 0
+            },
+            skate: {
+                badge: '🛹 Trượt Ván Lướt',
+                speech: '🛹 Vèo vèo!! Lướt ván tốc độ cao qua mọi thử thách!',
+                canMove: true,
+                moveSpeed: 2.35
+            },
+            wave: {
+                badge: '👋 Vẫy Tay Tặng Tim',
+                speech: '👋 Chào mừng bạn nhé! Chúc bạn một ngày tràn đầy niềm vui ❤️',
+                canMove: false,
+                moveSpeed: 0
+            }
+        };
+
+        const ACTION_KEYS = Object.keys(ACTIONS);
+        let currentAction = 'turtle';
+        let isRoaming = true;
+        let isAiDirector = true;
+        let terrainMode = 'island'; // 'island' | 'strip' | 'none'
+        let celShading = true;
+
+        // Roaming physics variables
+        let posX = 0;
+        let dir = -1; // -1 = facing left (default art), 1 = facing right
+        let speedMultiplier = 1.0;
+        let aiTimer = null;
+
+        const mascotEl = document.getElementById('capyMascot');
+        const stageWrapperEl = document.getElementById('capyStageWrapper');
+        const roamTrackEl = document.getElementById('roamTrack');
+        const speechBubbleEl = document.getElementById('capySpeechBubble');
+        const speechTextEl = document.getElementById('speechText');
+        const stateBadgeEl = document.getElementById('currentStateBadge');
+
+        // Switch between the 10 Capybara states
+        function setCapyAction(actionKey, manualClick = false) {
+            if (!ACTIONS[actionKey]) return;
+            currentAction = actionKey;
+
+            // Update classes on mascot wrapper
+            ACTION_KEYS.forEach(k => mascotEl.classList.remove(`capy-state-${k}`));
+            mascotEl.classList.add(`capy-state-${actionKey}`);
+
+            // Update badge and speech bubble
+            stateBadgeEl.textContent = ACTIONS[actionKey].badge;
+            showSpeech(ACTIONS[actionKey].speech);
+
+            // Highlight active button in the 10-button grid
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.className = 'action-btn p-2.5 rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 text-left transition flex items-center gap-2.5';
+            });
+            const activeBtn = document.getElementById(`act-${actionKey}`);
+            if (activeBtn) {
+                activeBtn.className = 'action-btn p-2.5 rounded-xl border-2 border-[#F3BE86] bg-[#F3BE86]/15 text-left transition flex items-center gap-2.5 shadow-md';
+            }
+
+            // Update bottom strip scrolling if in strip mode
+            updateStripScrollState();
+
+            // Reset AI timer if user manually picked an action
+            if (manualClick && isAiDirector) {
+                restartAiDirectorTimer();
+            }
+        }
+
+        function showSpeech(text) {
+            speechTextEl.textContent = text;
+            speechBubbleEl.classList.remove('opacity-0', '-translate-y-1');
+            speechBubbleEl.classList.add('opacity-100', 'translate-y-0');
+        }
+
+        function applyCustomSpeech() {
+            const val = document.getElementById('customSpeechInput').value.trim();
+            if (val) {
+                showSpeech(val);
+                triggerCapyClick(false);
+            }
+        }
+
+        // Click / Poke Interaction on Capybara
+        function triggerCapyClick(cycleState = true) {
+            mascotEl.classList.remove('capy-poke-jump');
+            void mascotEl.offsetWidth;
+            mascotEl.classList.add('capy-poke-jump');
+
+            // Spawn floating heart/sparkle particle
+            const particle = document.createElement('div');
+            particle.className = 'heart-burst-particle text-sm text-rose-500 drop-shadow';
+            const emojis = ['❤️ +100 Chill', '🍊 Yuzu!', '✨ Kawaii!', '💖 加油!', '🐾 Squeak~'];
+            particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            stageWrapperEl.appendChild(particle);
+            setTimeout(() => particle.remove(), 750);
+
+            if (cycleState) {
+                const idx = (ACTION_KEYS.indexOf(currentAction) + 1) % ACTION_KEYS.length;
+                setCapyAction(ACTION_KEYS[idx], true);
+            }
+        }
+
+        // Terrain Mode Switcher ('island' | 'strip' | 'none')
+        function setTerrainMode(mode) {
+            terrainMode = mode;
+            const islandLayers = document.querySelectorAll('.grass-island-layer');
+            const bottomStrip = document.getElementById('bottomGrassStrip');
+
+            islandLayers.forEach(el => {
+                el.style.display = (mode === 'island') ? 'block' : 'none';
+            });
+            bottomStrip.classList.toggle('hidden', mode !== 'strip');
+
+            ['island', 'strip', 'none'].forEach(m => {
+                const btn = document.getElementById(`ter-${m}`);
+                if (m === mode) {
+                    btn.className = 'p-2 rounded-xl border-2 border-emerald-400 bg-emerald-400/15 text-center transition';
+                } else {
+                    btn.className = 'p-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-center transition';
+                }
+            });
+
+            updateStripScrollState();
+        }
+
+        function updateStripScrollState() {
+            const stripTrack = document.getElementById('bottomStripTrack');
+            if (!stripTrack) return;
+            const shouldScroll = ACTIONS[currentAction].canMove && isRoaming;
+            stripTrack.style.animationPlayState = shouldScroll ? 'running' : 'paused';
+        }
+
+        // Cel-Shading Toggle
+        function toggleCelShading() {
+            celShading = !celShading;
+            mascotEl.classList.toggle('no-cel-shading', !celShading);
+            const btn = document.getElementById('btnCelShade');
+            if (celShading) {
+                btn.textContent = 'Đang BẬT ✨';
+                btn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition';
+            } else {
+                btn.textContent = 'Đang TẮT (Phẳng)';
+                btn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+            }
+        }
+
+        // Fur Color Palette Switcher
+        function setFurPalette(preset) {
+            const root = document.documentElement;
+            const palettes = {
+                original: { coat: '#F3BE86', hi: '#FFE1BC', sh: '#E0A364', snout: '#6F4A28', stripe: '#B58250' },
+                milktea:  { coat: '#F6DFC4', hi: '#FFF3E4', sh: '#E2C29D', snout: '#7C5836', stripe: '#C59B72' },
+                sakura:   { coat: '#F9C6D3', hi: '#FFE4EC', sh: '#E5A5B7', snout: '#7A4453', stripe: '#C97A90' },
+                mocha:    { coat: '#C68B59', hi: '#DFA878', sh: '#A86E3E', snout: '#4A2C14', stripe: '#82522A' }
+            };
+            const p = palettes[preset] || palettes.original;
+            root.style.setProperty('--capy-coat', p.coat);
+            root.style.setProperty('--capy-highlight', p.hi);
+            root.style.setProperty('--capy-shadow', p.sh);
+            root.style.setProperty('--capy-snout', p.snout);
+            root.style.setProperty('--capy-stripes', p.stripe);
+        }
+
+        // Stage Background Switcher
+        function setStageBg(mode) {
+            const stage = document.getElementById('stageContainer');
+            const mockup = document.getElementById('webMockupLayer');
+            stage.classList.remove('bg-checkerboard-dark', 'bg-ref-lavender', 'bg-sky-meadow');
+            mockup.classList.add('hidden');
+
+            if (mode === 'checker-dark') stage.classList.add('bg-checkerboard-dark');
+            if (mode === 'ref-lavender') stage.classList.add('bg-ref-lavender');
+            if (mode === 'sky-meadow') {
+                stage.classList.add('bg-sky-meadow');
+                mockup.classList.remove('hidden');
+            }
+
+            ['ref-lavender', 'checker-dark', 'sky-meadow'].forEach(id => {
+                const btn = document.getElementById(`bg-${id}`);
+                if (id === mode) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F3BE86] text-[#3D2516] transition';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition';
+                }
+            });
+        }
+
+        // Size & Speed Sliders
+        function updateSize(val) {
+            document.documentElement.style.setProperty('--capy-size', `${val}px`);
+            document.getElementById('sizeValueLabel').textContent = `${val}px`;
+        }
+
+        function updateSpeed(val) {
+            speedMultiplier = parseFloat(val);
+            document.documentElement.style.setProperty('--capy-speed', val);
+            document.getElementById('speedValueLabel').textContent = `${parseFloat(val).toFixed(1)}x`;
+        }
+
+        // Horizontal Roaming Loop along the bottom track
+        function toggleRoaming() {
+            isRoaming = !isRoaming;
+            document.getElementById('roamLabel').textContent = isRoaming ? 'BẬT' : 'TẮT';
+            document.getElementById('roamDot').className = isRoaming
+                ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+                : 'w-2 h-2 rounded-full bg-slate-500';
+            if (!isRoaming) {
+                posX = 0;
+                stageWrapperEl.style.transform = `translateX(0px)`;
+            }
+            updateStripScrollState();
+        }
+
+        function animateRoamingLoop() {
+            const actionCfg = ACTIONS[currentAction];
+            if (isRoaming && actionCfg && actionCfg.canMove) {
+                const maxOffset = Math.max(60, (roamTrackEl.clientWidth - mascotEl.clientWidth) / 2 - 28);
+                posX += dir * actionCfg.moveSpeed * speedMultiplier;
+
+                if (posX <= -maxOffset) {
+                    posX = -maxOffset;
+                    dir = 1;
+                    mascotEl.classList.add('capy-face-right');
+                } else if (posX >= maxOffset) {
+                    posX = maxOffset;
+                    dir = -1;
+                    mascotEl.classList.remove('capy-face-right');
+                }
+                stageWrapperEl.style.transform = `translateX(${posX.toFixed(1)}px)`;
+            }
+            requestAnimationFrame(animateRoamingLoop);
+        }
+
+        // AI Pet Autonomous Director (Cycles through all 10 actions naturally)
+        function toggleAiDirector() {
+            isAiDirector = !isAiDirector;
+            document.getElementById('aiLabel').textContent = isAiDirector ? 'BẬT' : 'TẮT';
+            document.getElementById('aiDot').className = isAiDirector
+                ? 'w-2 h-2 rounded-full bg-amber-400 animate-ping'
+                : 'w-2 h-2 rounded-full bg-slate-500';
+
+            if (isAiDirector) {
+                restartAiDirectorTimer();
+            } else if (aiTimer) {
+                clearInterval(aiTimer);
+            }
+        }
+
+        function restartAiDirectorTimer() {
+            if (aiTimer) clearInterval(aiTimer);
+            aiTimer = setInterval(() => {
+                if (!isAiDirector) return;
+                const nextKey = ACTION_KEYS[Math.floor(Math.random() * ACTION_KEYS.length)];
+                setCapyAction(nextKey, false);
+            }, 6800);
+        }
+
+        // Embed Code Generator Modal
+        function openCodeModal() {
+            const svgMarkup = document.getElementById('capyMasterSvg').outerHTML;
+            const styles = document.querySelector('style').innerHTML;
+
+            const embedSnippet = `<!-- CAPYBARA WEB MASCOT WIDGET (10 ACTIONS + PARALLAX GRASS) -->
+<style>
+${styles}
+#capy-floating-dock {
+    position: fixed;
+    bottom: 12px;
+    left: 24px;
+    z-index: 9999;
+    pointer-events: none;
+}
+#capy-floating-dock .capy-widget-wrapper {
+    pointer-events: auto;
+}
+</style>
+
+<div id="capy-floating-dock">
+    <div id="capyWebMascot" class="capy-widget-wrapper capy-state-${currentAction}" onclick="window.nextCapyPose()">
+        ${svgMarkup}
+    </div>
+</div>
+
+<script>
+(function(){
+    const poses = ['turtle','walk','play','sleep','onsen','study','eat','dance','skate','wave'];
+    let idx = poses.indexOf('${currentAction}');
+    const el = document.getElementById('capyWebMascot');
+    window.nextCapyPose = function() {
+        poses.forEach(p => el.classList.remove('capy-state-' + p));
+        idx = (idx + 1) % poses.length;
+        el.classList.add('capy-state-' + poses[idx]);
+    };
+    setInterval(() => window.nextCapyPose(), 8000);
+})();
+<\/script>`;
+
+            document.getElementById('embedCodeOutput').textContent = embedSnippet;
+            const modal = document.getElementById('codeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCodeModal() {
+            const modal = document.getElementById('codeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyEmbedCode() {
+            const codeText = document.getElementById('embedCodeOutput').textContent;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = codeText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            const msg = document.getElementById('copyConfirmMsg');
+            msg.classList.remove('opacity-0');
+            setTimeout(() => msg.classList.add('opacity-0'), 2500);
+        }
+
+        // Start Studio on Load
+        window.onload = function () {
+            setCapyAction('turtle', false);
+            restartAiDirectorTimer();
+            requestAnimationFrame(animateRoamingLoop);
+        };
+    </script>
+</body>
+</html>

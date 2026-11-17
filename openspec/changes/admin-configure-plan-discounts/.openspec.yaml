@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-17
+goal: Keep public plan pricing and newly created order amounts synchronized with
+  admin-selected per-plan discounts

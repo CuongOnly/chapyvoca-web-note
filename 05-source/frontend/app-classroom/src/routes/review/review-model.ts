@@ -2,12 +2,13 @@
  * @file 05-source/frontend/app-classroom/src/routes/review/review-model.ts
  * @purpose Phiên ôn thẻ (từ vựng, mẫu câu, ngữ pháp): lấy hàng đợi SRS (cần ôn → mới → đến hạn → chưa đến hạn, xáo bằng Rng), ghi từng câu trả lời (recordReview → kho người học), cộng XP chỉ dương, kết thúc ghi một dòng hoạt động
  * @exports ReviewSession, startSession, answer, finishSession, newRng, REVIEW_SIZES
- * @reuses domain (reviewQueue, recordReview, REVIEW_XP, createSeededRng, expandSeed), app/learner, @classplay/content/zh (ZhVocab)
+ * @reuses app/answers (recordAnswer), domain (reviewQueue, REVIEW_XP, createSeededRng, expandSeed), app/learner, @classplay/content/zh (ZhVocab)
  * @standards rule 1 (quyết định thứ tự trước khi hiện), rule 6 (XP ≥ 0), ALG (Rng không lệch), ADR-0015
  * @change openspec/changes/zh-learning
  */
 import type { LearnKind } from "@classplay/schemas";
-import { createSeededRng, expandSeed, recordReview, REVIEW_XP, reviewQueue } from "@classplay/domain";
+import { createSeededRng, expandSeed, REVIEW_XP, reviewQueue } from "@classplay/domain";
+import { recordAnswer } from "../../app/answers";
 import { awardXp, learner } from "../../app/learner";
 import type { ReviewCard } from "./review-cards";
 
@@ -37,8 +38,7 @@ export async function startSession(cards: readonly ReviewCard[], kind: LearnKind
 export async function answer(s: ReviewSession, remembered: boolean): Promise<ReviewSession> {
   const card = s.cards.at(s.index);
   if (!card) return s;
-  const old = (await learner().progressGet(card.kind, card.id)) ?? null;
-  await learner().saveProgress(card.kind, card.id, recordReview(old, remembered, Date.now()));
+  await recordAnswer(card.kind, card.id, remembered); // đường ghi chung (tuần tự theo mục)
   const gain = remembered ? REVIEW_XP.remembered : REVIEW_XP.practised;
   return { ...s, index: s.index + 1, remembered: s.remembered + (remembered ? 1 : 0), xp: s.xp + gain };
 }

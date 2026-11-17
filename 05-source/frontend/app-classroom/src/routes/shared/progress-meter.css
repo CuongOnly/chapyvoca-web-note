@@ -1,0 +1,35 @@
+/* @file 05-source/frontend/app-classroom/src/routes/shared/progress-meter.css
+   @purpose Thanh tiến độ: rãnh bo tròn có bóng trong, phần đầy gradient theo mức + ánh sáng chạy một lần khi đổi (chỉ transform/opacity), vạch mốc, số % đậm; giảm chuyển động → không chạy
+   @standards MOTION-MEDIA §9, rule 8, WCAG (tương phản chữ)
+   @change openspec/changes/add-learned-progress */
+.pm-meter { display: grid; gap: 6px; min-inline-size: 0; }
+.pm-meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pm-meter__label { font-weight: 700; font-size: .9rem; color: var(--color-on-surface); min-inline-size: 0; }
+.pm-meter__pct { font: 800 1rem/1 var(--font-display, var(--font-body, sans-serif)); color: var(--pm-ink); font-variant-numeric: tabular-nums; }
+.pm-meter__track {
+  --pm-h: 12px; position: relative; block-size: var(--pm-h); border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--sun-strong, #e3a33a) 18%, var(--color-surface, #fff));
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / .12);
+}
+.pm-meter--sm .pm-meter__track { --pm-h: 8px; }
+.pm-meter--sm .pm-meter__label { font-size: .8rem; }
+.pm-meter--sm .pm-meter__pct { font-size: .85rem; }
+.pm-meter__fill {
+  position: absolute; inset: 0; border-radius: inherit; transform-origin: 0 50%; transform: scaleX(var(--pm-fill, 0));
+  background: linear-gradient(90deg, var(--pm-a), var(--pm-b)); transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.pm-meter__fill::after { /* ánh sáng chạy qua một lần khi giá trị đổi */
+  content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent);
+  transform: translateX(-100%); animation: pm-shine 1.2s ease-out .2s 1;
+}
+@keyframes pm-shine { to { transform: translateX(100%); } }
+.pm-meter__tick { position: absolute; inset-block: 2px; inline-size: 2px; margin-inline-start: -1px; border-radius: 2px; background: rgb(255 255 255 / .65); }
+.pm-meter__tick:not(.is-past) { background: color-mix(in srgb, var(--color-on-surface) 14%, transparent); }
+.pm-meter__sub { font-size: .78rem; color: var(--color-muted); }
+.pm-meter--low { --pm-a: #f59e0b; --pm-b: #f97316; --pm-ink: #c2410c; }
+.pm-meter--mid { --pm-a: #38bdf8; --pm-b: #2563eb; --pm-ink: #1d4ed8; }
+.pm-meter--high { --pm-a: #34d399; --pm-b: #059669; --pm-ink: #047857; }
+.pm-meter--done { --pm-a: #22c55e; --pm-b: #15803d; --pm-ink: #15803d; }
+@media (prefers-reduced-motion: reduce) { .pm-meter__fill { transition: none; } .pm-meter__fill::after { animation: none; } }
+:root[data-motion="reduced"] .pm-meter__fill { transition: none; }
+:root[data-motion="reduced"] .pm-meter__fill::after { animation: none; }

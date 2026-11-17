@@ -30,6 +30,7 @@ export const srsProgressSchema = z.object({
   lastAt: ms.nullable(),
   dueAt: ms.nullable(),
   flagged: z.boolean(),
+  correct: z.number().int().nonnegative().max(1_000_000).exactOptional(), // số lần trả lời đúng (dữ liệu cũ: thiếu)
 }).strict();
 
 /** Một dòng tiến độ: khoá "kind:itemId". */

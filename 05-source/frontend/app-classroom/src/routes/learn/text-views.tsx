@@ -15,6 +15,7 @@ import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
+import { LevelProgress, useStatusFilter } from "./progress-bits";
 import { useLevel } from "./use-level";
 import { TopicPicker, useTopicFilter } from "./topic-picker";
 import { useProgress } from "./use-progress";
@@ -47,11 +48,14 @@ function GrammarItem({ g }: { readonly g: ZhGrammar }): ReactNode {
 }
 
 /** Danh sách ngữ pháp đã nạp. */
-function GrammarList({ items }: { readonly items: readonly ZhGrammar[] }): ReactNode {
+function GrammarList({ items, level }: { readonly items: readonly ZhGrammar[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
-  const s = useListState(items, grammarFields);
+  const progress = useProgress("grammar");
+  const status = useStatusFilter(items, progress);
+  const s = useListState(status.shown, grammarFields);
   return (
     <>
+      <LevelProgress level={level} unit="grammar" counts={status.counts} filter={status.filter} onFilter={(x) => { status.setFilter(x); s.setPage(0); }} />
       <div className="ln-tools"><SearchBox value={s.query} onChange={s.setQuery} /><span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span></div>
       <div className="ln-list">{s.view.rows.map((g) => <GrammarItem key={g.id} g={g} />)}</div>
       <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />
@@ -63,7 +67,7 @@ function GrammarList({ items }: { readonly items: readonly ZhGrammar[] }): React
 export function GrammarView({ levels }: { readonly levels: readonly ZhLevel[] }): ReactNode {
   const [level, setLevel] = useLevel(levels);
   const data = useLoad(`grammar-${level}`, () => zhPacks().grammar(level));
-  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <GrammarList key={level} items={data.value} /> : <LoadState data={data} />}</>;
+  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <GrammarList key={level} items={data.value} level={level} /> : <LoadState data={data} level={level} />}</>;
 }
 
 const sentenceFields = (x: ZhSentence): readonly string[] => [x.zh, x.pinyin, x.meaning];
@@ -75,20 +79,22 @@ function SentenceRow({ x, open, onPractice }: { readonly x: ZhSentence; readonly
     <li className="ln-sent">
       <span className="ln-sent__zh"><GlossLine line={x}><Glossed text={x.zh} /></GlossLine></span><span className="hm-pinyin">{x.pinyin}</span><span>{x.meaning}</span>
       <span className="ln-sent__btns"><SpeakBtn text={x.zh} /><button type="button" className="ln-star" aria-pressed={open} aria-label={t("speak.mic")} onClick={onPractice}><span aria-hidden="true">🎤</span></button></span>
-      {open && <div className="ln-sent__practice"><SpeakCheck target={x.zh} compact /></div>}
+      {open && <div className="ln-sent__practice"><SpeakCheck target={x.zh} compact record={{ kind: "sentence", id: x.id }} /></div>}
     </li>
   );
 }
 
 /** Danh sách mẫu câu đã nạp (lọc theo chủ đề). */
-function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): ReactNode {
+function SentenceList({ items, level }: { readonly items: readonly ZhSentence[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
   const progress = useProgress("sentence");
+  const status = useStatusFilter(items, progress);
   const f = useTopicFilter(items, progress);
-  const s = useListState(items, sentenceFields, f.match);
+  const s = useListState(status.shown, sentenceFields, f.match);
   const [practice, setPractice] = useState<number | null>(null);
   return (
     <>
+      <LevelProgress level={level} unit="sentence" counts={status.counts} filter={status.filter} onFilter={(x) => { status.setFilter(x); s.setPage(0); }} />
       <TopicPicker f={{ ...f, setGroup: (g) => { f.setGroup(g); s.setPage(0); }, setTopic: (x) => { f.setTopic(x); s.setPage(0); } }} />
       <div className="ln-tools">
         <SearchBox value={s.query} onChange={s.setQuery} />
@@ -105,7 +111,7 @@ function SentenceList({ items }: { readonly items: readonly ZhSentence[] }): Rea
 export function SentencesView({ levels }: { readonly levels: readonly ZhLevel[] }): ReactNode {
   const [level, setLevel] = useLevel(levels);
   const data = useLoad(`sentences-${level}`, () => zhPacks().sentences(level));
-  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <SentenceList key={level} items={data.value} /> : <LoadState data={data} />}</>;
+  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <SentenceList key={level} items={data.value} level={level} /> : <LoadState data={data} level={level} />}</>;
 }
 
 /** Góc đọc mỗi ngày. */

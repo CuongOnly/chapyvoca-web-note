@@ -1,45 +1,44 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/delight/chapy.ts
- * @purpose Linh vật Chapy chạy quanh trang (module DOM thuần, gắn vào Scope): đi dạo dọc mép dưới bằng CSS transition trên transform (không đổi layout, không vòng rAF), dừng nghỉ rồi đi tiếp; chạm → nói / cáu / khóc / về tổ ngủ (chapy-model); 60 s không chạm → về tổ; tab ẩn → dừng hẳn; giảm chuyển động → nằm yên ở tổ (vẫn chạm được); nút ẩn Chapy; DOM dựng bằng createElement (không innerHTML)
- * @exports mountChapy, ChapyDeps
- * @reuses delight/chapy-model, engine-kit (Scope), contracts (Rng, Localizer)
- * @standards rule 2 (không state React trong vòng animation), rule 4 (Scope dọn hết), rule 5 (không innerHTML), rule 8 (giảm chuyển động), PERFORMANCE §4 (chỉ transform/opacity)
- * @change openspec/changes/add-delight-effects
+ * @purpose Linh vật Chapy theo bản thiết kế mascot studio (module DOM thuần trên Scope): 10 hành động kawaii trên đảo cỏ, đi dạo dọc mép dưới (CSS transition), "đạo diễn" tự đổi hành động, chạm → nảy + hạt "❤️" + lời thoại + hành động kế, lâu không chạm → ngủ (8 s sau dừng hẳn hoạt ảnh), tab ẩn → dừng hẳn hoạt ảnh; cỡ/tốc độ/màu lông/đảo cỏ/lời chào theo cài đặt quản trị; điện thoại: nhỏ xinh phía trên thanh điều hướng (hoặc ẩn); giảm chuyển động / máy yếu → đứng yên; nút ẩn Chapy
+ * @exports ChapyDeps, mountChapy
+ * @reuses engine-kit (Scope), chapy-model, chapy-motion, chapy-art
+ * @standards rule 2 (không state React), rule 4 (Scope dọn hết), rule 5 (không innerHTML), rule 8 (giảm chuyển động), PERFORMANCE §4 (chỉ transform/opacity, dừng khi ẩn)
+ * @change openspec/changes/add-mascot-studio
  */
 import type { Localizer, Rng } from "@classplay/contracts";
 import type { Scope } from "@classplay/engine-kit";
-import { initialChapy, nextTarget, tapChapy, tickChapy, type ChapyState } from "./chapy-model";
-import { chapyArt } from "./chapy-art";
+import { createChapyArt, type ChapyArt } from "./chapy-art";
+import { initialChapy, sizeOf, tapChapy, tickChapy, type ChapyAction, type ChapyState, type MascotConfig } from "./chapy-model";
+import { createMotion, speedMul, type Motion } from "./chapy-motion";
 
 /** Phụ thuộc của Chapy. */
-export interface ChapyDeps { readonly t: Localizer["t"]; readonly rng: Rng; readonly reduced: boolean; readonly onHide: () => void; readonly now: () => number }
+export interface ChapyDeps { readonly t: Localizer["t"]; readonly rng: Rng; readonly reduced: boolean; readonly cfg: MascotConfig; readonly onHide: () => void; readonly now: () => number }
 
-const SPEED_PX_PER_S = 70;
-const PAUSE_MIN_MS = 1800;
-const PAUSE_SPAN_MS = 2600;
 const BUBBLE_MS = 4200;
 const TICK_MS = 5000;
-const NEST_X = 12;
-const RIGHT_GUARD = 104; // chừa chỗ nút chat nổi bên phải
-const TIPS = 4;
+const POP_MS = 760;
+const POPS = 5;
 const MS = 1000;
+const PHONE = "(max-width: 767.98px)";
+const REST_MS = 8000; // ngủ lâu (không ai ở đó): sau ~3 nhịp thở thì dừng hẳn hoạt ảnh — tab mở cả ngày vẫn không tốn CPU
 
-/** Khung DOM của Chapy. */
-interface View { readonly root: HTMLElement; readonly body: HTMLButtonElement; readonly bubble: HTMLElement; readonly nest: HTMLElement }
+/** Khung DOM. */
+interface View { readonly root: HTMLElement; readonly body: HTMLButtonElement; readonly bubble: HTMLElement; readonly hide: HTMLButtonElement; readonly art: ChapyArt }
 
 /** Dựng DOM (không innerHTML). */
-function build(t: Localizer["t"]): View {
-  const nest = document.createElement("div");
-  nest.className = "dl-nest";
-  nest.setAttribute("aria-hidden", "true");
+function build(d: ChapyDeps): View {
   const root = document.createElement("div");
   root.className = "dl-chapy";
   root.dataset["testid"] = "chapy";
+  root.dataset["palette"] = d.cfg.palette;
+  root.style.setProperty("--capy-speed", String(speedMul(d.cfg.speed)));
+  const art = createChapyArt(d.cfg.ground);
   const body = document.createElement("button");
   body.type = "button";
   body.className = "dl-chapy-body";
-  body.setAttribute("aria-label", t("delight.chapy.label"));
-  body.append(chapyArt());
+  body.setAttribute("aria-label", d.t("delight.chapy.label"));
+  body.append(art.svg);
   const bubble = document.createElement("p");
   bubble.className = "dl-bubble";
   bubble.setAttribute("role", "status");
@@ -47,95 +46,92 @@ function build(t: Localizer["t"]): View {
   const hide = document.createElement("button");
   hide.type = "button";
   hide.className = "dl-hide";
-  hide.setAttribute("aria-label", t("delight.chapy.hide"));
+  hide.setAttribute("aria-label", d.t("delight.chapy.hide"));
   hide.textContent = "×";
   root.append(bubble, body, hide);
-  document.body.append(nest, root);
-  return { root, body, bubble, nest };
+  document.body.append(root);
+  return { root, body, bubble, hide, art };
 }
 
-/** Bề ngang đi được (px). */
-const travel = (v: View): number => Math.max(0, innerWidth - v.root.offsetWidth - RIGHT_GUARD);
+/** Cỡ theo màn hình (điện thoại nhỏ xinh; 0 = ẩn). */
+function fit(el: HTMLElement, cfg: MascotConfig, phone: boolean): void {
+  const root = el;
+  const px = sizeOf(cfg, phone);
+  root.hidden = px === 0;
+  root.style.setProperty("--dl-size", `${String(px)}px`);
+}
 
-/** Bộ di chuyển: đi tới px bằng CSS transition (trả số ms đi), vòng đi dạo trong scope con (dừng = dispose). */
-interface Mover { moveTo(px: number): number; wander(): void; stop(): void; settle(ms: number): void; readonly wandering: boolean }
+/** Lời thoại tạm thời. */
+function sayer(scope: Scope, el: HTMLElement): (text: string) => void {
+  const bubble = el;
+  let timer: Scope | null = null;
+  return (text) => {
+    timer?.dispose();
+    bubble.textContent = text;
+    bubble.hidden = false;
+    const s = scope.child();
+    timer = s;
+    s.timeout(() => { bubble.hidden = true; }, BUBBLE_MS);
+  };
+}
 
-/** Tạo bộ di chuyển cho một Chapy. */
-function createMover(scope: Scope, v: View, deps: ChapyDeps): Mover {
-  let x = NEST_X;
-  let ratio = 0;
-  let walk: Scope | null = null;
-  const root = v.root; // biến cục bộ (không gán thuộc tính trên tham số)
-  const still = (): void => { root.dataset["moving"] = "no"; };
-  const moveTo = (px: number): number => {
-    const ms = deps.reduced ? 0 : (Math.abs(px - x) / SPEED_PX_PER_S) * MS;
-    root.dataset["dir"] = px < x ? "left" : "right";
-    root.dataset["side"] = px > innerWidth / 2 ? "right" : "left"; // bong bóng mở về phía còn chỗ
-    root.dataset["moving"] = ms > 0 ? "yes" : "no";
-    root.style.setProperty("--dl-dur", `${(ms / MS).toFixed(2)}s`);
-    root.style.transform = `translate3d(${String(Math.round(px))}px,0,0)`;
-    x = px;
-    return ms;
-  };
-  const stop = (): void => { walk?.dispose(); walk = null; };
-  const wander = (): void => {
-    stop();
-    const w = scope.child();
-    walk = w;
-    const step = (): void => {
-      ratio = nextTarget(ratio, deps.rng);
-      w.timeout(() => { still(); w.timeout(step, PAUSE_MIN_MS + deps.rng.int(PAUSE_SPAN_MS)); }, moveTo(travel(v) * ratio));
-    };
-    step();
-  };
-  return { moveTo, wander, stop, settle: (ms) => { scope.timeout(still, ms); }, get wandering() { return walk !== null; } };
+const POKE: Keyframe[] = [{ transform: "none" }, { transform: "translateY(6px) scale(1.12, 0.88)", offset: 0.25 }, { transform: "translateY(-18px) scale(0.94, 1.08)", offset: 0.55 }, { transform: "translateY(3px) scale(1.04, 0.96)", offset: 0.8 }, { transform: "none" }];
+const POKE_MS = 520;
+
+/** Chạm: nảy (Web Animations — không ép tính lại bố cục) + một hạt nổi lên (gỡ sau khi bay xong); giảm chuyển động → chỉ hạt. */
+function poke(scope: Scope, v: View, text: string, still: boolean): void {
+  if (!still) { const a = v.body.animate(POKE, { duration: POKE_MS, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" }); scope.add(() => { a.cancel(); }); }
+  const root = v.root;
+  root.dataset["pokes"] = String(Number(root.dataset["pokes"] ?? "0") + 1); // đếm lần chạm (công cụ / kiểm thử đọc được, hạt thì tự biến mất)
+  const pop = document.createElement("span");
+  pop.className = "dl-pop";
+  pop.setAttribute("aria-hidden", "true");
+  pop.textContent = text;
+  v.root.append(pop);
+  scope.timeout(() => { pop.remove(); }, POP_MS);
 }
 
 /** Gắn Chapy; mọi listener/timer thuộc `scope` (dispose = gỡ sạch). */
-export function mountChapy(scope: Scope, deps: ChapyDeps): void {
-  const v = build(deps.t);
-  scope.add(() => { v.root.remove(); v.nest.remove(); });
-  let state: ChapyState = deps.reduced ? { ...initialChapy(deps.now()), mood: "sleep" } : initialChapy(deps.now());
-  const mover = createMover(scope, v, deps);
-  const say = (key: string): void => {
-    v.bubble.textContent = deps.t(key);
-    v.bubble.hidden = false;
-    scope.timeout(() => { v.bubble.hidden = true; }, BUBBLE_MS);
+export function mountChapy(scope: Scope, d: ChapyDeps): void {
+  const v = build(d);
+  scope.add(() => { v.root.remove(); });
+  const phone = matchMedia(PHONE);
+  fit(v.root, d.cfg, phone.matches);
+  scope.on(phone, "change", () => { fit(v.root, d.cfg, phone.matches); });
+  let state: ChapyState = initialChapy(d.now());
+  const say = sayer(scope, v.bubble);
+  let rest: Scope | null = null;
+  const show = (a: ChapyAction): void => {
+    rest?.dispose();
+    v.root.dataset["pose"] = a;
+    v.root.dataset["rest"] = "no";
+    void v.art.show(a);
+    if (a === "sleep") { const r = scope.child(); rest = r; r.timeout(() => { v.root.dataset["rest"] = "yes"; }, REST_MS); }
   };
-  const render = (): void => {
-    v.root.dataset["mood"] = state.mood;
-    if (state.mood === "sleep") { mover.stop(); mover.settle(mover.moveTo(NEST_X)); return; }
-    if (state.mood === "walk" && !deps.reduced) { if (!mover.wandering) mover.wander(); return; }
-    mover.stop();
-    mover.settle(0);
-  };
-  bindEvents(scope, v, {
-    onTap: () => {
-      const before = state.mood;
-      state = tapChapy(state, deps.now());
-      say(before === "sleep" ? "delight.chapy.wake" : bubbleKey(state, deps.rng));
-      render();
+  const motion: Motion = createMotion(scope, v.root, { cfg: d.cfg, rng: d.rng, still: d.reduced, current: () => state.action, onAction: (a) => { state = { ...state, action: a }; show(a); motion.play(a); } });
+  const enter = (a: ChapyAction): void => { show(a); motion.play(a); };
+  bind(scope, v, {
+    tap: () => {
+      const wasAsleep = state.action === "sleep";
+      state = tapChapy(state, d.now(), d.cfg.roam);
+      poke(scope, v, d.t(`delight.chapy.pop.${String(d.rng.int(POPS))}`), d.reduced);
+      say(d.t(wasAsleep ? "delight.chapy.wake" : `delight.chapy.act.${state.action}`));
+      enter(state.action);
+      motion.direct(); // vừa chạm: tính lại nhịp đổi hành động
     },
-    onTick: () => { const next = tickChapy(state, deps.now()); if (next !== state) { state = next; say("delight.chapy.sleep"); render(); } },
-    onHidden: (hidden) => { if (hidden) mover.stop(); else render(); },
-    onHide: deps.onHide,
+    tick: () => { const n = tickChapy(state, d.now(), d.cfg.idleSeconds * MS); if (n !== state) { state = n; motion.stop(); say(d.t("delight.chapy.sleep")); enter("sleep"); } },
+    hidden: (h) => { v.root.dataset["paused"] = h ? "yes" : "no"; if (h) motion.stop(); else if (state.action !== "sleep") motion.direct(); },
+    hide: d.onHide,
   });
-  mover.moveTo(NEST_X);
-  render();
+  enter(state.action);
+  say(d.cfg.greeting || d.t("delight.chapy.hello"));
+  motion.direct();
 }
 
-/** Lời thoại theo tâm trạng. */
-function bubbleKey(s: ChapyState, rng: Rng): string {
-  if (s.mood === "angry") return "delight.chapy.angry";
-  if (s.mood === "cry") return "delight.chapy.cry";
-  if (s.mood === "sleep") return "delight.chapy.sleep";
-  return `delight.chapy.talk.${String(rng.int(TIPS))}`;
-}
-
-/** Sự kiện: chạm, nhịp kiểm 60 s, tab ẩn/hiện, nút ẩn. */
-function bindEvents(scope: Scope, v: View, h: { readonly onTap: () => void; readonly onTick: () => void; readonly onHidden: (hidden: boolean) => void; readonly onHide: () => void }): void {
-  scope.on(v.body, "click", () => { h.onTap(); });
-  scope.on(v.root.querySelector(".dl-hide") ?? v.root, "click", () => { h.onHide(); });
-  scope.interval(() => { if (!document.hidden) h.onTick(); }, TICK_MS);
-  scope.on(document, "visibilitychange", () => { h.onHidden(document.hidden); });
+/** Sự kiện: chạm, nhịp kiểm "lâu không chạm", tab ẩn/hiện, nút ẩn. */
+function bind(scope: Scope, v: View, h: { readonly tap: () => void; readonly tick: () => void; readonly hidden: (hidden: boolean) => void; readonly hide: () => void }): void {
+  scope.on(v.body, "click", () => { h.tap(); });
+  scope.on(v.hide, "click", () => { h.hide(); });
+  scope.interval(() => { if (!document.hidden) h.tick(); }, TICK_MS);
+  scope.on(document, "visibilitychange", () => { h.hidden(document.hidden); });
 }

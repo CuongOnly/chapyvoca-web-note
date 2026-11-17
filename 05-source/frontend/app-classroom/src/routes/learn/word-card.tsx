@@ -59,7 +59,7 @@ export function WordCard({ word, starred, onStar, onClose }: { readonly word: Zh
       <p className="ln-pin">{word.pinyin}</p>
       <p className="ln-meaning">{word.meaning}</p>
       <p className="hm-note">{t("home.board.hanViet")}: {word.hanViet || "—"} · {word.wordType} · HSK {word.level}</p>
-      <SpeakCheck target={word.zh} />
+      <SpeakCheck target={word.zh} record={{ kind: "vocab", id: word.id }} />
       <Detail word={word} />
     </dialog>
   );
