@@ -11,9 +11,12 @@ import { text } from "node:stream/consumers";
 import { prerenderToNodeStream } from "react-dom/static";
 import { App } from "./app/app";
 import { DEFAULT_SHELL_STATE } from "./app/shell-state";
+import { setServerPath } from "./app/router";
+export { SEO_PAGES, seoFor, seoHeadHtml, sitemapXml } from "./app/seo";
 
-/** HTML of the landing as the browser will first hydrate it. */
-export async function render(): Promise<string> {
+/** HTML of a public page (default: the landing, which the browser hydrates as is). */
+export async function render(path = "/"): Promise<string> {
+  setServerPath(path);
   const { prelude } = await prerenderToNodeStream(<App prefs={createMemoryPreferenceStore()} initial={DEFAULT_SHELL_STATE} />);
   return text(prelude);
 }

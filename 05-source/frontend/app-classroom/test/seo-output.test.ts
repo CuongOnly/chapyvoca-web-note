@@ -49,7 +49,8 @@ describe("Sitemap matches the public canonical URL set", () => {
     expect(xml).toContain("<urlset");
     expect(xml).toContain("</urlset>");
     const locations = sitemapLocations(xml);
-    expect(locations).toEqual(["https://chapyvoca.io.vn/"]);
+    expect(locations.at(0)).toBe("https://chapyvoca.io.vn/"); // trang chủ trước, rồi mọi trang công khai (add-seo-admin)
+    expect(locations).toEqual(expect.arrayContaining(["https://chapyvoca.io.vn/hoc/tu-vung", "https://chapyvoca.io.vn/tro-choi", "https://chapyvoca.io.vn/luyen-dich"]));
     expect(new Set(locations).size).toBe(locations.length);
     expect(locations.every((location) => location.startsWith("https://chapyvoca.io.vn/"))).toBe(true);
   });

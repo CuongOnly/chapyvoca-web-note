@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/router.tsx
  * @purpose Tiny History-API router: / (trang chủ), /lop-hoc (lớp học một trang), /remote, /so-do-trang; /app, /console, /stage are old aliases; navigate() cho mọi đường dẫn nội bộ
- * @exports RouteId, CLASSROOM_PATH, routeOf, isAlias, navigate, useRoute, usePath
+ * @exports RouteId, CLASSROOM_PATH, routeOf, isAlias, navigate, useRoute, usePath, setServerPath
  * @reuses -
  * @standards CC-12, MOB-*, rule 11 (no router library), ADR-0014
  * @change openspec/changes/single-page-classroom
@@ -51,12 +51,19 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
+let serverPath = "/";
+
+/** Đường dẫn khi dựng sẵn HTML lúc build (không có `location`) — prerender đặt trước khi render từng trang. */
+export function setServerPath(path: string): void {
+  serverPath = normalise(path);
+}
+
 /** Đường dẫn hiện tại (chữ thường, bỏ "/" cuối); vẽ lại khi đổi trang. */
 export function usePath(): string {
-  return useSyncExternalStore(subscribe, () => normalise(location.pathname), () => "/");
+  return useSyncExternalStore(subscribe, () => normalise(location.pathname), () => serverPath);
 }
 
 /** Current route; re-renders on back/forward and navigate(). */
 export function useRoute(): RouteId {
-  return useSyncExternalStore(subscribe, () => routeOf(location.pathname), () => "home");
+  return useSyncExternalStore(subscribe, () => routeOf(location.pathname), () => routeOf(serverPath));
 }

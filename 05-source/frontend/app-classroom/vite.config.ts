@@ -97,6 +97,7 @@ export default defineConfig({
       { name: "zone-arcade", test: /src.(features.zh-arcade.(?!arcade-logic)|routes.arcade)./ }, // arcade-logic (thuần) dùng chung với Học theo nghề → không đưa vào nhóm (tránh chunk vòng)
       { name: "zone-fx", test: /engine-kit.src.fx./ }, // pháo giấy dùng chung (trò chơi + chúc mừng) — chunk nhỏ riêng, trò chơi không kéo theo cả gói hiệu ứng
       { name: "zone-delight", test: /src.features.delight./ }, // con trỏ sinh động, Chapy chạy quanh trang, pháo chúc mừng — nạp lười sau khi trang rảnh (add-delight-effects)
+      { name: "zone-seo", test: /src.app.seo.ts/ }, // dữ liệu SEO từng trang (add-seo-admin): nạp lười, không cộng vào shell
       { name: "zone-checkout", test: /src.routes.checkout./ }, // Mua gói + thẻ quyền dùng (add-paywall): chunk riêng, không cộng vào shell
       { name: "zone-practice", test: /src.routes.practice.|schemas.src.zh.practice-settings/ }, // Luyện dịch: chunk riêng — trang chủ (tải tĩnh zone-learn vì daily-deck) không tải kèm
       { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t|pack-unlock|lock-banner|lock-i18n|zh-store)|app.(zh-words|xp-sync))|shared.domain.src.zh.pack-gate|frontend.content.src.zh.(load-pack|fetch-pack|lexicon-client)/ }, // + trang cá nhân học viên & Bento deck (ADR-0017) + khoá HSK 3+ (add-paywall)

@@ -10,7 +10,7 @@ import { z } from "zod";
 import { err, ok, type Result } from "../result";
 
 /** Nhóm cài đặt (owner chọn). */
-export const SETTING_GROUPS = ["look", "mascot", "games", "content", "limits"] as const;
+export const SETTING_GROUPS = ["look", "mascot", "seo", "games", "content", "limits"] as const;
 /** Một nhóm. */
 export type SettingGroup = (typeof SETTING_GROUPS)[number];
 
@@ -47,6 +47,27 @@ export const SETTINGS: readonly SettingDef[] = [
   def("mascot.actionSeconds", "mascot", z.number().int().min(4).max(60), 8),
   def("mascot.idleSeconds", "mascot", z.number().int().min(15).max(600), 60),
   def("mascot.greeting", "mascot", z.string().trim().max(120), ""),
+  def("seo.siteName", "seo", z.string().trim().min(1).max(60).refine((v) => !/[<>]/u.test(v), "no_markup"), "ChapyVoca"), // SEO (add-seo-admin); chuỗi trống = mặc định trong code
+  def("seo.titleTemplate", "seo", z.string().trim().max(120).refine((v) => v === "" || v.includes("{page}"), "needs_page"), "{page} | {site}"),
+  def("seo.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.keywords", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.ogImage", "seo", z.string().trim().max(300).refine((v) => v === "" || /^(\/[\w./-]+|https:\/\/[\w.-]+\/[\w./%-]*)$/u.test(v), "bad_url"), ""),
+  def("seo.googleVerification", "seo", z.string().trim().max(100).regex(/^[\w-]*$/u), ""),
+  def("seo.bingVerification", "seo", z.string().trim().max(100).regex(/^[\w-]*$/u), ""),
+  def("seo.page.home.title", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.home.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.learn.title", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.learn.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.vocab.title", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.vocab.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.arcade.title", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.arcade.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.translate.title", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.translate.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.league.title", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.league.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.checkout.title", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("seo.page.checkout.description", "seo", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
   def("games.magicWheel.enabled", "games", z.boolean(), true),
   def("games.radarSpotlight.enabled", "games", z.boolean(), true),
   def("games.thinkSeconds", "games", z.number().int().min(0).max(HARD_LIMITS.thinkSecondsMax), 10),

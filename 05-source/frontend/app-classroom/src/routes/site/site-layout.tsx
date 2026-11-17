@@ -16,6 +16,7 @@ import { usePath } from "../../app/router";
 import { useShell, useT } from "../../app/shell-context";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { useDelight } from "./use-delight";
+import { useSeo } from "./use-seo";
 import { Icon } from "./site-icons";
 import { SiteLink } from "./site-link";
 import "./site.css";
@@ -40,7 +41,9 @@ function ChatFab(): ReactNode {
 export function SiteLayout({ children, testId }: { readonly children: ReactNode; readonly testId?: string }): ReactNode {
   const root = useRef<HTMLDivElement>(null);
   useAmbientBudget(root);
-  useDelight(useShell().state.locale, useSiteSettings());
+  const site = useSiteSettings();
+  useDelight(useShell().state.locale, site);
+  useSeo(usePath(), site);
   const totals = useLearnerTotals();
   return (
     <div className="site" data-site="sunny" data-testid={testId} ref={root}>
