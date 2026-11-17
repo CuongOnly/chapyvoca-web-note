@@ -542,5 +542,15 @@
   "arcade.mole.nope": "Chưa đúng chú này — chờ chú khác nhé!",
   "arcade.mole.hit": "🔨 Trúng rồi! {zh} ({pinyin})",
   "arcade.order.ask": "Vòng {n}/{total}: chạm chữ theo đúng thứ tự",
-  "arcade.order.answer": "Thứ tự đúng: {zh}"
+  "arcade.order.answer": "Thứ tự đúng: {zh}",
+  "drive.title": "Sao lưu ảnh lên Google Drive",
+  "drive.hint": "Ảnh câu hỏi vẫn lưu trên máy này để dạy không cần mạng. Bấm sao lưu để chép bản gốc (không giảm chất lượng) vào thư mục ChapyVoca trên Drive của bạn — app chỉ thấy các tệp nó tạo.",
+  "drive.run": "Sao lưu ảnh lên Drive",
+  "drive.working": "Đang sao lưu {done}/{total} ảnh…",
+  "drive.done": "Đã sao lưu {n} ảnh mới lên Drive.",
+  "drive.none": "Mọi ảnh đã có trên Drive — không cần tải thêm.",
+  "drive.busy": "Dừng trình chiếu / trò chơi để sao lưu.",
+  "drive.error.denied": "Chưa được cấp quyền Drive — bấm lại và chọn Cho phép.",
+  "drive.error.network": "Không kết nối được Google Drive — kiểm tra mạng rồi thử lại.",
+  "drive.error.script": "Không tải được trang đăng nhập Google — kiểm tra mạng hoặc trình chặn quảng cáo."
 }

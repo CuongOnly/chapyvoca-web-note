@@ -9,6 +9,8 @@
 export { getLearnerProfileContract } from "./get-learner-profile.contract";
 export { saveLearnerProfileContract } from "./save-learner-profile.contract";
 export { syncLearnerXpContract } from "./sync-learner-xp.contract";
+export { syncLearnerProgressContract } from "./sync-learner-progress.contract";
+export { getLearnerProgressContract } from "./get-learner-progress.contract";
 export { completeSectionContract } from "./complete-section.contract";
 export { getMyLeagueContract, leagueQuerySchema } from "./get-my-league.contract";
 export { getSupportThreadsContract } from "./get-support-threads.contract";

@@ -1,0 +1,3 @@
+- [x] drive-logic (unit tests), drive-client (GIS token + Drive upload), DriveBackupCard + i18n vi/en
+- [x] CSP + envDir + zone-drive chunk; ADR-0020 §5 updated
+- [ ] Owner: add the site origins (localhost:5173 / 4173 and production) to the OAuth client's Authorized JavaScript origins, then click "Sao lưu ảnh lên Drive" once to verify

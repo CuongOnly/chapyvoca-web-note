@@ -39,6 +39,7 @@ const SyncCard = lazy(async () => {
 });
 
 /** Thẻ điều khiển bằng điện thoại (api-client + zod) nạp lười. */
+const DriveCard = lazy(async () => ({ default: (await import("../../features/drive-backup/view")).DriveBackupCard })); // sao lưu ảnh lên Drive (ADR-0020 §5)
 const RemoteCard = lazy(async () => {
   const { RemoteHostCard } = await import("../../features/remote-host");
   return { default: RemoteHostCard };
@@ -76,7 +77,7 @@ export function ClassroomPage(): ReactNode {
       <main className="cr-main">
         <StageArea ref={area} gameBox={gameBox} status={status} lesson={lesson} presenting={active} onExit={toggle} />
         <SetupPanel gameId={gameId} onPickGame={setGameId} roster={<Suspense fallback={null}><RosterCard onRoster={setRoster} /></Suspense>}
-          questions={<Suspense fallback={null}><QuestionCard /></Suspense>} sync={<Suspense fallback={null}><SyncCard busy={active || gameId !== null} /></Suspense>}
+          questions={<Suspense fallback={null}><QuestionCard /></Suspense>} sync={<Suspense fallback={null}><SyncCard busy={active || gameId !== null} /><DriveCard busy={active || gameId !== null} /></Suspense>}
           attendance={<AttendanceCard roster={roster} absent={absent} onToggle={(id) => { setAbsent((a) => toggleAbsent(a, id)); }} />}
           volunteers={lesson ? <VolunteerCard lesson={lesson} /> : null}
           remote={<Suspense fallback={null}><RemoteCard lesson={lesson} game={gameId ? t(findGame(gameId)?.titleKey ?? "") : null} /></Suspense>} />

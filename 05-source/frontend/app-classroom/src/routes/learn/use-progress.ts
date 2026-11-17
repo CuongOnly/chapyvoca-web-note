@@ -8,6 +8,7 @@
  */
 import { toggleFlag, type SrsProgress } from "@classplay/domain";
 import { PROGRESS_EVENT } from "../../app/answers";
+import { markStarChanged } from "../../app/progress-sync";
 import type { LearnKind } from "@classplay/schemas";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { learner } from "../../app/learner";
@@ -36,7 +37,7 @@ export function useProgress(kind: LearnKind): ProgressApi {
     toggleStar: (id: number) => {
       const next = toggleFlag(latest.current.get(id) ?? null);
       setMap(new Map(latest.current).set(id, next));
-      void learner().saveProgress(kind, id, next).catch(() => undefined); // sao không đổi số liệu tổng → không cần báo
+      void learner().saveProgress(kind, id, next).then(() => { markStarChanged(kind, id); }, () => undefined); // sao không đổi số liệu tổng → không cần báo; tài khoản gửi kèm lượt sau
     },
   }), [map, kind]);
 }

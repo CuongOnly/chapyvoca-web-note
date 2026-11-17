@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/schemas/src/index.ts
  * @purpose Barrel for every Zod schema and the shared Result / parse helpers
- * @exports Result, ok, err, parseWith (THE entry point: always parse untrusted input through it, never schema.parse directly),, practiceSettingsSchema, PracticeSettings, PRACTICE_TIME_LIMITS, zhGapsSchema, ZhGaps, ZhGapRow
+ * @exports Result, ok, err, parseWith (THE entry point: always parse untrusted input through it, never schema.parse directly),, practiceSettingsSchema, PracticeSettings, PRACTICE_TIME_LIMITS, zhGapsSchema, ZhGaps, ZhGapRow, progressSyncRowSchema, ProgressSyncRow, PROGRESS_SYNC_BATCH, PROGRESS_PULL_PAGE
  *          ValidationError, ValidationIssue, id schemas, richTextSchema, questionSchema,
  *          rosterRowSchema, RosterRow, hlcSchema, eventSchema, ClassEvent, EventType, PayloadOf, HTTP contracts (api/*: ApiContract, ERROR_KEYS, *Contract), zh content packs (ZH_*, zh*Schema)
  * @reuses -
@@ -33,6 +33,8 @@ export {
 export type { ZhDeck, ZhLexiconPack, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhPracticePack, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabExamplesPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";
 export { activitySchema, LEARN_KINDS, learnProgressSchema, MAX_ACTIVITY_XP, scheduleSchema, srsProgressSchema } from "./zh/learner.schema";
 export type { ActivityRow, LearnKind, LearnProgressRow, ScheduleRow } from "./zh/learner.schema";
+export { PROGRESS_PULL_PAGE, PROGRESS_SYNC_BATCH, progressSyncRowSchema } from "./zh/progress-sync.schema";
+export type { ProgressSyncRow } from "./zh/progress-sync.schema";
 export { ZH_WORD_MAX, zhWordListSchema, zhWordSchema } from "./zh/zh-word.schema";
 export type { ZhWordInput } from "./zh/zh-word.schema";
 export { LEARNER_GOALS, LEARNER_LEVELS, LEARNER_PERSONAS, learnerProfileSchema } from "./zh/learner-profile.schema";

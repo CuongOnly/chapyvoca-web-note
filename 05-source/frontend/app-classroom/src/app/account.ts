@@ -28,7 +28,10 @@ const LEVELS: readonly ZhLevel[] = ["1", "2", "3", "4", "5", "6", "7-9"];
 const api = () => import("@classplay/api-client");
 
 /** Bật đồng bộ XP (module nạp lười — không vào chunk chính). */
-const startSync = (): void => { void import("./xp-sync").then((m) => { m.startXpSync(); }).catch(() => undefined); };
+const startSync = (): void => {
+  void import("./xp-sync").then((m) => { m.startXpSync(); }).catch(() => undefined);
+  void import("./progress-sync").then((m) => { m.startProgressSync(); }).catch(() => undefined); // "đã học" theo tài khoản (add-progress-sync)
+};
 
 /** Bật nhịp báo trực tuyến (module nạp lười). */
 const startPresence = (): void => { void import("./presence").then((m) => { m.startPresence(); }).catch(() => undefined); };

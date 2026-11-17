@@ -1,0 +1,4 @@
+- [x] V0006 table + RLS, api.learner_save_progress, report.my_progress, SQL tests
+- [x] Contracts sync-learner-progress / get-learner-progress, server modules, api-client
+- [x] Client progress-merge (unit tests) + progress-sync (pull then push, star changes)
+- [ ] Apply V0006 on Neon before deploying the server (owner, at deploy time)
