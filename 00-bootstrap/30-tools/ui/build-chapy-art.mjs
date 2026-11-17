@@ -3,7 +3,7 @@
  * @file 00-bootstrap/30-tools/ui/build-chapy-art.mjs
  * @purpose Tách bản thiết kế linh vật (01-design/20-ui-ux/mascot/capybara-web-mascot-studio.html — SVG 10 tư thế + đảo cỏ + CSS hoạt ảnh) thành tài sản web nhẹ:
  *   public/mascot/chapy/island.svg (defs + đảo cỏ sau + cỏ trước) và pose-<id>.svg (MỘT tư thế mỗi tệp, nạp khi cần), features/delight/chapy-poses.css (biến màu, keyframes, luật theo [data-pose]) —
- *   bỏ chú thích/khoảng trắng, bỏ mọi thứ của trang studio (Tailwind, nút, thanh trượt). Không có <script>/on*= trong đầu ra (kiểm, lỗi → dừng).
+ *   thêm fallback màu để tư thế SVG vẫn đúng màu khi hiển thị như ảnh độc lập; bỏ chú thích/khoảng trắng và mọi thứ của trang studio. Không có <script>/on*= trong đầu ra (kiểm, lỗi → dừng).
  *   node 00-bootstrap/30-tools/ui/build-chapy-art.mjs [--check]
  * @exports -
  * @reuses node:fs
@@ -21,6 +21,12 @@ const POSES = ["turtle", "walk", "play", "sleep", "onsen", "study", "eat", "danc
 const check = process.argv.includes("--check");
 const html = readFileSync(SRC, "utf8").replace(/\r\n/g, "\n");
 const lines = html.split("\n");
+const rootCss = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? "";
+const rootVars = /:root\s*\{([\s\S]*?)\}/.exec(rootCss)?.[1] ?? "";
+const palette = new Map(
+  [...rootVars.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)]
+    .map((match) => [match[1], match[2].trim()]),
+);
 
 /** Khối <g …> bắt đầu ở dòng chứa `marker` (lần thứ `nth`) tới </g> cùng thụt lề. */
 function block(marker, nth = 0) {
@@ -40,11 +46,19 @@ function tidy(svg) {
   return out;
 }
 
+/** Bổ sung màu mặc định cho ảnh độc lập mà vẫn ưu tiên biến kế thừa khi SVG được gắn vào mascot. */
+function fallbackPalette(svg) {
+  return svg.replace(/var\((--[\w-]+)\)/g, (value, name) => {
+    const fallback = palette.get(name);
+    return fallback ? `var(${name}, ${fallback})` : value;
+  });
+}
+
 const wrap = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 230">${inner}</svg>\n`;
 const defs = /<defs>[\s\S]*?<\/defs>/.exec(html)?.[0] ?? "";
 const files = new Map();
 files.set(join(OUT_SVG, "island.svg"), wrap(tidy(defs + block('<g class="grass-island-layer">') + block('<g class="grass-island-layer pointer-events-none">'))));
-for (const p of POSES) files.set(join(OUT_SVG, `pose-${p}.svg`), wrap(tidy(block(`<g class="pose-group pose-${p}">`))));
+for (const p of POSES) files.set(join(OUT_SVG, `pose-${p}.svg`), wrap(fallbackPalette(tidy(block(`<g class="pose-group pose-${p}">`)))));
 
 /** CSS: biến màu (:root → .dl-chapy), keyframes và luật trạng thái (.capy-state-x → [data-pose="x"]). */
 function css() {

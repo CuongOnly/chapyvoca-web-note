@@ -7,7 +7,7 @@ import { extname, join, normalize, resolve } from "node:path";
 
 const DIST = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom/dist");
 const TYPES = new Map([[".html", "text/html; charset=utf-8"], [".js", "text/javascript"], [".css", "text/css"],
-  [".woff2", "font/woff2"], [".webp", "image/webp"], [".png", "image/png"], [".ico", "image/x-icon"],
+  [".woff2", "font/woff2"], [".webp", "image/webp"], [".svg", "image/svg+xml"], [".png", "image/png"], [".ico", "image/x-icon"],
   [".json", "application/json"], [".webmanifest", "application/manifest+json"], [".txt", "text/plain"], [".jpg", "image/jpeg"]]);
 
 /** Running static server. */

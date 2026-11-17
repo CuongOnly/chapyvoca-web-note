@@ -112,6 +112,6 @@ export default defineConfig({
       { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t|pack-unlock|lock-banner|lock-i18n|zh-store)|app.(zh-words|xp-sync|progress-sync|progress-merge))|shared.domain.src.zh.pack-gate|frontend.content.src.zh.(load-pack|fetch-pack|lexicon-client)/ }, // + trang cá nhân học viên & Bento deck (ADR-0017) + khoá HSK 3+ (add-paywall)
     ] } } },
   },
-  server: { port: 5173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)
+  server: { port: 5173, strictPort: false, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)
   preview: { port: 4173, strictPort: true },
 });

@@ -1,8 +1,8 @@
 /*
  * @file 05-source/frontend/app-classroom/src/features/delight/delight.css
- * @purpose Kiểu cho hiệu ứng trang công khai (chunk lười): con trỏ chấm + vòng (Pointer khi rê thẻ học), khung Chapy theo bản thiết kế mascot studio (cỡ theo quản trị, 4 màu lông, bong bóng viền nâu, hạt khi chạm, nảy), điện thoại nhỏ xinh trên thanh điều hướng; pháo chúc mừng phủ màn hình; chỉ animate transform/opacity; giảm chuyển động → tắt hết chuyển động
+ * @purpose Kiểu cho hiệu ứng trang công khai (chunk lười): con trỏ, khung Chapy theo bản thiết kế mascot studio (cỡ theo quản trị, màu lông, chữ Z Z Z Z khi ngủ), pháo chúc mừng; giảm chuyển động → tắt hết chuyển động
  * @standards PERFORMANCE §4, rule 8, MOB (≥ 48 px chạm, an toàn mép), DESIGN-SYSTEM (token màu)
- * @change openspec/changes/add-delight-effects
+ * @change openspec/changes/add-delight-effects, openspec/changes/update-home-chapy-art
  */
 
 /* ── con trỏ ── */
@@ -39,6 +39,12 @@
 .dl-chapy-body:focus-visible { outline: 3px solid var(--color-accent, #2b727b); outline-offset: 2px; }
 .dl-svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
 .dl-chapy[data-paused="yes"] *, .dl-chapy[data-rest="yes"] * { animation-play-state: paused !important; } /* tab ẩn / ngủ lâu: không vẽ lại */
+.dl-chapy-sleep-cue {
+  position: absolute; inset-block-end: 98%; inset-inline-end: -4px; z-index: 2; padding: 4px 7px; border-radius: 999px;
+  background: var(--color-surface-raised, #fff3e4); color: #4a2c14; font: 900 .72rem/1 var(--font-display, var(--font-body, sans-serif));
+  letter-spacing: .06em; white-space: nowrap; pointer-events: none;
+}
+.dl-chapy[data-side="right"] .dl-chapy-sleep-cue { inset-inline-start: -4px; inset-inline-end: auto; }
 
 /* màu lông (quản trị chọn) */
 .dl-chapy[data-palette="milktea"] { --capy-coat: #F6DFC4; --capy-highlight: #FFF3E4; --capy-shadow: #E2C29D; --capy-snout: #7C5836; --capy-stripes: #C59B72; }

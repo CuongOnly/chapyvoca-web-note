@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/delight/delight-run.ts
- * @purpose Khởi chạy hiệu ứng trang công khai (chunk lười zone-delight, nạp sau khi trang rảnh): MỘT bản cho cả phiên (đếm số khung trang đang mở — chuyển trang không dựng lại Chapy); con trỏ sinh động chỉ khi có chuột + không giảm chuyển động + máy không yếu; Chapy theo cấu hình quản trị (tắt → không gắn; máy yếu / giảm chuyển động → đứng yên) trừ khi người xem đã ẩn (24 giờ, preferences "mascot"); đổi ngôn ngữ / cấu hình → dựng lại.
+ * @purpose Khởi chạy hiệu ứng trang công khai (chunk lười zone-delight, nạp sau khi trang rảnh): MỘT bản cho cả phiên (đếm số khung trang đang mở — chuyển trang không dựng lại Chapy); con trỏ sinh động chỉ khi có chuột + không giảm chuyển động + máy không yếu; Chapy theo cấu hình quản trị (tắt → không gắn; máy yếu / giảm chuyển động → đứng yên) trừ khi người xem vừa bấm × (ẩn tới khi tải lại trang); đổi ngôn ngữ / cấu hình → dựng lại.
  * @exports startDelight
  * @reuses delight/{chapy,cursor}, engine-kit (createScope, createLocalizer), domain (createSeededRng, expandSeed), delight/prefs (một kho preferences)
  * @standards PERFORMANCE §8 (ngoài khung chính, nạp sau), rule 8, rule 4 (dispose = gỡ sạch)
@@ -18,7 +18,6 @@ import vi from "./i18n/vi.json";
 import "./delight.css";
 import "./chapy-poses.css";
 
-const HIDE_MS = 86_400_000;
 const RELEASE_MS = 400;
 let refs = 0;
 let live: Scope | null = null;
@@ -34,11 +33,15 @@ function env(): { readonly reduced: boolean; readonly low: boolean; readonly mou
   };
 }
 
-/** Người xem đã ẩn Chapy và chưa hết hạn ẩn. */
-async function hiddenByViewer(): Promise<boolean> {
-  const until = await delightPrefs().get("mascot").catch(() => null);
-  const ms = typeof until === "string" ? Number(until) : 0;
-  return Number.isFinite(ms) && ms > Date.now();
+/** Người xem bấm × → ẩn tới khi tải lại trang (không ẩn nhiều ngày: Chapy luôn quay lại ở lần mở sau). */
+let hiddenThisVisit = false;
+let clearedOld = false;
+
+/** Xoá mốc "ẩn 24 giờ" của bản cũ (để Chapy hiện lại ngay với người đã lỡ bấm ×). */
+function clearOldHide(): void {
+  if (clearedOld) return;
+  clearedOld = true;
+  void delightPrefs().set("mascot", "0").catch(() => undefined);
 }
 
 /** Gắn mọi hiệu ứng vào một scope gốc. */
@@ -51,12 +54,11 @@ function mountAll(locale: "vi" | "en", cfg: MascotConfig): Scope {
   const chapy = scope.child();
   if (!cfg.enabled) return scope; // quản trị tắt linh vật
   const seed = crypto.getRandomValues(new Uint32Array(1)).at(0) ?? 1;
-  void hiddenByViewer().then((hidden) => {
-    if (hidden || chapy.disposed) return;
-    mountChapy(chapy, {
-      t, cfg, rng: createSeededRng(expandSeed(seed)), reduced: e.reduced || e.low, now: () => Date.now(),
-      onHide: () => { chapy.dispose(); void delightPrefs().set("mascot", String(Date.now() + HIDE_MS)).catch(() => undefined); },
-    });
+  clearOldHide();
+  if (hiddenThisVisit) return scope;
+  mountChapy(chapy, {
+    t, cfg, rng: createSeededRng(expandSeed(seed)), reduced: e.reduced || e.low, now: () => Date.now(),
+    onHide: () => { hiddenThisVisit = true; chapy.dispose(); },
   });
   return scope;
 }

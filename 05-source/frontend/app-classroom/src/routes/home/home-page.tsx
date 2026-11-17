@@ -51,11 +51,9 @@ export function HomePage(): ReactNode {
       <Hello />
       <DailyCommandDeck xp={totals?.xp ?? 0} streak={totals?.streak ?? 0} />
       <div className="hm-grid">
-        <div className="hm-col">
-          <LearningMap xp={totals?.xp ?? 0} />
-          <GameArena />
-        </div>
+        <LearningMap xp={totals?.xp ?? 0} />
         <StudyBoard />
+        <GameArena />
       </div>
       <TeacherBand />
     </SiteLayout>

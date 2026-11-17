@@ -1,10 +1,10 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/delight/chapy.ts
- * @purpose Linh vật Chapy theo bản thiết kế mascot studio (module DOM thuần trên Scope): 10 hành động kawaii trên đảo cỏ, đi dạo dọc mép dưới (CSS transition), "đạo diễn" tự đổi hành động, chạm → nảy + hạt "❤️" + lời thoại + hành động kế, lâu không chạm → ngủ (8 s sau dừng hẳn hoạt ảnh), tab ẩn → dừng hẳn hoạt ảnh; cỡ/tốc độ/màu lông/đảo cỏ/lời chào theo cài đặt quản trị; điện thoại: nhỏ xinh phía trên thanh điều hướng (hoặc ẩn); giảm chuyển động / máy yếu → đứng yên; nút ẩn Chapy
+ * @purpose Linh vật Chapy theo bản thiết kế mascot studio (module DOM thuần trên Scope): 10 hành động kawaii trên đảo cỏ, đi dạo dọc mép dưới, chạm → nảy + lời thoại, lâu không chạm → ngủ và hiện chữ “Z Z Z Z”; cỡ/tốc độ/màu lông theo cài đặt; giảm chuyển động / máy yếu → đứng yên
  * @exports ChapyDeps, mountChapy
  * @reuses engine-kit (Scope), chapy-model, chapy-motion, chapy-art
  * @standards rule 2 (không state React), rule 4 (Scope dọn hết), rule 5 (không innerHTML), rule 8 (giảm chuyển động), PERFORMANCE §4 (chỉ transform/opacity, dừng khi ẩn)
- * @change openspec/changes/add-mascot-studio
+ * @change openspec/changes/add-mascot-studio, openspec/changes/update-home-chapy-art
  */
 import type { Localizer, Rng } from "@classplay/contracts";
 import type { Scope } from "@classplay/engine-kit";
@@ -24,7 +24,7 @@ const PHONE = "(max-width: 767.98px)";
 const REST_MS = 8000; // ngủ lâu (không ai ở đó): sau ~3 nhịp thở thì dừng hẳn hoạt ảnh — tab mở cả ngày vẫn không tốn CPU
 
 /** Khung DOM. */
-interface View { readonly root: HTMLElement; readonly body: HTMLButtonElement; readonly bubble: HTMLElement; readonly hide: HTMLButtonElement; readonly art: ChapyArt }
+interface View { readonly root: HTMLElement; readonly body: HTMLButtonElement; readonly bubble: HTMLElement; readonly sleepCue: HTMLSpanElement; readonly hide: HTMLButtonElement; readonly art: ChapyArt }
 
 /** Dựng DOM (không innerHTML). */
 function build(d: ChapyDeps): View {
@@ -43,14 +43,19 @@ function build(d: ChapyDeps): View {
   bubble.className = "dl-bubble";
   bubble.setAttribute("role", "status");
   bubble.hidden = true;
+  const sleepCue = document.createElement("span");
+  sleepCue.className = "dl-chapy-sleep-cue";
+  sleepCue.setAttribute("aria-hidden", "true");
+  sleepCue.textContent = "Z Z Z Z";
+  sleepCue.hidden = true;
   const hide = document.createElement("button");
   hide.type = "button";
   hide.className = "dl-hide";
   hide.setAttribute("aria-label", d.t("delight.chapy.hide"));
   hide.textContent = "×";
-  root.append(bubble, body, hide);
+  root.append(bubble, body, sleepCue, hide);
   document.body.append(root);
-  return { root, body, bubble, hide, art };
+  return { root, body, bubble, sleepCue, hide, art };
 }
 
 /** Cỡ theo màn hình (điện thoại nhỏ xinh; 0 = ẩn). */
@@ -105,6 +110,7 @@ export function mountChapy(scope: Scope, d: ChapyDeps): void {
     rest?.dispose();
     v.root.dataset["pose"] = a;
     v.root.dataset["rest"] = "no";
+    v.sleepCue.hidden = a !== "sleep";
     void v.art.show(a);
     if (a === "sleep") { const r = scope.child(); rest = r; r.timeout(() => { v.root.dataset["rest"] = "yes"; }, REST_MS); }
   };

@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-17
+goal: Make the three home learning areas follow the requested equal-column layout
+skip_specs: true

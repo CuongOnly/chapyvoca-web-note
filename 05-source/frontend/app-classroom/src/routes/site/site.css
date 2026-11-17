@@ -19,6 +19,11 @@
 }
 .site-icon { flex: none; }
 .site a { color: inherit; }
+.site :where(*) { -webkit-user-select: none; user-select: none; }
+.site :where(input, textarea, select, [role="textbox"], [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *) {
+  -webkit-user-select: text;
+  user-select: text;
+}
 
 /* ── 2026 Motion Primitives: Spotlight, Tilt 3D, Watermark Seal & Shimmer ── */
 .bento-spotlight {

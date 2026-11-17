@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-17
+goal: Allow pnpm dev to start when port 5173 is already occupied
+skip_specs: true
