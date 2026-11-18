@@ -47,7 +47,8 @@
     "content:zh-examples": "node 00-bootstrap/30-tools/content/zh-examples.mjs",
     "content:zh-gaps": "node 00-bootstrap/30-tools/content/zh-gaps.mjs",
     "content:zh-practice": "node 00-bootstrap/30-tools/content/zh-practice.mjs",
-    "content:zh-workbook": "node 00-bootstrap/30-tools/content/zh-workbook.mjs"
+    "content:zh-workbook": "node 00-bootstrap/30-tools/content/zh-workbook.mjs",
+    "content:zh-careers": "node 00-bootstrap/30-tools/content/zh-careers.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.11",

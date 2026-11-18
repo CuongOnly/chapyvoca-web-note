@@ -440,6 +440,8 @@
   "careers.notFound": "Không tìm thấy nghề này.",
   "careers.tab.vocab": "Từ vựng",
   "careers.tab.phrases": "Mẫu câu",
+  "careers.phraseCount": "Đang xem {n}/{total} mẫu câu",
+  "careers.morePhrases": "Xem thêm {n} câu · còn {rest}",
   "careers.tab.dialogue": "Hội thoại",
   "careers.tab.quiz": "Luyện tập",
   "careers.showMeaning": "Hiện nghĩa",

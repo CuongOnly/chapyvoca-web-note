@@ -2,7 +2,7 @@
  * @file 05-source/frontend/app-classroom/src/routes/careers/careers-page.tsx
  * @purpose "Học theo nghề nghiệp" (/nghe-nghiep): lưới thẻ nghề (biểu tượng, tên Việt + Trung, cấp gợi ý, số bài; nghề chưa có bài ghi "Đang soạn") → trang một nghề (danh sách bài) → bài học (career-lesson); đường dẫn /nghe-nghiep/<nghề>/<bài>
  * @exports CareersPage
- * @reuses shared/zh-store (zhPacks, useLoad), learn/learn-bits (LoadState), careers/career-lesson, site/{site-layout,site-link}, app/router (usePath), shell-context
+ * @reuses shared/zh-store (useLoad), careers/careers-source (máy chủ trước, gói tĩnh dự phòng), learn/learn-bits (LoadState), careers/career-lesson, site/{site-layout,site-link}, app/router (usePath), shell-context
  * @standards UX (một hành động chính mỗi thẻ), WCAG (danh sách, tiêu đề, lang="zh"), MOB (thẻ ≥ 56 px, 2 cột điện thoại), ADR-0015
  * @change openspec/changes/add-careers
  */
@@ -11,7 +11,8 @@ import type { ReactNode } from "react";
 import { usePath } from "../../app/router";
 import { useT } from "../../app/shell-context";
 import { LoadState } from "../learn/learn-bits";
-import { useLoad, zhPacks } from "../shared/zh-store";
+import { useLoad } from "../shared/zh-store";
+import { loadCareerIndex } from "./careers-source";
 import { SiteLayout } from "../site/site-layout";
 import { SiteLink } from "../site/site-link";
 import { CareerLessonView } from "./career-lesson";
@@ -94,7 +95,7 @@ function Body({ index }: { readonly index: CareerIndex }): ReactNode {
 /** Trang Học theo nghề nghiệp. */
 export function CareersPage(): ReactNode {
   const t = useT();
-  const index = useLoad("careers", () => zhPacks().careers());
+  const index = useLoad("careers", () => loadCareerIndex());
   return (
     <SiteLayout testId="careers-ready">
       <div className="hm-hello"><h1 className="hm-h1">{t("careers.title")}</h1><p className="hm-lead">{t("careers.lead")}</p></div>

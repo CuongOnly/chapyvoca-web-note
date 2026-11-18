@@ -117,3 +117,61 @@
 .ad-secret .cp-button { justify-self: start; min-block-size: 44px; }
 .ad-tip { margin: 0; font-size: .9rem; color: var(--color-muted); }
 .ad-tip--warn { color: var(--color-warn, #b45309); font-weight: 600; }
+
+/* Học theo nghề nghiệp (add-career-content): lưới thẻ nghề có dải màu theo nghề, nhãn Bản gốc/Đã sửa, khối bài mở/đóng, bảng đọc rõ, hội thoại A/B */
+.ad-careers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); margin: 0; padding: 0; list-style: none; }
+.ad-career {
+  --tone: var(--sun-sky, #175B99);
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon name" "meta meta" "state state"; gap: 6px 12px; align-items: center;
+  inline-size: 100%; block-size: 100%; min-block-size: 120px; padding: 14px 16px; border: 2px solid transparent; border-inline-start: 6px solid var(--tone);
+  border-radius: var(--radius-card); background: var(--color-surface-raised); color: var(--color-on-surface); font: inherit; text-align: start; cursor: pointer;
+}
+.ad-career--coral { --tone: var(--sun-coral, #B82538); }
+.ad-career--orange { --tone: var(--sun-orange, #BD3A0B); }
+.ad-career--grass { --tone: var(--sun-grass, #236D29); }
+.ad-career[aria-pressed="true"] { border-color: var(--tone); box-shadow: 0 0 0 3px color-mix(in oklab, var(--tone) 25%, transparent); }
+.ad-career:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.ad-career__icon { grid-area: icon; font-size: 2rem; line-height: 1; }
+.ad-career__name { grid-area: name; display: grid; gap: 2px; min-inline-size: 0; }
+.ad-career__name span { color: var(--color-muted); font-size: .9rem; }
+.ad-career__meta { grid-area: meta; color: var(--color-muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.ad-career .ad-state { grid-area: state; justify-self: start; }
+.ad-state--edited { background: color-mix(in oklab, var(--sun-orange, #BD3A0B) 18%, transparent); color: var(--color-on-surface); }
+.ad-career-head { --tone: var(--sun-sky, #175B99); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 16px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--tone) 12%, var(--color-surface-raised)); border-inline-start: 6px solid var(--tone); }
+.ad-career-head--coral { --tone: var(--sun-coral, #B82538); }
+.ad-career-head--orange { --tone: var(--sun-orange, #BD3A0B); }
+.ad-career-head--grass { --tone: var(--sun-grass, #236D29); }
+.ad-career-head h2, .ad-career-head p { margin: 0; }
+.ad-career-head__icon { font-size: 2.6rem; line-height: 1; }
+@media (max-width: 560px) { .ad-career-head { grid-template-columns: auto minmax(0, 1fr); } .ad-career-head .ad-state { grid-column: 1 / -1; justify-self: start; } }
+.ad-lesson { padding: 0; overflow: hidden; }
+.ad-lesson__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; min-block-size: 56px; padding: 10px 16px; cursor: pointer; list-style: none; }
+.ad-lesson__head::-webkit-details-marker { display: none; }
+.ad-lesson__head::after { content: "▾"; grid-column: 3; grid-row: 1; justify-self: end; transition: transform var(--motion-quick, .15s); }
+.ad-lesson[open] > .ad-lesson__head::after { transform: rotate(180deg); }
+.ad-lesson__n { display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
+.ad-lesson__counts { grid-column: 2; color: var(--color-muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.ad-lesson__body { padding: 0 16px 16px; }
+.ad-scenario { margin: 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in oklab, var(--color-accent) 12%, transparent); }
+.ad-zh { font-size: 1.15rem; }
+.ad-careers-table td { vertical-align: top; }
+.ad-careers-table td:first-child { color: var(--color-muted); font-variant-numeric: tabular-nums; white-space: nowrap; inline-size: 4ch; }
+/* Điện thoại: mỗi dòng thành một thẻ xếp dọc (chữ Hán to → pinyin → nghĩa), không cuộn ngang */
+@media (max-width: 640px) {
+  .ad-careers-table { min-inline-size: 0; }
+  .ad-careers-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ad-careers-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding: 10px 4px; border-block-end: 1px solid color-mix(in oklab, var(--color-on-surface) 12%, transparent); }
+  .ad-careers-table td { padding: 0; border: 0; }
+  .ad-careers-table td:first-child { grid-row: 1 / span 4; inline-size: auto; }
+  .ad-careers-table td:not(:first-child) { grid-column: 2; overflow-wrap: anywhere; }
+  .ad-careers-table td:nth-child(3) { color: var(--color-muted); }
+}
+/* Ô chọn tệp: nút theo kiểu của console thay vì nút xám mặc định */
+.ad-card input[type="file"] { padding: 6px; cursor: pointer; }
+.ad-card input[type="file"]::file-selector-button { min-block-size: 40px; margin-inline-end: 12px; padding: 0 16px; border: 0; border-radius: var(--radius-button); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.ad-careers-table tbody tr:nth-child(even) { background: color-mix(in oklab, var(--color-on-surface) 4%, transparent); }
+.ad-dialogue { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ad-dialogue__line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; max-inline-size: min(100%, 40rem); padding: 10px 14px; border-radius: 14px; background: color-mix(in oklab, var(--color-primary) 12%, var(--color-surface-raised)); }
+.ad-dialogue__line > :not(.ad-dialogue__who) { grid-column: 2; }
+.ad-dialogue__line--B { justify-self: end; background: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface-raised)); }
+.ad-dialogue__who { grid-row: 1 / span 3; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-surface); }

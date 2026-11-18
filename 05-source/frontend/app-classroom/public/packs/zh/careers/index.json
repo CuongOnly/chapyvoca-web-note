@@ -16,6 +16,24 @@
      "title": "Chào đón & tư vấn khách",
      "titleZh": "接待顾客",
      "summary": "Chào khách, giới thiệu sản phẩm đang giảm giá, cho mặc thử và thanh toán."
+    },
+    {
+     "id": "doanh-so-hoa-hong",
+     "title": "Doanh số, hoa hồng & chỉ tiêu",
+     "titleZh": "业绩与提成",
+     "summary": "Nói về doanh số, lương cứng, hoa hồng, áp lực chỉ tiêu bán hàng."
+    },
+    {
+     "id": "mac-ca-bao-gia",
+     "title": "Mặc cả, báo giá & chốt đơn",
+     "titleZh": "讨价还价与成交",
+     "summary": "Báo giá, giảm giá, mặc cả, thuyết phục khách và chốt đơn."
+    },
+    {
+     "id": "cham-soc-khach-hang",
+     "title": "Chăm sóc khách hàng & khiếu nại",
+     "titleZh": "客户服务与投诉",
+     "summary": "Hỏi thăm khách, xử lý phàn nàn, đổi trả và dịch vụ sau bán hàng."
     }
    ]
   },
@@ -27,7 +45,38 @@
    "color": "sky",
    "summary": "Giao tiếp công sở, gọi điện, sắp xếp lịch họp, viết email ngắn.",
    "level": "3",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "mot-ngay-cong-so",
+     "title": "Một ngày ở công sở",
+     "titleZh": "办公室的一天",
+     "summary": "Chấm công, nghỉ trưa, nhà ăn, tan ca, ca đêm và xe đưa đón."
+    },
+    {
+     "id": "hop-bao-cao",
+     "title": "Họp, báo cáo & giao việc",
+     "titleZh": "开会、报告与任务",
+     "summary": "Lịch họp, báo cáo cấp trên, nhận và bàn giao công việc."
+    },
+    {
+     "id": "giay-to-email",
+     "title": "Giấy tờ, email & tài liệu",
+     "titleZh": "文件与邮件",
+     "summary": "In ấn, tài liệu, hồ sơ, ghi chú, gửi và trả lời email."
+    },
+    {
+     "id": "nhan-su-phuc-loi",
+     "title": "Nhân sự: lương, phép & phúc lợi",
+     "titleZh": "人事：工资、假期与福利",
+     "summary": "Thử việc, lương thưởng, xin nghỉ phép, phúc lợi, sa thải."
+    },
+    {
+     "id": "giao-tiep-cong-so",
+     "title": "Giao tiếp & thái độ nơi công sở",
+     "titleZh": "职场沟通",
+     "summary": "Trao đổi, phối hợp, hiểu lầm, nhận lỗi và giữ quan hệ tốt với đồng nghiệp."
+    }
+   ]
   },
   {
    "id": "thuong-mai-dien-tu",
@@ -37,7 +86,20 @@
    "color": "orange",
    "summary": "Đăng sản phẩm, trả lời khách online, đơn hàng, vận chuyển, đổi trả.",
    "level": "3",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "dang-ban-online",
+     "title": "Đăng bán & trả lời khách online",
+     "titleZh": "网上开店与客服",
+     "summary": "Đăng sản phẩm, mô tả, trả lời tin nhắn khách trên sàn."
+    },
+    {
+     "id": "don-hang-giao-hang",
+     "title": "Đơn hàng, giao hàng & đổi trả",
+     "titleZh": "订单、发货与退换",
+     "summary": "Xác nhận đơn, đóng gói, gửi chuyển phát, ship COD, đổi trả."
+    }
+   ]
   },
   {
    "id": "xuat-nhap-khau",
@@ -47,7 +109,26 @@
    "color": "grass",
    "summary": "Báo giá, hợp đồng, chứng từ, hải quan, kho bãi và giao nhận.",
    "level": "4",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "chung-tu-hai-quan",
+     "title": "Chứng từ & hải quan",
+     "titleZh": "单证与海关",
+     "summary": "Hồ sơ xuất nhập khẩu, khai báo hải quan, thủ tục, giấy phép."
+    },
+    {
+     "id": "van-chuyen-cang",
+     "title": "Vận chuyển, cảng & kho bãi",
+     "titleZh": "运输、港口与仓库",
+     "summary": "Đặt tàu, container, cảng đi – cảng đến, kho hàng, tiến độ giao."
+    },
+    {
+     "id": "bao-gia-hop-dong",
+     "title": "Báo giá, hợp đồng & thanh toán quốc tế",
+     "titleZh": "报价、合同与付款",
+     "summary": "Báo giá, đặt cọc, hợp đồng, nhà cung cấp, tỷ giá và chuyển khoản."
+    }
+   ]
   },
   {
    "id": "nha-hang-khach-san",
@@ -57,7 +138,20 @@
    "color": "coral",
    "summary": "Đặt bàn, gọi món, nhận/trả phòng, phục vụ và giải quyết yêu cầu.",
    "level": "2",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "goi-mon-phuc-vu",
+     "title": "Gọi món & phục vụ bàn",
+     "titleZh": "点菜与服务",
+     "summary": "Đón khách, giới thiệu món, gọi món, tính tiền."
+    },
+    {
+     "id": "le-tan-khach-san",
+     "title": "Lễ tân khách sạn",
+     "titleZh": "酒店前台",
+     "summary": "Nhận phòng, trả phòng, đặt phòng, yêu cầu dịch vụ của khách."
+    }
+   ]
   },
   {
    "id": "du-lich",
@@ -67,7 +161,26 @@
    "color": "sky",
    "summary": "Giới thiệu điểm đến, lịch trình, mua vé, hỗ trợ đoàn khách.",
    "level": "3",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "san-bay-chuyen-bay",
+     "title": "Sân bay & chuyến bay",
+     "titleZh": "机场与航班",
+     "summary": "Làm thủ tục, vé máy bay, thông tin chuyến bay, đón khách ở sân bay."
+    },
+    {
+     "id": "hoi-duong-chi-duong",
+     "title": "Hỏi đường & chỉ đường",
+     "titleZh": "问路与指路",
+     "summary": "Phương hướng, rẽ trái phải, ngã tư, gần – xa, địa chỉ."
+    },
+    {
+     "id": "tham-quan-thanh-pho",
+     "title": "Tham quan & giới thiệu thành phố",
+     "titleZh": "参观与介绍城市",
+     "summary": "Giới thiệu địa danh, lịch trình, mua sắm, chụp ảnh."
+    }
+   ]
   },
   {
    "id": "san-xuat",
@@ -77,7 +190,26 @@
    "color": "orange",
    "summary": "An toàn lao động, dây chuyền, kiểm tra chất lượng, ca làm việc.",
    "level": "3",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "nha-xuong-tien-do",
+     "title": "Nhà xưởng & tiến độ sản xuất",
+     "titleZh": "工厂与生产进度",
+     "summary": "Khu công nghiệp, nhà xưởng, dây chuyền, tiến độ và giao hàng."
+    },
+    {
+     "id": "kiem-hang-loi",
+     "title": "Kiểm hàng & xử lý hàng lỗi (QC)",
+     "titleZh": "验货与不良品",
+     "summary": "Kiểm tra chất lượng, các lỗi thường gặp, làm lại, trả về nhà máy."
+    },
+    {
+     "id": "an-toan-quy-dinh",
+     "title": "An toàn & quy định nhà máy",
+     "titleZh": "安全与工厂规定",
+     "summary": "Nội quy, an toàn lao động, cấm, tuân thủ và xử phạt."
+    }
+   ]
   },
   {
    "id": "ke-toan",
@@ -87,7 +219,26 @@
    "color": "grass",
    "summary": "Hóa đơn, công nợ, báo cáo, thuế và thanh toán quốc tế.",
    "level": "4",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "hoa-don-thue",
+     "title": "Hoá đơn & thuế",
+     "titleZh": "发票与税务",
+     "summary": "Hoá đơn VAT, mã số thuế, thuế suất, cục thuế, thuế TNCN."
+    },
+    {
+     "id": "thanh-toan-cong-no",
+     "title": "Thanh toán & công nợ",
+     "titleZh": "付款与账款",
+     "summary": "Đề nghị thanh toán, chuyển khoản, tiền mặt, nợ, lãi, tỷ giá."
+    },
+    {
+     "id": "bao-cao-tai-chinh",
+     "title": "Báo cáo & số liệu tài chính",
+     "titleZh": "财务报表",
+     "summary": "Doanh thu, chi phí, lợi nhuận, thống kê, phần trăm, quý."
+    }
+   ]
   },
   {
    "id": "cong-nghe",
@@ -97,7 +248,20 @@
    "color": "sky",
    "summary": "Họp dự án, báo lỗi, triển khai hệ thống, hỗ trợ kỹ thuật.",
    "level": "4",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "may-tinh-su-co",
+     "title": "Máy tính & sự cố thường gặp",
+     "titleZh": "电脑故障",
+     "summary": "Treo máy, virus, cài lại hệ thống, phần cứng – phần mềm."
+    },
+    {
+     "id": "phan-mem-du-lieu",
+     "title": "Phần mềm, dữ liệu & cập nhật",
+     "titleZh": "软件、数据与更新",
+     "summary": "Sao chép, dán, chụp màn hình, ổ chung, cập nhật phiên bản, phát triển."
+    }
+   ]
   },
   {
    "id": "y-te",
@@ -107,7 +271,14 @@
    "color": "coral",
    "summary": "Hỏi bệnh, hướng dẫn khám, dặn dò dùng thuốc, chăm sóc bệnh nhân.",
    "level": "4",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "kham-benh",
+     "title": "Khám bệnh & triệu chứng",
+     "titleZh": "看病与症状",
+     "summary": "Hỏi triệu chứng, đau, sốt, khám, kê đơn."
+    }
+   ]
   },
   {
    "id": "phien-dich",
@@ -117,7 +288,20 @@
    "color": "orange",
    "summary": "Dịch họp, đi công tác, sắp xếp lịch cho sếp, tiếp đối tác.",
    "level": "5",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "tro-ly-lich-hen",
+     "title": "Trợ lý: lịch hẹn & tiếp khách",
+     "titleZh": "助理：日程与接待",
+     "summary": "Sắp xếp lịch, hẹn gặp, tiếp khách, xã giao."
+    },
+    {
+     "id": "thanh-ngu-giao-tiep",
+     "title": "Thành ngữ & cách nói tự nhiên",
+     "titleZh": "成语与地道表达",
+     "summary": "Thành ngữ, cách nói khẩu ngữ hay dùng khi phiên dịch."
+    }
+   ]
   },
   {
    "id": "giao-duc",
@@ -127,7 +311,14 @@
    "color": "grass",
    "summary": "Lớp học, giao bài, nhận xét học sinh, họp phụ huynh.",
    "level": "3",
-   "lessons": []
+   "lessons": [
+    {
+     "id": "lop-hoc-thi-cu",
+     "title": "Lớp học & thi cử",
+     "titleZh": "课堂与考试",
+     "summary": "Lên lớp, bài tập, thi, điểm, thành tích, tiến bộ."
+    }
+   ]
   }
  ]
 }

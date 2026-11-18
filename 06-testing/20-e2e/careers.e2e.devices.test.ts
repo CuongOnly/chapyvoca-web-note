@@ -1,4 +1,4 @@
-// @purpose Spec add-careers đầu-cuối trên bản build thật: Góc học tập có thẻ "Học theo nghề nghiệp" → lưới nghề (nghề chưa có bài ghi "Đang soạn") → nghề Bán hàng → bài mẫu: từ vựng, hội thoại A/B, luyện tập chọn nghĩa tới kết quả có XP; bố cục 360 không tràn; menu đầu trang không đổi
+// @purpose Spec add-careers đầu-cuối trên bản build thật: Góc học tập có thẻ "Học theo nghề nghiệp" → lưới nghề (cả 12 nghề đều có bài — add-career-content) → nghề Bán hàng → bài mẫu: từ vựng, hội thoại A/B, luyện tập chọn nghĩa tới kết quả có XP; bố cục 360 không tràn; menu đầu trang không đổi
 // @standards rule 6, MOB-01..05, ADR-0015
 import { chromium, type Browser } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ describe("Chinese for careers", () => {
     await p.goto(`${site.url}/hoc`);
     await p.locator(".ln-corner--career").click();
     await p.getByTestId("career-list").waitFor();
-    expect(await p.getByTestId("career-list").textContent()).toContain("Đang soạn");
+    expect(await p.getByTestId("career-list").textContent()).not.toContain("Đang soạn"); // add-career-content: cả 12 nghề đều có bài
     await p.locator('a[href="/nghe-nghiep/ban-hang"]').click();
     await p.locator('a[href="/nghe-nghiep/ban-hang/chao-don-khach"]').click();
     await p.getByTestId("career-vocab").waitFor({ timeout: 10_000 });
@@ -32,6 +32,19 @@ describe("Chinese for careers", () => {
     for (let i = 0; i < 8; i += 1) { await p.getByTestId("career-right").click(); await p.getByTestId("career-next").click(); }
     expect(await p.getByTestId("career-quiz-done").textContent()).toContain("+40 XP");
     expect(await p.locator(".sh-nav a, .sh-nav button").count()).toBeGreaterThan(0);
+    await p.close();
+  });
+
+  it("a built lesson shows 30 phrases with 'Xem thêm' and no dialogue tab; fits a 360 px phone", async () => {
+    const p = await browser.newPage({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    await p.goto(`${site.url}/nghe-nghiep/ke-toan/hoa-don-thue`);
+    await p.getByTestId("career-vocab").waitFor({ timeout: 10_000 });
+    expect(await p.getByTestId("career-tab-dialogue").count()).toBe(0);
+    await p.getByTestId("career-tab-phrases").click();
+    expect(await p.locator("[data-testid=career-phrases] > li").count()).toBe(30);
+    await p.getByTestId("career-phrases-more").click();
+    expect(await p.locator("[data-testid=career-phrases] > li").count()).toBe(60);
+    expect(await layoutProblems(p)).toEqual([]);
     await p.close();
   });
 

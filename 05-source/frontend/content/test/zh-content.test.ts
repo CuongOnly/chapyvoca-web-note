@@ -76,6 +76,12 @@ describe("zh text helpers", () => {
     ]);
   });
 
+  it("drops Markdown emphasis marks the source data uses (the app does not render Markdown)", () => {
+    expect(parseExamples("• 这份合同的**正本**需要盖章。\n• Zhè fèn hétong de **zhèngběn** xūyào gàizhāng.\n• **Bản chính** của hợp đồng cần đóng dấu.")).toEqual([
+      { tag: "", zh: "这份合同的正本需要盖章。", pinyin: "Zhè fèn hétong de zhèngběn xūyào gàizhāng.", vi: "Bản chính của hợp đồng cần đóng dấu." },
+    ]);
+  });
+
   it("reads separable-verb examples with [Ghép]/[Tách] tags", () => {
     const out = parseExamples("[Ghép] 爸爸每天八点上班。(Bàba měitiān bā diǎn shàngbān.) - Bố đi làm lúc 8 giờ.\n[Tách] 我今天上了八个小时班。(Wǒ jīntiān shàng le bā gè xiǎoshí bān.) - Hôm nay tôi đã đi làm 8 tiếng.");
     expect(out.map((e) => e.tag)).toEqual(["Ghép", "Tách"]);

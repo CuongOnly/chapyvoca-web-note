@@ -41,8 +41,8 @@ export { LEARNER_GOALS, LEARNER_LEVELS, LEARNER_PERSONAS, learnerProfileSchema }
 export type { LearnerProfile } from "./zh/learner-profile.schema";
 export { assistantSettingsSchema, helpArticleSchema, SUPPORT_STATUSES, supportMessageSchema, supportSourceSchema, supportThreadSchema, uuidSchema } from "./zh/support.schema";
 export type { AssistantSettings, HelpArticle, SupportMessage, SupportThread } from "./zh/support.schema";
-export { CAREER_COLORS, CAREER_SLUG, careerIndexSchema, careerPackSchema } from "./zh/career-pack.schema";
-export type { CareerIndex, CareerLesson, CareerPack, CareerSummary } from "./zh/career-pack.schema";
+export { CAREER_COLORS, CAREER_MAX_PHRASES, CAREER_SLUG, careerDocSchema, careerEntrySchema, careerIndexSchema, careerPackSchema } from "./zh/career-pack.schema";
+export type { CareerDoc, CareerIndex, CareerLesson, CareerPack, CareerSummary } from "./zh/career-pack.schema";
 export { LEAGUE_PERIODS, LEAGUE_TOP, leagueRowSchema, TOPIC_GROUP_IDS, xpEventSchema } from "./zh/league.schema";
 export type { LeagueRow, TopicGroupKey, XpEvent } from "./zh/league.schema";
 export { PRACTICE_TIME_LIMITS, practiceProgressSchema, practiceSettingsSchema } from "./zh/practice-settings.schema";

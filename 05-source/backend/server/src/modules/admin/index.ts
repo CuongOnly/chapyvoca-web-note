@@ -20,6 +20,12 @@ import { route as importMessagesPreview } from "./import-messages-preview/route"
 import { route as exportWords } from "./export-words/route";
 import { route as importWordsApply } from "./import-words-apply/route";
 import { route as importWordsPreview } from "./import-words-preview/route";
+import { route as getAdminCareers } from "./get-admin-careers/route";
+import { route as getAdminCareer } from "./get-admin-career/route";
+import { route as exportCareer } from "./export-career/route";
+import { route as importCareerPreview } from "./import-career-preview/route";
+import { route as importCareerApply } from "./import-career-apply/route";
+import { route as adminResetCareer } from "./admin-reset-career/route";
 import { route as resetSiteSetting } from "./reset-site-setting/route";
 import { route as setMessageEn } from "./set-message-en/route";
 import { route as setSiteSetting } from "./set-site-setting/route";
@@ -45,4 +51,4 @@ import { route as getAdminSessions } from "./get-admin-sessions/route";
 import { route as getSupportRatings } from "./get-support-ratings/route";
 import { route as setFreeAccess } from "./set-free-access/route";
 
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, exportWords, importWordsPreview, importWordsApply, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings, setFreeAccess];
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, exportWords, importWordsPreview, importWordsApply, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings, setFreeAccess, getAdminCareers, getAdminCareer, exportCareer, importCareerPreview, importCareerApply, adminResetCareer];

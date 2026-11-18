@@ -42,7 +42,7 @@ const fresh = (line: string): ZhExample => (HAN.test(line) ? { tag: "", zh: line
 export function parseExamples(text: string): ZhExample[] {
   const out: ZhExample[] = [];
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/^\s*[•·\-*]\s*/u, "").trim();
+    const line = raw.replace(/\*\*/gu, "").replace(/^\s*[•·\-*]\s*/u, "").trim(); // bỏ dấu nhấn kiểu Markdown (**chữ**) của dữ liệu gốc — app không vẽ Markdown, học viên sẽ thấy dấu sao
     if (!line) continue;
     const tagged = line.length <= MAX_TAGGED_LINE ? TAGGED.exec(line) : null;
     if (tagged) out.push({ tag: tagged[1] ?? "", zh: tagged[2] ?? "", pinyin: tagged[3] ?? "", vi: tagged[4] ?? "" });

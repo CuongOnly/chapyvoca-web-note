@@ -11,3 +11,5 @@ export { getZhWords } from "./get-zh-words.api";
 export { getLeague } from "./get-league.api";
 export { getPublicVersion } from "./get-public-version.api";
 export { getSiteSettings } from "./get-site-settings.api";
+export { getCareers } from "./get-careers.api";
+export { getCareer } from "./get-career.api";

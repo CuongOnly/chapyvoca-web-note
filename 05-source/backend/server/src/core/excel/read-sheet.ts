@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/excel/read-sheet.ts
- * @purpose Đọc trang đầu của tệp .xlsx tải lên với giới hạn TRƯỚC khi phân tích (dùng chung cho mọi lần nhập Excel): ≤ 2 MB, số byte giải nén THẬT ≤ 20 MB và ≤ 200 mục (chống zip bomb, kể cả khai báo giả), ≤ 5000 dòng, dòng tiêu đề phải đúng bố cục cột; có công thức → từ chối cả tệp; ô bắt đầu bằng ' (chống công thức khi xuất) được bỏ dấu
- * @exports SheetRow, ReadProblem, IMPORT_LIMITS, readSheet
+ * @purpose Đọc tệp .xlsx tải lên (trang đầu, hoặc từng trang qua openWorkbook + sheetRows) với giới hạn TRƯỚC khi phân tích (dùng chung cho mọi lần nhập Excel): ≤ 2 MB, số byte giải nén THẬT ≤ 20 MB và ≤ 200 mục (chống zip bomb, kể cả khai báo giả), ≤ 5000 dòng, dòng tiêu đề phải đúng bố cục cột; có công thức → từ chối cả tệp; ô bắt đầu bằng ' (chống công thức khi xuất) được bỏ dấu
+ * @exports SheetRow, ReadProblem, IMPORT_LIMITS, readSheet, openWorkbook, sheetRows
  * @reuses exceljs, fflate (giải nén từng khúc để đếm, dừng sớm)
  * @standards SEC-25 (tệp tải lên là dữ liệu; giới hạn + fixture độc hại), CC-05 (Result), ADR-0013 §4
  * @change openspec/changes/add-dictionary-excel
@@ -52,8 +52,8 @@ function cellText(c: ExcelJS.Cell): string | null {
   return c.text.trim().replace(/^'/, "");
 }
 
-/** Các dòng của trang đầu theo bố cục cột; dòng trống bỏ qua; công thức ở bất kỳ ô nào → lỗi. */
-function rowsOf(ws: ExcelJS.Worksheet, columns: readonly string[]): Result<SheetRow[], ReadProblem> {
+/** Các dòng của một trang theo bố cục cột; dòng trống bỏ qua; công thức ở bất kỳ ô nào → lỗi. */
+export function sheetRows(ws: ExcelJS.Worksheet, columns: readonly string[]): Result<SheetRow[], ReadProblem> {
   const header = columns.map((_, i) => ws.getRow(1).getCell(i + 1).text.trim().toLowerCase());
   if (header.join() !== columns.join()) return err("layout");
   if (ws.rowCount - 1 > IMPORT_LIMITS.maxRows) return err("too_many_rows");
@@ -67,13 +67,20 @@ function rowsOf(ws: ExcelJS.Worksheet, columns: readonly string[]): Result<Sheet
   return ok(out);
 }
 
-/** Đọc tệp tải lên theo bố cục cột (tên cột viết thường). */
-export async function readSheet(bytes: Uint8Array, columns: readonly string[]): Promise<Result<SheetRow[], ReadProblem>> {
-  if (bytes.byteLength > IMPORT_LIMITS.maxBytes) return err("too_large");
+/** Mở tệp tải lên với giới hạn trước khi phân tích (kích thước, zip bomb) — dùng khi cần đọc nhiều trang. */
+export async function openWorkbook(bytes: Uint8Array, maxBytes: number = IMPORT_LIMITS.maxBytes): Promise<Result<ExcelJS.Workbook, ReadProblem>> {
+  if (bytes.byteLength > maxBytes) return err("too_large");
   const size = unzippedSize(bytes);
   if (!size.ok) return size;
   const wb = new ExcelJS.Workbook();
   try { await wb.xlsx.read(Readable.from([Buffer.from(bytes)])); } catch { return err("not_xlsx"); }
-  const ws = wb.worksheets[0];
-  return ws ? rowsOf(ws, columns) : err("layout");
+  return ok(wb);
+}
+
+/** Đọc trang đầu của tệp tải lên theo bố cục cột (tên cột viết thường). */
+export async function readSheet(bytes: Uint8Array, columns: readonly string[]): Promise<Result<SheetRow[], ReadProblem>> {
+  const wb = await openWorkbook(bytes);
+  if (!wb.ok) return wb;
+  const ws = wb.value.worksheets[0];
+  return ws ? sheetRows(ws, columns) : err("layout");
 }

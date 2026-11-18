@@ -7,6 +7,6 @@
  * @change openspec/changes/add-workbook-examples
  */
 export {
-  completeSection, createBillingOrder, getBillingOrder, getBillingPlans, getLeague, getLearnerProfile, getLearnerProgress, getMyAccess, getMyLeague,
+  completeSection, createBillingOrder, getBillingOrder, getBillingPlans, getCareer, getCareers, getLeague, getLearnerProfile, getLearnerProgress, getMyAccess, getMyLeague,
   saveLearnerProfile, sessionHeartbeat, signInWithGoogle, signOut, syncLearnerProgress, syncLearnerXp,
 } from "@classplay/api-client";

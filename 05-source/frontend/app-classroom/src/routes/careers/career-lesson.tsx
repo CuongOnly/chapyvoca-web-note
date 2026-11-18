@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/careers/career-lesson.tsx
- * @purpose Một bài học theo nghề: tình huống + 4 thẻ — Từ vựng (nghe từng từ), Mẫu câu (nghe + luyện nói soát lỗi), Hội thoại A/B (bật/tắt pinyin, nghĩa; nghe từng câu), Luyện tập (chọn nghĩa đúng của từ, đúng +5 XP, sai hiện đáp án — chỉ cộng)
+ * @purpose Một bài học theo nghề: tình huống + 4 thẻ — Từ vựng (nghe từng từ), Mẫu câu (nghe + luyện nói soát lỗi; tới 1500 câu nên hiện 30 câu/lần + "Xem thêm"), Hội thoại A/B (ẩn khi bài chưa có) (bật/tắt pinyin, nghĩa; nghe từng câu), Luyện tập (chọn nghĩa đúng của từ, đúng +5 XP, sai hiện đáp án — chỉ cộng)
  * @exports CareerLessonView
  * @reuses features/zh-arcade (buildChoices, ARCADE_XP), app/learner (awardXp), learn/learn-bits (SpeakBtn, Toggle, LoadState), shared/{glossed,speak-check,zh-store}, review/review-model (newRng), shell-context
  * @standards rule 1 (câu hỏi quyết định trước bằng Rng), rule 6, rule 7 (lang="zh"), UX (một thao tác mỗi câu), WCAG (tablist, role=status), MOB
@@ -16,7 +16,8 @@ import { newRng } from "../review/review-model";
 import { Glossed } from "../shared/glossed";
 import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
-import { useLoad, zhPacks } from "../shared/zh-store";
+import { useLoad } from "../shared/zh-store";
+import { loadCareerPack } from "./careers-source";
 import { SiteLink } from "../site/site-link";
 
 type Tab = "vocab" | "phrases" | "dialogue" | "quiz";
@@ -34,12 +35,29 @@ function Vocab({ l }: { readonly l: CareerLesson }): ReactNode {
   );
 }
 
-/** Mẫu câu (nghe + luyện nói). */
+/** Số mẫu câu hiện mỗi lần (bài có thể tới 1500 câu — vẽ dần, không dựng cả nghìn dòng một lúc). */
+const PHRASE_PAGE = 30;
+
+/** Mẫu câu (nghe + luyện nói), hiện theo trang: "Xem thêm" nối tiếp bên dưới — phần đã đọc không xô. */
 function Phrases({ l }: { readonly l: CareerLesson }): ReactNode {
+  const t = useT();
   const [open, setOpen] = useState<string | null>(null);
+  const [shown, setShown] = useState(PHRASE_PAGE);
+  const rest = l.phrases.length - shown;
   return (
-    <ul className="ln-sents">
-      {l.phrases.map(([zh, py, mean]) => (
+    <>
+      <p className="hm-note" data-testid="career-phrase-count">{t("careers.phraseCount", { n: Math.min(shown, l.phrases.length), total: l.phrases.length })}</p>
+      <PhraseList l={l} shown={shown} open={open} setOpen={setOpen} />
+      {rest > 0 && <button type="button" className="cp-button cr-more" onClick={() => { setShown(shown + PHRASE_PAGE); }} data-testid="career-phrases-more">{t("careers.morePhrases", { n: Math.min(rest, PHRASE_PAGE), rest })}</button>}
+    </>
+  );
+}
+
+/** Danh sách mẫu câu đang hiện. */
+function PhraseList({ l, shown, open, setOpen }: { readonly l: CareerLesson; readonly shown: number; readonly open: string | null; readonly setOpen: (zh: string | null) => void }): ReactNode {
+  return (
+    <ul className="ln-sents" data-testid="career-phrases">
+      {l.phrases.slice(0, shown).map(([zh, py, mean]) => (
         <li key={zh} className="ln-sent">
           <span className="ln-sent__zh"><GlossLine line={{ zh, pinyin: py, meaning: mean }}><Glossed text={zh} /></GlossLine></span><span className="hm-pinyin">{py}</span><span>{mean}</span>
           <span className="ln-sent__btns"><SpeakBtn text={zh} /><button type="button" className="ln-star" aria-pressed={open === zh} aria-label="🎤" onClick={() => { setOpen(open === zh ? null : zh); }}><span aria-hidden="true">🎤</span></button></span>
@@ -49,6 +67,9 @@ function Phrases({ l }: { readonly l: CareerLesson }): ReactNode {
     </ul>
   );
 }
+
+/** Các thẻ của một bài: bài chưa có hội thoại thì ẩn thẻ Hội thoại. */
+const tabsOf = (l: CareerLesson): readonly Tab[] => (l.dialogue.length > 0 ? TABS : TABS.filter((x) => x !== "dialogue"));
 
 /** Hội thoại A/B. */
 function Dialogue({ l }: { readonly l: CareerLesson }): ReactNode {
@@ -110,7 +131,7 @@ function TabBody({ tab, l, title }: { readonly tab: Tab; readonly l: CareerLesso
 /** Một bài học (nạp gói nghề khi mở). */
 export function CareerLessonView({ career, meta }: { readonly career: CareerSummary; readonly meta: CareerSummary["lessons"][number] }): ReactNode {
   const t = useT();
-  const pack = useLoad(`career-${career.id}`, () => zhPacks().career(career.id));
+  const pack = useLoad(`career-${career.id}`, () => loadCareerPack(career.id));
   const [tab, setTab] = useState<Tab>("vocab");
   if (pack.state !== "ready") return <LoadState data={pack} />;
   const l = pack.value.lessons.find((x) => x.id === meta.id);
@@ -122,7 +143,7 @@ export function CareerLessonView({ career, meta }: { readonly career: CareerSumm
         <>
           <p className="cr-scenario">💼 {l.scenario}</p>
           <div className="lg-tabs cr-tabs" role="tablist" aria-label={meta.title}>
-            {TABS.map((x) => <button key={x} type="button" role="tab" aria-selected={tab === x} className="lg-tab" onClick={() => { setTab(x); }} data-testid={`career-tab-${x}`}>{t(`careers.tab.${x}`)}</button>)}
+            {tabsOf(l).map((x) => <button key={x} type="button" role="tab" aria-selected={tab === x} className="lg-tab" onClick={() => { setTab(x); }} data-testid={`career-tab-${x}`}>{t(`careers.tab.${x}`)}</button>)}
           </div>
           <div role="tabpanel"><TabBody tab={tab} l={l} title={`${career.title} · ${meta.title}`} /></div>
           <SelectionGloss />

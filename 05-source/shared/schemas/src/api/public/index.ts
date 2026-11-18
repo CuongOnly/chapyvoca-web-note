@@ -12,3 +12,5 @@ export { getI18nContract } from "./get-i18n.contract";
 export { getZhWordsContract } from "./get-zh-words.contract";
 export { getLeagueContract } from "./get-league.contract";
 export { getZhPackContract } from "./get-zh-pack.contract";
+export { getCareersContract } from "./get-careers.contract";
+export { getCareerContract } from "./get-career.contract";

@@ -16,27 +16,25 @@ import { SettingsPage } from "./settings/settings-page";
 import { SignIn } from "./sign-in/sign-in";
 import { TranslationsPage } from "./translations/translations-page";
 import { WordsPage } from "./words/words-page";
+import { CareersPage } from "./careers/careers-page";
 import { AssistantPage } from "./support/assistant-page";
 import { HelpPage } from "./support/help-page";
 import { InboxPage } from "./support/inbox-page";
 
 type Gate = "checking" | "signedOut" | "notAdmin" | "admin";
-type Tab = "support" | "activity" | "help" | "assistant" | "settings" | "people" | "translations" | "words" | "audit";
-const TABS: readonly Tab[] = ["support", "activity", "help", "assistant", "settings", "people", "translations", "words", "audit"];
+type Tab = "support" | "activity" | "help" | "assistant" | "settings" | "people" | "translations" | "words" | "careers" | "audit";
+const TABS: readonly Tab[] = ["support", "activity", "help", "assistant", "settings", "people", "translations", "words", "careers", "audit"];
+
+/** Trang của từng thẻ (bảng tra: thêm thẻ không làm hàm Page phức tạp thêm). */
+const PAGES: ReadonlyMap<Tab, () => ReactNode> = new Map<Tab, () => ReactNode>([
+  ["support", () => <InboxPage />], ["activity", () => <ActivityPage />], ["help", () => <HelpPage />], ["assistant", () => <AssistantPage />],
+  ["settings", () => <SettingsPage />], ["people", () => <PeoplePage />], ["translations", () => <TranslationsPage />], ["words", () => <WordsPage />],
+  ["careers", () => <CareersPage />], ["audit", () => <AuditPage />],
+]);
 
 /** Trang của một thẻ. */
 function Page({ tab }: { readonly tab: Tab }): ReactNode {
-  switch (tab) {
-    case "support": return <InboxPage />;
-    case "activity": return <ActivityPage />;
-    case "help": return <HelpPage />;
-    case "assistant": return <AssistantPage />;
-    case "settings": return <SettingsPage />;
-    case "people": return <PeoplePage />;
-    case "translations": return <TranslationsPage />;
-    case "words": return <WordsPage />;
-    case "audit": return <AuditPage />;
-  }
+  return PAGES.get(tab)?.() ?? null;
 }
 const FORBIDDEN = 403;
 

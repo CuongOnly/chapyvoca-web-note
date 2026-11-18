@@ -1,0 +1,188 @@
+{
+  "$comment": "Chủ đề Học theo nghề nghiệp (pnpm content:zh-careers): mỗi bài = từ khoá tiếng Trung (từ vựng gốc + lọc câu ví dụ có chứa từ) và từ khoá nghĩa tiếng Việt (xếp từ của sổ ĐSDS vào bài). Bài đứng trước được ưu tiên khi một từ/câu hợp nhiều bài. Sau khi dựng, quản trị sửa tiếp trong trang Nghề nghiệp (Excel).",
+  "glossary": {
+    "订单": "đơn hàng", "降价": "hạ giá", "涨价": "tăng giá", "签合同": "ký hợp đồng", "退货": "trả hàng", "换货": "đổi hàng", "退款": "hoàn tiền",
+    "夜班": "ca đêm", "发送": "gửi (tin, email)", "事假": "nghỉ việc riêng", "人事": "nhân sự", "网店": "cửa hàng online", "网购": "mua sắm online",
+    "商品": "hàng hoá", "图片": "hình ảnh", "店铺": "gian hàng, cửa hàng", "买家": "người mua", "包裹": "bưu kiện", "收货": "nhận hàng", "送货": "giao hàng",
+    "单证": "chứng từ", "办理": "làm (thủ tục), xử lý", "关税": "thuế quan", "到货": "hàng về, hàng đến", "交货": "giao hàng", "装货": "bốc hàng, xếp hàng",
+    "卸货": "dỡ hàng", "采购单": "đơn mua hàng", "交货期": "thời hạn giao hàng", "饮料": "đồ uống", "位子": "chỗ ngồi", "推荐": "giới thiệu, gợi ý",
+    "前台": "quầy lễ tân", "订房": "đặt phòng", "入住": "nhận phòng", "退房": "trả phòng", "房卡": "thẻ phòng", "早餐": "bữa sáng", "电梯": "thang máy",
+    "起飞": "cất cánh", "行李": "hành lý", "延误": "chậm trễ, hoãn (chuyến bay)", "接机": "đón ở sân bay", "送机": "tiễn ra sân bay", "近": "gần",
+    "旅游": "du lịch", "景点": "điểm tham quan", "风景": "phong cảnh", "门票": "vé vào cửa", "行程": "lịch trình", "海边": "bờ biển",
+    "工厂": "nhà máy", "工人": "công nhân", "面料": "vải, chất liệu vải", "事故": "sự cố, tai nạn", "税": "thuế", "交税": "nộp thuế", "个税": "thuế thu nhập cá nhân",
+    "账户": "tài khoản", "报表": "báo cáo (bảng biểu)", "数据": "dữ liệu", "开机": "bật máy", "键盘": "bàn phím", "程序": "chương trình",
+    "感冒": "cảm cúm", "头疼": "đau đầu", "药": "thuốc", "健康": "sức khoẻ", "客人": "khách", "作业": "bài tập", "分数": "điểm số", "练习": "luyện tập",
+    "教室": "phòng học", "家长": "phụ huynh"
+  },
+  "careers": [
+    {
+      "id": "ban-hang", "lessons": [
+        { "id": "chao-don-khach", "keep": true },
+        { "id": "doanh-so-hoa-hong", "title": "Doanh số, hoa hồng & chỉ tiêu", "titleZh": "业绩与提成", "summary": "Nói về doanh số, lương cứng, hoa hồng, áp lực chỉ tiêu bán hàng.",
+          "scenario": "Bạn là nhân viên kinh doanh, đang báo cáo doanh số tháng với trưởng phòng.",
+          "words": ["业绩", "销售", "销售人员", "提成", "底薪", "奖金", "收入", "达到", "目标", "客户", "订单", "下单", "压力", "市场", "竞争", "推销", "促销", "优惠", "赚钱", "利润"],
+          "vi": ["doanh số", "hoa hồng", "bán hàng", "sale", "lương cứng", "chỉ tiêu"] },
+        { "id": "mac-ca-bao-gia", "title": "Mặc cả, báo giá & chốt đơn", "titleZh": "讨价还价与成交", "summary": "Báo giá, giảm giá, mặc cả, thuyết phục khách và chốt đơn.",
+          "scenario": "Một khách quen muốn mua số lượng lớn và đề nghị giảm giá.",
+          "words": ["价格", "报价", "报价单", "讨价还价", "打折", "便宜", "贵", "降价", "涨价", "定金", "说服", "成交", "批发", "零售", "数量", "合同", "签合同"],
+          "vi": ["mặc cả", "báo giá", "giảm giá", "đặt cọc", "thuyết phục"] },
+        { "id": "cham-soc-khach-hang", "title": "Chăm sóc khách hàng & khiếu nại", "titleZh": "客户服务与投诉", "summary": "Hỏi thăm khách, xử lý phàn nàn, đổi trả và dịch vụ sau bán hàng.",
+          "scenario": "Khách gọi điện phàn nàn sản phẩm bị lỗi và muốn đổi hàng.",
+          "words": ["服务", "客户服务", "售后服务", "投诉", "抱怨", "退货", "换货", "退款", "满意", "道歉", "抱歉", "耐心", "保修", "保修期", "质量", "解决", "处理"],
+          "vi": ["dịch vụ", "khiếu nại", "đổi trả", "bảo hành", "hài lòng", "kiên nhẫn"] }
+      ]
+    },
+    {
+      "id": "van-phong", "lessons": [
+        { "id": "mot-ngay-cong-so", "title": "Một ngày ở công sở", "titleZh": "办公室的一天", "summary": "Chấm công, nghỉ trưa, nhà ăn, tan ca, ca đêm và xe đưa đón.",
+          "scenario": "Ngày đầu đi làm, đồng nghiệp dẫn bạn đi một vòng công ty.",
+          "words": ["上班", "下班", "打卡", "迟到", "早退", "加班", "午休", "食堂", "办公室", "同事", "准时", "班车", "夜班", "上夜班", "工作环境", "开会"],
+          "vi": ["chấm công", "nghỉ trưa", "căn tin", "nhà ăn", "ca đêm", "xe đưa đón", "văn phòng", "đúng giờ"] },
+        { "id": "hop-bao-cao", "title": "Họp, báo cáo & giao việc", "titleZh": "开会、报告与任务", "summary": "Lịch họp, báo cáo cấp trên, nhận và bàn giao công việc.",
+          "scenario": "Trưởng phòng giao việc mới, bạn cần xác nhận hạn chót và bàn giao phần việc cũ.",
+          "words": ["会议", "开会", "报告", "汇报", "任务", "安排", "负责", "交接", "上司", "上级", "下级", "主管", "总监", "经理", "通知", "决定", "讨论", "商量", "提前", "延期", "截止", "进度", "优先"],
+          "vi": ["cuộc họp", "báo cáo", "bàn giao", "cấp trên", "cấp dưới", "giao nhiệm vụ", "thông báo", "ưu tiên", "trì hoãn"] },
+        { "id": "giay-to-email", "title": "Giấy tờ, email & tài liệu", "titleZh": "文件与邮件", "summary": "In ấn, tài liệu, hồ sơ, ghi chú, gửi và trả lời email.",
+          "scenario": "Đối tác cần bạn gửi lại tài liệu đã chỉnh sửa qua email trước 5 giờ chiều.",
+          "words": ["文件", "资料", "材料", "档案", "打印", "打印机", "复印", "邮件", "回复", "发送", "附件", "签字", "盖章", "备注", "草稿", "正式", "书面", "名单", "表格", "确认"],
+          "vi": ["tài liệu", "hồ sơ", "in ấn", "máy in", "email", "ghi chú", "nháp", "văn bản", "danh sách", "xác nhận"] },
+        { "id": "nhan-su-phuc-loi", "title": "Nhân sự: lương, phép & phúc lợi", "titleZh": "人事：工资、假期与福利", "summary": "Thử việc, lương thưởng, xin nghỉ phép, phúc lợi, sa thải.",
+          "scenario": "Bạn muốn xin nghỉ phép năm và hỏi phòng nhân sự về chế độ phúc lợi.",
+          "words": ["工资", "薪水", "基本薪资", "底薪", "奖金", "福利", "待遇", "补助", "请假", "年假", "休假", "事假", "放假", "试用期", "转正", "面试", "招聘", "录取", "辞职", "辞退", "开除", "培训", "人事", "合同"],
+          "vi": ["lương", "phép", "phúc lợi", "đãi ngộ", "trợ cấp", "thử việc", "sa thải", "đào tạo", "trúng tuyển", "được nhận"] },
+        { "id": "giao-tiep-cong-so", "title": "Giao tiếp & thái độ nơi công sở", "titleZh": "职场沟通", "summary": "Trao đổi, phối hợp, hiểu lầm, nhận lỗi và giữ quan hệ tốt với đồng nghiệp.",
+          "scenario": "Giữa bạn và đồng nghiệp có hiểu lầm về tiến độ dự án, hai người cần nói chuyện thẳng thắn.",
+          "words": ["沟通", "交流", "配合", "合作", "误会", "矛盾", "理解", "信任", "相信", "承认", "解释", "道歉", "责任", "批评", "表扬", "认可", "态度", "热情", "积极", "压力", "检讨"],
+          "vi": ["giao tiếp", "phối hợp", "hiểu lầm", "mâu thuẫn", "tin tưởng", "thừa nhận", "trách nhiệm", "kiểm điểm", "nịnh", "công nhận", "áp lực"] }
+      ]
+    },
+    {
+      "id": "thuong-mai-dien-tu", "lessons": [
+        { "id": "dang-ban-online", "title": "Đăng bán & trả lời khách online", "titleZh": "网上开店与客服", "summary": "Đăng sản phẩm, mô tả, trả lời tin nhắn khách trên sàn.",
+          "scenario": "Khách nhắn tin hỏi size và thời gian giao hàng của một sản phẩm trên gian hàng của bạn.",
+          "words": ["网上", "网店", "网购", "上网", "产品", "商品", "图片", "价格", "库存", "评价", "好评", "差评", "客服", "回复", "消息", "链接", "平台", "店铺", "卖家", "买家", "顾客"],
+          "vi": ["trên mạng", "sản phẩm", "bên bán", "đánh giá"] },
+        { "id": "don-hang-giao-hang", "title": "Đơn hàng, giao hàng & đổi trả", "titleZh": "订单、发货与退换", "summary": "Xác nhận đơn, đóng gói, gửi chuyển phát, ship COD, đổi trả.",
+          "scenario": "Đơn hàng giao chậm, khách hỏi mã vận đơn và muốn đổi địa chỉ nhận.",
+          "words": ["订单", "下单", "发货", "快递", "包裹", "寄", "收货", "签收", "到付", "运费", "地址", "退货", "换货", "退款", "包装", "送货", "物流", "订购"],
+          "vi": ["chuyển phát", "ký nhận", "phí vận chuyển", "gửi", "địa chỉ", "đặt hàng", "COD"] }
+      ]
+    },
+    {
+      "id": "xuat-nhap-khau", "lessons": [
+        { "id": "chung-tu-hai-quan", "title": "Chứng từ & hải quan", "titleZh": "单证与海关", "summary": "Hồ sơ xuất nhập khẩu, khai báo hải quan, thủ tục, giấy phép.",
+          "scenario": "Lô hàng bị hải quan giữ lại vì thiếu chứng từ, bạn gọi cho đại lý để xử lý.",
+          "words": ["海关", "报关", "进口", "出口", "文件", "单证", "手续", "办理", "检查", "批准", "关税", "罚款", "扣留", "没收", "口岸", "关务", "许可证"],
+          "vi": ["hải quan", "nhập khẩu", "xuất khẩu", "thủ tục", "phê duyệt", "tạm giữ", "tịch thu", "phạt", "cửa khẩu"] },
+        { "id": "van-chuyen-cang", "title": "Vận chuyển, cảng & kho bãi", "titleZh": "运输、港口与仓库", "summary": "Đặt tàu, container, cảng đi – cảng đến, kho hàng, tiến độ giao.",
+          "scenario": "Khách hỏi lịch tàu và ngày hàng cập cảng, bạn kiểm tra với hãng vận tải.",
+          "words": ["运输", "物流", "运费", "船", "港口", "海港", "码头", "集装箱", "货车", "仓库", "出货", "发货", "到货", "交货", "离港", "起运港", "目的地", "装货", "卸货"],
+          "vi": ["vận chuyển", "logistics", "cảng", "cầu cảng", "kho", "xuất hàng", "xe tải", "container", "điểm đến"] },
+        { "id": "bao-gia-hop-dong", "title": "Báo giá, hợp đồng & thanh toán quốc tế", "titleZh": "报价、合同与付款", "summary": "Báo giá, đặt cọc, hợp đồng, nhà cung cấp, tỷ giá và chuyển khoản.",
+          "scenario": "Nhà cung cấp gửi báo giá mới, bạn thương lượng điều khoản thanh toán và ngày giao.",
+          "words": ["报价", "报价单", "合同", "签合同", "供应商", "采购", "采购单", "订单", "定金", "付款", "转账", "汇率", "外币", "兑换", "美元", "交货期", "谈判", "条件"],
+          "vi": ["báo giá", "nhà cung cấp", "hợp đồng", "tỷ giá", "ngoại tệ", "đơn mua", "đặt cọc"] }
+      ]
+    },
+    {
+      "id": "nha-hang-khach-san", "lessons": [
+        { "id": "goi-mon-phuc-vu", "title": "Gọi món & phục vụ bàn", "titleZh": "点菜与服务", "summary": "Đón khách, giới thiệu món, gọi món, tính tiền.",
+          "scenario": "Một nhóm khách Trung Quốc vào nhà hàng, bạn giới thiệu món đặc sản và nhận order.",
+          "words": ["服务员", "菜单", "点菜", "菜", "饭店", "餐厅", "好吃", "味道", "辣", "饮料", "米饭", "买单", "结账", "预订", "位子", "桌子", "推荐"],
+          "vi": ["phục vụ", "món ăn", "nhà hàng"] },
+        { "id": "le-tan-khach-san", "title": "Lễ tân khách sạn", "titleZh": "酒店前台", "summary": "Nhận phòng, trả phòng, đặt phòng, yêu cầu dịch vụ của khách.",
+          "scenario": "Khách đến muộn hơn giờ nhận phòng và muốn đổi sang phòng có cửa sổ.",
+          "words": ["酒店", "宾馆", "前台", "房间", "订房", "入住", "退房", "护照", "押金", "钥匙", "房卡", "早餐", "楼", "楼上", "楼下", "电梯", "打扫", "清洁"],
+          "vi": ["phòng", "khách sạn", "lầu", "tầng", "dọn dẹp"] }
+      ]
+    },
+    {
+      "id": "du-lich", "lessons": [
+        { "id": "san-bay-chuyen-bay", "title": "Sân bay & chuyến bay", "titleZh": "机场与航班", "summary": "Làm thủ tục, vé máy bay, thông tin chuyến bay, đón khách ở sân bay.",
+          "scenario": "Bạn ra sân bay đón đoàn khách, chuyến bay bị hoãn hai tiếng.",
+          "words": ["机场", "飞机", "航班", "机票", "登机", "登机牌", "起飞", "降落", "行李", "托运", "护照", "签证", "办理手续", "航班信息", "延误", "接机", "送机", "凌晨"],
+          "vi": ["sân bay", "chuyến bay", "vé máy bay", "thủ tục"] },
+        { "id": "hoi-duong-chi-duong", "title": "Hỏi đường & chỉ đường", "titleZh": "问路与指路", "summary": "Phương hướng, rẽ trái phải, ngã tư, gần – xa, địa chỉ.",
+          "scenario": "Khách hỏi đường đến công ty của bạn trong khu công nghiệp.",
+          "words": ["往", "往左转", "往右转", "往前走", "路口", "十字路口", "附近", "旁边", "对面", "前面", "后面", "左边", "右边", "中间", "离", "远", "近", "地址", "定位", "路程", "打车", "地图"],
+          "vi": ["rẽ", "ngã tư", "bên cạnh", "đối diện", "phía trước", "phía sau", "bên trái", "bên phải", "ở giữa", "gần", "xa", "định vị", "lộ trình", "gọi xe", "xung quanh", "góc", "lối vào", "lối ra"] },
+        { "id": "tham-quan-thanh-pho", "title": "Tham quan & giới thiệu thành phố", "titleZh": "参观与介绍城市", "summary": "Giới thiệu địa danh, lịch trình, mua sắm, chụp ảnh.",
+          "scenario": "Bạn làm hướng dẫn viên, đưa khách đi tham quan Đồ Sơn và giới thiệu đặc sản.",
+          "words": ["旅游", "参观", "导游", "景点", "城市", "风景", "拍照", "照相", "门票", "行程", "购物", "纪念品", "海边", "公园", "博物馆", "郊区", "一路平安", "一路顺风"],
+          "vi": ["tham quan", "chụp ảnh", "thành phố", "ngoại ô", "thượng lộ"] }
+      ]
+    },
+    {
+      "id": "san-xuat", "lessons": [
+        { "id": "nha-xuong-tien-do", "title": "Nhà xưởng & tiến độ sản xuất", "titleZh": "工厂与生产进度", "summary": "Khu công nghiệp, nhà xưởng, dây chuyền, tiến độ và giao hàng.",
+          "scenario": "Khách hàng hỏi tiến độ đơn hàng, xưởng đang chậm vì thiếu nguyên liệu.",
+          "words": ["工厂", "厂房", "工业区", "生产", "车间", "工人", "进度", "产量", "原料", "材料", "面料", "设备", "机器", "安装", "零件", "仓库", "出货", "交货"],
+          "vi": ["nhà xưởng", "khu công nghiệp", "sản xuất", "tiến độ", "thiết bị", "máy móc", "linh kiện", "lắp đặt"] },
+        { "id": "kiem-hang-loi", "title": "Kiểm hàng & xử lý hàng lỗi (QC)", "titleZh": "验货与不良品", "summary": "Kiểm tra chất lượng, các lỗi thường gặp, làm lại, trả về nhà máy.",
+          "scenario": "Khi kiểm hàng, bạn phát hiện một lô áo bị phai màu và bung chỉ.",
+          "words": ["验货", "质量", "品管", "品检", "检查", "不良品", "报废", "报废品", "返工", "返厂", "不合格", "合格", "掉色", "起毛", "脱线", "变形", "皱", "毛边", "标准", "规格", "改善"],
+          "vi": ["kiểm hàng", "chất lượng", "hàng lỗi", "làm lại", "phai màu", "bung chỉ", "ba via", "tiêu chuẩn", "quy cách", "cải thiện", "nhăn", "méo"] },
+        { "id": "an-toan-quy-dinh", "title": "An toàn & quy định nhà máy", "titleZh": "安全与工厂规定", "summary": "Nội quy, an toàn lao động, cấm, tuân thủ và xử phạt.",
+          "scenario": "Tổ trưởng nhắc công nhân mới về quy định an toàn trong xưởng.",
+          "words": ["安全", "危险", "规定", "遵守", "禁止", "禁", "注意", "小心", "罚款", "罚", "劳动", "责任", "义务", "制度", "检查", "事故", "紧急"],
+          "vi": ["an toàn", "nguy hiểm", "quy định", "tuân thủ", "cấm", "lao động", "nghĩa vụ", "khẩn cấp"] }
+      ]
+    },
+    {
+      "id": "ke-toan", "lessons": [
+        { "id": "hoa-don-thue", "title": "Hoá đơn & thuế", "titleZh": "发票与税务", "summary": "Hoá đơn VAT, mã số thuế, thuế suất, cục thuế, thuế TNCN.",
+          "scenario": "Đối tác xuất sai mã số thuế trên hoá đơn, bạn đề nghị họ điều chỉnh.",
+          "words": ["发票", "增值发票", "纸质发票", "税", "税务", "税务局", "税号", "税率", "增值税", "交税", "个税", "金额", "更正", "调整", "单位", "盖章"],
+          "vi": ["hóa đơn", "thuế", "mã số thuế", "thuế suất", "số tiền", "tổng tiền", "điều chỉnh"] },
+        { "id": "thanh-toan-cong-no", "title": "Thanh toán & công nợ", "titleZh": "付款与账款", "summary": "Đề nghị thanh toán, chuyển khoản, tiền mặt, nợ, lãi, tỷ giá.",
+          "scenario": "Nhà cung cấp gửi đề nghị thanh toán, bạn kiểm tra công nợ trước khi chuyển khoản.",
+          "words": ["付款", "请款", "转账", "现金", "银行", "账户", "欠", "还", "利息", "本带息", "连本带息", "汇率", "兑换", "外币", "支付方式", "到期", "过期", "罚金", "扣款", "扣"],
+          "vi": ["thanh toán", "chuyển khoản", "tiền mặt", "ngân hàng", "nợ", "lãi", "đến hạn", "quá hạn", "khấu trừ", "tiền phạt", "tỷ giá"] },
+        { "id": "bao-cao-tai-chinh", "title": "Báo cáo & số liệu tài chính", "titleZh": "财务报表", "summary": "Doanh thu, chi phí, lợi nhuận, thống kê, phần trăm, quý.",
+          "scenario": "Cuối quý, giám đốc tài chính yêu cầu bạn tổng hợp doanh thu và chi phí.",
+          "words": ["财务", "会计", "报表", "收入", "总收入", "支出", "成本", "利润", "亏本", "预算", "统计", "计算", "百分比", "季度", "上半年", "下半年", "数据", "增长", "减少"],
+          "vi": ["tài chính", "kế toán", "thu nhập", "lỗ vốn", "thống kê", "tính toán", "phần trăm", "quý"] }
+      ]
+    },
+    {
+      "id": "cong-nghe", "lessons": [
+        { "id": "may-tinh-su-co", "title": "Máy tính & sự cố thường gặp", "titleZh": "电脑故障", "summary": "Treo máy, virus, cài lại hệ thống, phần cứng – phần mềm.",
+          "scenario": "Máy tính của đồng nghiệp bị treo và nhiễm virus, bạn hỗ trợ khắc phục.",
+          "words": ["电脑", "死机", "重启", "启动", "关机", "开机", "病毒", "中毒", "杀毒", "杀毒软件", "重装系统", "系统", "软件", "硬件", "硬盘", "屏幕", "显示器", "键盘", "网络", "密码"],
+          "vi": ["máy tính", "treo máy", "virus", "phần mềm", "phần cứng", "ổ cứng", "màn hình", "khởi động", "cài lại"] },
+        { "id": "phan-mem-du-lieu", "title": "Phần mềm, dữ liệu & cập nhật", "titleZh": "软件、数据与更新", "summary": "Sao chép, dán, chụp màn hình, ổ chung, cập nhật phiên bản, phát triển.",
+          "scenario": "Hệ thống vừa cập nhật phiên bản mới, nhóm IT hướng dẫn mọi người sao lưu dữ liệu.",
+          "words": ["数据", "复制", "贴上", "截图", "截屏", "更新", "版本", "系统更新", "共享盘", "备份", "恢复", "上传", "下载", "开发", "研发", "程序", "黑客", "移动"],
+          "vi": ["sao chép", "dán", "chụp màn hình", "cập nhật", "ổ chung", "khôi phục", "phát triển", "hacker"] }
+      ]
+    },
+    {
+      "id": "y-te", "lessons": [
+        { "id": "kham-benh", "title": "Khám bệnh & triệu chứng", "titleZh": "看病与症状", "summary": "Hỏi triệu chứng, đau, sốt, khám, kê đơn.",
+          "scenario": "Một bệnh nhân người Trung Quốc đến phòng khám, bạn hỏi triệu chứng.",
+          "words": ["医院", "医生", "护士", "病人", "看病", "生病", "感冒", "发烧", "咳嗽", "头疼", "疼", "痛", "药", "吃药", "检查", "打针", "住院", "身体", "健康", "医务室", "医务人员"],
+          "vi": ["y tế", "đau", "bệnh"] }
+      ]
+    },
+    {
+      "id": "phien-dich", "lessons": [
+        { "id": "tro-ly-lich-hen", "title": "Trợ lý: lịch hẹn & tiếp khách", "titleZh": "助理：日程与接待", "summary": "Sắp xếp lịch, hẹn gặp, tiếp khách, xã giao.",
+          "scenario": "Sếp nhờ bạn sắp xếp cuộc gặp với đối tác và tiếp đoàn khách đến thăm nhà máy.",
+          "words": ["安排", "约", "日程", "见面", "接待", "应酬", "客人", "拜访", "参观", "陪", "提醒", "顺便", "有空", "没空", "一会儿", "取消", "推迟"],
+          "vi": ["hẹn", "tiếp khách", "xã giao", "nhắc nhở", "sắp xếp", "rảnh", "hủy"] },
+        { "id": "thanh-ngu-giao-tiep", "title": "Thành ngữ & cách nói tự nhiên", "titleZh": "成语与地道表达", "summary": "Thành ngữ, cách nói khẩu ngữ hay dùng khi phiên dịch.",
+          "scenario": "Trong bữa tiệc, đối tác dùng nhiều thành ngữ, bạn cần dịch cho tự nhiên.",
+          "words": ["随机应变", "一路顺风", "一路平安", "千变万化", "光明正大", "名正言顺", "出生入死", "九死一生", "乱七八糟", "自以为是", "不懂装懂", "说不定", "白纸黑字", "讨价还价"],
+          "vi": ["thành ngữ"] }
+      ]
+    },
+    {
+      "id": "giao-duc", "lessons": [
+        { "id": "lop-hoc-thi-cu", "title": "Lớp học & thi cử", "titleZh": "课堂与考试", "summary": "Lên lớp, bài tập, thi, điểm, thành tích, tiến bộ.",
+          "scenario": "Bạn là giáo viên, trao đổi với phụ huynh về tiến bộ của học sinh.",
+          "words": ["老师", "学生", "上课", "下课", "作业", "考试", "成绩", "分数", "进步", "复习", "预习", "练习", "教室", "学校", "家长", "培训", "水平", "能力"],
+          "vi": ["thành tích", "tiến bộ", "trình độ", "năng lực", "huấn luyện"] }
+      ]
+    }
+  ]
+}

@@ -1,33 +1,64 @@
-/**
- * @file 06-testing/60-repo-gates/zh-careers.test.ts
- * @purpose Gói "Học theo nghề nghiệp" trong public/packs/zh/careers đúng schema: chỉ mục hợp lệ, mỗi nghề có bài thì có tệp gói cùng mã và đủ bài khai báo, bài có ≥ 4 từ (để luyện tập) — chạy lại mỗi khi chủ dự án thêm dữ liệu
- * @exports -
- * @reuses schemas (careerIndexSchema, careerPackSchema)
- * @standards SEC-24 (gói là DATA, kiểm schema), CC-13
- * @change openspec/changes/add-careers
- */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+// @purpose Học theo nghề nghiệp (thay test add-careers cũ, giữ đủ các kiểm tra của nó): bộ dựng thuần (đọc sổ ĐSDS 4 khối cột + danh sách "500 từ ghép", bỏ ô hỏng; pinyin sổ sai → lấy từ điển; glossary cho từ ngoài từ điển; từ ĐSDS vào bài khớp nghĩa đầu tiên; mẫu câu chứa từ của bài, câu khớp nhiều từ trước, mỗi câu một bài trong nghề; bài keep giữ nguyên) + MỌI gói nghề thật qua careerDocSchema (mã nghề không trùng, mã khớp, bài khớp chỉ mục, giới hạn dòng, mỗi bài ≥ 4 từ để luyện tập).
+// @standards ADR-0015, rule 7
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { careerIndexSchema, careerPackSchema } from "../../05-source/shared/schemas/src/zh/career-pack.schema";
-import { ROOT } from "./run-tool";
+import { careerDocSchema, careerIndexSchema } from "../../05-source/shared/schemas/src/index";
+import { buildCareers, dsdsEntries, type CareerIndexLike } from "../../00-bootstrap/30-tools/content/zh-careers-lib.mjs";
 
-const DIR = join(ROOT, "05-source/frontend/app-classroom/public/packs/zh/careers");
-const read = (name: string): unknown => JSON.parse(readFileSync(join(DIR, name), "utf8"));
+const QUIZ_MIN_WORDS = 4;
+const CAREERS = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom/public/packs/zh/careers");
+const READ: Record<string, string[]> = { 发: ["fa"], 票: ["piao"], 税: ["shui"], 号: ["hao"], 客: ["ke"], 户: ["hu"] };
+const readings = (ch: string): string[] => READ[ch] ?? [];
 
-describe("career packs", () => {
-  it("the index and every listed lesson are valid", () => {
-    const index = careerIndexSchema.parse(read("index.json"));
+describe("career builder", () => {
+  it("reads the four word blocks and the numbered list, skipping broken cells", () => {
+    const row = (cells: Record<number, string>): unknown[] => Array.from({ length: 21 }, (_, i) => cells[i] ?? null);
+    const rows = [
+      row({ 1: "发票", 2: "fāpiào", 3: "hóa đơn", 5: "2. 一些 yīxiē: một ít", 7: "税号", 8: "$shuìhào$", 9: "mã số thuế" }),
+      row({ 13: "三分之一", 14: "x", 15: "Sat Jan 03 2026 07:00:00 GMT+0700", 18: "在 + 之前", 19: "", 20: "trước" }),
+      row({ 1: "隔壁办公室正在开会。", 3: "Văn phòng bên cạnh đang họp" }),
+    ];
+    const { words, sentences } = dsdsEntries(rows);
+    expect(words.map((w) => [w.zh, w.pinyin])).toEqual([["发票", "fāpiào"], ["税号", "shuìhào"], ["一些", "yīxiē"]]);
+    expect(sentences.map((s) => s.zh)).toEqual(["隔壁办公室正在开会。"]);
+  });
+
+  it("builds lessons from keywords, matching ĐSDS words by meaning and phrases by words", () => {
+    const topics = { glossary: { 客户: "khách hàng" }, careers: [{ id: "ke-toan", lessons: [
+      { id: "hoa-don", title: "Hoá đơn", words: ["发票"], vi: ["thuế"] },
+      { id: "khach", title: "Khách", words: ["客户", "发票"], vi: [] },
+    ] }] };
+    const index: CareerIndexLike = { v: 1, kind: "career-index", items: [{ id: "ke-toan", title: "Kế toán", titleZh: "", icon: "📒", color: "sky", summary: "", level: "4", lessons: [] }] };
+    const dict = new Map([["发票", { pinyin: "fāpiào", meaning: "hoá đơn", type: "Danh từ" }]]);
+    const dsds = [{ zh: "税号", pinyin: "shuì hào", vi: "mã số thuế" }, { zh: "发票", pinyin: "fāpiao", vi: "hóa đơn (sổ)" }];
+    const sentences = [
+      { zh: "请把发票和税号发给我。", pinyin: "Qǐng bǎ fāpiào hé shuìhào fā gěi wǒ.", vi: "Gửi tôi hoá đơn và mã số thuế." },
+      { zh: "发票呢？", pinyin: "Fāpiào ne?", vi: "Hoá đơn đâu?" },
+      { zh: "客户来了。", pinyin: "Kèhù lái le.", vi: "Khách đến rồi." },
+    ];
+    const { packs, index: next, report } = buildCareers(topics, index, new Map(), dsds, dict, sentences, readings, () => "kèhù");
+    const [a, b] = packs[0]?.lessons ?? [];
+    if (!a || !b) throw new Error("two lessons expected");
+    expect(a.vocab).toEqual([["发票", "fāpiào", "hóa đơn (sổ)", "Danh từ"], ["税号", "shuì hào", "mã số thuế", ""]]); // từ có trong từ điển → pinyin từ điển (sổ thiếu dấu "fāpiao"), nghĩa của sổ; ngoài từ điển → pinyin sổ
+    expect(a.phrases.map((p) => p[0])).toEqual(["请把发票和税号发给我。", "发票呢？"]); // khớp 2 từ trước
+    expect(b.vocab).toEqual([["客户", "kèhù", "khách hàng", ""]]); // 发票 đã thuộc bài trước trong nghề
+    expect(b.phrases.map((p) => p[0])).toEqual(["客户来了。"]);
+    expect(next.items[0]?.lessons.map((l) => l.id)).toEqual(["hoa-don", "khach"]);
+    expect(report.missing).toEqual([]);
+  });
+});
+
+describe("career packs on disk", () => {
+  it("every career pack matches its index entry and the schema", () => {
+    const index = careerIndexSchema.parse(JSON.parse(readFileSync(resolve(CAREERS, "index.json"), "utf8")));
+    expect(index.items.length).toBe(12);
     expect(new Set(index.items.map((c) => c.id)).size).toBe(index.items.length);
-    for (const c of index.items.filter((x) => x.lessons.length > 0)) {
-      expect(existsSync(join(DIR, `${c.id}.json`))).toBe(true);
-      const pack = careerPackSchema.parse(read(`${c.id}.json`));
-      expect(pack.id).toBe(c.id);
-      for (const l of c.lessons) {
-        const full = pack.lessons.find((x) => x.id === l.id);
-        expect(full, `${c.id}/${l.id}`).toBeDefined();
-        expect(full?.vocab.length ?? 0).toBeGreaterThanOrEqual(4);
-      }
+    for (const meta of index.items) {
+      const pack: unknown = JSON.parse(readFileSync(resolve(CAREERS, `${meta.id}.json`), "utf8"));
+      const doc = careerDocSchema.safeParse({ meta, pack });
+      expect(doc.success, meta.id).toBe(true);
+      if (doc.success) expect(doc.data.pack.lessons.every((l) => l.vocab.length >= QUIZ_MIN_WORDS && l.phrases.length > 0), meta.id).toBe(true); // ≥ 4 từ: Luyện tập chọn nghĩa cần 4 lựa chọn
     }
   });
 });

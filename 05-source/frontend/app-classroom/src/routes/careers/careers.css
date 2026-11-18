@@ -81,3 +81,5 @@
 .cr-line__zh { font-size: 1.22rem; font-weight: 700; color: var(--color-primary); }
 .cr-quiz { display: grid; gap: 12px; justify-items: center; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .cr-card { transition: none; } .cr-card:hover, .cr-card:active { transform: none; } }
+/* "Xem thêm" mẫu câu: nối tiếp bên dưới danh sách, đủ lớn để chạm */
+.cr-more { display: block; inline-size: 100%; max-inline-size: 28rem; min-block-size: 48px; margin: 14px auto 0; }

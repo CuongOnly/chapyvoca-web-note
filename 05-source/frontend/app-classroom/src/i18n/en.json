@@ -440,6 +440,8 @@
   "careers.notFound": "Career not found.",
   "careers.tab.vocab": "Vocabulary",
   "careers.tab.phrases": "Phrases",
+  "careers.phraseCount": "Showing {n}/{total} phrases",
+  "careers.morePhrases": "Show {n} more · {rest} left",
   "careers.tab.dialogue": "Dialogue",
   "careers.tab.quiz": "Practice",
   "careers.showMeaning": "Show meaning",
