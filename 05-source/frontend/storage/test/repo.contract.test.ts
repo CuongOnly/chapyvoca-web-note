@@ -107,6 +107,12 @@ describe.each(stores)("QuestionRepo (%s)", (_name, make) => {
     expect((await questions.putMany([{ ...sampleQuestion("q-3"), kind: "essay" }])).ok).toBe(false);
     expect(await questions.get("q-3")).toBeUndefined();
   });
+  it("remove deletes only the given ids and counts what existed", async () => {
+    const { questions } = make();
+    await questions.putMany([sampleQuestion("q-1"), sampleQuestion("q-2")]);
+    expect(await questions.remove(["q-1", "q-missing"])).toBe(1);
+    expect((await questions.list()).map((q) => q.id)).toEqual(["q-2"]);
+  });
 });
 
 describe("Class data survives reloads", () => {

@@ -40,7 +40,7 @@ async function metrics(page: Page): Promise<Map<string, number>> {
 }
 
 describe("Chapy mascot", () => {
-  it("greets, keeps one pose in the DOM, changes pose and speaks on each tap; can be hidden", async () => {
+  it("greets, keeps one pose in the DOM; tap 1 runs fast, tap 2 cries, tap 3 sleeps; can be hidden", async () => {
     const page = await open();
     const chapy = page.getByTestId("chapy");
     await chapy.locator(".pose-group").first().waitFor({ timeout: 10_000 });
@@ -52,7 +52,8 @@ describe("Chapy mascot", () => {
       poses.push(await chapy.getAttribute("data-pose"));
       expect(await chapy.getAttribute("data-pokes")).toBe(String(i + 1)); // mỗi lần chạm có hạt bay lên (hạt tự gỡ sau 0,76 s)
     }
-    expect(new Set(poses).size).toBe(poses.length);
+    expect(poses.slice(1)).toEqual(["walk", "cry", "sleep"]);
+    expect(await chapy.locator(".dl-chapy-sleep-cue").isVisible()).toBe(true);
     await expect.poll(() => chapy.locator(".pose-group").count()).toBe(1);
     await chapy.locator(".dl-hide").click({ force: true });
     expect(await page.getByTestId("chapy").count()).toBe(0);
@@ -135,10 +136,14 @@ describe("performance budget of the effects", () => {
     await page.close();
   }, 60_000);
 
-  it("a Chapy left alone falls asleep and then stops repainting (long idle visits stay free)", async () => {
-    const page = await open({ settings: { "mascot.idleSeconds": 15 } });
+  it("a Chapy left alone never sleeps; tapped 3 times it sleeps and then stops repainting", async () => {
+    const page = await open({ settings: { "mascot.idleSeconds": 600 } });
     const chapy = page.getByTestId("chapy");
-    await expect.poll(() => chapy.getAttribute("data-pose"), { timeout: 30_000 }).toBe("sleep");
+    await chapy.locator(".pose-group").first().waitFor({ timeout: 10_000 });
+    await page.waitForTimeout(12_000); // hơn một nhịp hành động: vẫn không tự ngủ
+    expect(await chapy.getAttribute("data-pose")).not.toBe("sleep");
+    for (let i = 0; i < 3; i += 1) await chapy.locator(".dl-chapy-body").click({ force: true });
+    expect(await chapy.getAttribute("data-pose")).toBe("sleep");
     await expect.poll(() => chapy.getAttribute("data-rest"), { timeout: 15_000 }).toBe("yes");
     const before = await metrics(page);
     await page.waitForTimeout(3000);

@@ -73,6 +73,30 @@
 .dl-chapy:hover .dl-hide, .dl-chapy:focus-within .dl-hide { opacity: 1; }
 @media (hover: none) { .dl-hide { opacity: 0.7; } }
 
+/* ── chạm 1 lần: chạy nhanh (bước chân nhanh nhờ --capy-speed, người chúi về trước, vệt gió) ── */
+.dl-chapy[data-dash="yes"] .capy-rig { transform: rotate(-6deg); }
+.dl-chapy[data-dash="yes"][data-dir="right"] .capy-rig { transform: scaleX(-1) rotate(-6deg); }
+.dl-chapy[data-dash="yes"][data-moving="yes"]::before {
+  content: ""; position: absolute; inset-block-end: 28%; inset-inline-start: -18%; inline-size: 34%; block-size: 26%; pointer-events: none;
+  background: repeating-linear-gradient(180deg, transparent 0 5px, rgb(61 37 22 / 0.35) 5px 7px, transparent 7px 12px); border-radius: 6px;
+  animation: dl-wind 0.32s linear infinite;
+}
+.dl-chapy[data-dash="yes"][data-dir="left"][data-moving="yes"]::before { inset-inline-start: auto; inset-inline-end: -18%; }
+@keyframes dl-wind { from { opacity: 0.9; transform: translateX(0) scaleX(1); } to { opacity: 0; transform: translateX(-10px) scaleX(0.6); } }
+
+/* ── chạm 2 lần: khóc (người nấc, nước mắt rơi, vũng nước nhỏ) ── */
+.dl-chapy[data-pose="cry"] .cry-body-rig { transform-origin: 120px 180px; animation: dl-sob 0.42s ease-in-out infinite; }
+.dl-chapy[data-pose="cry"] .cry-paw { transform-origin: 108px 126px; animation: dl-rub 0.84s ease-in-out infinite; }
+.dl-chapy[data-pose="cry"] .cry-drop { transform-box: fill-box; transform-origin: center top; animation: dl-tear 0.9s ease-in infinite; }
+.dl-chapy[data-pose="cry"] .cry-drop-2 { animation-delay: 0.45s; }
+.dl-chapy[data-pose="cry"] .cry-stream { animation: dl-stream 0.6s ease-in-out infinite alternate; }
+.dl-chapy[data-pose="cry"] .cry-puddle { transform-box: fill-box; transform-origin: center; animation: dl-puddle 1.8s ease-in-out infinite alternate; }
+@keyframes dl-sob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(2px) scale(1.02, 0.97); } }
+@keyframes dl-rub { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+@keyframes dl-tear { 0% { transform: translateY(-4px) scale(0.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(46px) scale(1); opacity: 0; } }
+@keyframes dl-stream { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes dl-puddle { from { transform: scaleX(0.85); } to { transform: scaleX(1.12); } }
+
 /* ── pháo chúc mừng ── */
 .dl-confetti { position: fixed; inset: 0; inline-size: 100vw; block-size: 100vh; z-index: 70; pointer-events: none; }
 .dl-cheer {

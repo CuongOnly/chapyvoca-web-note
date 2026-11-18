@@ -1,7 +1,7 @@
 {
   "delight.chapy.label": "Chapy — chạm để trò chuyện",
   "delight.chapy.hide": "Ẩn Chapy",
-  "delight.chapy.sleep": "Mình về tổ nghỉ chút nhé… Zzz",
+  "delight.chapy.sleep": "😴 Buồn ngủ quá… Chapy ngủ chút nhé. Zzz",
   "delight.chapy.wake": "Mình dậy rồi! Học tiếp thôi!",
   "delight.level.done": "Chúc mừng! Bạn đã học hết từ vựng HSK {level} 🎉",
   "delight.chapy.hello": "Chào bạn! Mình là Chapy — cùng học tiếng Trung vui nhé 🌱",
@@ -19,5 +19,7 @@
   "delight.chapy.pop.1": "🍊 Yuzu!",
   "delight.chapy.pop.2": "✨ Kawaii!",
   "delight.chapy.pop.3": "💖 加油!",
-  "delight.chapy.pop.4": "🐾 Chíp~"
+  "delight.chapy.pop.4": "🐾 Chíp~",
+  "delight.chapy.dash": "💨 Vèo vèo! Chapy chạy nhanh đây~",
+  "delight.chapy.cry": "😭 Huhu… đừng chọc Chapy nữa mà…"
 }

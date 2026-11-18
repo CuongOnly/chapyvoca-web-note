@@ -11,6 +11,7 @@ import type { DrawResult, GameContext, GameEvent, GameManifest, Localizer, Quest
 import { createEventLog, createSeededRng, expandSeed, type EventLog } from "@classplay/domain";
 import { createLocalizer, createQualityGovernor, createSynthAudio, mergeDictionaries, probeTier, readDeviceHints, sharedFrameLoop } from "@classplay/engine-kit";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { onQuestionsChanged } from "../../app/question-events";
 import { useShell } from "../../app/shell-context";
 import { createAssetLoader } from "../../host/asset-loader";
 import { mountGame } from "../../host/game-host";
@@ -102,7 +103,10 @@ function startSession(g: LoadedGame, el: HTMLElement, ctx: { readonly roster: Ro
   const imagesReady = ctx.questions.then((qs) => assets.load(qs), () => undefined); // ảnh câu hỏi → URL blob: trước khi game cần
   const audio = createSynthAudio({ silent: () => shell.current.quiet }); // một AudioContext cho cả phiên; yên tĩnh = im lặng
   const stopCheer = base.log.subscribe((e) => { if (e.type === "points.awarded") audio.play(e.payload.verdict === "correct" ? "correct" : "ui-tap"); });
-  const stop = (): void => { stopCheer(); persisted.stop(); lesson.dispose(); audio.dispose(); assets.release(); };
+  const gameAsks = g.plugin.manifest.requiresKinds.length > 0;
+  // giáo viên lưu/xoá câu hỏi giữa tiết → phiên đang chạy nhận ngay (ảnh mới nạp trước rồi mới đưa câu vào)
+  const stopWatch = onQuestionsChanged(() => { void loadQuestionBank().then(async (qs) => { await assets.load(qs); bank.set(qs); if (!gameAsks) lesson.setQuestions(qs); }); });
+  const stop = (): void => { stopWatch(); stopCheer(); persisted.stop(); lesson.dispose(); audio.dispose(); assets.release(); };
   const deps = { ...base, audio, questions: bank.provider, assets: assets.port, confetti: lessonOptions().confetti, onDraw: (r: DrawResult) => { lesson.onDraw(r); } };
   return { deps, lesson, stop, ready: Promise.all([persisted.ready, imagesReady]).then(() => undefined) };
 }
@@ -117,6 +121,7 @@ export function useGame(container: RefObject<HTMLElement | null>, gameId: string
   shell.current = state;
   const [status, setStatus] = useState<GameStatus>("idle");
   const [lesson, setLesson] = useState<LessonRun | null>(null);
+  const [bankVersion, setBankVersion] = useState(0); // game chỉ đọc câu hỏi lúc gắn (requiresKinds) → gắn lại khi ngân hàng đổi
   useEffect(() => {
     const el = container.current;
     const entry = gameId ? findGame(gameId) : undefined;
@@ -135,11 +140,12 @@ export function useGame(container: RefObject<HTMLElement | null>, gameId: string
       if (g.plugin.manifest.requiresKinds.length > 0) await Promise.race([session.ready, delay(BANK_WAIT_MS)]); // game cần câu hỏi: chờ ngân hàng, tối đa 1,5 s
       const r = await mountGame(g.plugin, session.deps, { signal: ctrl.signal });
       if (!r.ok || aborted()) { if (r.ok) r.value.destroy(); session.stop(); if (!r.ok && r.error !== "aborted") setStatus("error"); return; }
-      destroy = () => { r.value.destroy(); session.stop(); };
+      const stopRemount = g.plugin.manifest.requiresKinds.length > 0 ? onQuestionsChanged(() => { setBankVersion((v) => v + 1); }) : () => undefined;
+      destroy = () => { stopRemount(); r.value.destroy(); session.stop(); };
       setLesson(session.lesson);
       setStatus("running");
     }, () => { if (!ctrl.signal.aborted) setStatus("error"); }); // chunk không tải được (mất mạng lần đầu) → màn lỗi thân thiện
     return () => { ctrl.abort(); stopSampling(); destroy?.(); setLesson(null); };
-  }, [container, gameId, roster]);
+  }, [container, gameId, roster, bankVersion]);
   return { status, lesson };
 }

@@ -76,6 +76,11 @@ function dexieQuestions(db: DataDb): QuestionRepo {
     },
     get: (id) => db.questions.get(id),
     list: () => db.questions.toArray(),
+    async remove(ids) {
+      const had = (await db.questions.bulkGet([...ids])).filter((q) => q !== undefined).length;
+      await db.questions.bulkDelete([...ids]);
+      return had;
+    },
   };
 }
 

@@ -269,7 +269,7 @@
   "admin.setting.mascot.ground": "Grass island under the feet",
   "admin.setting.mascot.auto": "Change actions by itself",
   "admin.setting.mascot.actionSeconds": "Change action after (seconds)",
-  "admin.setting.mascot.idleSeconds": "Sleep when untouched for (seconds)",
+  "admin.setting.mascot.idleSeconds": "After sleeping (3 taps), wake up after (seconds)",
   "admin.setting.mascot.greeting": "Greeting (empty = default)",
   "admin.group.seo": "SEO (Google, Facebook, Zalo)",
   "admin.setting.seo.siteName": "Site name",

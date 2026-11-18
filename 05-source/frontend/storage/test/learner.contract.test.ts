@@ -21,7 +21,7 @@ describe.each(stores)("LearnerRepo (%s)", (_name, make) => {
   it("keeps progress per kind and counts memorized/reviewed", async () => {
     const repo = make();
     let p = recordReview(null, true, T0);
-    for (let i = 0; i < 3; i += 1) p = recordReview(p, true, T0);
+    for (let i = 0; i < 3; i += 1) p = recordReview(p, true, p.dueAt ?? T0); // ôn đúng hạn mỗi lần → 4 → 14 → 30 ngày
     expect((await repo.saveProgress("vocab", 7, p)).ok).toBe(true);
     expect((await repo.saveProgress("grammar", 7, recordReview(null, false, T0))).ok).toBe(true);
     expect((await repo.progressOf("vocab")).get(7)?.status).toBe("memorized");

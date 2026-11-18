@@ -44,7 +44,7 @@ export const SETTINGS: readonly SettingDef[] = [
   def("mascot.palette", "mascot", z.enum(["original", "milktea", "sakura", "mocha"]), "original"),
   def("mascot.ground", "mascot", z.boolean(), true),
   def("mascot.auto", "mascot", z.boolean(), true),
-  def("mascot.actionSeconds", "mascot", z.number().int().min(4).max(60), 8),
+  def("mascot.actionSeconds", "mascot", z.number().int().min(4).max(60), 10),
   def("mascot.idleSeconds", "mascot", z.number().int().min(15).max(600), 60),
   def("mascot.greeting", "mascot", z.string().trim().max(120), ""),
   def("seo.siteName", "seo", z.string().trim().min(1).max(60).refine((v) => !/[<>]/u.test(v), "no_markup"), "ChapyVoca"), // SEO (add-seo-admin); chuỗi trống = mặc định trong code

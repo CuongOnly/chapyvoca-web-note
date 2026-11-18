@@ -1,6 +1,6 @@
 /**
  * @file 05-source/shared/domain/src/srs/srs-ladder.ts
- * @purpose Lặp lại ngắt quãng (SRS) chuyển từ SyncLearn: thang 1 → 4 → 14 → 30 → 90 ngày; nhớ → lên bậc (≥ 30 ngày = "đã thuộc"), chưa nhớ → về 0 và cần ôn ngay; XP chỉ cộng (nhớ +10, chưa nhớ vẫn +2 vì đã luyện); đánh dấu sao. Thuần: thời gian truyền vào
+ * @purpose Lặp lại ngắt quãng (SRS) chuyển từ SyncLearn: thang 1 → 4 → 14 → 30 → 90 ngày; nhớ đúng hạn → lên bậc (≥ 30 ngày = "đã thuộc"), nhớ khi chưa tới hạn → chỉ đếm đúng (không leo bậc trong một buổi), chưa nhớ → về 0 và cần ôn ngay; XP chỉ cộng (nhớ +10, chưa nhớ vẫn +2 vì đã luyện); đánh dấu sao. Thuần: thời gian truyền vào
  * @exports SRS_LADDER_DAYS, MEMORIZED_DAYS, REVIEW_XP, SrsStatus, SrsProgress, NEW_PROGRESS, nextInterval, recordReview, toggleFlag, isDue
  * @reuses -
  * @standards CC-04 (không Date.now: `now` truyền vào), rule 6 (chỉ cộng điểm), ADR-0015
@@ -40,11 +40,15 @@ export function nextInterval(current: number): number {
   return SRS_LADDER_DAYS.find((d) => d > current) ?? top;
 }
 
-/** Ghi một lần ôn: nhớ → lên bậc; chưa nhớ → về 0, cần ôn ngay. Giữ dấu sao. */
+/** Đúng khi CHƯA tới hạn ôn (vd. gặp lại từ nhiều lần trong một ván trò chơi): đã nhớ sẵn, chưa phải lúc giãn cách. */
+const isEarly = (p: SrsProgress, now: number): boolean => (p.status === "learning" || p.status === "memorized") && p.dueAt !== null && now < p.dueAt;
+
+/** Ghi một lần ôn: nhớ đúng hạn → lên bậc; nhớ khi chưa tới hạn → chỉ đếm đúng (không leo bậc — lặp lại NGẮT QUÃNG mới tính); chưa nhớ → về 0, cần ôn ngay. Giữ dấu sao. */
 export function recordReview(p: SrsProgress | null, remembered: boolean, now: number): SrsProgress {
   const base = p ?? NEW_PROGRESS;
   const reviews = base.reviews + 1;
   if (!remembered) return { ...base, status: "needs_review", reviews, intervalDays: 0, lastAt: now, dueAt: now };
+  if (isEarly(base, now)) return { ...base, reviews, lastAt: now, correct: correctOf(base) + 1 };
   const intervalDays = nextInterval(base.intervalDays);
   return { ...base, status: intervalDays >= MEMORIZED_DAYS ? "memorized" : "learning", reviews, intervalDays, lastAt: now, dueAt: now + intervalDays * DAY_MS, correct: correctOf(base) + 1 };
 }

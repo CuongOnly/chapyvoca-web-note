@@ -18,19 +18,27 @@ const DAY = 86_400_000;
 const T0 = 1_700_000_000_000;
 
 describe("SRS ladder", () => {
-  it("climbs 1 → 4 → 14 → 30 → 90 and stays at the top", () => {
+  it("climbs 1 → 4 → 14 → 30 → 90 when each review is on time, and stays at the top", () => {
     let p: SrsProgress | null = null;
+    let now = T0;
     const seen: number[] = [];
-    for (let i = 0; i < 6; i += 1) { p = recordReview(p, true, T0); seen.push(p.intervalDays); }
+    for (let i = 0; i < 6; i += 1) { p = recordReview(p, true, now); seen.push(p.intervalDays); now = p.dueAt ?? now; }
     expect(seen).toEqual([1, 4, 14, 30, 90, 90]);
     expect(p?.status).toBe("memorized");
-    expect(p?.dueAt).toBe(T0 + 90 * DAY);
+  });
+
+  it("correct answers before the due date count as correct but never climb (no memorizing in one sitting)", () => {
+    let p: SrsProgress | null = null;
+    for (let i = 0; i < 8; i += 1) p = recordReview(p, true, T0 + i * 60_000);
+    expect(p).toMatchObject({ status: "learning", intervalDays: 1, dueAt: T0 + DAY, reviews: 8, correct: 8 });
+    expect(recordReview(p, true, T0 + DAY).intervalDays).toBe(4); // tới hạn → lên bậc
   });
 
   it("a miss resets to 0, needs review now, keeps the star", () => {
     const starred = toggleFlag(recordReview(recordReview(null, true, T0), true, T0));
     const missed = recordReview(starred, false, T0 + DAY);
     expect(missed).toMatchObject({ status: "needs_review", intervalDays: 0, dueAt: T0 + DAY, flagged: true, reviews: 3 });
+    expect(recordReview(missed, true, T0 + DAY)).toMatchObject({ status: "learning", intervalDays: 1 }); // cần ôn → đúng → lên lại bậc đầu ngay
     expect(isDue(missed, T0 + DAY)).toBe(true);
   });
 

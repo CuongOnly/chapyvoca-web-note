@@ -6,7 +6,7 @@
  * @standards rule 5 (không innerHTML, không script), PERFORMANCE (ít nút DOM, nạp lười), rule 4 (huỷ = gỡ)
  * @change openspec/changes/add-mascot-studio
  */
-import type { ChapyAction } from "./chapy-model";
+import type { ChapyPose } from "./chapy-model";
 
 const NS = "http://www.w3.org/2000/svg";
 const BASE = "/mascot/chapy/";
@@ -30,7 +30,7 @@ function load(name: string): Promise<Element[] | null> {
 export interface ChapyArt {
   readonly svg: SVGSVGElement;
   /** Đổi tư thế (giữ đảo cỏ); trả true khi đã vẽ. */
-  show(action: ChapyAction): Promise<boolean>;
+  show(action: ChapyPose): Promise<boolean>;
 }
 
 /** Tạo khung SVG; `ground` = có đảo cỏ. */
@@ -46,7 +46,7 @@ export function createChapyArt(ground: boolean): ChapyArt {
   const front = document.createElementNS(NS, "g");
   rig.append(back, pose, front);
   svg.append(rig);
-  let want: ChapyAction | null = null;
+  let want: ChapyPose | null = null;
   if (ground) {
     void load("island").then((parts) => {
       if (!parts) return;

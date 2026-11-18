@@ -1,7 +1,7 @@
 {
   "delight.chapy.label": "Chapy — tap to chat",
   "delight.chapy.hide": "Hide Chapy",
-  "delight.chapy.sleep": "Off to my nest for a nap… Zzz",
+  "delight.chapy.sleep": "😴 So sleepy… Chapy will nap for a bit. Zzz",
   "delight.chapy.wake": "I'm awake! Let's keep learning!",
   "delight.level.done": "Congratulations! You have learned every HSK {level} word 🎉",
   "delight.chapy.hello": "Hi! I'm Chapy — let's have fun learning Chinese 🌱",
@@ -19,5 +19,7 @@
   "delight.chapy.pop.1": "🍊 Yuzu!",
   "delight.chapy.pop.2": "✨ Kawaii!",
   "delight.chapy.pop.3": "💖 加油!",
-  "delight.chapy.pop.4": "🐾 Squeak~"
+  "delight.chapy.pop.4": "🐾 Squeak~",
+  "delight.chapy.dash": "💨 Zoom! Chapy is running fast~",
+  "delight.chapy.cry": "😭 Waaah… please stop poking Chapy…"
 }

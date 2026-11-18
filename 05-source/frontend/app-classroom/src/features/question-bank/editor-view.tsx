@@ -11,6 +11,7 @@ import type { AssetRepo, Repos } from "@classplay/storage";
 import { useState, type ReactNode } from "react";
 import { useShell } from "../../app/shell-context";
 import { McqFields, PictureFields, TrueFalseFields } from "./editor-fields";
+import { newQuestionId } from "./bank-list";
 import { buildQuestion, emptyDraft, type Draft, type EditorKind } from "./editor-model";
 
 const KINDS: readonly EditorKind[] = ["mcq", "truefalse", "picture"];
@@ -34,22 +35,22 @@ function useImages(assets: AssetRepo, setDraft: (f: (d: Draft) => Draft) => void
   return { files, onImage, prune, imageError: error };
 }
 
-/** Trình soạn; `onDone(true)` khi đã lưu. */
-export function QuestionEditor(props: { readonly repos: Repos; readonly assets: AssetRepo; readonly subject: Subject; readonly onDone: (saved: boolean) => void }): ReactNode {
+/** Trình soạn; `onDone(id)` khi đã lưu câu `id`, `onDone(null)` khi huỷ. */
+export function QuestionEditor(props: { readonly repos: Repos; readonly assets: AssetRepo; readonly subject: Subject; readonly onDone: (savedId: string | null) => void }): ReactNode {
   const { state, t } = useShell();
   const [d, setDraft] = useState<Draft>(emptyDraft());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const images = useImages(props.assets, (f) => { setDraft(f); });
   const set = (patch: Partial<Draft>): void => { setDraft((x) => ({ ...x, ...patch })); };
-  const close = (saved: boolean): void => { images.prune(saved ? d.pictures.map((p) => p.assetId) : []); props.onDone(saved); };
+  const close = (savedId: string | null): void => { images.prune(savedId ? d.pictures.map((p) => p.assetId) : []); props.onDone(savedId); };
   const save = async (): Promise<void> => {
-    const q = buildQuestion(d, { id: "t-" + crypto.randomUUID(), subject: props.subject, gradeBand: state.gradeBand, yes: t("lesson.true"), no: t("lesson.false") });
+    const q = buildQuestion(d, { id: newQuestionId(), subject: props.subject, gradeBand: state.gradeBand, yes: t("lesson.true"), no: t("lesson.false") });
     if (!q.ok) { setError(q.error); return; }
     setBusy(true);
     const r = await props.repos.questions.putMany([q.value]);
     setBusy(false);
-    if (r.ok) close(true); else setError("invalid");
+    if (r.ok) close(q.value.id); else setError("invalid");
   };
   return (
     <form className="qe" data-testid="qe-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
@@ -64,7 +65,7 @@ export function QuestionEditor(props: { readonly repos: Repos; readonly assets: 
       {(error ?? images.imageError) && <p className="cr-error" role="alert" data-testid="qe-error">{t(`qedit.error.${error ?? images.imageError ?? "invalid"}`)}</p>}
       <div className="cp-toolbar">
         <button type="submit" className="cp-button cp-button--primary" disabled={busy} data-testid="qe-save">{t("qedit.save")}</button>
-        <button type="button" className="cp-button cp-button--quiet" onClick={() => { close(false); }}>{t("roster.cancel")}</button>
+        <button type="button" className="cp-button cp-button--quiet" onClick={() => { close(null); }}>{t("roster.cancel")}</button>
       </div>
     </form>
   );

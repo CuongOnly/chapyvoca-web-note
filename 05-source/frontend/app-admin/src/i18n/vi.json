@@ -269,7 +269,7 @@
   "admin.setting.mascot.ground": "Đảo cỏ dưới chân",
   "admin.setting.mascot.auto": "Tự đổi hành động",
   "admin.setting.mascot.actionSeconds": "Đổi hành động sau (giây)",
-  "admin.setting.mascot.idleSeconds": "Ngủ khi không ai chạm sau (giây)",
+  "admin.setting.mascot.idleSeconds": "Ngủ (sau khi chạm 3 lần) rồi tự dậy sau (giây)",
   "admin.setting.mascot.greeting": "Lời chào (để trống = mặc định)",
   "admin.group.seo": "SEO (Google, Facebook, Zalo)",
   "admin.setting.seo.siteName": "Tên website",

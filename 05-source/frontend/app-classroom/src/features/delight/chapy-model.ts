@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/delight/chapy-model.ts
- * @purpose Logic thuần của linh vật Chapy (theo bản thiết kế mascot studio): 10 hành động (cưỡi rùa, đi bộ, trượt ván = đi được; tung quýt, ngủ, ngâm suối, đọc sách, gặm dưa, nhảy, vẫy tay = đứng yên), cấu hình từ quản trị (chuẩn hoá, giá trị lạ → mặc định), chọn hành động kế tiếp (không lặp, tôn trọng "đi dạo"), chạm → hành động kế, lâu không chạm → ngủ, điểm đến kế tiếp
- * @exports CHAPY_ACTIONS, ChapyAction, moveFactor, MascotConfig, DEFAULT_MASCOT, mascotConfigOf, ChapyState, initialChapy, tapChapy, tickChapy, pickAction, nextTarget, sizeOf
+ * @purpose Logic thuần của linh vật Chapy (theo bản thiết kế mascot studio): 10 hành động (cưỡi rùa, đi bộ, trượt ván = đi được; tung quýt, ngủ, ngâm suối, đọc sách, gặm dưa, nhảy, vẫy tay = đứng yên) + tư thế khóc; cấu hình từ quản trị (chuẩn hoá, giá trị lạ → mặc định); chọn hành động kế tiếp (không lặp, không bao giờ tự ngủ); chạm liên tiếp (trong 6 s): 1 lần → chạy nhanh, 2 lần → khóc, 3 lần → ngủ; chạm khi ngủ → dậy; ngủ quá `idleSeconds` → tự dậy; điểm đến kế tiếp
+ * @exports CHAPY_ACTIONS, ChapyAction, ChapyPose, ChapyMode, TAP_WINDOW_MS, moveFactor, MascotConfig, DEFAULT_MASCOT, mascotConfigOf, ChapyState, initialChapy, tapChapy, wakeIfRested, pickAction, nextTarget, sizeOf
  * @reuses contracts (Rng)
  * @standards CC-01 (thuần, test được), ALG-01 (Rng tiêm vào), rule 1 (quyết định trước, diễn sau)
  * @change openspec/changes/add-mascot-studio
@@ -12,10 +12,16 @@ import type { Rng } from "@classplay/contracts";
 export const CHAPY_ACTIONS = ["wave", "walk", "play", "turtle", "study", "eat", "skate", "dance", "onsen", "sleep"] as const;
 /** Một hành động. */
 export type ChapyAction = (typeof CHAPY_ACTIONS)[number];
+/** Tư thế vẽ được: 10 hành động + khóc (chỉ khi bị chạm 2 lần). */
+export type ChapyPose = ChapyAction | "cry";
+/** Chế độ: đi dạo bình thường · chạy nhanh (chạm 1) · khóc (chạm 2) · ngủ (chạm 3). */
+export type ChapyMode = "roam" | "dash" | "cry" | "sleep";
+/** Các lần chạm cách nhau tối đa chừng này mới tính là liên tiếp. */
+export const TAP_WINDOW_MS = 6000;
 
 const FACTORS: ReadonlyMap<ChapyAction, number> = new Map([["turtle", 0.75], ["walk", 1.15], ["skate", 2.35]]);
 /** Hệ số tốc độ đi (0 = đứng yên) — theo bản thiết kế: rùa 0,75 · đi bộ 1,15 · trượt ván 2,35. */
-export const moveFactor = (a: ChapyAction): number => FACTORS.get(a) ?? 0;
+export const moveFactor = (a: ChapyPose): number => (a === "cry" ? 0 : FACTORS.get(a) ?? 0);
 
 /** Cấu hình linh vật (quản trị → cài đặt "mascot.*"). */
 export interface MascotConfig {
@@ -33,7 +39,7 @@ export interface MascotConfig {
 }
 
 /** Mặc định (trùng mặc định trong bộ đăng ký cài đặt). */
-export const DEFAULT_MASCOT: MascotConfig = { enabled: true, roam: true, size: "medium", mobile: "small", speed: "normal", palette: "original", ground: true, auto: true, actionSeconds: 8, idleSeconds: 60, greeting: "" };
+export const DEFAULT_MASCOT: MascotConfig = { enabled: true, roam: true, size: "medium", mobile: "small", speed: "normal", palette: "original", ground: true, auto: true, actionSeconds: 10, idleSeconds: 60, greeting: "" };
 
 const pick = <T extends string>(v: unknown, allowed: readonly T[], d: T): T => allowed.find((a) => a === v) ?? d;
 const bool = (v: unknown, d: boolean): boolean => (typeof v === "boolean" ? v : d);
@@ -62,34 +68,33 @@ export function sizeOf(c: MascotConfig, phone: boolean): number {
   return phone ? (PHONE.get(c.mobile) ?? PHONE_PX) : (SIZES.get(c.size) ?? DEFAULT_PX);
 }
 
-/** Trạng thái: hành động, số lần chạm liên tiếp, lúc tương tác cuối (ms). */
-export interface ChapyState { readonly action: ChapyAction; readonly taps: number; readonly lastActive: number }
+/** Trạng thái: tư thế, chế độ, số lần chạm liên tiếp, lúc chạm cuối, lúc bắt đầu ngủ (ms). */
+export interface ChapyState { readonly pose: ChapyPose; readonly mode: ChapyMode; readonly taps: number; readonly lastTap: number; readonly sleptAt: number }
 
-/** Đầu tiên: vẫy tay chào. */
-export function initialChapy(now: number): ChapyState {
-  return { action: "wave", taps: 0, lastActive: now };
+/** Đầu tiên: vẫy tay chào rồi đi dạo. */
+export function initialChapy(): ChapyState {
+  return { pose: "wave", mode: "roam", taps: 0, lastTap: Number.NEGATIVE_INFINITY, sleptAt: 0 };
 }
 
-/** Hành động được phép (không đi dạo → bỏ hành động đi được; "ngủ" chỉ do lâu không chạm). */
+/** Chạm: đang ngủ → dậy vẫy tay; còn lại đếm chạm liên tiếp — 1 → chạy nhanh, 2 → khóc, 3 → ngủ (đếm lại từ đầu). */
+export function tapChapy(s: ChapyState, now: number): ChapyState {
+  if (s.mode === "sleep") return { pose: "wave", mode: "roam", taps: 0, lastTap: now, sleptAt: 0 };
+  const taps = (now - s.lastTap <= TAP_WINDOW_MS ? s.taps : 0) + 1;
+  if (taps >= 3) return { pose: "sleep", mode: "sleep", taps: 0, lastTap: now, sleptAt: now };
+  return taps === 2 ? { pose: "cry", mode: "cry", taps, lastTap: now, sleptAt: 0 } : { pose: "walk", mode: "dash", taps, lastTap: now, sleptAt: 0 };
+}
+
+/** Ngủ đủ `restMs` → tự dậy vẫy tay (null = chưa tới lúc / không ngủ). */
+export function wakeIfRested(s: ChapyState, now: number, restMs: number): ChapyState | null {
+  return s.mode === "sleep" && now - s.sleptAt >= restMs ? { pose: "wave", mode: "roam", taps: 0, lastTap: s.lastTap, sleptAt: 0 } : null;
+}
+
+/** Hành động được phép khi đi dạo (không đi dạo → bỏ hành động đi được; "ngủ" chỉ do chạm 3 lần). */
 const allowed = (roam: boolean): readonly ChapyAction[] => CHAPY_ACTIONS.filter((a) => a !== "sleep" && (roam || moveFactor(a) === 0));
 
-/** Chạm: đang ngủ → dậy vẫy tay; còn lại → hành động kế trong vòng (bỏ qua hành động không được phép). */
-export function tapChapy(s: ChapyState, now: number, roam: boolean): ChapyState {
-  if (s.action === "sleep") return { action: "wave", taps: 0, lastActive: now };
-  const list = allowed(roam);
-  const at = list.indexOf(s.action);
-  return { action: list.at((at + 1) % list.length) ?? "wave", taps: s.taps + 1, lastActive: now };
-}
-
-/** Theo thời gian: quá `idleMs` không chạm → ngủ. */
-export function tickChapy(s: ChapyState, now: number, idleMs: number): ChapyState {
-  return s.action !== "sleep" && now - s.lastActive >= idleMs ? { action: "sleep", taps: 0, lastActive: s.lastActive } : s;
-}
-
-/** Hành động kế do "đạo diễn" chọn: khác hành động hiện tại; vừa đi xong thì ưu tiên đứng làm việc khác. */
-export function pickAction(current: ChapyAction, rng: Rng, roam: boolean): ChapyAction {
-  const moving = moveFactor(current) > 0;
-  const list = allowed(roam).filter((a) => a !== current && (!moving || moveFactor(a) === 0));
+/** Hành động kế do "đạo diễn" chọn mỗi nhịp: bất kỳ hành động được phép khác hành động hiện tại (đi được → đổi kiểu di chuyển; đứng yên → làm một lúc rồi đi tiếp). */
+export function pickAction(current: ChapyPose, rng: Rng, roam: boolean): ChapyAction {
+  const list = allowed(roam).filter((a) => a !== current);
   return list.at(rng.int(list.length)) ?? "wave";
 }
 

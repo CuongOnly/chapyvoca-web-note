@@ -65,6 +65,7 @@ function memoryQuestions(): QuestionRepo {
     },
     get: (id) => Promise.resolve(rows.has(id) ? copy(rows.get(id)) : undefined),
     list: () => Promise.resolve([...rows.values()].map(copy)),
+    remove: (ids) => Promise.resolve(ids.filter((id) => rows.delete(id)).length),
   };
 }
 
