@@ -57,7 +57,7 @@ function GrammarList({ items, level }: { readonly items: readonly ZhGrammar[]; r
     <>
       <LevelProgress level={level} unit="grammar" counts={status.counts} filter={status.filter} onFilter={(x) => { status.setFilter(x); s.setPage(0); }} />
       <div className="ln-tools"><SearchBox value={s.query} onChange={s.setQuery} /><span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span></div>
-      <div className="ln-list">{s.view.rows.map((g) => <GrammarItem key={g.id} g={g} />)}</div>
+      <div className="ln-list" data-empty={t("learn.emptyList")}>{s.view.rows.map((g) => <GrammarItem key={g.id} g={g} />)}</div>
       <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />
     </>
   );
@@ -101,7 +101,7 @@ function SentenceList({ items, level }: { readonly items: readonly ZhSentence[];
         <span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span>
       </div>
       <SelectionGloss />
-      <ul className="ln-sents">{s.view.rows.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>
+      <ul className="ln-sents" data-empty={t("learn.emptyList")}>{s.view.rows.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>
       <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />
     </>
   );

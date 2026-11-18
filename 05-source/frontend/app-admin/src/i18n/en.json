@@ -16,7 +16,6 @@
   "admin.enrol.help": "Enter the enrollment code from your administrator (XXXX-XXXX-XXXX) and your password.",
   "admin.enrol.code": "Enrollment code",
   "admin.enrol.submit": "Create authenticator key",
-  "admin.enrol.scan": "Add this key to an authenticator app (Google Authenticator, Microsoft Authenticator…), then enter the 6-digit code.",
   "admin.enrol.key": "Secret key",
   "admin.enrol.open": "Open in authenticator app",
   "admin.settings.save": "Save",
@@ -292,5 +291,17 @@
   "admin.setting.seo.page.league.title": "League page title (empty = default)",
   "admin.setting.seo.page.league.description": "League page description (empty = default)",
   "admin.setting.seo.page.checkout.title": "Plans page title (empty = default)",
-  "admin.setting.seo.page.checkout.description": "Plans page description (empty = default)"
+  "admin.setting.seo.page.checkout.description": "Plans page description (empty = default)",
+  "admin.enrol.where": "The enrolment code is the XXXX-XXXX-XXXX line printed in the terminal after running pnpm admin:bootstrap (single use, expires after 24 hours).",
+  "admin.enrol.copy": "📋 Copy key",
+  "admin.enrol.copied": "✓ Copied",
+  "admin.enrol.guide.lead": "Follow these 5 steps once. From then on you sign in with email, password and the 6 digits from the app.",
+  "admin.enrol.guide.s1": "On your phone: install and open Google Authenticator (or Microsoft Authenticator) from the App Store / Play Store.",
+  "admin.enrol.guide.s2": "In the app, tap + at the bottom → choose “Enter a setup key”.",
+  "admin.enrol.guide.s3": "Fill in: Account = ChapyVoca · Key = the text below (tap “Copy key” and send it to YOUR OWN phone; spaces don’t matter) · Type = “Time based” → Add.",
+  "admin.enrol.guide.s4": "The app shows ChapyVoca with 6 digits that change every 30 seconds.",
+  "admin.enrol.guide.s5": "Type the 6 digits into “6-digit code from your authenticator app” below and press Verify.",
+  "admin.enrol.guide.phone": "Already on the phone that has the app?",
+  "admin.enrol.guide.wrong": "Code rejected? Wait for a new code and type it quickly; set your phone clock to “Automatic”.",
+  "admin.enrol.guide.private": "🔒 Treat this key like a house key: never screenshot it to others or paste it online or into a chat."
 }

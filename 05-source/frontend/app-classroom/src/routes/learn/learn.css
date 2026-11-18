@@ -123,8 +123,10 @@
 .ln-grammar__body p { margin: 0; }
 
 .ln-sent {
-  content-visibility: auto; contain-intrinsic-size: 68px;
-  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px;
+  content-visibility: auto; contain-intrinsic-size: auto 104px; /* auto: nhớ chiều cao thật → cuộn không xô */
+  /* lưới vùng cố định: câu/pinyin/nghĩa | nút; ô luyện nói hàng riêng bên dưới → bấm 🎤 không đẩy nút đi */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "zh speak" "py speak" "vi speak" "pr pr"; column-gap: 12px; row-gap: 3px; align-items: center;
+  padding: 12px 16px; border-radius: 20px;
   background: linear-gradient(165deg, var(--color-surface-raised), color-mix(in srgb, var(--sun-soft) 32%, var(--color-surface-raised)));
   border: 1px solid color-mix(in srgb, var(--sun-strong) 28%, transparent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .78);
@@ -221,7 +223,7 @@
 .ln-word__main:hover { background: var(--sun-soft); }
 .ln-word__main:focus-visible, .ln-chip:focus-visible, .ln-nav__link:focus-visible, .ln-corner:focus-visible, .ln-star:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .ln-word__text { display: grid; min-inline-size: 0; }
-.ln-dialog { inline-size: min(40rem, calc(100vw - 24px)); max-block-size: calc(100dvh - 32px); padding: clamp(14px, 3vw, 26px); border: 6px solid var(--sun-orange); border-radius: 28px; background: var(--color-surface-raised); color: var(--color-on-surface); }
+.ln-dialog { margin-block-start: max(16px, 6vh); inline-size: min(40rem, calc(100vw - 24px)); max-block-size: calc(100dvh - 32px - 6vh); /* neo phía trên: ví dụ nạp xong chỉ giãn xuống, hộp không nhảy */ padding: clamp(14px, 3vw, 26px); border: 6px solid var(--sun-orange); border-radius: 28px; background: var(--color-surface-raised); color: var(--color-on-surface); }
 .ln-dialog::backdrop { background: color-mix(in srgb, var(--sun-shadow) 35%, transparent); }
 .ln-dialog__head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .ln-close { margin-inline-start: auto; }
@@ -240,7 +242,9 @@
 .ln-sent .hm-pinyin { grid-area: py; }
 .ln-sent > span:nth-of-type(3) { grid-area: vi; }
 .ln-sent__btns { grid-area: speak; display: flex; gap: 8px; }
-.ln-sent__practice { grid-area: pr; }
+.ln-sent__practice { grid-area: pr; margin-block-start: 6px; }
+.ln-sent__zh { grid-area: zh; }
+.ln-sent:has(.ln-sent__practice) { content-visibility: visible; }
 .ln-read__zh { display: flex; gap: 10px; align-items: flex-start; font-size: 1.35rem; line-height: 1.8; white-space: pre-line; }
 .sc-stats { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .sc-stat { display: grid; justify-items: center; padding: 14px; border-radius: 20px; background: var(--color-surface-raised); box-shadow: 0 4px 0 color-mix(in srgb, var(--sun-shadow) 30%, transparent); text-align: center; }
@@ -386,5 +390,17 @@
 .ln-summary__corner:hover { border-color: var(--sun-strong); }
 .ln-summary__corner:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
-/* Chữ đang nghe khi nói (fix-speech-listen): người học thấy máy đang nghe được gì */
-.sk-live { margin: 0; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface-raised)); border: 1.5px dashed color-mix(in srgb, var(--color-accent) 45%, transparent); font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+/* Mic không làm giao diện xô (fix-speech-listen): nút bề rộng cố định, dòng trạng thái giữ chỗ (lời nhắc → đang nghe → chữ nghe được → lỗi cùng một chỗ) */
+.sk-mic, .pr-mic { min-inline-size: 12.5rem; justify-content: center; white-space: nowrap; }
+.pr-mic-row { display: grid; justify-items: start; gap: 8px; }
+.pr-stage .pr-mic-row { justify-items: center; }
+.mic-status { margin: 0; min-block-size: 2.9em; display: flex; align-items: center; padding: 4px 12px; border-radius: 12px; font-size: .9rem; line-height: 1.35; color: var(--color-muted); overflow-wrap: anywhere; }
+.mic-status.is-on { color: var(--color-accent); font-weight: 700; }
+.mic-status.is-heard { background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface-raised)); color: var(--color-on-surface); font-size: 1.1rem; font-weight: 700; }
+.mic-status.is-error { background: color-mix(in srgb, var(--color-warn, #b45309) 10%, var(--color-surface-raised)); color: var(--color-warn, #b45309); font-weight: 700; }
+
+/* Không xô khi bấm (fix-layout-shift): đang tải giữ chỗ ~một màn; lọc ra rỗng → ô "không có mục" giữ chiều cao; số đếm bề rộng cố định */
+.ln-msg--hold { min-block-size: min(70vh, 720px); display: grid; align-content: start; justify-items: center; padding-block-start: 32px; background: linear-gradient(180deg, var(--sun-soft), transparent 240px); }
+.ln-words:empty, .ln-list:empty, .ln-sents:empty { display: grid; place-items: center; min-block-size: min(45vh, 420px); border-radius: 20px; border: 2px dashed color-mix(in srgb, var(--sun-strong) 40%, transparent); }
+.ln-words:empty::before, .ln-list:empty::before, .ln-sents:empty::before { content: attr(data-empty); padding: 16px; color: var(--color-muted); font-weight: 700; text-align: center; }
+.ln-tools > .hm-note[role="status"] { margin-inline-start: auto; min-inline-size: 6.5em; text-align: end; font-variant-numeric: tabular-nums; }

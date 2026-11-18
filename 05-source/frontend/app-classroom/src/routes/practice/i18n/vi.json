@@ -36,6 +36,7 @@
   "practice.mic": "🎤 Bấm để nói",
   "practice.stop": "■ Dừng",
   "practice.listening": "Đang nghe… nói xong im lặng một chút là chấm",
+  "practice.micHint": "Bấm mic rồi nói câu tiếng Trung — nói xong im lặng một chút là chấm.",
   "practice.heard": "Máy nghe được",
   "practice.legend": "Xanh = chuẩn · Cam = đúng âm, lệch thanh · Đỏ = sai hoặc thiếu",
   "practice.legendLoose": "Xanh = đúng âm · Đỏ = sai hoặc thiếu (đang không chấm thanh)",

@@ -96,3 +96,28 @@ describe("Reading aloud", () => {
     expect(chunksOf("  ")).toEqual([]);
   });
 });
+
+describe("Listening ends on its own", () => {
+  it("noise without words for 8 s ends as 'no-speech' even when the browser keeps the session open", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("SpeechRecognition", FakeRec);
+    const done = vi.fn<(r: ListenResult) => void>();
+    listenZh(done);
+    last().onresult?.({ results: [[{ transcript: "" }]] });
+    vi.advanceTimersByTime(8000);
+    expect(done).toHaveBeenCalledWith({ ok: false, error: "no-speech" });
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("a network error right after start means the browser has no recognition service", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("SpeechRecognition", FakeRec);
+    const done = vi.fn<(r: ListenResult) => void>();
+    listenZh(done);
+    last().onerror?.({ error: "network" });
+    expect(done).toHaveBeenCalledWith({ ok: false, error: "service" });
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+});

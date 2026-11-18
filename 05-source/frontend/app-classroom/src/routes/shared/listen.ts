@@ -9,7 +9,7 @@
 import { stopSpeaking } from "./speak";
 
 /** Lỗi nghe. */
-export type ListenError = "unsupported" | "denied" | "no-speech" | "network" | "failed";
+export type ListenError = "unsupported" | "insecure" | "denied" | "no-speech" | "network" | "service" | "failed";
 /** Kết quả một lần nghe. */
 export type ListenResult = { readonly ok: true; readonly texts: readonly string[] } | { readonly ok: false; readonly error: ListenError };
 /** Một lần nghe đang chạy. */
@@ -35,6 +35,11 @@ const SILENCE_MS = 1500;
 const WAIT_MS = 8000;
 /** Nói dài nhất cho một câu. */
 const MAX_MS = 20_000;
+/** Lỗi mạng ngay trong khoảng này sau khi bật = trình duyệt không có dịch vụ nhận dạng (Cốc Cốc, Brave, Opera…). */
+const SERVICE_MS = 1500;
+
+/** Trang có được dùng micro không (https hoặc localhost; http qua IP mạng LAN → trình duyệt cấm micro). */
+const secure = (): boolean => typeof isSecureContext === "undefined" || isSecureContext;
 
 /** Lớp nhận dạng của trình duyệt (chuẩn hoặc tiền tố webkit). */
 function ctor(): RecognitionCtor | null {
@@ -76,7 +81,9 @@ function errorOf(e: unknown): ListenError | null {
 /** Nghe một câu; gọi `done` đúng một lần (trừ khi huỷ). `onHeard` = chữ đang nghe (tạm). */
 export function listenZh(done: (r: ListenResult) => void, onHeard?: (text: string) => void): Listening {
   const C = ctor();
-  if (!C) { done({ ok: false, error: "unsupported" }); return { stop: () => undefined, cancel: () => undefined }; }
+  const none = { stop: () => undefined, cancel: () => undefined };
+  if (!C) { done({ ok: false, error: "unsupported" }); return none; }
+  if (!secure()) { done({ ok: false, error: "insecure" }); return none; }
   stopSpeaking(); // loa đang đọc mẫu sẽ làm trình duyệt cắt phiên nghe
   const s = session(C, done, onHeard);
   s.open();
@@ -91,10 +98,11 @@ function session(C: RecognitionCtor, done: (r: ListenResult) => void, onHeard?: 
   let rec: RecognitionLike | null = null;
   let quiet: ReturnType<typeof setTimeout> | undefined;
   const cap = setTimeout(() => { stop(); }, MAX_MS);
+  const wait = setTimeout(() => { if (!heard.length) stop(); }, WAIT_MS); // có tiếng ồn mà không ra chữ: trình duyệt không tự dừng → tự kết thúc
   const finish = (r: ListenResult): void => {
     if (finished) return;
     finished = true;
-    clearTimeout(quiet); clearTimeout(cap);
+    clearTimeout(quiet); clearTimeout(cap); clearTimeout(wait);
     rec?.abort();
     done(r);
   };
@@ -112,9 +120,12 @@ function session(C: RecognitionCtor, done: (r: ListenResult) => void, onHeard?: 
       clearTimeout(quiet);
       quiet = setTimeout(stop, SILENCE_MS); // nói xong, im 1,5 s → chốt
     };
-    r.onerror = (e) => { const err = errorOf(e); if (err) finish({ ok: false, error: err }); };
+    r.onerror = (e) => {
+      const err = errorOf(e);
+      if (err) finish({ ok: false, error: err === "network" && Date.now() - started < SERVICE_MS ? "service" : err });
+    };
     r.onend = () => { if (finished) return; if (heard.length || Date.now() - started >= WAIT_MS) stop(); else open(); }; // trình duyệt tự cắt khi chưa nghe gì → mở lại
     try { r.start(); } catch { finish({ ok: false, error: "failed" }); }
   };
-  return { open, stop, cancel: () => { finished = true; clearTimeout(quiet); clearTimeout(cap); rec?.abort(); } };
+  return { open, stop, cancel: () => { finished = true; clearTimeout(quiet); clearTimeout(cap); clearTimeout(wait); rec?.abort(); } };
 }

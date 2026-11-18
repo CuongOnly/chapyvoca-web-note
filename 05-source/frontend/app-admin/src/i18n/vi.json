@@ -16,7 +16,6 @@
   "admin.enrol.help": "Nhập mã ghi danh do quản trị cấp (dạng XXXX-XXXX-XXXX) và mật khẩu của bạn.",
   "admin.enrol.code": "Mã ghi danh",
   "admin.enrol.submit": "Tạo khoá xác thực",
-  "admin.enrol.scan": "Thêm khoá này vào ứng dụng xác thực (Google Authenticator, Microsoft Authenticator…), rồi nhập mã 6 số.",
   "admin.enrol.key": "Khoá bí mật",
   "admin.enrol.open": "Mở trong ứng dụng xác thực",
   "admin.settings.save": "Lưu",
@@ -292,5 +291,17 @@
   "admin.setting.seo.page.league.title": "Tiêu đề trang Thi đua (trống = mặc định)",
   "admin.setting.seo.page.league.description": "Mô tả trang Thi đua (trống = mặc định)",
   "admin.setting.seo.page.checkout.title": "Tiêu đề trang Mua gói (trống = mặc định)",
-  "admin.setting.seo.page.checkout.description": "Mô tả trang Mua gói (trống = mặc định)"
+  "admin.setting.seo.page.checkout.description": "Mô tả trang Mua gói (trống = mặc định)",
+  "admin.enrol.where": "Mã ghi danh là dãy XXXX-XXXX-XXXX được in ra trong cửa sổ lệnh sau khi chạy pnpm admin:bootstrap (dùng một lần, hết hạn sau 24 giờ).",
+  "admin.enrol.copy": "📋 Sao chép khoá",
+  "admin.enrol.copied": "✓ Đã sao chép",
+  "admin.enrol.guide.lead": "Làm theo 5 bước dưới đây (chỉ làm một lần). Từ lần sau, đăng nhập chỉ cần email, mật khẩu và 6 số trong ứng dụng.",
+  "admin.enrol.guide.s1": "Trên điện thoại: cài và mở ứng dụng Google Authenticator (hoặc Microsoft Authenticator) từ App Store / CH Play.",
+  "admin.enrol.guide.s2": "Trong ứng dụng, bấm dấu + ở góc dưới → chọn “Nhập khoá thiết lập”.",
+  "admin.enrol.guide.s3": "Điền: Tài khoản = ChapyVoca · Khoá = chuỗi bên dưới (bấm “Sao chép khoá” rồi gửi sang điện thoại của CHÍNH BẠN, vd. Zalo “Cloud của tôi”; dấu cách không quan trọng) · Loại khoá = “Dựa trên thời gian” → bấm Thêm.",
+  "admin.enrol.guide.s4": "Ứng dụng hiện dòng ChapyVoca với 6 chữ số, tự đổi mỗi 30 giây.",
+  "admin.enrol.guide.s5": "Gõ 6 số đang hiện vào ô “Mã 6 số trong ứng dụng xác thực” ngay bên dưới rồi bấm Xác nhận.",
+  "admin.enrol.guide.phone": "Đang mở trang này ngay trên điện thoại đã cài ứng dụng?",
+  "admin.enrol.guide.wrong": "Báo sai mã? Chờ ứng dụng đổi sang số mới rồi gõ lại nhanh, và để giờ điện thoại ở chế độ “Tự động”.",
+  "admin.enrol.guide.private": "🔒 Khoá này như chìa khoá nhà: không chụp màn hình gửi người khác, không dán lên mạng hay vào khung chat."
 }

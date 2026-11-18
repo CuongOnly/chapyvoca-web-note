@@ -99,7 +99,9 @@
 .hm-wotd__next:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .hm-wotd__spin { display: inline-block; font-size: 1.05rem; transition: transform 300ms var(--ease-out); }
 .hm-wotd__next:hover .hm-wotd__spin { transform: rotate(180deg); }
-.hm-wotd-card.is-flipped .hm-wotd__hint { display: none; }
+.hm-wotd__swap { display: grid; justify-items: center; }
+.hm-wotd__swap > * { grid-area: 1 / 1; align-self: center; }
+.hm-wotd-card:not(.is-flipped) .hm-wotd__back, .hm-wotd-card.is-flipped .hm-wotd__hint { visibility: hidden; }
 .hm-wotd-card.is-flipped .hm-wotd__back { animation: hm-wotd-flip 420ms var(--ease-out); }
 @keyframes hm-wotd-flip { from { opacity: 0; transform: perspective(600px) rotateX(-70deg); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hm-wotd-card.is-flipped .hm-wotd__back, .hm-wotd__spin { animation: none; transition: none; } }

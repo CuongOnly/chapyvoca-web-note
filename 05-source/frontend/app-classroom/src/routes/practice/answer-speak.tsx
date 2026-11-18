@@ -67,16 +67,22 @@ function useSpeakRun(item: TranslateItem, strict: boolean, onChecked: (ok: boole
   return { s, start, stop: () => { run.current?.stop(); } }; // Dừng = chấm phần đã nói
 }
 
-/** Nút mic + trạng thái đang nghe + chữ đang nghe được (`heard` null = không nghe). */
-function MicRow({ heard, t, onMic }: { readonly heard: string | null; readonly t: Localizer["t"]; readonly onMic: () => void }): ReactNode {
-  const listening = heard !== null;
+/** Nút mic (bề rộng cố định) + MỘT dòng trạng thái giữ chỗ: lời nhắc / chữ đang nghe / lỗi — bấm mic không làm gì xô lệch. */
+function MicRow({ s, t, onMic }: { readonly s: State; readonly t: Localizer["t"]; readonly onMic: () => void }): ReactNode {
+  const listening = s.kind === "listening";
   return (
-    <div className="pr-actions">
+    <div className="pr-mic-row">
       <button type="button" className={listening ? "cp-button cp-button--primary pr-mic is-on" : "cp-button cp-button--primary pr-mic"} aria-pressed={listening} onClick={onMic} data-testid="speak-mic">{t(listening ? "practice.stop" : "practice.mic")}</button>
-      {listening && <span className="hm-note" role="status">{t("practice.listening")}</span>}
-      {heard && <span className="sk-live" lang="zh" data-testid="speak-live">{heard}</span>}
+      <MicStatus s={s} t={t} />
     </div>
   );
+}
+
+/** Dòng trạng thái của mic. */
+function MicStatus({ s, t }: { readonly s: State; readonly t: Localizer["t"] }): ReactNode {
+  if (s.kind === "error") return <p className="mic-status is-error" role="alert">{t(`speak.error.${s.error}`)}</p>;
+  if (s.kind !== "listening") return <p className="mic-status">{t("practice.micHint")}</p>;
+  return <p className={s.heard ? "mic-status is-heard" : "mic-status is-on"} role="status" lang={s.heard ? "zh" : undefined} data-testid="speak-live">{s.heard || t("practice.listening")}</p>;
 }
 
 /** Nói câu tiếng Trung rồi xem chấm từng chữ. */
@@ -89,8 +95,7 @@ export function AnswerSpeak({ item, locked, strictTone, autoMic, t, onChecked }:
   const done = locked || s.kind === "done";
   return (
     <div className="pr-answer">
-      {!done && <MicRow heard={s.kind === "listening" ? s.heard : null} t={t} onMic={listening ? stop : start} />}
-      {s.kind === "error" && <p className="sk-msg" role="alert">{t(`speak.error.${s.error}`)}</p>}
+      {!done && <MicRow s={s} t={t} onMic={listening ? stop : start} />}
       {s.kind === "done" && <Graded graded={s.graded} strict={strictTone} t={t} />}
       <p className="hm-note">{t("speak.privacyShort")}</p>
     </div>

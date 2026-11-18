@@ -84,10 +84,12 @@ function Buttons({ target, listening, onMic }: { readonly target: string; readon
   );
 }
 
-/** Chữ máy đang nghe được (hoặc lời nhắc khi chưa nghe gì). */
-function LiveText({ heard }: { readonly heard: string }): ReactNode {
+/** MỘT dòng trạng thái giữ chỗ dưới nút: lời nhắc / chữ đang nghe / lỗi — bấm mic không đẩy nội dung bên dưới. */
+function MicStatus({ s }: { readonly s: State }): ReactNode {
   const t = useT();
-  return <p className="sk-live" lang="zh" role="status" data-testid="speak-live">{heard || t("speak.listening")}</p>;
+  if (s.kind === "error") return <p className="mic-status is-error" role="alert">{t(`speak.error.${s.error}`)}</p>;
+  if (s.kind !== "listening") return <p className="mic-status">{t("speak.micHint")}</p>;
+  return <p className={s.heard ? "mic-status is-heard" : "mic-status is-on"} role="status" lang={s.heard ? "zh" : undefined} data-testid="speak-live">{s.heard || t("speak.listening")}</p>;
 }
 
 /** Mục học được ghi khi nói đạt. */
@@ -102,8 +104,7 @@ export function SpeakCheck({ target, compact = false, record }: { readonly targe
   return (
     <div className={compact ? "sk sk--compact" : "sk"} data-testid="speak-check">
       <Buttons target={target} listening={listening} onMic={listening ? stop : start} />
-      {s.kind === "listening" && <LiveText heard={s.heard} />}
-      {s.kind === "error" && <p className="sk-msg" role="alert">{t(`speak.error.${s.error}`)}</p>}
+      {s.kind !== "done" && <MicStatus s={s} />}
       {s.kind === "done" && <Marks check={s.check} />}
       <p className="hm-note sk-note">{t(compact ? "speak.privacyShort" : "speak.privacy")}</p>
     </div>

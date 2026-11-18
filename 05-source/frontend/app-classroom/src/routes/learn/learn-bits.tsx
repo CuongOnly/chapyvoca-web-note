@@ -73,7 +73,7 @@ export function Pager({ page, pages, onChange }: { readonly page: number; readon
 /** Đang tải / lỗi (null = đã sẵn sàng → người gọi tự vẽ). */
 export function LoadState<T>({ data, level }: { readonly data: Loadable<T>; readonly level?: string }): ReactNode {
   const t = useT();
-  if (data.state === "loading") return <p className="ln-msg" role="status">{t("learn.loading")}</p>;
+  if (data.state === "loading") return <p className="ln-msg ln-msg--hold" role="status">{t("learn.loading")}</p>; // giữ chỗ: đổi cấp không làm trang co lại rồi giãn (chân trang không nhảy)
   if (data.state !== "error") return null;
   return (
     <div className="ln-msg" role="alert">

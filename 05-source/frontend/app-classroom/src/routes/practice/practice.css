@@ -95,3 +95,6 @@
 .pr-stage .pr-actions, .pr-stage .pr-tiles, .pr-stage .pr-slots, .pr-stage .pr-marks, .pr-stage .pr-done-actions { justify-content: center; }
 .pr-stage .pr-done { justify-items: center; text-align: center; }
 .pr-stage .pr-reveal, .pr-stage .pr-hints { text-align: start; }
+
+/* Đổi cấp ở Luyện dịch: chỗ giữ khi tải bằng chiều cao thẻ dịch (≈ 380 px) — không phải cả màn như danh sách dài (fix-layout-shift) */
+.pr-stage .ln-msg--hold { min-block-size: 380px; }

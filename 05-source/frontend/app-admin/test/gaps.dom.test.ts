@@ -40,9 +40,9 @@ describe("admin missing words", () => {
     await flush();
     expect(words()).toEqual(["练习", "每"]); // 好 đã lưu → ẩn
     expect(host.textContent).toContain("我每天练习听力。");
-    click(/^No Hán Việt$/);
+    click(/^Thiếu Hán Việt$/u); // console quản trị luôn tiếng Việt
     expect(words()).toEqual(["每"]);
-    click(/^All$/);
+    click(/^Tất cả$/u);
     act(() => { [...host.querySelectorAll<HTMLButtonElement>("[data-testid=gap-fill]")].at(0)?.click(); });
     const form = host.querySelector<HTMLFormElement>("[data-testid=word-form]");
     expect(form?.querySelector<HTMLInputElement>("input[name=zh]")?.value).toBe("练习");

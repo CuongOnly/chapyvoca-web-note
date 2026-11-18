@@ -102,15 +102,15 @@ function WordOfTheDayPod(): ReactNode {
         <span className="hm-wotd__front">
           <span className="hm-wotd__zh" lang="zh">{w.zh}</span>
           <span className="hm-wotd__py">{w.py}</span>
-          <span className="hm-wotd__hint">{t("review.tapToFlip")} ↻</span>
         </span>
-        {flipped && (
-          <span className="hm-wotd__back">
+        <span className="hm-wotd__swap">{/* lời nhắc và mặt sau chung MỘT ô lưới: lật không đổi chiều cao thẻ (không xô) */}
+          <span className="hm-wotd__hint" aria-hidden={flipped}>{t("review.tapToFlip")} ↻</span>
+          <span className="hm-wotd__back" aria-hidden={!flipped}>
             <strong className="hm-wotd__vi" data-testid="daily-word-meaning">{w.vi}</strong>
             <span className="hm-wotd__hv">{t("home.board.hanViet")}: {w.hv}</span>
             <span className="hm-wotd__ex"><span lang="zh">{w.exZh}</span> — {w.exVi}</span>
           </span>
-        )}
+        </span>
       </button>
     </SpotlightCard>
   );

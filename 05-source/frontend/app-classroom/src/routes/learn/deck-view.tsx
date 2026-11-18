@@ -59,7 +59,7 @@ function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readon
         <Toggle on={starredOnly} onChange={(v) => { setStarredOnly(v); setPage(0); }} label={t("learn.starredOnly")} />
         <span className="hm-note" role="status">{t("learn.count", { n: filtered.length })}</span>
       </div>
-      <ul className="ln-words">{view.rows.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => { setOpen(w); }} />)}</ul>
+      <ul className="ln-words" data-empty={t("learn.emptyList")}>{view.rows.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => { setOpen(w); }} />)}</ul>
       <Pager page={view.page} pages={view.pages} onChange={(p) => { setPage(p); scrollTo({ top: 0 }); }} />
       {open && <WordCard word={open} starred={progress.of(open.id)?.flagged ?? false} onStar={() => { progress.toggleStar(open.id); }} onClose={() => { setOpen(null); }} />}
     </>

@@ -1,11 +1,13 @@
 /**
  * @file 05-source/backend/server/src/core/config/load-config.ts
  * @purpose Biến môi trường (KHÔNG bí mật) → cấu hình có kiểu (Zod); thiếu/sai thì dừng ngay khi khởi động
- * @exports ServerConfig, loadConfig
+ * @exports ServerConfig, loadConfig, defaultPacksDir
  * @reuses zod
  * @standards SEC-11 (bí mật tách riêng ở secrets.ts), SEC-13 (danh sách origin chính xác)
  * @change openspec/changes/server-core
  */
+import { existsSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
@@ -13,7 +15,21 @@ const DEFAULT_PORT = 8787;
 const MAX_PORT = 65_535;
 const MAX_HOPS = 5;
 const MAX_PATH = 400;
-const DEFAULT_PACKS = fileURLToPath(new URL("../../../../../frontend/app-classroom/public/packs/zh", import.meta.url));
+const PACKS_REL = join("frontend", "app-classroom", "public", "packs", "zh");
+const MAX_UP = 8;
+
+/** Thư mục gói tiếng Trung mặc định: đi ngược lên từ file đang chạy tới thư mục 05-source (chạy từ src/ hay bản build dist/main.js đều đúng — trước đây số "../" cố định chỉ đúng với src/, bản build tìm sai chỗ → mọi gói HSK 3+ trả 404). */
+export function defaultPacksDir(from: string = fileURLToPath(import.meta.url)): string {
+  let dir = dirname(from);
+  for (let i = 0; i < MAX_UP; i += 1) {
+    const hit = basename(dir) === "05-source" ? join(dir, PACKS_REL) : join(dir, "05-source", PACKS_REL);
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- đường dẫn dựng từ vị trí file chạy + hằng số, không có dữ liệu người dùng
+    if (existsSync(hit)) return hit;
+    dir = dirname(dir);
+  }
+  return join(dirname(from), PACKS_REL); // không tìm thấy: đường dẫn rõ ràng để lỗi dễ dò (đặt ZH_PACKS_DIR khi triển khai)
+}
+const DEFAULT_PACKS = defaultPacksDir();
 
 const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(MAX_PORT).default(DEFAULT_PORT),
