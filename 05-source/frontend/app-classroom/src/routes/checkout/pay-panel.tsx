@@ -14,7 +14,7 @@ import { formatCountdown, formatVnd, msLeft, POLL_MS } from "./checkout-model";
 const TICK_MS = 1000;
 const COPIED_MS = 1800;
 const QR_SIZE = 240;
-const api = () => import("@classplay/api-client");
+const api = () => import("../../app/api-lazy");
 
 /** Hỏi trạng thái đơn tới khi "paid" (tab ẩn → không hỏi). */
 function usePaid(code: string, expired: boolean): boolean {

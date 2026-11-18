@@ -25,7 +25,7 @@ const listeners = new Set<() => void>();
 const LEVELS: readonly ZhLevel[] = ["1", "2", "3", "4", "5", "6", "7-9"];
 
 /** api-client nạp lười: trang đầu không phải tải Zod + hợp đồng chỉ để vẽ thẻ học viên. */
-const api = () => import("@classplay/api-client");
+const api = () => import("./api-lazy");
 
 /** Bật đồng bộ XP (module nạp lười — không vào chunk chính). */
 const startSync = (): void => {

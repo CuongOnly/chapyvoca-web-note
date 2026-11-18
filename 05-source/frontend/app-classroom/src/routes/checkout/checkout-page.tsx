@@ -20,7 +20,7 @@ import "../learn/learn.css";
 
 const MONTHS_PER_YEAR = 12;
 const UNAVAILABLE = 503;
-const api = () => import("@classplay/api-client");
+const api = () => import("../../app/api-lazy");
 type Plans = { readonly state: "loading" } | { readonly state: "error" } |{ readonly state: "ready"; readonly plans: readonly BillingPlan[] };
 type Step = { readonly kind: "pick"; readonly error: string | null; readonly busy: boolean } | { readonly kind: "pay"; readonly order: BillingOrder } | { readonly kind: "paid" };
 

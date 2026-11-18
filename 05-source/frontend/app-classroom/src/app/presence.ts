@@ -7,7 +7,7 @@
  * @change openspec/changes/add-admin-activity
  */
 const BEAT_MS = 120_000;
-const api = () => import("@classplay/api-client");
+const api = () => import("./api-lazy");
 let started = false;
 
 /** Gửi một nhịp khi tab đang hiển thị. */

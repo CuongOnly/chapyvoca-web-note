@@ -14,7 +14,7 @@ let checkedFor: string | null = null;
 const listeners = new Set<() => void>();
 const changeHooks = new Set<() => void>();
 const subscribe = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-const api = () => import("@classplay/api-client");
+const api = () => import("../../app/api-lazy");
 
 const set = (v: boolean): void => {
   if (v === unlocked) return;

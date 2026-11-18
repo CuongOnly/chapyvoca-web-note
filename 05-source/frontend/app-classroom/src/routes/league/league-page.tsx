@@ -22,7 +22,7 @@ interface Filters { readonly period: Period; readonly level: ZhLevel | null; rea
 type Board = { readonly state: "loading" } | { readonly state: "error" } | { readonly state: "ready"; readonly rows: readonly LeagueRow[]; readonly total: number };
 interface Mine { readonly rank: number | null; readonly xp: number; readonly sections: number; readonly total: number }
 
-const api = () => import("@classplay/api-client");
+const api = () => import("../../app/api-lazy");
 const query = (f: Filters) => ({ period: f.period, ...(f.level ? { level: f.level } : {}), ...(f.persona ? { persona: f.persona } : {}) });
 
 /** Nạp bảng + hạng của tôi khi bộ lọc đổi (kết quả cũ bị bỏ). */

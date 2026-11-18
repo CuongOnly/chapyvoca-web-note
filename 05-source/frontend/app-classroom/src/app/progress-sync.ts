@@ -15,7 +15,7 @@ import { mergeRemote, toWire } from "./progress-merge";
 
 const DEBOUNCE_MS = 3000;
 const MAX_PAGES = 50;
-const api = () => import("@classplay/api-client");
+const api = () => import("./api-lazy");
 const stars = new Set<string>();
 let started = false;
 let timer: ReturnType<typeof setTimeout> | null = null;

@@ -13,7 +13,7 @@ import { learner, XP_EVENT } from "./learner";
 const BATCH = 200;
 const MAX_BATCHES = 25;
 const DEBOUNCE_MS = 2000;
-const api = () => import("@classplay/api-client");
+const api = () => import("./api-lazy");
 let started = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let running: Promise<void> | null = null;
