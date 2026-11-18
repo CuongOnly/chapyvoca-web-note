@@ -13,7 +13,7 @@ import { gradeSpeech, type GradedMark, type GradedSpeech, type TranslateItem } f
 
 const PASS = 0.8;
 
-type State = { readonly kind: "idle" } | { readonly kind: "listening" } | { readonly kind: "error"; readonly error: ListenError } | { readonly kind: "done"; readonly graded: GradedSpeech };
+type State = { readonly kind: "idle" } | { readonly kind: "listening"; readonly heard: string } | { readonly kind: "error"; readonly error: ListenError } | { readonly kind: "done"; readonly graded: GradedSpeech };
 
 interface Props {
   readonly item: TranslateItem; readonly locked: boolean; readonly strictTone: boolean; readonly autoMic: boolean;
@@ -50,9 +50,9 @@ function useSpeakRun(item: TranslateItem, strict: boolean, onChecked: (ok: boole
   const [s, setS] = useState<State>({ kind: "idle" });
   const run = useRef<Listening | null>(null);
   const live = useRef(true);
-  useEffect(() => { live.current = true; return () => { live.current = false; run.current?.stop(); }; }, []);
+  useEffect(() => { live.current = true; return () => { live.current = false; run.current?.cancel(); }; }, []);
   const start = (): void => {
-    setS({ kind: "listening" });
+    setS({ kind: "listening", heard: "" });
     run.current = listenZh((r) => {
       if (!live.current) return;
       if (!r.ok) { setS({ kind: "error", error: r.error }); return; }
@@ -62,9 +62,21 @@ function useSpeakRun(item: TranslateItem, strict: boolean, onChecked: (ok: boole
         setS({ kind: "done", graded });
         onChecked(graded.total > 0 && graded.correct / graded.total >= PASS, graded.total - graded.correct);
       }, () => { setS({ kind: "error", error: "failed" }); });
-    });
+    }, (heard) => { if (live.current) setS({ kind: "listening", heard }); });
   };
-  return { s, start, stop: () => { run.current?.stop(); setS({ kind: "idle" }); } };
+  return { s, start, stop: () => { run.current?.stop(); } }; // Dừng = chấm phần đã nói
+}
+
+/** Nút mic + trạng thái đang nghe + chữ đang nghe được (`heard` null = không nghe). */
+function MicRow({ heard, t, onMic }: { readonly heard: string | null; readonly t: Localizer["t"]; readonly onMic: () => void }): ReactNode {
+  const listening = heard !== null;
+  return (
+    <div className="pr-actions">
+      <button type="button" className={listening ? "cp-button cp-button--primary pr-mic is-on" : "cp-button cp-button--primary pr-mic"} aria-pressed={listening} onClick={onMic} data-testid="speak-mic">{t(listening ? "practice.stop" : "practice.mic")}</button>
+      {listening && <span className="hm-note" role="status">{t("practice.listening")}</span>}
+      {heard && <span className="sk-live" lang="zh" data-testid="speak-live">{heard}</span>}
+    </div>
+  );
 }
 
 /** Nói câu tiếng Trung rồi xem chấm từng chữ. */
@@ -77,12 +89,7 @@ export function AnswerSpeak({ item, locked, strictTone, autoMic, t, onChecked }:
   const done = locked || s.kind === "done";
   return (
     <div className="pr-answer">
-      {!done && (
-        <div className="pr-actions">
-          <button type="button" className={listening ? "cp-button cp-button--primary pr-mic is-on" : "cp-button cp-button--primary pr-mic"} aria-pressed={listening} onClick={listening ? stop : start} data-testid="speak-mic">{t(listening ? "practice.stop" : "practice.mic")}</button>
-          {listening && <span className="hm-note" role="status">{t("practice.listening")}</span>}
-        </div>
-      )}
+      {!done && <MicRow heard={s.kind === "listening" ? s.heard : null} t={t} onMic={listening ? stop : start} />}
       {s.kind === "error" && <p className="sk-msg" role="alert">{t(`speak.error.${s.error}`)}</p>}
       {s.kind === "done" && <Graded graded={s.graded} strict={strictTone} t={t} />}
       <p className="hm-note">{t("speak.privacyShort")}</p>

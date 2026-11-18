@@ -385,3 +385,6 @@
 .ln-summary__corner { display: block; padding: 12px 14px; border-radius: 16px; background: var(--color-surface-raised); border: 1px solid color-mix(in srgb, var(--sun-strong) 30%, transparent); color: inherit; text-decoration: none; }
 .ln-summary__corner:hover { border-color: var(--sun-strong); }
 .ln-summary__corner:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+/* Chữ đang nghe khi nói (fix-speech-listen): người học thấy máy đang nghe được gì */
+.sk-live { margin: 0; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface-raised)); border: 1.5px dashed color-mix(in srgb, var(--color-accent) 45%, transparent); font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }

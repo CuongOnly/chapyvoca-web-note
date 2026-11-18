@@ -35,7 +35,7 @@
   "practice.reset": "Start over",
   "practice.mic": "🎤 Tap to speak",
   "practice.stop": "■ Stop",
-  "practice.listening": "Listening…",
+  "practice.listening": "Listening… pause a moment when you finish",
   "practice.heard": "Heard",
   "practice.legend": "Green = right · Orange = right sound, wrong tone · Red = wrong or missing",
   "practice.legendLoose": "Green = right sound · Red = wrong or missing (tones not scored)",

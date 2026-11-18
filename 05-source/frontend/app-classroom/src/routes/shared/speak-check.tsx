@@ -20,7 +20,7 @@ const PASS = 0.8;
 const XP_GOOD = 3;
 const XP_TRY = 1;
 
-type State = { readonly kind: "idle" } | { readonly kind: "listening" } | { readonly kind: "error"; readonly error: ListenError } | { readonly kind: "done"; readonly check: SpeechCheck };
+type State = { readonly kind: "idle" } | { readonly kind: "listening"; readonly heard: string } | { readonly kind: "error"; readonly error: ListenError } | { readonly kind: "done"; readonly check: SpeechCheck };
 
 /** Kết quả soát: chữ đúng có ✓, chữ cần sửa hiện chữ đúng + pinyin. */
 function Marks({ check }: { readonly check: SpeechCheck }): ReactNode {
@@ -50,12 +50,13 @@ function useSpeakRun(target: string, record?: SpeakRecord): { readonly s: State;
   const [s, setS] = useState<State>({ kind: "idle" });
   const run = useRef<Listening | null>(null);
   const gen = useRef(0); // tăng khi đổi câu / rời màn: bỏ kết quả đến muộn
-  useEffect(() => () => { gen.current += 1; run.current?.stop(); }, []);
-  useEffect(() => { gen.current += 1; run.current?.stop(); setS({ kind: "idle" }); }, [target]);
+  useEffect(() => () => { gen.current += 1; run.current?.cancel(); }, []);
+  useEffect(() => { gen.current += 1; run.current?.cancel(); setS({ kind: "idle" }); }, [target]);
   const start = (): void => {
     const my = gen.current;
-    setS({ kind: "listening" });
+    setS({ kind: "listening", heard: "" });
     run.current = listenZh((r) => {
+      if (my !== gen.current) return;
       if (!r.ok) { setS({ kind: "error", error: r.error }); return; }
       void import("@classplay/content/zh-speech").then(({ bestOf }) => { // từ điển pinyin chỉ tải khi thật sự soát (chunk riêng)
         if (my !== gen.current) return;
@@ -65,9 +66,9 @@ function useSpeakRun(target: string, record?: SpeakRecord): { readonly s: State;
         void awardXp("speaking", t("speak.logLine"), passed ? XP_GOOD : XP_TRY);
         if (passed && record) void recordAnswer(record.kind, record.id, true); // nói đạt = đã học; nói chưa đạt KHÔNG ghi sai (máy nghe có thể nhầm)
       }, () => { setS({ kind: "error", error: "failed" }); });
-    });
+    }, (heard) => { if (my === gen.current) setS({ kind: "listening", heard }); });
   };
-  return { s, start, stop: () => { gen.current += 1; run.current?.stop(); setS({ kind: "idle" }); } };
+  return { s, start, stop: () => { run.current?.stop(); } }; // Dừng = chấm phần đã nói
 }
 
 /** Nút nghe mẫu + nút mic. */
@@ -83,6 +84,12 @@ function Buttons({ target, listening, onMic }: { readonly target: string; readon
   );
 }
 
+/** Chữ máy đang nghe được (hoặc lời nhắc khi chưa nghe gì). */
+function LiveText({ heard }: { readonly heard: string }): ReactNode {
+  const t = useT();
+  return <p className="sk-live" lang="zh" role="status" data-testid="speak-live">{heard || t("speak.listening")}</p>;
+}
+
 /** Mục học được ghi khi nói đạt. */
 export interface SpeakRecord { readonly kind: LearnKind; readonly id: number }
 
@@ -95,6 +102,7 @@ export function SpeakCheck({ target, compact = false, record }: { readonly targe
   return (
     <div className={compact ? "sk sk--compact" : "sk"} data-testid="speak-check">
       <Buttons target={target} listening={listening} onMic={listening ? stop : start} />
+      {s.kind === "listening" && <LiveText heard={s.heard} />}
       {s.kind === "error" && <p className="sk-msg" role="alert">{t(`speak.error.${s.error}`)}</p>}
       {s.kind === "done" && <Marks check={s.check} />}
       <p className="hm-note sk-note">{t(compact ? "speak.privacyShort" : "speak.privacy")}</p>
