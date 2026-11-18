@@ -210,9 +210,8 @@
 }
 @media (max-width: 380px) { .hm-stations { grid-template-columns: 1fr; } }
 
-.hm-map__chapy { position: absolute; inset-inline-end: 6px; inset-block-end: 4px; inline-size: clamp(82px, 18%, 132px); block-size: auto; pointer-events: none; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .22)); }
 .hm-map__spark { position: absolute; inset-inline-end: 22%; inset-block-end: 18%; inline-size: 28px; block-size: 28px; pointer-events: none; }
-@media (max-width: 639.98px) { .hm-map__chapy, .hm-map__spark { display: none; } }
+@media (max-width: 639.98px) { .hm-map__spark { display: none; } }
 
 /* ── Đấu trường trò chơi ───────────────────────────────── */
 .hm-arena { min-inline-size: 0; }
@@ -256,7 +255,6 @@
   [data-motion="full"]:not([data-tier="low"]) .hm-cloud--2 { animation: hm-drift 22s ease-in-out -6s infinite alternate-reverse; }
   [data-motion="full"]:not([data-tier="low"]) .hm-title__spark,
   [data-motion="full"]:not([data-tier="low"]) .hm-map__spark { animation: hm-twinkle 2.8s ease-in-out infinite alternate; }
-  [data-motion="full"]:not([data-tier="low"]) .hm-map__chapy { animation: hm-bob 4s ease-in-out infinite alternate; }
   [data-motion="full"]:not([data-tier="low"]) .hm-play--shimmer::before { animation: hm-shimmer 4.2s var(--ease-in-out) infinite; }
 }
 @keyframes hm-drift { to { transform: translateX(14px); } }
@@ -320,13 +318,12 @@
 .art-chest-lock { fill: var(--art-band); }
 .art-coin { fill: var(--art-coin); }
 @container (max-width: 30rem) {
-  .hm-chest, .hm-map__chapy, .hm-map__spark { display: none; } /* bản đồ gọn: trang trí không đè lên danh sách trạm */
+  .hm-chest, .hm-map__spark { display: none; } /* bản đồ gọn: trang trí không đè lên danh sách trạm */
   .hm-map__frame { aspect-ratio: auto; display: grid; }
   .hm-map__art { position: relative; aspect-ratio: 16 / 10; block-size: auto; }
   .hm-stations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; background: var(--color-surface-raised); }
   .hm-station { position: static; translate: none; }
   .hm-station__link { inline-size: 100%; white-space: normal; box-shadow: none; background: var(--sun-soft); }
-  .hm-map__chapy { inline-size: 72px; inset-block-end: auto; inset-block-start: -30px; inset-inline-start: auto; inset-inline-end: -6px; }
   .hm-map__spark { display: none; }
 }
 .art-bubble { opacity: .92; }
@@ -370,7 +367,6 @@
   [data-motion="full"] .hm-station:nth-child(6) { animation-delay: .6s; }
   [data-motion="full"]:not([data-tier="low"]) .hm-cloud { animation: hm-drift 26s ease-in-out infinite alternate; }
   [data-motion="full"]:not([data-tier="low"]) .hm-cloud--b { animation-duration: 38s; }
-  [data-motion="full"]:not([data-tier="low"]) .hm-map__chapy { animation: hm-breathe 4s ease-in-out infinite; }
   [data-motion="full"]:not([data-tier="low"]) .hm-title__spark, [data-motion="full"]:not([data-tier="low"]) .hm-map__spark { animation: hm-twinkle 2.4s ease-in-out infinite; }
   [data-motion="full"]:not([data-tier="low"]) .hm-chest { animation: hm-bob 3.2s ease-in-out infinite; }
   [data-motion="full"] .hm-game { transition: transform var(--motion-quick) var(--ease-out); }
@@ -383,7 +379,6 @@
 }
 @keyframes hm-uncover { to { stroke-dashoffset: -100; } }
 @keyframes hm-pop { from { opacity: 0; transform: translateY(14px); } 70% { transform: translateY(-3px); } }
-@keyframes hm-breathe { 50% { transform: scale(1.03) translateY(-4px); } }
 @keyframes hm-rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes hm-pulse { to { opacity: .55; } }
 

@@ -42,7 +42,6 @@ function Meadow(): ReactNode {
         {FLOWERS.map(([x, y, tone]) => <Flower key={x} x={x} y={y} tone={tone} />)}
       </svg>
       {["a", "b", "c", "d", "e"].map((k) => <span key={k} className={`mdw-tuft mdw-tuft--${k}`} />)}
-      <img className="mdw-chapy" src="/brand/chapy-256.webp" width="112" height="112" alt="" decoding="async" loading="lazy" />
     </div>
   );
 }

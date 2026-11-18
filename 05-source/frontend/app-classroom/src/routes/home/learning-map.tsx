@@ -66,7 +66,6 @@ export function LearningMap({ xp = 0 }: { readonly xp?: number }): ReactNode {
           ))}
         </ol>
       </div>
-      <img className="hm-map__chapy" src="/brand/chapy-256.webp" width="140" height="140" alt={t("stage.mascotAlt")} decoding="async" />
       <Sparkle className="hm-map__spark" />
     </section>
   );

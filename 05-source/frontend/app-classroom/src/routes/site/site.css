@@ -194,7 +194,6 @@
   background: linear-gradient(var(--mdw-mid), var(--mdw-near)); clip-path: polygon(0 100%, 18% 20%, 30% 70%, 50% 0, 62% 65%, 82% 15%, 100% 100%); }
 .mdw-tuft--a { inset-inline-start: 8%; } .mdw-tuft--b { inset-inline-start: 27%; inline-size: 20px; } .mdw-tuft--c { inset-inline-start: 46%; }
 .mdw-tuft--d { inset-inline-start: 66%; inline-size: 22px; } .mdw-tuft--e { inset-inline-start: 90%; }
-.mdw-chapy { position: absolute; inset-inline-end: max(16px, 6%); inset-block-end: 2px; inline-size: clamp(64px, 8vw, 112px); block-size: auto; transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .2)); }
 .sf-field { background: linear-gradient(var(--mdw-field), color-mix(in srgb, var(--mdw-field) 80%, black)); color: #FFF8EC;
   padding: 12px var(--site-gutter) calc(30px + var(--site-bottom)); }
 .sf-inner { max-inline-size: var(--site-max); margin-inline: auto; }
@@ -212,10 +211,8 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="full"]:not([data-tier="low"]) .mdw-tuft { animation: mdw-sway 3.6s ease-in-out infinite alternate; }
   [data-motion="full"]:not([data-tier="low"]) .mdw-tuft:nth-child(odd) { animation-duration: 4.4s; animation-delay: -1.2s; }
-  [data-motion="full"]:not([data-tier="low"]) .mdw-chapy { animation: mdw-nod 5s ease-in-out infinite; }
 }
 @keyframes mdw-sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-@keyframes mdw-nod { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-4deg) translateY(-2px); } 90% { transform: rotate(3deg); } }
 
 /* ── nút Tactile Soft-3D chung của trang công khai ─────── */
 .site :is(.hm-play, .hm-speak, .ln-chip, .ln-nav__link, .ln-star, .ln-toggle, .za-option, .za-chip, .za-pick__card, .rv-btn, .sh-learner, .ln-corner, .hm-station__link) {
