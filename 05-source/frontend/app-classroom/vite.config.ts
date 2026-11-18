@@ -19,11 +19,12 @@ const CSP = [
   "connect-src 'self' https://www.googleapis.com", "frame-src https://accounts.google.com", "manifest-src 'self'", "worker-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join("; ");
 
-/** Mã OAuth client cho sao lưu Drive (biến môi trường build hoặc .env ở gốc repo); chỉ nhận dạng *.apps.googleusercontent.com — giá trị khác (vd. API key) KHÔNG bao giờ vào bản build. */
+/** Mã OAuth client cho sao lưu Drive (biến môi trường build hoặc .env ở gốc repo): ưu tiên VITE_PUBLIC_GOOGLE_CLIENT_ID, không hợp lệ thì dùng GOOGLE_CLIENT_ID (client đăng nhập Google — mã client là công khai, KHÔNG phải secret). Chỉ nhận dạng *.apps.googleusercontent.com — giá trị khác (vd. API key, client secret) KHÔNG bao giờ vào bản build. */
 function driveClientId(): string {
   const root = resolve(import.meta.dirname, "../../..");
-  const v = (process.env["VITE_PUBLIC_GOOGLE_CLIENT_ID"] ?? loadEnv("production", root, "VITE_PUBLIC_GOOGLE_CLIENT_ID")["VITE_PUBLIC_GOOGLE_CLIENT_ID"] ?? "").trim();
-  return /^[\w.-]+\.apps\.googleusercontent\.com$/u.test(v) ? v : "";
+  const valid = (v: string | undefined): string => { const s = (v ?? "").trim(); return /^[\w.-]+\.apps\.googleusercontent\.com$/u.test(s) ? s : ""; };
+  const pick = (k: string): string => valid(process.env[k]) || valid(loadEnv("production", root, k)[k]);
+  return pick("VITE_PUBLIC_GOOGLE_CLIENT_ID") || pick("GOOGLE_CLIENT_ID");
 }
 
 /** Injects the CSP meta only into the production build (Vite dev needs inline scripts for HMR). */
