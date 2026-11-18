@@ -18,7 +18,7 @@ export type QuestionId = Brand<string, 'QuestionId'>;
 
 /** Vietnamese school grade bands (not ages). `preschool` is reserved for later phases. */
 export type GradeBand = 'preschool' | 'g1-2' | 'g3-5' | 'g6-9' | 'g10-11';
-export type Subject = 'math' | 'literature' | 'english' | 'history' | 'physics' | 'chemistry';
+export type Subject = 'chinese' | 'math' | 'literature' | 'english' | 'history' | 'physics' | 'chemistry';
 export type QualityTier = 'high' | 'medium' | 'low';
 export type Intensity = 'calm' | 'normal' | 'hype';
 

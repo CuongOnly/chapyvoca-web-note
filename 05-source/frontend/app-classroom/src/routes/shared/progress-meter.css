@@ -5,7 +5,7 @@
 .pm-meter { display: grid; gap: 6px; min-inline-size: 0; }
 .pm-meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .pm-meter__label { font-weight: 700; font-size: .9rem; color: var(--color-on-surface); min-inline-size: 0; }
-.pm-meter__pct { font: 800 1rem/1 var(--font-display, var(--font-body, sans-serif)); color: var(--pm-ink); font-variant-numeric: tabular-nums; }
+.pm-meter__pct { flex: none; white-space: nowrap; font: 800 1rem/1 var(--font-display, var(--font-body, sans-serif)); color: var(--pm-ink); font-variant-numeric: tabular-nums; } /* "0 %" luôn một dòng */
 .pm-meter__track {
   --pm-h: 12px; position: relative; block-size: var(--pm-h); border-radius: 999px; overflow: hidden;
   background: color-mix(in srgb, var(--sun-strong, #e3a33a) 18%, var(--color-surface, #fff));

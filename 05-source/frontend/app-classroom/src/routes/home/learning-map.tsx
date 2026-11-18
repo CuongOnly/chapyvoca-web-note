@@ -57,7 +57,7 @@ export function LearningMap({ xp = 0 }: { readonly xp?: number }): ReactNode {
         <XpBar xp={xp} />
         <ol className="hm-stations">
           {STATIONS.map((s, i) => (
-            <li key={s.id} className={`hm-station hm-station--${s.id}`}>
+            <li key={s.id} className={`hm-station hm-station--${s.id}`} data-once>
               <SiteLink href={s.href} className="hm-station__link">
                 <span className="hm-station__pin" aria-hidden="true">{i + 1}</span>
                 <span>{t(s.key)}</span>

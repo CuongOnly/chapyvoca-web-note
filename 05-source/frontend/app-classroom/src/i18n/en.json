@@ -103,6 +103,7 @@
   "qbank.file.unsupported": "Only .xlsx or .csv files.",
   "qbank.file.timeout": "Reading took too long; try a smaller file.",
   "qbank.file.invalid": "Could not save, please try again.",
+  "subject.chinese": "Chinese",
   "subject.math": "Math",
   "subject.literature": "Literature / Vietnamese",
   "subject.english": "English",

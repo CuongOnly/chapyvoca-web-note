@@ -35,7 +35,7 @@ const PAIR_SEPARATORS = ["=>", "→", " = "] as const;
 const MAX_PAIRS = 12;
 const TRUE = new Set(["dung", "d", "true", "t", "co", "yes", "x"]);
 const FALSE = new Set(["sai", "s", "false", "f", "khong", "no"]);
-const SUBJECTS = new Map<string, Subject>([["toan", "math"], ["math", "math"], ["van", "literature"], ["nguvan", "literature"], ["tiengviet", "literature"], ["anh", "english"], ["tienganh", "english"], ["english", "english"], ["su", "history"], ["lichsu", "history"], ["ly", "physics"], ["vatly", "physics"], ["hoa", "chemistry"], ["hoahoc", "chemistry"]]);
+const SUBJECTS = new Map<string, Subject>([["trung", "chinese"], ["tiengtrung", "chinese"], ["tiengtrungquoc", "chinese"], ["hoangu", "chinese"], ["zh", "chinese"], ["chinese", "chinese"], ["toan", "math"], ["math", "math"], ["van", "literature"], ["nguvan", "literature"], ["tiengviet", "literature"], ["anh", "english"], ["tienganh", "english"], ["english", "english"], ["su", "history"], ["lichsu", "history"], ["ly", "physics"], ["vatly", "physics"], ["hoa", "chemistry"], ["hoahoc", "chemistry"]]);
 const BANDS: readonly [number, GradeBand][] = [[0, "preschool"], [2, "g1-2"], [5, "g3-5"], [9, "g6-9"], [11, "g10-11"]];
 
 /** Ô → RichText: có cặp $…$ thì là công thức (tex), còn lại là chữ thường. */

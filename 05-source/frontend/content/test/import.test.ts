@@ -118,3 +118,11 @@ describe("Pairs questions (alchemist-match)", () => {
     expect(r.errors.map((e) => e.row)).toEqual([4]);
   });
 });
+
+describe("Chinese subject (fix-ui-audit)", () => {
+  it("'Tiếng Trung', 'Hoa ngữ' and 'zh' in the Môn column become chinese; an empty column keeps the default", () => {
+    const rows = ["Tiếng Trung", "Hoa ngữ", "zh", ""].map((m, i) => [`Câu ${String(i + 1)}`, "Điền", "", "", "", "", "đáp", "Vì", m]);
+    const r = importQuestions(table(parseCsv(csv([[...HEAD, "Môn"], ...rows]))), { subject: "chinese", gradeBand: "g3-5" }, ids());
+    expect(r.items.map((q) => q.subject)).toEqual(["chinese", "chinese", "chinese", "chinese"]);
+  });
+});

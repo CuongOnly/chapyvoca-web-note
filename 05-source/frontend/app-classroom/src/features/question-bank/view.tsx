@@ -15,7 +15,7 @@ import { useShell } from "../../app/shell-context";
 import { QuestionEditor } from "./editor-view";
 import { useQuestionBank, type Preview } from "./model";
 
-const SUBJECTS: readonly Subject[] = ["math", "literature", "english", "history", "physics", "chemistry"];
+const SUBJECTS: readonly Subject[] = ["chinese", "math", "literature", "english", "history", "physics", "chemistry"];
 const isSubject = (v: string): v is Subject => SUBJECTS.some((s) => s === v);
 const SHOWN_ERRORS = 6;
 
@@ -43,7 +43,7 @@ function PreviewBox(props: { readonly p: Preview; readonly busy: boolean; readon
 export function QuestionBankCard(props: { readonly repos: Repos; readonly assets: AssetRepo }): ReactNode {
   const { state, t } = useShell();
   const bank = useQuestionBank(props.repos);
-  const [subject, setSubject] = useState<Subject>("math");
+  const [subject, setSubject] = useState<Subject>("chinese");
   const [writing, setWriting] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const onFile = (f: File | undefined): void => {

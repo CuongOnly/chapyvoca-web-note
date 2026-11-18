@@ -26,7 +26,7 @@ const mediaSchema = z.strictObject({
 
 const base = {
   id: questionIdSchema,
-  subject: z.enum(["math", "literature", "english", "history", "physics", "chemistry"]),
+  subject: z.enum(["chinese", "math", "literature", "english", "history", "physics", "chemistry"]),
   topic: cleanText(60).exactOptional(),
   gradeBand: z.enum(["preschool", "g1-2", "g3-5", "g6-9", "g10-11"]),
   difficulty: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),

@@ -2,12 +2,12 @@
 
 ## ADDED Requirements
 
-### Requirement: Home map and footer meadow keep the original Chapy picture
-The learning map and the meadow above the footer SHALL show the original Chapy picture (`/brand/chapy-256.webp`). Pose fragments of the roaming mascot SHALL NOT be used as standalone images, because they need the island and the animation stylesheet to render correctly.
+### Requirement: Home map and footer meadow show no static Chapy picture
+The learning map and the meadow above the footer SHALL NOT show a static Chapy picture (owner 2026-11-18: "bỏ 2 hình ảnh mặc định đi"); the roaming bottom-screen Chapy is the only mascot on these pages. Pose fragments of the roaming mascot SHALL NOT be used as standalone images.
 
 #### Scenario: View the learning map and footer meadow
 - **WHEN** a visitor views the learning map and the meadow immediately above the footer
-- **THEN** both show a fully loaded Chapy picture, never a broken image or its alt text
+- **THEN** neither shows a static Chapy picture, and the map illustration fills its card without an empty band below it
 
 ### Requirement: Hiding the roaming Chapy lasts only for the current visit
 When a visitor closes the bottom-screen Chapy with ×, the system SHALL hide it only until the page is reloaded, and SHALL clear any older multi-day hide so Chapy appears again.

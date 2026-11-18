@@ -103,6 +103,7 @@
   "qbank.file.unsupported": "Chỉ nhận file .xlsx hoặc .csv.",
   "qbank.file.timeout": "Đọc file quá lâu, hãy thử file nhỏ hơn.",
   "qbank.file.invalid": "Không lưu được, hãy thử lại.",
+  "subject.chinese": "Tiếng Trung",
   "subject.math": "Toán",
   "subject.literature": "Ngữ văn / Tiếng Việt",
   "subject.english": "Tiếng Anh",

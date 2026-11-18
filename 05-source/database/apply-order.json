@@ -52,6 +52,7 @@
     "70-migrations/V0004__support-rating.sql",
     "70-migrations/V0005__free-accounts-first-price.sql",
     "70-migrations/V0006__learner-progress.sql",
+    "70-migrations/V0007__subject-chinese.sql",
     "40-functions/app/assert-platform-admin.sql",
     "40-functions/app/assert-teacher.sql",
     "40-functions/app/assert-learner.sql",

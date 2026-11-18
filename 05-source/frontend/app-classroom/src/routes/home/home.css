@@ -139,6 +139,9 @@
 @media (min-width: 900px) {
   .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
   .hm-arena { grid-column: 1 / -1; }
+  /* thẻ bản đồ cao bằng bảng học: tranh (slice) giãn lấp đầy, không để khoảng trống dưới bản đồ */
+  .hm-map { display: flex; flex-direction: column; }
+  .hm-map__frame { flex: 1 0 auto; }
 }
 
 .hm-card {
@@ -319,7 +322,7 @@
 .art-coin { fill: var(--art-coin); }
 @container (max-width: 30rem) {
   .hm-chest, .hm-map__spark { display: none; } /* bản đồ gọn: trang trí không đè lên danh sách trạm */
-  .hm-map__frame { aspect-ratio: auto; display: grid; }
+  .hm-map__frame { aspect-ratio: auto; display: grid; align-content: start; }
   .hm-map__art { position: relative; aspect-ratio: 16 / 10; block-size: auto; }
   .hm-stations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; background: var(--color-surface-raised); }
   .hm-station { position: static; translate: none; }

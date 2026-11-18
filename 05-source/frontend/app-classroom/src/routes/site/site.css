@@ -270,7 +270,7 @@
 }
 @keyframes site-pop { from { opacity: 0; transform: scale(.92) translateY(-6px); } }
 @keyframes site-float { to { transform: translateY(-14px); } }
-[data-offscreen], [data-offscreen] * { animation-play-state: paused !important; }
+[data-offscreen], [data-offscreen] *:not([data-once]) { animation-play-state: paused !important; } /* hiệu ứng xuất hiện một lần (data-once) không bị dừng — tránh phần tử kẹt ở opacity 0 */
 
 /* nút chat nổi "Hỏi Chapy" (add-chapy-assistant) */
 .sl-chat {
