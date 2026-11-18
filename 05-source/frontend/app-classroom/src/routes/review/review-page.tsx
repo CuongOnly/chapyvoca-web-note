@@ -8,10 +8,11 @@
  */
 import type { ZhExample, ZhPracticeExample } from "@classplay/content/zh";
 import { ok, type ZhLevel } from "@classplay/schemas";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { LevelChips, LoadState, SpeakBtn, Toggle } from "../learn/learn-bits";
 import { levelsFor, type LearnTab } from "../learn/learn-tabs";
+import { pickOne } from "../shared/example-pick";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLayout } from "../site/site-layout";
@@ -35,12 +36,13 @@ function prefetchWhenIdle(go: () => void): () => void {
   return () => { if (typeof cancelIdle === "function") Reflect.apply(cancelIdle, globalThis, [id]); };
 }
 
-/** Ví dụ của thẻ: từ vựng → gói ví dụ tách sẵn (tra theo id, không phân tích chữ); nguồn khác → đã có sẵn. */
+/** Ví dụ của thẻ: từ vựng → MỘT câu ngẫu nhiên trong gói ví dụ tách sẵn (mỗi lần ôn gặp câu khác; tra theo id, không phân tích chữ); nguồn khác → đã có sẵn. */
 function useExample(card: ReviewCard): ZhExample | null {
   const vocab = card.vocab;
   const examples = useLoad(`rv-${card.kind}-${String(card.id)}`, () => (vocab ? zhPacks().examples(vocab) : Promise.resolve(ok(NO_EXAMPLES))));
-  if (!vocab) return card.example;
-  return examples.state === "ready" ? (examples.value[0] ?? null) : null;
+  const list = examples.state === "ready" ? examples.value : NO_EXAMPLES;
+  const picked = useMemo(() => pickOne(list), [list]);
+  return vocab ? picked : card.example;
 }
 
 /** Mặt sau của thẻ: pinyin, nghĩa, ghi chú (Hán Việt / chủ đề), ví dụ đầu. */

@@ -269,6 +269,7 @@
   "learn.starredOnly": "Starred only",
   "learn.count": "{n} items",
   "learn.examples": "Examples",
+  "learn.moreExamples": "🔀 More examples · {n}",
   "learn.usage": "Usage",
   "learn.close": "Close",
   "learn.items": "{n} items",

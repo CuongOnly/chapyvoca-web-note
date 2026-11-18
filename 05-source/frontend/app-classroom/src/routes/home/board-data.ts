@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/home/board-data.ts
- * @purpose Dữ liệu cho "Bảng học tiếng Trung tương tác" ở trang chủ: 4 thẻ (Ngữ pháp, Động từ ly hợp, Lượng từ, Từ vựng thương mại) → vài dòng đầu của cấp thấp nhất, kèm ví dụ đầu tiên đã tách
+ * @purpose Dữ liệu cho "Bảng học tiếng Trung tương tác" ở trang chủ: 4 thẻ (Ngữ pháp, Động từ ly hợp, Lượng từ, Từ vựng thương mại) → vài dòng đầu của cấp thấp nhất, kèm MỘT ví dụ ngẫu nhiên đã tách (mỗi lần mở trang gặp câu khác)
  * @exports BoardTab, BOARD_TABS, BoardRow, loadBoardRows, BOARD_ROWS
  * @reuses @classplay/content/zh (ZhPacks, parseExamples, ZhExample)
  * @standards CC-05 (Result), ADR-0015
@@ -8,6 +8,7 @@
  */
 import { parseExamples, type ZhExample, type ZhLoadError, type ZhPacks, type ZhVocab } from "@classplay/content/zh";
 import { ok, type Result, type ZhDeck, type ZhLevel } from "@classplay/schemas";
+import { pickOne } from "../shared/example-pick";
 
 /** Một thẻ của bảng. */
 export interface BoardTab { readonly id: "grammar" | "separable" | "measure" | "business"; readonly color: "sky" | "coral" | "orange" | "grass"; readonly deck: ZhDeck | null; readonly level: ZhLevel; readonly href: string }
@@ -29,10 +30,10 @@ export interface BoardRow { readonly id: number; readonly head: string; readonly
 /** Dòng đầu tiên của đoạn giải thích (bỏ dấu đầu dòng). */
 const firstLine = (s: string): string => (s.split(/\r?\n/).map((l) => l.replace(/^\s*[•·-]\s*/u, "").trim()).find(Boolean) ?? "");
 
-/** Từ + ví dụ đầu (gói ví dụ tách sẵn) → dòng. */
+/** Từ + một ví dụ ngẫu nhiên (gói ví dụ tách sẵn — mỗi lần mở trang gặp câu khác) → dòng. */
 async function vocabRow(packs: ZhPacks, v: ZhVocab): Promise<BoardRow> {
   const ex = await packs.examples(v);
-  return { id: v.id, head: v.zh, sub: v.pinyin, meaning: v.meaning, note: v.hanViet, example: ex.ok ? (ex.value[0] ?? null) : null };
+  return { id: v.id, head: v.zh, sub: v.pinyin, meaning: v.meaning, note: v.hanViet, example: ex.ok ? pickOne(ex.value) : null };
 }
 
 /** Các dòng của một thẻ ở cấp người học chọn (nếu bộ có cấp đó), không thì cấp mặc định của thẻ. */

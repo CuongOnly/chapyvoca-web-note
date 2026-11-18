@@ -234,6 +234,11 @@
 .ln-ex { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--color-surface); }
 .ln-ex__zh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 1.15rem; }
 .ln-exs--pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+/* Tiêu đề "Ví dụ" + nút "Ví dụ khác" cùng hàng: nút đứng yên khi danh sách đổi câu (không xô) */
+.ln-exhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block: 16px 8px; }
+.ln-exhead > .ln-h3 { margin: 0; }
+.ln-exnext { min-block-size: 44px; padding-inline: 14px; font-size: .95rem; }
+@media (pointer: coarse) { .ln-exnext { min-block-size: 48px; } }
 .ln-pre { white-space: pre-line; }
 .ln-list { display: grid; gap: 8px; }
 .ln-gram { border-radius: 16px; background: var(--color-surface); }

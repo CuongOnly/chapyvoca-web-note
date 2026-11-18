@@ -75,8 +75,8 @@ function solveAll(c: Ctx): number[] | null {
   return solve(0, 0);
 }
 
-/** Căn pinyin đã soạn vào câu; null khi không khớp trọn vẹn từng chữ. */
-export function alignPinyin(zh: string, authored: string, readings: (ch: string) => readonly string[]): PinyinAlignment | null {
+/** Căn pinyin đã soạn vào câu; null khi không khớp trọn vẹn từng chữ. `keepCase` giữ chữ hoa như người soạn (tên riêng: Běijīng). */
+export function alignPinyin(zh: string, authored: string, readings: (ch: string) => readonly string[], keepCase = false): PinyinAlignment | null {
   const chars = Array.from(zh.normalize("NFC"));
   const { flat, orig } = letters(authored);
   const lens = solveAll({ chars, flat, readings });
@@ -86,6 +86,7 @@ export function alignPinyin(zh: string, authored: string, readings: (ch: string)
     const len = lens.at(i) ?? 0;
     const syl = orig.slice(p, p + len).join("");
     p += len;
-    return len > 0 ? syl.toLowerCase() : null; // chữ Hán, chữ số đọc thành tiếng (2 → èr), chữ la tinh (HSK) đều có âm
+    if (len === 0) return null;
+    return keepCase ? syl : syl.toLowerCase(); // chữ Hán, chữ số đọc thành tiếng (2 → èr), chữ la tinh (HSK) đều có âm
   });
 }
