@@ -26,7 +26,7 @@
   "checkout.bank": "Bank",
   "checkout.accountName": "Account holder",
   "checkout.copy": "Copy",
-  "checkout.copied": "Copied ✓",
+  "checkout.copied": "Copied",
   "checkout.copyLabel": "Copy {what}",
   "checkout.contentWarn": "Paying by hand? Use exactly the message {code} and the exact amount to unlock automatically.",
   "checkout.waiting": "Waiting for the bank to confirm…",
@@ -62,6 +62,5 @@
   "checkout.freeNow2": "If you love Chapy, gift Chapy a bunch of fresh grass 🥺🌿",
   "checkout.freeNowGo": "Gift Chapy grass",
   "checkout.freeNowLearn": "Back to learning!",
-  "gift.quickSay": "Sniff… Chapy's tummy rumbles 🥺 Scan to gift Chapy some grass — any amount!",
-  "gift.quickHint": "Type any amount · keep the message"
+  "gift.quickSay": "Sniff… Chapy's tummy rumbles 🥺 Scan to gift Chapy some grass — any amount!"
 }

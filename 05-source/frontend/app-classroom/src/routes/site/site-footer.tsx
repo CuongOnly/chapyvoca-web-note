@@ -12,6 +12,7 @@ import { LocaleSwitch } from "../shared/locale-switch";
 import { Icon } from "./site-icons";
 import { SiteLink } from "./site-link";
 import { NAV_SITEMAP } from "./site-nav";
+import { usePath } from "../../app/router";
 import { useSaleOpen } from "../../app/sale-open";
 import { useSiteSettings } from "../../app/site-settings-context";
 
@@ -66,37 +67,55 @@ function FooterGift(): ReactNode {
   return <div ref={ref} className="sf-gift-slot">{near && <Suspense fallback={null}><GiftQuick /></Suspense>}</div>;
 }
 
-/** Chân trang công khai. */
+type Col = (typeof NAV_SITEMAP)[number];
+
+/** Một cột liên kết; danh sách dài (Góc học tập) chia 2 cột nhỏ để chân trang gọn. */
+function LinkCol({ col, sale }: { readonly col: Col; readonly sale: boolean }): ReactNode {
+  const t = useT();
+  const items = col.items.filter((i) => sale || i.href !== "/mua-goi");
+  return (
+    <section className={`sf-col${items.length > LONG_LIST ? " sf-col--wide" : ""}`} aria-label={t(col.key)}>
+      <h3 className="sf-col__h">{t(col.key)}</h3>
+      <ul className={`sf-list${items.length > LONG_LIST ? " sf-list--two" : ""}`}>
+        {items.map((i) => <li key={i.href}><SiteLink href={i.href} className="sf-link"><Icon name={i.icon} size={18} />{t(i.key)}</SiteLink></li>)}
+      </ul>
+    </section>
+  );
+}
+const LONG_LIST = 6;
+
+/** Chân trang công khai (gọn): Trang chủ · Góc học tập (2 cột) · Khu trò chơi + Liên kết gộp một cột · thẻ tặng cỏ bên phải; bản quyền + đổi ngôn ngữ chung một dòng. */
 export function SiteFooter(): ReactNode {
   const t = useT();
   const sale = useSaleOpen(); // chưa bán gói → không hiện "Mua gói", hiện Chapy xin bó cỏ (add-launch-access)
   const site = useSiteSettings();
+  const [home, games, learn] = NAV_SITEMAP;
+  const path = usePath(); // gọi hook mỗi lần vẽ (không đặt sau &&)
+  const gift = !sale && site["billing.donate"] !== false && path !== "/tang-co"; // trang tặng cỏ đã có QR to — không lặp lại ở chân trang
   return (
     <footer className="sf">
       <Meadow />
       <div className="sf-field">
-        <div className="sf-inner">
-          <h2 className="sf-title">{t("site.nav.sitemap")}</h2>
-          <div className="sf-cols">
-            {NAV_SITEMAP.map((col) => (
-              <section key={col.key} className="sf-col" aria-label={t(col.key)}>
-                <h3 className="sf-col__h">{t(col.key)}</h3>
+        <div className={`sf-inner sf-grid${gift ? " sf-grid--gift" : ""}`}>
+          <nav className="sf-cols" aria-label={t("site.nav.sitemap")}>
+            {home && <LinkCol col={home} sale={sale} />}
+            {learn && <LinkCol col={learn} sale={sale} />}
+            <div className="sf-col sf-col--stack">
+              {games && <LinkCol col={games} sale={sale} />}
+              <section className="sf-col" aria-label={t("site.footer.more")}>
+                <h3 className="sf-col__h">{t("site.footer.more")}</h3>
                 <ul className="sf-list">
-                  {col.items.filter((i) => sale || i.href !== "/mua-goi").map((i) => <li key={i.href}><SiteLink href={i.href} className="sf-link"><Icon name={i.icon} size={18} />{t(i.key)}</SiteLink></li>)}
+                  <li><SiteLink href="/so-do-trang" className="sf-link"><Icon name="map" size={18} />{t("site.nav.sitemap")}</SiteLink></li>
+                  <li><SiteLink href="/lop-hoc" className="sf-link"><Icon name="class" size={18} />{t("site.footer.teachers")}</SiteLink></li>
                 </ul>
               </section>
-            ))}
-            <section className="sf-col" aria-label={t("site.footer.more")}>
-              <h3 className="sf-col__h">{t("site.footer.more")}</h3>
-              <ul className="sf-list">
-                <li><SiteLink href="/so-do-trang" className="sf-link"><Icon name="map" size={18} />{t("site.nav.sitemap")}</SiteLink></li>
-                <li><SiteLink href="/lop-hoc" className="sf-link"><Icon name="class" size={18} />{t("site.footer.teachers")}</SiteLink></li>
-              </ul>
-              <div className="sf-lang"><LocaleSwitch /></div>
-              {!sale && site["billing.donate"] !== false && <FooterGift />}
-            </section>
+            </div>
+          </nav>
+          {gift && <aside className="sf-gift-col" aria-label={t("gift.footer.cta")}><FooterGift /></aside>}
+          <div className="sf-bottom">
+            <p className="sf-copy">{t("site.footer.copy", { year: 2026 })}</p>
+            <div className="sf-lang"><LocaleSwitch /></div>
           </div>
-          <p className="sf-copy">{t("site.footer.copy", { year: 2026 })}</p>
         </div>
       </div>
     </footer>

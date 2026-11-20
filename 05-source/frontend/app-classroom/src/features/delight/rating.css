@@ -4,8 +4,19 @@
 .rt-card { position: relative; display: grid; justify-items: center; gap: 10px; padding: 18px 20px 22px; border-radius: 28px; background: radial-gradient(circle at 50% 0%, #FFF4DC, var(--color-surface-raised, #FFFBF3) 60%); box-shadow: 0 24px 60px rgb(60 30 0 / .28); text-align: center; overflow: auto; max-block-size: inherit; }
 .rt-x { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; inline-size: 44px; block-size: 44px; border: 0; border-radius: 50%; background: rgb(0 0 0 / .06); color: inherit; font-size: 1.1rem; cursor: pointer; }
 .rt-x:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.rt-chapy { inline-size: 132px; block-size: auto; margin-block-start: -64px; filter: drop-shadow(0 8px 10px rgb(60 30 0 / .2)); transform-origin: 50% 100%; animation: rt-sway 3s ease-in-out infinite; }
-.rt-chapy.is-bow { animation: none; }
+/* Chapy nằm TRỌN trong hộp (trước đây nhô lên bị cắt nửa đầu) + vòng 5 sao trên đầu */
+.rt-mascot { position: relative; display: grid; place-items: end center; inline-size: 210px; block-size: 172px; margin-block-start: 4px; }
+.rt-chapy { position: relative; z-index: 1; inline-size: 140px; block-size: auto; filter: drop-shadow(0 8px 10px rgb(60 30 0 / .2)); transform-origin: 50% 100%; animation: rt-hop .45s cubic-bezier(.3, 1.6, .5, 1), rt-sway 3s ease-in-out .45s infinite; }
+.rt-mascot--bow { inline-size: 220px; block-size: 200px; }
+.rt-mascot--bow .rt-chapy { inline-size: 210px; animation: rt-hop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.rt-orbit { position: absolute; font-size: 1.5rem; line-height: 1; color: #E9DCC6; text-shadow: 0 1px 0 #C9A97A; transition: color .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.rt-orbit.is-on { color: #FFC93C; text-shadow: 0 0 10px rgb(255 201 60 / .75), 0 1px 0 #E39B00; transform: scale(1.15); }
+.rt-orbit.is-idle { color: #FFD873; animation: rt-twinkle 1.6s ease-in-out infinite; }
+.rt-orbit--0 { inset-block-start: 46%; inset-inline-start: 2%; animation-delay: 0s; }
+.rt-orbit--1 { inset-block-start: 14%; inset-inline-start: 14%; animation-delay: .2s; }
+.rt-orbit--2 { inset-block-start: 0; inset-inline-start: calc(50% - .75rem); animation-delay: .4s; }
+.rt-orbit--3 { inset-block-start: 14%; inset-inline-end: 14%; animation-delay: .6s; }
+.rt-orbit--4 { inset-block-start: 46%; inset-inline-end: 2%; animation-delay: .8s; }
 .rt-bubble { position: relative; margin: 0; padding: 10px 16px; border-radius: 18px; background: var(--color-surface, #fff); font: 800 1.12rem/1.35 var(--font-display, inherit); box-shadow: 0 2px 0 rgb(0 0 0 / .06); }
 .rt-bubble::before { content: ""; position: absolute; inset-block-start: -8px; inset-inline-start: calc(50% - 8px); border: 8px solid transparent; border-block-start: 0; border-block-end-color: var(--color-surface, #fff); }
 .rt-bubble--thanks { font-size: 1.2rem; }
@@ -26,7 +37,9 @@
 .rt-leave p { margin: 0; font-weight: 700; }
 .rt-leave__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .rt-leave__btns > * { min-block-size: 48px; }
+@keyframes rt-hop { 0% { transform: translateY(6px) scale(.94); } 60% { transform: translateY(-8px) scale(1.04); } 100% { transform: none; } }
+@keyframes rt-twinkle { 0%, 100% { transform: scale(.85); opacity: .55; } 50% { transform: scale(1.15) rotate(15deg); opacity: 1; } }
 @keyframes rt-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
 @keyframes rt-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1); } }
 @keyframes rt-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .rt-chapy, .rt-more, .rt-leave, .rt-star[aria-checked="true"] svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rt-orbit,  .rt-chapy, .rt-more, .rt-leave, .rt-star[aria-checked="true"] svg { animation: none; } }

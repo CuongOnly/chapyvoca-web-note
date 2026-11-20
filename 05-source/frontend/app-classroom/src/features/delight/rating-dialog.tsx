@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/features/delight/rating-dialog.tsx
  * @purpose Hộp đánh giá 5 sao kiểu Chapy trò chuyện (add-launch-access): Chapy hỏi → 5 ngôi sao (chữ cảm xúc theo số sao) → chọn sao thì hiện ô kể thêm → "Gửi cho Chapy" → Chapy cúi chào cảm ơn rồi tự đóng. Bấm ✕ / Esc / nền → KHÔNG đóng ngay mà hiện lời nhắn nhỏ "Đánh giá tiếp" / "Để sau nha" (để sau → học tiếp, 1 ngày không tự hỏi; đã gửi → 30 ngày không tự hỏi; nút bấm tay luôn mở)
- * @exports RatingDialog, shouldAsk, RATED_KEY, LATER_KEY
+ * @exports RatingDialog, shouldAsk, poseFor, RATED_KEY, LATER_KEY
  * @reuses app/api-lazy (submitRating), delight/prefs, shared/zone-t, i18n/rating-*.json
  * @standards WCAG (dialog có tiêu đề, radiogroup sao, focus vào sao đầu, aria-live), UX (không chặn học: một bấm để đi), rule 7
  * @change openspec/changes/add-launch-access
@@ -65,6 +65,25 @@ function AskBody({ t, stars, setStars, comment, setComment, onSend, context }: {
   );
 }
 
+/** Tư thế Chapy theo số sao: chưa chọn → vẫy tay; 1–2 → mếu; 3 → vẫy; 4–5 → vui sướng; gửi xong → vừa khóc vừa cúi chào. */
+export function poseFor(step: Step, stars: number): string {
+  if (step === "thanks") return "bow";
+  if (stars === 0 || stars === 3) return "wave";
+  return stars < 3 ? "cry" : "play";
+}
+const ORBIT = [0, 1, 2, 3, 4] as const;
+
+/** Chapy giữa vòng sao: chưa chọn → 5 sao mờ xoay quanh; đã chọn N → N sao vàng sáng; mỗi lần đổi số sao Chapy nảy lên. */
+function Mascot({ step, stars }: { readonly step: Step; readonly stars: number }): ReactNode {
+  const pose = poseFor(step, stars);
+  return (
+    <div className={`rt-mascot rt-mascot--${pose}`} aria-hidden="true">
+      {step !== "thanks" && ORBIT.map((i) => <span key={i} className={`rt-orbit rt-orbit--${String(i)}${stars === 0 || i < stars ? " is-on" : ""}${stars === 0 ? " is-idle" : ""}`}>★</span>)}
+      <img key={pose} className="rt-chapy" src={`/mascot/chapy/pose-${pose}.svg`} alt="" width={150} height={144} />
+    </div>
+  );
+}
+
 /** Lời nhắn nhỏ khi định đóng. */
 function Leaving({ t, onStay, onLater }: { readonly t: (k: string) => string; readonly onStay: () => void; readonly onLater: () => void }): ReactNode {
   return (
@@ -114,7 +133,7 @@ export function RatingDialog({ context, manual, onClose }: { readonly context: s
     <dialog ref={ref} className="rt-dialog" aria-labelledby="rt-title" onCancel={(e) => { e.preventDefault(); leave(); }} onClick={(e) => { if (e.target === ref.current) leave(); }} data-testid="rating-dialog">
       <div className="rt-card">
         <button type="button" className="rt-x" aria-label={t("rate.close")} onClick={leave} data-testid="rate-close">✕</button>
-        <img className={`rt-chapy${step === "thanks" ? " is-bow" : ""}`} src={step === "thanks" ? "/mascot/chapy/pose-bow.svg" : "/mascot/chapy/pose-wave.svg"} alt="" width={150} height={144} />
+        <Mascot step={step} stars={stars} />
         {step === "thanks" ? <p className="rt-bubble rt-bubble--thanks" id="rt-title" role="status">{t("rate.thanks")}</p>
           : <AskBody t={t} stars={stars} setStars={setStars} comment={comment} setComment={setComment} onSend={send} context={context} />}
         {step === "sending" && <p className="rt-feel" role="status">{t("rate.sending")}</p>}

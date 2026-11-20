@@ -93,6 +93,78 @@ function Dialogue({ l }: { readonly l: CareerLesson }): ReactNode {
   );
 }
 
+const KEYS = ["A", "B", "C", "D"] as const;
+type OptionState = "idle" | "right" | "wrong" | "dim";
+
+/** Trạng thái hiển thị của một nút đáp án. */
+function optionState(index: number, picked: number | null, answer: number): OptionState {
+  if (picked === null) return "idle";
+  if (index === answer) return "right";
+  return picked === index ? "wrong" : "dim";
+}
+
+const OPT_CLASS: ReadonlyMap<OptionState, string> = new Map([["idle", "cr-option"], ["right", "cr-option is-right"], ["wrong", "cr-option is-wrong"], ["dim", "cr-option is-dim"]]);
+
+/** Nút một phương án trắc nghiệm (dạng thẻ nổi thân thiện di động, không chỉ dựa màu). */
+function QuizOption({ label, index, picked, answer, onPick }: {
+  readonly label: string; readonly index: number; readonly picked: number | null; readonly answer: number; readonly onPick: () => void;
+}): ReactNode {
+  const state = optionState(index, picked, answer);
+  const badge = state === "right" ? "✓" : state === "wrong" ? "✕" : (KEYS.at(index) ?? String(index + 1));
+  return (
+    <button type="button" className={OPT_CLASS.get(state) ?? "cr-option"} disabled={picked !== null} onClick={onPick} data-testid={index === answer ? "career-right" : "career-option"}>
+      <span className="cr-option__key" aria-hidden="true">{badge}</span>
+      <span className="cr-option__text">{label}</span>
+    </button>
+  );
+}
+
+interface WordDetail {
+  readonly wordType: string;
+  readonly example: readonly [string, string, string] | undefined;
+}
+
+/** Tra nhanh loại từ và câu ví dụ đầu tiên chứa từ vựng trong bài. */
+function buildWordDetails(l: CareerLesson): ReadonlyMap<string, WordDetail> {
+  return new Map(l.vocab.map(([zh, , , wordType]) => [zh, { wordType, example: l.phrases.find(([pZh]) => pZh.includes(zh)) }]));
+}
+
+/** Thẻ giải thích đáp án chi tiết sau khi chọn (chữ Hán, pinyin, loại từ, nghĩa đầy đủ và câu ví dụ). */
+function QuizFeedback({ ok, word, detail }: {
+  readonly ok: boolean;
+  readonly word: { readonly zh: string; readonly pinyin: string; readonly meaning: string };
+  readonly detail: WordDetail | undefined;
+}): ReactNode {
+  const t = useT();
+  const ex = detail?.example;
+  return (
+    <div className={`cr-feedback${ok ? " is-right" : " is-wrong"}`} role="status">
+      <div className="cr-feedback__head">
+        <span className="cr-feedback__badge">{ok ? `${t("careers.right")} +${String(ARCADE_XP)} XP` : t("careers.answer", { zh: word.zh, pinyin: word.pinyin, meaning: word.meaning })}</span>
+      </div>
+      <div className="cr-feedback__word">
+        <div className="cr-feedback__main">
+          <span className="cr-feedback__zh" lang="zh">{word.zh}</span>
+          <span className="hm-pinyin">{word.pinyin}</span>
+          {detail?.wordType && <span className="cr-feedback__tag">{detail.wordType}</span>}
+        </div>
+        <SpeakBtn text={word.zh} />
+      </div>
+      <p className="cr-feedback__mean">{word.meaning}</p>
+      {ex && (
+        <div className="cr-feedback__ex">
+          <div className="cr-feedback__ex-head">
+            <span className="cr-feedback__ex-zh" lang="zh">{ex[0]}</span>
+            <SpeakBtn text={ex[0]} />
+          </div>
+          <span className="hm-pinyin">{ex[1]}</span>
+          <span className="cr-feedback__ex-vi">{ex[2]}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Sang câu kế: câu cuối mà trả lời sai → vẫn cộng XP đã đúng; xong bài → Chapy xin đánh giá (add-launch-access). */
 function finishQuiz(last: boolean, wrong: boolean, title: string, right: number): void {
   if (!last) return;
@@ -104,12 +176,13 @@ function finishQuiz(last: boolean, wrong: boolean, title: string, right: number)
 function Quiz({ l, title }: { readonly l: CareerLesson; readonly title: string }): ReactNode {
   const t = useT();
   const qs = useMemo(() => buildChoices(l.vocab.map(([zh, pinyin, meaning], id) => ({ id, zh, pinyin, meaning })), QUIZ_SIZE, newRng()), [l]);
+  const details = useMemo(() => buildWordDetails(l), [l]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [right, setRight] = useState(0);
   const q = qs.at(i);
   if (qs.length === 0) return <p className="ln-msg">{t("careers.quizNeedsWords")}</p>;
-  if (!q) return <p className="ln-msg" role="status" data-testid="career-quiz-done">{t("careers.quizDone", { n: right, total: qs.length, xp: right * ARCADE_XP })}</p>;
+  if (!q) return <p className="ln-msg cr-quiz__done" role="status" data-testid="career-quiz-done">{t("careers.quizDone", { n: right, total: qs.length, xp: right * ARCADE_XP })}</p>;
   const choose = (k: number): void => {
     if (picked !== null) return;
     setPicked(k);
@@ -118,13 +191,22 @@ function Quiz({ l, title }: { readonly l: CareerLesson; readonly title: string }
     if (i === qs.length - 1) void awardXp("game", title, (right + 1) * ARCADE_XP);
   };
   const next = (): void => { finishQuiz(i === qs.length - 1, picked !== null && picked !== q.answer, title, right); setPicked(null); setI(i + 1); };
+  const pct = Math.round(((i + (picked !== null ? 1 : 0)) / qs.length) * 100);
   return (
     <div className="cr-quiz" data-testid="career-quiz">
-      <p className="hm-note" role="status">{t("careers.quizStep", { n: i + 1, total: qs.length })}</p>
-      <p className="ln-big" lang="zh">{q.word.zh}</p>
-      <div className="za-options">{q.options.map((o, k) => <button key={o} type="button" className={`za-option${picked !== null && k === q.answer ? " is-right" : ""}`} disabled={picked !== null} onClick={() => { choose(k); }} data-testid={k === q.answer ? "career-right" : "career-option"}>{o}</button>)}</div>
-      {picked !== null && <p className="za-feedback" role="status">{picked === q.answer ? t("careers.right") : t("careers.answer", { zh: q.word.zh, pinyin: q.word.pinyin, meaning: q.word.meaning })}</p>}
-      {picked !== null && <button type="button" className="hm-play" onClick={next} data-testid="career-next">{t("careers.next")}</button>}
+      <div className="cr-quiz__head">
+        <p className="cr-quiz__step" role="status">{t("careers.quizStep", { n: i + 1, total: qs.length })}</p>
+        <div className="cr-quiz__track" aria-hidden="true"><span className="cr-quiz__fill" style={{ width: `${String(pct)}%` }} /></div>
+      </div>
+      <div className="cr-quiz__prompt">
+        <p className="cr-quiz__zh" lang="zh">{q.word.zh}</p>
+        <SpeakBtn text={q.word.zh} />
+      </div>
+      <div className="cr-options">
+        {q.options.map((o, k) => <QuizOption key={o} label={o} index={k} picked={picked} answer={q.answer} onPick={() => { choose(k); }} />)}
+      </div>
+      {picked !== null && <QuizFeedback ok={picked === q.answer} word={q.word} detail={details.get(q.word.zh)} />}
+      {picked !== null && <button type="button" className="hm-play cr-next" onClick={next} data-testid="career-next">{t("careers.next")} →</button>}
     </div>
   );
 }
@@ -150,8 +232,8 @@ export function CareerLessonView({ career, meta }: { readonly career: CareerSumm
       {!l ? <p className="ln-msg">{t("careers.soonLong")}</p> : (
         <>
           <p className="cr-scenario">💼 {l.scenario}</p>
-          <div className="lg-tabs cr-tabs" role="tablist" aria-label={meta.title}>
-            {tabsOf(l).map((x) => <button key={x} type="button" role="tab" aria-selected={tab === x} className="lg-tab" onClick={() => { setTab(x); }} data-testid={`career-tab-${x}`}>{t(`careers.tab.${x}`)}</button>)}
+          <div className="cr-tabs" role="tablist" aria-label={meta.title}>
+            {tabsOf(l).map((x) => <button key={x} type="button" role="tab" aria-selected={tab === x} className="cr-tab" onClick={() => { setTab(x); }} data-testid={`career-tab-${x}`}>{t(`careers.tab.${x}`)}</button>)}
           </div>
           <div role="tabpanel"><TabBody tab={tab} l={l} title={`${career.title} · ${meta.title}`} /></div>
           <SelectionGloss />

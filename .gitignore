@@ -11,5 +11,6 @@ data/real/
 .turbo/
 i18n-catalog.json
 dist/
+dist-site/
 dist-sourcemaps/
 dist-ssr/

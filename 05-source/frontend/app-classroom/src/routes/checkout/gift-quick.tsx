@@ -13,7 +13,7 @@ import { useGift, useReceived } from "./gift-model";
 import { CRY, GiftThanks } from "./gift-thanks";
 import "./gift.css";
 
-const QR_SMALL = 150;
+const QR_FOOT = 220; // QR to, rõ trong thẻ chân trang
 
 /** Thẻ QR gọn ở chân trang (dưới "Liên kết"): Chapy rưng rưng + QR quét liền + nội dung; tiền về → cúi chào ngay tại chỗ. */
 export function GiftQuick(): ReactNode {
@@ -29,10 +29,10 @@ export function GiftQuick(): ReactNode {
       </div>
       {load.kind === "ready" ? (
         <figure className="gf-quick__qr" data-testid="footer-gift-qr">
-          <img src={load.gift.qrUrl} width={QR_SMALL} height={QR_SMALL} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" />
-          <figcaption>{t("gift.quickHint")} <b className="gf-quick__code">{load.gift.code}</b></figcaption>
+          <img src={load.gift.qrUrl} width={QR_FOOT} height={QR_FOOT} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" />
+          <figcaption><b className="gf-quick__code">{load.gift.code}</b></figcaption>
         </figure>
-      ) : load.kind === "error" ? <button type="button" className="gf-quick__retry" onClick={retry}>{t("gift.retry")}</button>
+      ) : load.kind === "error" ? <div className="gf-quick__qr gf-quick__err" role="alert" data-testid="footer-gift-error"><p>{t("gift.error")}</p><button type="button" className="gf-quick__retry" onClick={retry}>{t("gift.retry")}</button></div>
         : <div className="gf-quick__qr gf-quick__qr--wait" aria-hidden="true" />}
       <SiteLink href="/tang-co" className="gf-quick__more" testId="footer-gift-more">🌿 {t("gift.footer.cta")} ›</SiteLink>
     </div>

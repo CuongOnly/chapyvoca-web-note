@@ -16,7 +16,7 @@ const STARS_MAX = 5;
 
 /** POST /api/public/ratings. */
 export const submitRatingContract = defineContract({
-  action: "submit-rating", method: "POST", path: "/api/public/ratings", auth: "public", status: 200, rate: "reset",
+  action: "submit-rating", method: "POST", path: "/api/public/ratings", auth: "public", status: 200, rate: "board",
   params: none, query: none,
   body: z.object({ stars: z.number().int().min(1).max(STARS_MAX), comment: z.string().max(COMMENT_MAX), context: z.string().regex(RATING_CONTEXT) }).strict(),
   response: z.object({ ok: z.literal(true) }).strict(),

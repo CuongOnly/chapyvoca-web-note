@@ -10,6 +10,7 @@ import type { BillingOrder } from "@classplay/schemas";
 import { useEffect, useState, type ReactNode } from "react";
 import { useCheckoutT as useT } from "./checkout-t";
 import { formatCountdown, formatVnd, msLeft, POLL_MS } from "./checkout-model";
+import "./checkout.css"; // các class co-* dùng ở đây — nạp tại chỗ để trang tặng cỏ (không qua trang Mua gói) cũng có style
 
 const TICK_MS = 1000;
 const COPIED_MS = 1800;
@@ -57,7 +58,12 @@ export function CopyRow({ label, value, shown, id }: { readonly label: string; r
     <div className="co-row">
       <dt>{label}</dt>
       <dd><span className="co-row__val" data-testid={`pay-${id}`}>{shown ?? value}</span>
-        <button type="button" className="co-copy" onClick={copy} aria-label={t("checkout.copyLabel", { what: label })}>{done ? t("checkout.copied") : t("checkout.copy")}</button></dd>
+        <button type="button" className={`co-copy${done ? " is-done" : ""}`} onClick={copy} aria-label={t("checkout.copyLabel", { what: label })} title={t("checkout.copy")}>
+          <span className="co-copy__chip" aria-hidden="true">
+            {done ? <span className="co-copy__tick">✓</span> : <svg className="co-copy__icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" /></svg>}
+          </span>
+          <span className="co-copy__tip" role="status">{done ? t("checkout.copied") : ""}</span>
+        </button></dd>
     </div>
   );
 }

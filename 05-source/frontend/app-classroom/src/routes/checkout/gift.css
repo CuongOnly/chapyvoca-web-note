@@ -36,11 +36,11 @@
 .gf-quick__top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; text-align: start; }
 .gf-quick__chapy { inline-size: 72px; }
 .gf-quick__say { position: relative; margin: 0; padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: #fff; font-weight: 700; font-size: .92rem; line-height: 1.4; box-shadow: 0 2px 0 rgb(61 37 22 / .12); }
-.gf-quick__qr { display: grid; justify-items: center; gap: 6px; margin: 0; padding: 10px; border-radius: 18px; background: #fff; border: 2px dashed #78C850; }
-.gf-quick__qr img { display: block; inline-size: 150px; block-size: 150px; border-radius: 10px; }
-.gf-quick__qr figcaption { font-size: .82rem; font-weight: 600; color: #6F4A28; }
-.gf-quick__qr--wait { inline-size: 172px; block-size: 172px; background: repeating-linear-gradient(45deg, #FFF8EC 0 10px, #F3E7D3 10px 20px); animation: gf-wait 1.2s linear infinite; }
-.gf-quick__code { display: inline-block; margin-inline-start: 4px; padding: 1px 8px; border-radius: 999px; background: #FFF1D6; color: #3D2516; font-family: var(--font-mono, monospace); letter-spacing: .04em; }
+.gf-quick__qr { display: grid; justify-items: center; gap: 6px; inline-size: 100%; margin: 0; padding: 12px; border-radius: 18px; background: #fff; border: 2px dashed #78C850; }
+.gf-quick__qr img { display: block; inline-size: min(100%, 220px); block-size: auto; aspect-ratio: 1; image-rendering: pixelated; }
+.gf-quick__qr figcaption { line-height: 1; }
+.gf-quick__qr--wait { inline-size: 100%; aspect-ratio: 1; max-inline-size: 244px; background: repeating-linear-gradient(45deg, #FFF8EC 0 10px, #F3E7D3 10px 20px); animation: gf-wait 1.2s linear infinite; }
+.gf-quick__code { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #FFF1D6; color: #3D2516; font-family: var(--font-mono, monospace); letter-spacing: .04em; }
 .gf-quick__more, .gf-quick__retry { display: inline-flex; align-items: center; min-block-size: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #5CB04A, #3E8E3A); color: #fff; font: 800 .95rem/1 var(--font-display, inherit); text-decoration: none; cursor: pointer; box-shadow: 0 4px 0 #2B6B2A; animation: gf-nudge 2.6s ease-in-out infinite; }
 .site a.gf-quick__more { color: #fff; } /* thắng ".site a { color: inherit }" — chữ trắng trên nút xanh */
 .gf-quick__more:hover { filter: brightness(1.06); }
@@ -53,3 +53,15 @@
 @keyframes gf-nudge { 0%, 70%, 100% { transform: none; } 78% { transform: translateY(-2px) rotate(-2deg); } 86% { transform: translateY(-2px) rotate(2deg); } }
 @keyframes gf-wait { from { background-position: 0 0; } to { background-position: 28px 0; } }
 @media (prefers-reduced-motion: reduce) { .gf-quick::before, .gf-quick__more, .gf-quick__retry, .gf-quick__qr--wait { animation: none; } }
+.gf-quick__err { inline-size: 100%; min-block-size: 220px; align-content: center; text-align: center; }
+.gf-quick__err p { margin: 0; font-size: .85rem; font-weight: 700; color: #6F4A28; }
+/* Thẻ tặng cỏ ở chân trang nằm NGANG mọi cỡ màn (gọn chiều cao): lời Chapy + nút bên trái, QR bên phải */
+.sf-gift-col .gf-quick { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top qr" "more qr"; align-items: center; max-inline-size: none; text-align: start; }
+.sf-gift-col .gf-quick__top { grid-area: top; grid-template-columns: 1fr; justify-items: center; }
+.sf-gift-col .gf-quick__chapy { inline-size: 60px; }
+.sf-gift-col .gf-quick__say { font-size: .86rem; }
+.sf-gift-col .gf-quick__more, .sf-gift-col .gf-quick__retry { grid-area: more; justify-self: center; white-space: nowrap; padding-inline: 14px; font-size: .88rem; }
+.sf-gift-col .gf-quick__qr { grid-area: qr; inline-size: auto; padding: 8px; }
+.sf-gift-col .gf-quick__qr img { inline-size: clamp(120px, 36vw, 170px); }
+.sf-gift-col .gf-quick__qr--wait, .sf-gift-col .gf-quick__err { inline-size: clamp(138px, 40vw, 188px); min-block-size: 0; aspect-ratio: auto; block-size: clamp(160px, 46vw, 210px); }
+.sf-gift-col .gf-thanks--compact { grid-column: 1 / -1; }

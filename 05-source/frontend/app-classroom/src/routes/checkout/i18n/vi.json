@@ -26,7 +26,7 @@
   "checkout.bank": "Ngân hàng",
   "checkout.accountName": "Chủ tài khoản",
   "checkout.copy": "Sao chép",
-  "checkout.copied": "Đã chép ✓",
+  "checkout.copied": "Đã chép",
   "checkout.copyLabel": "Sao chép {what}",
   "checkout.contentWarn": "Chuyển khoản tay hả? Ghi đúng nội dung {code} và đúng số tiền để Chapy mở khoá tự động nha.",
   "checkout.waiting": "Đang chờ ngân hàng báo tiền về…",
@@ -62,6 +62,5 @@
   "checkout.freeNow2": "Nếu thương Chapy thì tặng Chapy một bó cỏ tươi nha 🥺🌿",
   "checkout.freeNowGo": "Tặng Chapy bó cỏ",
   "checkout.freeNowLearn": "Đi học tiếp thôi!",
-  "gift.quickSay": "Hic… bụng Chapy kêu rột rột 🥺 Quét mã tặng Chapy bó cỏ nha — bao nhiêu cũng được!",
-  "gift.quickHint": "Tự nhập số tiền · giữ nội dung"
+  "gift.quickSay": "Hic… bụng Chapy kêu rột rột 🥺 Quét mã tặng Chapy bó cỏ nha — bao nhiêu cũng được!"
 }

@@ -14,6 +14,8 @@ import { POLL_MS } from "./checkout-model";
 const api = () => import("../../app/api-zone");
 /** Khoá lưu lượt tặng đang chờ (kho tuỳ chọn — chỉ tiện lợi, mất cũng không sao). */
 export const GIFT_KEY = "pendingGift";
+const AUTO_RETRIES = 3;
+const RETRY_MS = 3000;
 
 /** Trạng thái tải lượt tặng. */
 export type GiftLoad = { readonly kind: "loading" } | { readonly kind: "error" } | { readonly kind: "ready"; readonly gift: Gift };
@@ -22,7 +24,8 @@ export type GiftLoad = { readonly kind: "loading" } | { readonly kind: "error" }
 export function readStored(raw: string | null): Gift | null {
   try {
     const parsed = createGiftContract.response.safeParse(raw ? JSON.parse(raw) : null);
-    return parsed.success && parsed.data.qrUrl.startsWith("https://") ? parsed.data : null;
+    if (!parsed.success || !parsed.data.qrUrl.startsWith("https://")) return null;
+    return { ...parsed.data, qrUrl: parsed.data.qrUrl.replace("template=compact", "template=qronly") }; // mã lưu từ trước: dùng QR thuần như mã mới
   } catch {
     return null;
   }
@@ -56,8 +59,13 @@ export function useGift(enabled = true): readonly [GiftLoad, () => void] {
       store.set(r.value);
       return { kind: "ready", gift: r.value };
     };
-    void run().then((next) => { if (live) setLoad(next); });
-    return () => { live = false; };
+    let again: ReturnType<typeof setTimeout> | undefined;
+    void run().then((next) => {
+      if (!live) return;
+      setLoad(next);
+      if (next.kind === "error" && tries < AUTO_RETRIES) again = setTimeout(() => { setTries((n) => n + 1); }, RETRY_MS * (tries + 1) ** 2); // máy chủ bận / quá tần suất → tự thử lại (3 s, 12 s, 27 s)
+    });
+    return () => { live = false; if (again) clearTimeout(again); };
   }, [enabled, tries]);
   return [load, () => { setLoad({ kind: "loading" }); setTries((n) => n + 1); }];
 }

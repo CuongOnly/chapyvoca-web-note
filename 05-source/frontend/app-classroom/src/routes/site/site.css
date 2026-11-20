@@ -197,17 +197,24 @@
 .sf-field { background: linear-gradient(var(--mdw-field), color-mix(in srgb, var(--mdw-field) 80%, black)); color: #FFF8EC;
   padding: 12px var(--site-gutter) calc(30px + var(--site-bottom)); }
 .sf-inner { max-inline-size: var(--site-max); margin-inline: auto; }
-.sf-title { margin: 0 0 14px; font: 700 clamp(1.3rem, 2.4vw, 1.7rem)/1.2 var(--font-display); color: #FFD95E; }
-.sf-cols { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+/* Chân trang GỌN (owner 2026-11-20 "quá dài"): 3 cột liên kết (Góc học tập chia 2 cột nhỏ, Trò chơi + Liên kết gộp) + thẻ tặng cỏ nằm ngang bên phải; bản quyền + ngôn ngữ chung một dòng */
+.sf-grid { display: grid; gap: 16px 32px; }
+.sf-cols { display: grid; gap: 12px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.sf-col--wide { grid-column: 1 / -1; order: 3; } /* điện thoại: Trang chủ + Trò chơi/Liên kết đứng cạnh nhau, Góc học tập (2 cột) bên dưới */
+.sf-col--stack { display: grid; gap: 8px; align-content: start; }
+.sf-list--two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+@media (min-width: 768px) { .sf-cols { grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.1fr) minmax(9rem, 1fr); } .sf-col--wide { grid-column: auto; order: 0; } }
+@media (min-width: 1000px) { .sf-grid--gift { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; } }
 .sf-col__h { margin: 0 0 4px; font: 700 1.05rem/1.3 var(--font-display); color: #FFD95E; }
 .sf-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.site a.sf-link { display: flex; align-items: center; gap: 10px; min-block-size: 48px; padding-inline: 8px; margin-inline: -8px; border-radius: 12px; text-decoration: none; font-weight: 600; color: #FFF8EC; }
+.site a.sf-link { display: flex; align-items: center; gap: 8px; min-block-size: 48px; font-size: .95rem; padding-inline: 8px; margin-inline: -8px; border-radius: 12px; text-decoration: none; font-weight: 600; color: #FFF8EC; }
 .site a.sf-link:hover { background: rgb(255 255 255 / .1); color: #FFD95E; }
 .site a.sf-link:focus-visible { outline: 3px solid #FFD95E; outline-offset: 2px; }
-.sf-lang { margin-block-start: 6px; }
+.sf-lang .cp-button { min-block-size: 48px; padding-inline: 14px; font-size: .88rem; }
 .sf-lang .cp-button { color: #FFF8EC; border-color: rgb(255 248 236 / .45); background: rgb(255 255 255 / .08); }
 .sf-lang .cp-button[aria-pressed="true"] { background: #FFD95E; color: #23421F; border-color: #FFD95E; }
-.sf-copy { margin: 22px 0 0; padding-block-start: 14px; border-block-start: 1px solid rgb(255 248 236 / .22); color: #E6F5D8; font-size: .9rem; }
+.sf-bottom { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block-start: 12px; border-block-start: 1px solid rgb(255 248 236 / .22); }
+.sf-copy { margin: 0; color: #E6F5D8; font-size: .9rem; }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="full"]:not([data-tier="low"]) .mdw-tuft { animation: mdw-sway 3.6s ease-in-out infinite alternate; }
   [data-motion="full"]:not([data-tier="low"]) .mdw-tuft:nth-child(odd) { animation-duration: 4.4s; animation-delay: -1.2s; }
@@ -291,7 +298,7 @@
 @media (prefers-reduced-motion: reduce) { .site :is(.hm-play, .hm-speak, .ln-chip, .ln-nav__link, .ln-star, .ln-toggle, .za-option, .za-chip, .za-pick__card, .rv-btn, .sh-learner, .ln-corner, .hm-station__link, .cp-button) { transform: none !important; } }
 [data-motion="reduced"] .site :is(.hm-play, .hm-speak, .ln-chip, .ln-nav__link, .ln-star, .ln-toggle, .za-option, .za-chip, .za-pick__card, .rv-btn, .sh-learner, .ln-corner, .hm-station__link, .cp-button) { transform: none !important; }
 /* Chỗ đặt thẻ "Tặng Chapy bó cỏ" dưới cột Liên kết (add-launch-access): giữ sẵn chiều cao để thẻ nạp lười không làm xô trang */
-.sf-gift-slot { min-block-size: 330px; margin-block-start: 18px; }
+.sf-gift-slot { min-block-size: 250px; }
 /* Mời đăng nhập để học (add-launch-access): Chapy vẫy tay + bong bóng thoại chữ tối trên nền sáng, một nút Google */
 .lg-gate { display: grid; justify-items: center; gap: 12px; max-inline-size: 34rem; margin: 24px auto; padding: 24px 20px 28px; border-radius: 28px; text-align: center; color: #3D2516; background: radial-gradient(circle at 50% 0%, #FFFDF5, #FFF1D6 75%); border: 3px solid #78C850; box-shadow: 0 6px 0 #3E8E3A; }
 .lg-gate__chapy { inline-size: 140px; block-size: auto; margin-block-start: -70px; filter: drop-shadow(0 8px 10px rgb(60 30 0 / .2)); }

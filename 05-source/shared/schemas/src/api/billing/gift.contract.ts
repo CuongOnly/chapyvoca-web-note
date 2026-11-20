@@ -22,7 +22,7 @@ export type Gift = z.output<typeof giftSchema>;
 
 /** POST /api/public/gifts. */
 export const createGiftContract = defineContract({
-  action: "create-gift", method: "POST", path: "/api/public/gifts", auth: "public", status: 200, rate: "reset",
+  action: "create-gift", method: "POST", path: "/api/public/gifts", auth: "public", status: 200, rate: "board", // 30/phút/IP: mỗi trình duyệt dùng lại mã còn chờ nên ít khi gọi; nhóm "reset" (5/phút) làm mất QR
   params: none, query: none, body: none,
   response: giftSchema,
 });

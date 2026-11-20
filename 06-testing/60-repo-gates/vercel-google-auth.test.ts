@@ -50,8 +50,8 @@ function readVercelConfig(): VercelConfig | null {
 }
 
 describe("Vercel classroom deployment", () => {
-  it("publishes the classroom build output instead of root dist", () => {
-    expect(readVercelConfig()?.outputDirectory).toBe("05-source/frontend/app-classroom/dist");
+  it("publishes the assembled classroom + admin output instead of root dist", () => {
+    expect(readVercelConfig()?.outputDirectory).toBe("dist-site");
   });
 
   it("forwards same-origin API and OAuth callback requests to Render before the SPA fallback", () => {
@@ -62,7 +62,7 @@ describe("Vercel classroom deployment", () => {
   });
 
   it("keeps client-side routes on the classroom app", () => {
-    expect(readVercelConfig()?.rewrites?.[1]).toEqual({
+    expect(readVercelConfig()?.rewrites?.at(-1)).toEqual({
       source: "/(.*)",
       destination: "/index.html",
     });

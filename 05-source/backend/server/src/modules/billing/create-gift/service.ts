@@ -1,6 +1,6 @@
 /**
  * @file 05-source/backend/server/src/modules/billing/create-gift/service.ts
- * @purpose Chạy `create-gift`: tạo một lượt tặng Chapy bó cỏ (học viên → gắn tài khoản, khách → ẩn danh), trả mã CG… + tài khoản nhận + ảnh VietQR KHÔNG kèm số tiền (người tặng tự nhập); chưa cấu hình tài khoản nhận → 503
+ * @purpose Chạy `create-gift`: tạo một lượt tặng Chapy bó cỏ (học viên → gắn tài khoản, khách → ẩn danh), trả mã CG… + tài khoản nhận + ảnh VietQR thuần (mẫu qronly, không logo/chữ) KHÔNG kèm số tiền (người tặng tự nhập); chưa cấu hình tài khoản nhận → 503
  * @exports run, giftQrUrl
  * @reuses core/db (callFunction, withLearnerRequest, withPublicRequest)
  * @standards ADR-0019, SEC-04
@@ -20,7 +20,7 @@ const QR_BASE = "https://vietqr.app/img";
 
 /** Ảnh VietQR không kèm số tiền (nội dung = mã tặng để webhook khớp). */
 export function giftQrUrl(bank: { readonly account: string; readonly bankCode: string }, code: string): string {
-  const q = new URLSearchParams({ acc: bank.account, bank: bank.bankCode, des: code, template: "compact" });
+  const q = new URLSearchParams({ acc: bank.account, bank: bank.bankCode, des: code, template: "qronly" }); // QR thuần (không logo/chữ thương hiệu) — to, rõ, mọi app ngân hàng quét được
   return QR_BASE + "?" + q.toString();
 }
 
