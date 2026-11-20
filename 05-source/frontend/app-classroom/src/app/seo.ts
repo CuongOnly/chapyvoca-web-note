@@ -30,6 +30,7 @@ export const SEO_PAGES: readonly SeoPage[] = [
   { id: "careers", path: "/nghe-nghiep", priority: 0.6, title: "Tiếng Trung theo nghề nghiệp", description: "Từ vựng và hội thoại tiếng Trung theo tình huống công việc của từng nghề." },
   { id: "league", path: "/thi-dua", priority: 0.5, title: "Bảng thi đua học tiếng Trung", description: "Bảng xếp hạng XP học tiếng Trung theo tuần — học mỗi ngày để lên bảng." },
   { id: "checkout", path: "/mua-goi", priority: 0.6, title: "Mở khoá HSK 3–9: gói học tiếng Trung từ 49.000 ₫", description: "Mở khoá toàn bộ từ vựng, ngữ pháp, mẫu câu HSK 3 đến 7–9. Thanh toán bằng chuyển khoản QR, mở khoá tự động; tháng đầu chỉ 49.000 ₫." },
+  { id: "gift", path: "/tang-co", priority: 0.3, title: "Tặng Chapy bó cỏ tươi 🌿", description: "Thương Chapy thì tặng Chapy một bó cỏ — bao nhiêu cũng được, Chapy sẽ soạn thêm thật nhiều bài học tiếng Trung cho bạn." },
   { id: "sitemap", path: "/so-do-trang", priority: 0.3, title: "Sơ đồ trang", description: "Mọi trang học tiếng Trung trên ChapyVoca." },
 ];
 

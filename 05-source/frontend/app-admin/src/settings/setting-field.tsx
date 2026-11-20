@@ -11,10 +11,11 @@ import { useState } from "react";
 import { t } from "../i18n/t";
 
 /** Kiểu ô nhập suy từ mặc định + schema. */
-export function kindOf(d: SettingDef): { readonly kind: "bool" | "number" | "text" } | { readonly kind: "choice"; readonly options: readonly string[] } {
+export function kindOf(d: SettingDef): { readonly kind: "bool" | "number" | "text" | "date" } | { readonly kind: "choice"; readonly options: readonly string[] } {
   const s: unknown = d.schema;
   if (typeof s === "object" && s !== null && "options" in s && Array.isArray(s.options)) return { kind: "choice", options: s.options.map(String) };
   if (typeof d.defaultValue === "boolean") return { kind: "bool" };
+  if (typeof d.defaultValue === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(d.defaultValue)) return { kind: "date" }; // ngày (vd. ngày mở bán gói) → ô chọn ngày
   return { kind: typeof d.defaultValue === "number" ? "number" : "text" };
 }
 
@@ -33,7 +34,7 @@ function Input({ def, value, onChange }: { readonly def: SettingDef; readonly va
   if (k.kind === "choice") {
     return <select id={id} className="cp-select" value={String(value)} onChange={(e) => { onChange(e.currentTarget.value); }}>{k.options.map((o) => <option key={o} value={o}>{optionLabel(def, o)}</option>)}</select>;
   }
-  return <input id={id} type={k.kind === "number" ? "number" : "text"} value={String(value)} onChange={(e) => { onChange(k.kind === "number" ? Number(e.currentTarget.value) : e.currentTarget.value); }} />;
+  return <input id={id} type={k.kind === "date" ? "date" : k.kind === "number" ? "number" : "text"} value={String(value)} onChange={(e) => { onChange(k.kind === "number" ? Number(e.currentTarget.value) : e.currentTarget.value); }} />;
 }
 
 /** Thuộc tính một dòng. */

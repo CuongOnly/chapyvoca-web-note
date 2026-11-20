@@ -1,4 +1,4 @@
-// @purpose Spec paywall (add-paywall, khoá nội dung) đầu-cuối trên bản build thật: bản build KHÔNG chứa gói HSK 3+ (chỉ máy chủ phục vụ); khách mở HSK 3 → chip có 🔒, dải "Đang xem trước 5 bài đầu" + nút Mở khoá → /mua-goi, từ của bản xem trước vẫn học được; học viên đã mở khoá → không có khoá, nhận gói đầy đủ; HSK 1 không khoá; 360 px không tràn. API giả lập: /api/learn/packs trả bản xem trước / đầy đủ từ tệp thật.
+// @purpose Spec paywall (add-paywall, khoá nội dung) đầu-cuối trên bản build thật (đang mở bán): bản build KHÔNG chứa gói HSK 3+ (chỉ máy chủ phục vụ); học viên chưa mua gói mở HSK 3 → chip có 🔒, dải "Đang xem trước 5 bài đầu" + nút Mở khoá → /mua-goi, từ của bản xem trước vẫn học được; học viên đã mở khoá → không có khoá, nhận gói đầy đủ; HSK 1 không khoá; 360 px không tràn. API giả lập: /api/learn/packs trả bản xem trước / đầy đủ từ tệp thật.
 // @standards UX-01, MOB-01, SEC-04, ADR-0019
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readPack as read, servePacks } from "../50-devices/fake-packs";
 import { layoutProblems } from "../50-devices/viewports";
 import { serveDist, type DistServer } from "../50-devices/serve-dist";
+import { openSales } from "../50-devices/open-sales";
 
 const APP = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom");
 let browser: Browser;
@@ -24,13 +25,14 @@ afterAll(async () => {
 
 /** Máy chủ giả: đủ gói khi `unlocked`, còn lại bản xem trước (cùng luật với máy chủ thật). */
 async function fakeServer(page: Page, unlocked: boolean): Promise<void> {
-  await page.route("**/api/learner/profile", (r) => unlocked ? r.fulfill({ json: { googleName: "Bạn Mở Khoá", googleImage: null, googleLinked: true, profile: null } }) : r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "c" } }));
+  await page.route("**/api/learner/profile", (r) => r.fulfill({ json: { googleName: unlocked ? "Bạn Mở Khoá" : "Bạn Chưa Mua", googleImage: null, googleLinked: true, profile: null } })); // muốn học thì đăng nhập (add-launch-access): cả hai đều là học viên, khác nhau ở gói
   await page.route("**/api/billing/access", (r) => r.fulfill({ json: { active: unlocked, free: false, unlocked, firstPurchase: !unlocked, lastDay: unlocked ? "2027-02-16" : null, daysLeft: unlocked ? 91 : 0, periods: [] } }));
   await servePacks(page, unlocked);
 }
 
 const open = async (unlocked: boolean, width = 1280): Promise<Page> => {
   const page = await browser.newPage({ locale: "vi-VN", viewport: { width, height: 900 }, isMobile: width < 768, hasTouch: width < 768 });
+  await openSales(page); // luồng đang bán gói
   await fakeServer(page, unlocked);
   await page.goto(`${site.url}/hoc/tu-vung`);
   await page.getByTestId("level-3").waitFor({ timeout: 15_000 });
@@ -44,7 +46,7 @@ describe("Khoá HSK 3+", () => {
     for (const f of ["grammar-3.json", "vocab-tu_vung_mau-3.json", "sentences-4.json", "grammar-7-9.json"]) expect(existsSync(join(dist, f))).toBe(false);
   });
 
-  it("guest sees a lock and a preview of the first five lessons, and can go unlock", async () => {
+  it("a signed-in learner without a plan sees a lock and a preview of the first five lessons, and can go unlock", async () => {
     const page = await open(false);
     await expect(page.getByTestId("level-1").textContent()).resolves.not.toContain("🔒");
     await expect(page.getByTestId("level-3").textContent()).resolves.toContain("🔒");

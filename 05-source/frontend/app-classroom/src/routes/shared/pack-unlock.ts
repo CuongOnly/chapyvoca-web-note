@@ -8,13 +8,14 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { useAccount } from "../../app/account";
+import { useSaleOpen } from "../../app/sale-open";
 
 let unlocked = false;
 let checkedFor: string | null = null;
 const listeners = new Set<() => void>();
 const changeHooks = new Set<() => void>();
 const subscribe = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-const api = () => import("../../app/api-lazy");
+const api = () => import("../../app/api-zone");
 
 const set = (v: boolean): void => {
   if (v === unlocked) return;
@@ -41,6 +42,8 @@ export async function refreshUnlock(who = checkedFor ?? "learner"): Promise<void
 export function useUnlocked(): boolean {
   const a = useAccount();
   const who = a.kind === "learner" ? a.googleName : a.kind === "guest" ? "guest" : null;
+  const sale = useSaleOpen();
   useEffect(() => { if (who !== null && who !== checkedFor) void refreshUnlock(who); }, [who]);
-  return useSyncExternalStore(subscribe, () => unlocked, () => false);
+  const bought = useSyncExternalStore(subscribe, () => unlocked, () => false);
+  return bought || !sale; // chưa bán gói → ai cũng mở (khách cũng vậy; máy chủ trả đủ gói)
 }

@@ -13,7 +13,7 @@ import { useCheckoutT as useT } from "./checkout-t";
 import { formatDay } from "./checkout-model";
 import "./checkout.css";
 
-const api = () => import("../../app/api-lazy");
+const api = () => import("../../app/api-zone");
 
 /** Quyền dùng (null = đang tải / lỗi); `version` đổi → tải lại. */
 export function useMyAccess(enabled: boolean, version = 0): MyAccess | null {

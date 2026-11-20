@@ -18,6 +18,7 @@ import { usePracticeT } from "./practice-t";
 import { Choice, SettingsPanel } from "./settings-panel";
 import { TranslateCard, type CardResult } from "./translate-card";
 import { answerRun, currentOf, startRun, type Run, type TranslateItem } from "./translate-model";
+import { askRating } from "../../app/rating-ask";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { progressKey, readCursor, saveCursor } from "./practice-progress";
 import { recordPractice } from "./practice-record";
@@ -92,7 +93,7 @@ function Session({ items, rng, s, t, after }: { readonly items: readonly Transla
 /** Phiên của một lô câu: hiện vị trí trong cấp; XONG phiên → lưu vị trí kế tiếp (hết cấp → về đầu). */
 function BatchView({ batch, after, rng, s, t, progressKey: pk }: { readonly batch: Batch; readonly after: After; readonly rng: Rng; readonly s: PracticeSettings; readonly t: Localizer["t"]; readonly progressKey: string }): ReactNode {
   const save = after.plan.order === "progressive";
-  const onFinish = useCallback(() => { if (save) void saveCursor(pk, batch.finished ? 0 : batch.next); }, [save, pk, batch]);
+  const onFinish = useCallback(() => { if (save) void saveCursor(pk, batch.finished ? 0 : batch.next); askRating("section:translate"); }, [save, pk, batch]); // xong một lượt luyện → Chapy xin đánh giá
   const wrapped: After = { ...after, onFinish };
   return (
     <>

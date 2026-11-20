@@ -45,3 +45,4 @@ export { exportCareer } from "./export-career.api";
 export { importCareerPreview } from "./import-career-preview.api";
 export { importCareerApply } from "./import-career-apply.api";
 export { adminResetCareer } from "./admin-reset-career.api";
+export { getAdminFeedback } from "./get-admin-feedback.api";

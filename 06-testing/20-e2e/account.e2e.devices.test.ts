@@ -35,6 +35,7 @@ async function fakeLearner(page: Page, start: Profile): Promise<{ readonly saved
 describe("Account (Google sign-in + profile)", () => {
   it("guest sees the Google button; pressing it goes to the URL the server returns", async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+    await page.route("**/api/learner/profile", (r) => r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "t" } })); // khách
     await page.route("**/api/auth/sign-in/social", (r) => r.fulfill({ json: { url: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", redirect: true } }));
     await page.route("https://accounts.google.com/**", (r) => r.fulfill({ body: "google", contentType: "text/plain" }));
     await page.goto(`${site.url}/ca-nhan`);
@@ -46,11 +47,13 @@ describe("Account (Google sign-in + profile)", () => {
 
   it("Start Google sign-in from any public page", async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+    await page.route("**/api/learner/profile", (r) => r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "t" } })); // khách
     await page.route("**/api/auth/sign-in/social", async (r) => {
       await r.fulfill({ json: { url: "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", redirect: true } });
     });
     await page.route("https://accounts.google.com/**", (r) => r.fulfill({ body: "google", contentType: "text/plain" }));
     await page.goto(`${site.url}/hoc/tu-vung`);
+    await page.getByTestId("gate-google").waitFor(); // muốn học thì cần đăng nhập: khách thấy Chapy mời đăng nhập (add-launch-access)
     expect(await page.locator('[data-testid="header-google-sign-in"]').count()).toBe(0);
     await page.getByTestId("header-learner-chip").click();
     await page.getByTestId("account-guest").waitFor();

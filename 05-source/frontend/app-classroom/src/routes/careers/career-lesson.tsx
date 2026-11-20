@@ -9,6 +9,7 @@
 import type { CareerLesson, CareerSummary } from "@classplay/schemas";
 import { useMemo, useState, type ReactNode } from "react";
 import { awardXp } from "../../app/learner";
+import { askRating } from "../../app/rating-ask";
 import { useT } from "../../app/shell-context";
 import { ARCADE_XP, buildChoices } from "../../features/zh-arcade/arcade-logic";
 import { LoadState, SpeakBtn, Toggle } from "../learn/learn-bits";
@@ -92,6 +93,13 @@ function Dialogue({ l }: { readonly l: CareerLesson }): ReactNode {
   );
 }
 
+/** Sang câu kế: câu cuối mà trả lời sai → vẫn cộng XP đã đúng; xong bài → Chapy xin đánh giá (add-launch-access). */
+function finishQuiz(last: boolean, wrong: boolean, title: string, right: number): void {
+  if (!last) return;
+  if (wrong) void awardXp("game", title, right * ARCADE_XP);
+  askRating("section:career");
+}
+
 /** Luyện tập: chọn nghĩa đúng. */
 function Quiz({ l, title }: { readonly l: CareerLesson; readonly title: string }): ReactNode {
   const t = useT();
@@ -109,7 +117,7 @@ function Quiz({ l, title }: { readonly l: CareerLesson; readonly title: string }
     setRight(right + 1);
     if (i === qs.length - 1) void awardXp("game", title, (right + 1) * ARCADE_XP);
   };
-  const next = (): void => { if (picked !== null && picked !== q.answer && i === qs.length - 1) void awardXp("game", title, right * ARCADE_XP); setPicked(null); setI(i + 1); };
+  const next = (): void => { finishQuiz(i === qs.length - 1, picked !== null && picked !== q.answer, title, right); setPicked(null); setI(i + 1); };
   return (
     <div className="cr-quiz" data-testid="career-quiz">
       <p className="hm-note" role="status">{t("careers.quizStep", { n: i + 1, total: qs.length })}</p>

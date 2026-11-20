@@ -8,7 +8,8 @@
  */
 import { TOPIC_GROUPS, topicGroupOf, type TopicGroupId, type ZhSentence } from "@classplay/content/zh";
 import { isLearned } from "@classplay/domain";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { askRating } from "../../app/rating-ask";
 import { reportSection } from "../../app/xp-sync";
 import { useT } from "../../app/shell-context";
 import type { ProgressApi } from "./use-progress";
@@ -67,7 +68,15 @@ function GroupCard({ g, on, onPick }: { readonly g: GroupStat; readonly on: bool
 /** Chọn nhóm (thẻ) + chủ đề nhỏ (chip). `allowAll` = có lựa chọn "Tất cả". */
 export function TopicPicker({ f, allowAll = true }: { readonly f: TopicFilter; readonly allowAll?: boolean }): ReactNode {
   const t = useT();
-  useEffect(() => { for (const g of f.groups) if (f.level && g.total > 0 && g.learned >= g.total) reportSection(f.level, g.id); }, [f.groups, f.level]); // phần xong → thi đua
+  const doneAtOpen = useRef<Set<string> | null>(null); // phần đã xong từ trước khi mở trang — không hỏi đánh giá lại
+  useEffect(() => {
+    const done = f.groups.filter((g) => f.level && g.total > 0 && g.learned >= g.total);
+    for (const g of done) if (f.level) reportSection(f.level, g.id); // phần xong → thi đua
+    if (f.groups.length === 0) return;
+    if (doneAtOpen.current === null) { doneAtOpen.current = new Set(done.map((g) => g.id)); return; }
+    const fresh = done.find((g) => !doneAtOpen.current?.has(g.id));
+    if (fresh) { doneAtOpen.current.add(fresh.id); askRating(`section:topic-${fresh.id}`); } // vừa học xong một phần → Chapy xin đánh giá (add-launch-access)
+  }, [f.groups, f.level]);
   const current = f.groups.find((g) => g.id === f.group);
   const subs = current?.topics ?? [];
   return (

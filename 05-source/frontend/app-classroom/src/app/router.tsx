@@ -9,13 +9,13 @@
 import { useSyncExternalStore } from "react";
 
 /** Screens of the web app. */
-export type RouteId = "home" | "classroom" | "remote" | "sitemap" | "learn" | "review" | "schedule" | "arcade" | "account" | "league" | "careers" | "support" | "translate" | "checkout";
+export type RouteId = "home" | "classroom" | "remote" | "sitemap" | "learn" | "review" | "schedule" | "arcade" | "account" | "league" | "careers" | "support" | "translate" | "checkout" | "gift";
 
 /** Canonical path of the classroom app. */
 export const CLASSROOM_PATH = "/lop-hoc";
 
 const ROUTES: ReadonlyMap<string, RouteId> = new Map([
-  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/tro-choi", "arcade"], ["/ca-nhan", "account"], ["/thi-dua", "league"], ["/nghe-nghiep", "careers"], ["/hoi-dap", "support"], ["/luyen-dich", "translate"], ["/mua-goi", "checkout"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
+  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/tro-choi", "arcade"], ["/ca-nhan", "account"], ["/thi-dua", "league"], ["/nghe-nghiep", "careers"], ["/hoi-dap", "support"], ["/luyen-dich", "translate"], ["/mua-goi", "checkout"], ["/tang-co", "gift"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
 ]);
 
 const normalise = (pathname: string): string => pathname.toLowerCase().replace(/(.)\/$/, "$1");

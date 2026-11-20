@@ -12,7 +12,7 @@ import { callFunction } from "../../../core/db/call-function";
 import type { Tx } from "../../../core/db/with-request";
 
 /** Kết quả CSDL trả về cho một giao dịch. */
-export const OUTCOMES = ["matched", "overpaid", "underpaid", "unmatched", "already_paid", "outgoing", "duplicate"] as const;
+export const OUTCOMES = ["matched", "overpaid", "underpaid", "unmatched", "already_paid", "outgoing", "duplicate", "gift"] as const; // gift = tặng Chapy bó cỏ (mã CG…, add-launch-access)
 
 /** Ghi một giao dịch SePay (idempotent theo id) và khớp đơn. */
 export function query(tx: Tx, t: SepayTransaction): Promise<(typeof OUTCOMES)[number]> {

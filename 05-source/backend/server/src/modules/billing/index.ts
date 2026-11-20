@@ -12,6 +12,8 @@ import { route as getBillingOrder } from "./get-billing-order/route";
 import { route as getBillingPlans } from "./get-billing-plans/route";
 import { route as getMyAccess } from "./get-my-access/route";
 import { route as sepayWebhook } from "./sepay-webhook/route";
+import { route as createGift } from "./create-gift/route";
+import { route as getGift } from "./get-gift/route";
 
 /** Route của nhóm billing. */
-export const billingModule: readonly RouteDef[] = [sepayWebhook, getBillingPlans, createBillingOrder, getBillingOrder, getMyAccess];
+export const billingModule: readonly RouteDef[] = [sepayWebhook, getBillingPlans, createBillingOrder, getBillingOrder, getMyAccess, createGift, getGift];

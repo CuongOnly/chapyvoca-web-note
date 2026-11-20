@@ -1,9 +1,12 @@
 {
   "lock.badge": "Cần mở khoá",
-  "lock.preview": "Đang xem trước {n} bài đầu của HSK {level}",
-  "lock.note": "HSK 1–2 miễn phí. Mở khoá HSK 3 → 7-9 để học đủ mọi bài — gói 1 tháng lần đầu chỉ 49.000 ₫.",
+  "lock.preview": "Chapy cho bạn xem thử {n} bài đầu của HSK {level} nè 👀",
+  "lock.note": "HSK 1–2 thì học thả ga luôn! Muốn học hết HSK 3 → 7-9 thì mở khoá nha — tháng đầu chỉ 49.000 ₫ thôi đó 🌱",
   "lock.cta": "Mở khoá",
-  "lock.required": "Yêu cầu mở khoá HSK {level} — hãy sẵn sàng học từ vựng khó hơn!",
-  "lock.requiredHint": "Mở khoá để học đủ từ vựng, ngữ pháp và mẫu câu của cấp này. HSK 1–2 luôn miễn phí; gói 1 tháng lần đầu chỉ 49.000 ₫.",
-  "lock.go": "Tiến hành mở khoá"
+  "lock.required": "HSK {level} đang khoá nè — sẵn sàng lên level chưa? 💪",
+  "lock.requiredHint": "Mở khoá là học được đủ từ vựng, ngữ pháp, mẫu câu của cấp này luôn. HSK 1–2 vẫn miễn phí mãi nha; tháng đầu chỉ 49.000 ₫.",
+  "lock.go": "Mở khoá thôi!",
+  "lock.progressBadge": "Chưa mở — học xong cấp trước đã nha",
+  "lock.progress": "Khoan đã~ HSK {level} còn đóng cửa nè! Học xong {need}% HSK {prev} rồi Chapy mở cho nha 🐾",
+  "lock.progressNow": "Bạn đã xong {done}% HSK {prev} rồi đó — cố thêm chút xíu nữa thôi! 💪"
 }

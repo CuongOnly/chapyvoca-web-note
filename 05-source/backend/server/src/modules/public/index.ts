@@ -15,6 +15,7 @@ import { route as getLeague } from "./get-league/route";
 import { route as getZhPack } from "./get-zh-pack/route";
 import { route as getCareers } from "./get-careers/route";
 import { route as getCareer } from "./get-career/route";
+import { route as submitRating } from "./submit-rating/route";
 
 /** Route của nhóm public. */
-export const publicModule: readonly RouteDef[] = [getI18n, getPublicVersion, getSiteSettings, getZhWords, getLeague, getZhPack, getCareers, getCareer];
+export const publicModule: readonly RouteDef[] = [getI18n, getPublicVersion, getSiteSettings, getZhWords, getLeague, getZhPack, getCareers, getCareer, submitRating];

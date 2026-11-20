@@ -1,0 +1,20 @@
+{
+  "rate.title": "Yay, you finished a part! 🎉",
+  "rate.titleGift": "Chapy would love to hear from you! 🌱",
+  "rate.ask": "How is learning with Chapy? Give Chapy some stars~",
+  "rate.star1": "Oh no, Chapy will try harder… 😢",
+  "rate.star2": "Hmm… Chapy is still clumsy 😕",
+  "rate.star3": "Not bad, Chapy will do better! 🙂",
+  "rate.star4": "Yay, glad you like it 😊",
+  "rate.star5": "Wow, Chapy is over the moon! 🤩",
+  "rate.comment": "Tell Chapy a bit more (optional)",
+  "rate.placeholder": "What do you like, what should Chapy add…",
+  "rate.send": "Send to Chapy 💌",
+  "rate.sending": "Chapy is running to deliver it…",
+  "rate.error": "Oops, the letter fell… please send it again 🥺",
+  "rate.thanks": "Thank you so much! Chapy will remember it all 💛",
+  "rate.close": "Close",
+  "rate.leaving": "Leaving already? 🥺 Chapy is waiting to hear from you…",
+  "rate.stay": "Keep rating",
+  "rate.later": "Maybe later"
+}

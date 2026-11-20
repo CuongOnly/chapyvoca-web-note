@@ -10,6 +10,7 @@ import { isLockedFile, previewIdsOf, previewRows, vocabIndexOf } from "@classpla
 import type { getZhPackContract } from "@classplay/schemas";
 import type { AppDeps } from "../../../core/app/app-deps";
 import type { AuthUser } from "../../../core/auth/auth-plugin";
+import { saleOpenNow } from "../../../core/billing/sale-state";
 import { withLearnerRequest } from "../../../core/db/with-request";
 import { HttpError } from "../../../core/http/http-error";
 import type { RouteInput } from "../../../core/http/route-from-contract";
@@ -22,7 +23,8 @@ const UNAVAILABLE = 503;
 /** Người này được xem đủ gói không. */
 async function unlocked(deps: AppDeps, user: AuthUser | null): Promise<boolean> {
   if (user?.role === "platform_admin") return true;
-  if (user?.role !== "learner") return false;
+  if (user?.role !== "learner") return false; // khách chỉ xem trước — muốn học thì đăng nhập (add-launch-access)
+  if (!(await saleOpenNow(deps.pool))) return true; // chưa bán gói → học viên đã đăng nhập học đủ HSK 3+
   return withLearnerRequest(deps.pool, user.id, (tx) => query(tx));
 }
 

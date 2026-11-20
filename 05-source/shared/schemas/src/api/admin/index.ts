@@ -47,3 +47,4 @@ export { CAREER_FILE_BASE64_MAX, CAREER_FILE_MAX, careerProblemSchema, importCar
 export type { CareerProblem } from "./import-career-preview.contract";
 export { importCareerApplyContract } from "./import-career-apply.contract";
 export { adminResetCareerContract } from "./admin-reset-career.contract";
+export { getAdminFeedbackContract } from "./get-admin-feedback.contract";

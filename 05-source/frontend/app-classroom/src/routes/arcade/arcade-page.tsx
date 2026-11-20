@@ -13,6 +13,7 @@ import { createDexiePreferenceStore, type PreferenceStore } from "@classplay/sto
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePreferredLevel } from "../../app/account";
 import { awardXp, learner } from "../../app/learner";
+import { askRating } from "../../app/rating-ask";
 import { useShell, useT } from "../../app/shell-context";
 import { ARCADE_GAMES, mountArcade, pickWords, recordAnswer, type ArcadeGameId, type ArcadeResult } from "../../features/zh-arcade";
 import { ArenaArt } from "../home/arena-art";
@@ -35,6 +36,7 @@ async function gameWords(deck: ZhDeck, level: ZhLevel, game: ArcadeGameId): Prom
   return { ok: true, value: pickWords(all.value, { progress, now: Date.now(), rng: newRng() }) };
 }
 
+const RATE_AFTER_GAME_MS = 2500;
 const DECKS = LEARN_TABS.flatMap((t) => (t.view === "deck" ? [t] : []));
 
 /** Trò được chọn từ ?game=… (mặc định trò đầu). */
@@ -145,6 +147,7 @@ export function ArcadePage(): ReactNode {
     rememberGame(game);
     const level = run?.level;
     if (level) void import("../../features/delight/level-done").then((m) => { m.afterGame(level, locale); }, () => undefined); // pháo + kiểm học xong cấp (chunk lười)
+    setTimeout(() => { askRating("section:game"); }, RATE_AFTER_GAME_MS); // pháo xong rồi Chapy mới xin đánh giá
   };
   return (
     <SiteLayout testId="arcade-ready">

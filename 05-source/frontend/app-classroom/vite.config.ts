@@ -83,7 +83,7 @@ function offline() {
     workbox: {
       globPatterns: ["**/*.{js,css,html,woff2,webp,png,ico,webmanifest}"],
       navigateFallback: "/index.html",
-      navigateFallbackDenylist: [/^\/api\//],
+      navigateFallbackDenylist: [/^\/api\//, /^\/admin(\/|$)/],
       cleanupOutdatedCaches: true,
       // gói nội dung tiếng Trung: không precache (~14 MB) — lưu khi mở lần đầu (học offline), làm mới ngầm khi có mạng (ADR-0015)
       runtimeCaching: [{ urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/packs/zh/"), handler: "StaleWhileRevalidate", options: { cacheName: "zh-packs", cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 200, maxAgeSeconds: 2_592_000 } } }],
@@ -110,7 +110,9 @@ export default defineConfig({
       { name: "zone-seo", test: /src.app.seo.ts/ }, // dữ liệu SEO từng trang (add-seo-admin): nạp lười, không cộng vào shell
       { name: "zone-checkout", test: /src.routes.checkout./ }, // Mua gói + thẻ quyền dùng (add-paywall): chunk riêng, không cộng vào shell
       { name: "zone-practice", test: /src.routes.practice.|schemas.src.zh.practice-settings/ }, // Luyện dịch: chunk riêng — trang chủ (tải tĩnh zone-learn vì daily-deck) không tải kèm
-      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t|pack-unlock|lock-banner|lock-i18n|zh-store)|app.(zh-words|xp-sync|progress-sync|progress-merge))|shared.domain.src.zh.pack-gate|frontend.content.src.zh.(load-pack|fetch-pack|lexicon-client)/ }, // + trang cá nhân học viên & Bento deck (ADR-0017) + khoá HSK 3+ (add-paywall)
+      // Hợp đồng + lời gọi API CHỈ các khu dùng (mua gói, tặng cỏ, đánh giá, Học theo nghề, thi đua, hỏi đáp) — nằm cạnh khu, không cộng vào shell (add-launch-access)
+      { name: "zone-api", test: /(api-client.src.endpoints|schemas.src.api).(billing.|learner.(get-my-league|get-support-thread|ask-chapy|request-human|rate-support-message|send-support-message)|public.(get-league|get-careers?|submit-rating))|schemas.src.zh.(career-pack|support|league)\.schema/ },
+      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t|pack-unlock|lock-banner|lock-i18n|level-gate|zh-store)|app.(zh-words|xp-sync|progress-sync|progress-merge|api-zone))|shared.domain.src.zh.pack-gate|frontend.content.src.zh.(load-pack|fetch-pack|lexicon-client|speech|speech-check|align-pinyin|pinyin-of|phrase-tokens)/ }, // + trang cá nhân học viên & Bento deck (ADR-0017) + khoá HSK 3+ (add-paywall)
     ] } } },
   },
   server: { port: 5173, strictPort: false, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)

@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/checkout/pay-panel.tsx
  * @purpose Khung chuyển khoản của một đơn: ảnh VietQR + thông tin ngân hàng (sao chép từng dòng), nội dung chuyển khoản là mã đơn, đếm ngược hạn chờ 24 giờ, tự hỏi trạng thái đơn mỗi 5 s (dừng khi tab ẩn, khi đã trả, khi hết hạn, khi rời trang) → báo "đã thanh toán"
- * @exports PayPanel
+ * @exports PayPanel, CopyRow
  * @reuses @classplay/api-client (getBillingOrder), checkout-t, checkout-model
  * @standards UX-01 (một hành động chính: quét QR), WCAG (aria-live, nút có nhãn), MOB (chạm ≥ 48 px), rule 4 (dọn hẹn giờ), ADR-0019 §2
  * @change openspec/changes/add-paywall
@@ -14,7 +14,7 @@ import { formatCountdown, formatVnd, msLeft, POLL_MS } from "./checkout-model";
 const TICK_MS = 1000;
 const COPIED_MS = 1800;
 const QR_SIZE = 240;
-const api = () => import("../../app/api-lazy");
+const api = () => import("../../app/api-zone");
 
 /** Hỏi trạng thái đơn tới khi "paid" (tab ẩn → không hỏi). */
 function usePaid(code: string, expired: boolean): boolean {
@@ -44,7 +44,7 @@ function useCountdown(payBy: string): number {
 }
 
 /** Một dòng thông tin + nút sao chép. */
-function CopyRow({ label, value, shown, id }: { readonly label: string; readonly value: string; readonly shown?: string; readonly id: string }): ReactNode {
+export function CopyRow({ label, value, shown, id }: { readonly label: string; readonly value: string; readonly shown?: string; readonly id: string }): ReactNode {
   const t = useT();
   const [done, setDone] = useState(false);
   useEffect(() => {

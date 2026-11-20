@@ -18,3 +18,4 @@ export { askChapy } from "./ask-chapy.api";
 export { requestHuman } from "./request-human.api";
 export { sessionHeartbeat } from "./session-heartbeat.api";
 export { rateSupportMessage } from "./rate-support-message.api";
+export { sendSupportMessage } from "./send-support-message.api";

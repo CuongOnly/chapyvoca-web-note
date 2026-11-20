@@ -16,6 +16,7 @@ import { GoogleMark, Icon } from "../site/site-icons";
 import type { SiteIcon } from "../site/site-nav";
 import { SiteLayout } from "../site/site-layout";
 import { AccessBadge, useMyAccess } from "../checkout/access-badge";
+import { useSaleOpen } from "../../app/sale-open";
 import { LearnedSummary } from "../learn/learned-summary";
 import { ProfileForm } from "./profile-form";
 import "../home/home.css";
@@ -125,6 +126,7 @@ export function AccountPage(): ReactNode {
   const a = useAccount();
   const [editing, setEditing] = useState(false);
   const access = useMyAccess(a.kind === "learner");
+  const sale = useSaleOpen(); // chưa bán gói → không hiện "Gói của bạn" (add-launch-access)
   const body = a.kind === "loading" ? <p className="ln-msg" role="status">{t("learn.loading")}</p>
     : a.kind === "guest" ? <SignInCard />
     : !a.profile || editing ? (
@@ -136,7 +138,7 @@ export function AccountPage(): ReactNode {
   return (
     <SiteLayout testId="account-ready">
       <div className="hm-hello"><h1 className="hm-h1">{t("account.title")}</h1><p className="hm-lead">{t("account.lead")}</p></div>
-      <AccessBadge access={access} buy />
+      {sale && <AccessBadge access={access} buy />}
       {body}
       {a.kind !== "loading" && <LearnedSummary />}
     </SiteLayout>

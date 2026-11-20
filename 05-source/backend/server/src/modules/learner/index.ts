@@ -20,9 +20,10 @@ import { route as getSupportThreads } from "./get-support-threads/route";
 import { route as getSupportThread } from "./get-support-thread/route";
 import { route as askChapy } from "./ask-chapy/route";
 import { route as requestHuman } from "./request-human/route";
+import { route as sendSupportMessage } from "./send-support-message/route";
 
 import { route as sessionHeartbeat } from "./session-heartbeat/route";
 
 import { route as rateSupportMessage } from "./rate-support-message/route";
 
-export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat, rateSupportMessage, syncLearnerProgress, getLearnerProgress];
+export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat, rateSupportMessage, syncLearnerProgress, getLearnerProgress, sendSupportMessage];

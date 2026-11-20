@@ -11,3 +11,4 @@ export { billingPlanSchema, getBillingPlansContract, type BillingPlan } from "./
 export { createBillingOrderContract, type BillingOrder } from "./create-billing-order.contract";
 export { getBillingOrderContract } from "./get-billing-order.contract";
 export { getMyAccessContract, type MyAccess } from "./get-my-access.contract";
+export { createGiftContract, getGiftContract, GIFT_CODE, type Gift } from "./gift.contract";

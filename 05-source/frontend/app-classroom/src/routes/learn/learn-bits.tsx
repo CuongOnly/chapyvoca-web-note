@@ -8,7 +8,7 @@
  */
 import { isLockedLevel } from "@classplay/domain";
 import type { ZhLevel } from "@classplay/schemas";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { HskNote } from "./hsk-note";
 import { Icon } from "../site/site-icons";
@@ -16,6 +16,7 @@ import { canSpeak, speakZh } from "../shared/speak";
 import { LockBanner, useLockT } from "../shared/lock-banner";
 import { LockedHelp } from "../shared/locked-help";
 import { useUnlocked } from "../shared/pack-unlock";
+import { useLevelGate, type LevelGate } from "../shared/level-gate";
 import type { Loadable } from "../shared/zh-store";
 
 /** Số dòng mỗi trang. */
@@ -33,16 +34,39 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
   const t = useT();
   const lt = useLockT();
   const unlocked = useUnlocked();
+  const gate = useLevelGate();
+  const [asked, setAsked] = useState<ZhLevel | null>(null); // cấp vừa bấm nhưng chưa đủ tiến độ → Chapy nhắc
+  useEffect(() => { // cấp đang chọn (vd. lưu từ trước) chưa đủ tiến độ → về cấp cao nhất học được
+    if (gate.reachable(value)) return;
+    const ok = [...levels].reverse().find((l) => gate.reachable(l));
+    if (ok) onChange(ok);
+  }, [gate, value, levels, onChange]);
+  const pick = (l: ZhLevel): void => { if (gate.reachable(l)) { setAsked(null); onChange(l); } else setAsked(l); };
   return (
     <>
       <div className="ln-chips" role="radiogroup" aria-label={t("learn.level")}>
         {levels.map((l) => (
-          <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { onChange(l); }} data-testid={`level-${l}`}>HSK {l}{!unlocked && isLockedLevel(l) && <span className="ln-chip__lock" aria-label={lt("lock.badge")}> 🔒</span>}</button>
+          <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { pick(l); }} data-testid={`level-${l}`}>HSK {l}{(!gate.reachable(l) || (!unlocked && isLockedLevel(l))) && <span className="ln-chip__lock" aria-label={lt(gate.reachable(l) ? "lock.badge" : "lock.progressBadge")}> 🔒</span>}</button>
         ))}
       </div>
+      {asked && <ProgressLock level={asked} gate={gate} />}
       <HskNote level={value} />
       <LockBanner level={value} />
     </>
+  );
+}
+
+/** Chapy nhắc học xong cấp trước (cổng tiến độ). */
+function ProgressLock({ level, gate }: { readonly level: ZhLevel; readonly gate: LevelGate }): ReactNode {
+  const lt = useLockT();
+  const prev = gate.before(level);
+  if (!prev) return null;
+  return (
+    <div className="ln-lock ln-lock--progress" role="status" data-testid="progress-lock">
+      <span className="ln-lock__icon" aria-hidden="true">🐹</span>
+      <p className="ln-lock__text"><strong>{lt("lock.progress", { level, prev: prev.level, need: gate.need })}</strong><span>{lt("lock.progressNow", { done: prev.done, prev: prev.level })}</span></p>
+      <progress className="ln-lock__bar" max={gate.need} value={Math.min(prev.done, gate.need)} aria-hidden="true" />
+    </div>
   );
 }
 

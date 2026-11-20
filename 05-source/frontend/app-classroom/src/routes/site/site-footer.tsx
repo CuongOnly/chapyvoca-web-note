@@ -6,12 +6,14 @@
  * @standards SEO (liên kết thật), MOB (mục ≥ 48 px), rule 7, rule 8 (trang trí aria-hidden; đung đưa tắt khi giảm chuyển động/máy yếu)
  * @change openspec/changes/site-polish (trước đó: ui-sunny-shell)
  */
-import type { ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { LocaleSwitch } from "../shared/locale-switch";
 import { Icon } from "./site-icons";
 import { SiteLink } from "./site-link";
 import { NAV_SITEMAP } from "./site-nav";
+import { useSaleOpen } from "../../app/sale-open";
+import { useSiteSettings } from "../../app/site-settings-context";
 
 /** Vị trí hoa trên đồi (x trong viewBox 1200, màu theo lớp). */
 const FLOWERS: readonly (readonly [number, number, "a" | "b" | "c"])[] = [
@@ -46,9 +48,29 @@ function Meadow(): ReactNode {
   );
 }
 
+const GiftQuick = lazy(() => import("../checkout/gift-quick").then((m) => ({ default: m.GiftQuick })));
+const NEAR_MARGIN = "400px";
+
+/** Chỗ đặt thẻ "Tặng Chapy bó cỏ" (chỉ khi chưa bán gói): chân trang sắp cuộn tới mới nạp thẻ + tạo/dùng lại mã QR (chunk zone-checkout; chiều cao giữ sẵn → không xô). */
+function FooterGift(): ReactNode {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return undefined;
+    if (typeof IntersectionObserver === "undefined") { setNear(true); return undefined; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setNear(true); }, { rootMargin: NEAR_MARGIN });
+    io.observe(el);
+    return () => { io.disconnect(); };
+  }, [near]);
+  return <div ref={ref} className="sf-gift-slot">{near && <Suspense fallback={null}><GiftQuick /></Suspense>}</div>;
+}
+
 /** Chân trang công khai. */
 export function SiteFooter(): ReactNode {
   const t = useT();
+  const sale = useSaleOpen(); // chưa bán gói → không hiện "Mua gói", hiện Chapy xin bó cỏ (add-launch-access)
+  const site = useSiteSettings();
   return (
     <footer className="sf">
       <Meadow />
@@ -60,7 +82,7 @@ export function SiteFooter(): ReactNode {
               <section key={col.key} className="sf-col" aria-label={t(col.key)}>
                 <h3 className="sf-col__h">{t(col.key)}</h3>
                 <ul className="sf-list">
-                  {col.items.map((i) => <li key={i.href}><SiteLink href={i.href} className="sf-link"><Icon name={i.icon} size={18} />{t(i.key)}</SiteLink></li>)}
+                  {col.items.filter((i) => sale || i.href !== "/mua-goi").map((i) => <li key={i.href}><SiteLink href={i.href} className="sf-link"><Icon name={i.icon} size={18} />{t(i.key)}</SiteLink></li>)}
                 </ul>
               </section>
             ))}
@@ -71,6 +93,7 @@ export function SiteFooter(): ReactNode {
                 <li><SiteLink href="/lop-hoc" className="sf-link"><Icon name="class" size={18} />{t("site.footer.teachers")}</SiteLink></li>
               </ul>
               <div className="sf-lang"><LocaleSwitch /></div>
+              {!sale && site["billing.donate"] !== false && <FooterGift />}
             </section>
           </div>
           <p className="sf-copy">{t("site.footer.copy", { year: 2026 })}</p>

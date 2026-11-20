@@ -19,3 +19,4 @@ export { askChapyContract } from "./ask-chapy.contract";
 export { requestHumanContract } from "./request-human.contract";
 export { sessionHeartbeatContract } from "./session-heartbeat.contract";
 export { rateSupportMessageContract } from "./rate-support-message.contract";
+export { sendSupportMessageContract } from "./send-support-message.contract";

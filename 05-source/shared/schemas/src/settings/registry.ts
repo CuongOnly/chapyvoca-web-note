@@ -10,7 +10,7 @@ import { z } from "zod";
 import { err, ok, type Result } from "../result";
 
 /** Nhóm cài đặt (owner chọn). */
-export const SETTING_GROUPS = ["look", "mascot", "seo", "games", "content", "limits"] as const;
+export const SETTING_GROUPS = ["look", "mascot", "seo", "games", "content", "billing", "learning", "limits"] as const;
 /** Một nhóm. */
 export type SettingGroup = (typeof SETTING_GROUPS)[number];
 
@@ -76,6 +76,13 @@ export const SETTINGS: readonly SettingDef[] = [
   def("content.practiceOrder", "content", z.enum(["progressive", "random"]), "progressive"), // Luyện dịch: dễ → khó theo tiến độ, hoặc ngẫu nhiên
   def("content.practiceSessionSize", "content", z.number().int().min(5).max(30), 10),
   def("content.practiceMaxChars", "content", z.number().int().min(10).max(80), 60), // câu dài hơn không đưa vào luyện tập
+  // Bán gói (add-launch-access, owner 2026-11-19): hẹn ngày mở bán (mặc định 30 ngày sau phát hành) / miễn phí không bán / mở bán ngay; chưa bán → mọi người học HSK 3+ miễn phí
+  def("billing.saleMode", "billing", z.enum(["scheduled", "free", "open"]), "scheduled"),
+  def("billing.saleOpensAt", "billing", z.string().regex(/^\d{4}-\d{2}-\d{2}$/u), "2026-12-19"),
+  def("billing.donate", "billing", z.boolean(), true), // nút "Tặng Chapy cốc cà phê" ở chân trang khi chưa bán gói
+  // Học tập: lên HSK 4+ cần xong N% cấp trước (0 = tắt); hộp đánh giá 5 sao sau khi xong một phần
+  def("learning.unlockPercent", "learning", z.number().int().min(0).max(100), 70),
+  def("learning.ratingPrompt", "learning", z.boolean(), true),
   def("limits.importMaxRows", "limits", z.number().int().min(1).max(HARD_LIMITS.importMaxRows), HARD_LIMITS.importMaxRows),
   def("limits.importMaxBytes", "limits", z.number().int().min(1024).max(HARD_LIMITS.importMaxBytes), HARD_LIMITS.importMaxBytes),
 ];

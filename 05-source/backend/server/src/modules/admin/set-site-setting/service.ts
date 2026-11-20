@@ -10,6 +10,7 @@ import { parseSettingValue } from "@classplay/schemas";
 import { HttpError } from "../../../core/http/http-error";
 import type { AppDeps } from "../../../core/app/app-deps";
 import type { AuthUser } from "../../../core/auth/auth-plugin";
+import { invalidateSaleState } from "../../../core/billing/sale-state";
 import { withAdminRequest } from "../../../core/db/with-request";
 import type { RouteInput } from "../../../core/http/route-from-contract";
 import type { setSiteSettingContract } from "@classplay/schemas";
@@ -22,5 +23,6 @@ export async function run(input: RouteInput<typeof setSiteSettingContract>, deps
   const parsed = parseSettingValue(input.params.key, input.body.value);
   if (!parsed.ok) throw new HttpError(BAD_REQUEST, "error.setting.invalid");
   await withAdminRequest(deps.pool, user.id, (tx) => query(tx, { key: input.params.key, value: parsed.value }));
+  invalidateSaleState(); // chế độ bán gói đổi → máy chủ áp ngay
   return { ok: true as const };
 }

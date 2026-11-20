@@ -18,7 +18,7 @@ import "../home/home.css";
 import "../learn/learn.css";
 import "./support.css";
 
-const REFRESH_MS = 45_000;
+const REFRESH_MS = 5_000; // kiểu Messenger (add-launch-access): trả lời của đội ChapyVoca hiện sau vài giây; tab ẩn thì không hỏi
 const EMPTY: ChatState = { thread: null, messages: [] };
 
 /** Danh sách cuộc + cuộc đang mở. */

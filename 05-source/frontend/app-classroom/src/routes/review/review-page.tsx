@@ -9,6 +9,7 @@
 import type { ZhExample, ZhPracticeExample } from "@classplay/content/zh";
 import { ok, type ZhLevel } from "@classplay/schemas";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { askRating } from "../../app/rating-ask";
 import { useT } from "../../app/shell-context";
 import { LevelChips, LoadState, SpeakBtn, Toggle } from "../learn/learn-bits";
 import { levelsFor, type LearnTab } from "../learn/learn-tabs";
@@ -141,7 +142,7 @@ export function ReviewPage(): ReactNode {
   const onAnswer = (remembered: boolean): void => {
     if (!s || busy) return; // một câu trả lời mỗi thẻ (không chấm hai lần khi bấm nhanh)
     setBusy(true);
-    void answer(s, remembered).then((n) => { setS(n); if (n.index >= n.cards.length) void finishSession(n, t("review.logLine", { n: n.index })); }, () => undefined).finally(() => { setBusy(false); });
+    void answer(s, remembered).then((n) => { setS(n); if (n.index >= n.cards.length) { void finishSession(n, t("review.logLine", { n: n.index })); askRating("section:review"); } }, () => undefined).finally(() => { setBusy(false); });
   };
   return (
     <SiteLayout testId="review-ready">

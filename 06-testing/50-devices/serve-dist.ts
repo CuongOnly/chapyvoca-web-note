@@ -21,10 +21,18 @@ function proxy(target: string, req: IncomingMessage, res: ServerResponse): void 
   req.pipe(up);
 }
 
-/** Serve the built app; unknown paths (and extension-less routes) get index.html. Requires `pnpm build` first. `api` (optional) = base URL that /api/* is proxied to. */
-export async function serveDist(opts: { readonly api?: () => string } = {}): Promise<DistServer> {
+/** Học viên giả mặc định: muốn học thì cần đăng nhập (add-launch-access) — test cần KHÁCH thì `guest: true` hoặc tự giả lập /api/learner/profile (page.route được ưu tiên). */
+const TEST_LEARNER = JSON.stringify({ googleName: "Học Viên Thử", googleImage: null, googleLinked: true, profile: null });
+
+/** Serve the built app; unknown paths (and extension-less routes) get index.html. Requires `pnpm build` first. `api` (optional) = base URL that /api/* is proxied to; `guest` = no signed-in learner. */
+export async function serveDist(opts: { readonly api?: () => string; readonly guest?: boolean } = {}): Promise<DistServer> {
   const server = createServer((req, res) => {
     if (opts.api && (req.url ?? "").startsWith("/api/")) { proxy(opts.api(), req, res); return; }
+    if (req.url === "/api/learner/profile") {
+      if (opts.guest) res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ errorKey: "error.auth.required", correlationId: "test" }));
+      else res.writeHead(200, { "content-type": "application/json" }).end(TEST_LEARNER);
+      return;
+    }
     const path = normalize(decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/")).replace(/^([\\/]\.\.)+/, "");
     const file = join(DIST, extname(path) ? path : "index.html");
     readFile(file.startsWith(DIST) ? file : join(DIST, "index.html"))

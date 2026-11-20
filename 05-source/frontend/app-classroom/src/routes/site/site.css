@@ -290,3 +290,12 @@
 /* ── Khôi phục từ bản ổn định: các quy tắc bản thiết kế mới đã lỡ xoá (tranh minh hoạ, tra từ, HSK 3.0, lớp học…) — fix/ui-restore ── */
 @media (prefers-reduced-motion: reduce) { .site :is(.hm-play, .hm-speak, .ln-chip, .ln-nav__link, .ln-star, .ln-toggle, .za-option, .za-chip, .za-pick__card, .rv-btn, .sh-learner, .ln-corner, .hm-station__link, .cp-button) { transform: none !important; } }
 [data-motion="reduced"] .site :is(.hm-play, .hm-speak, .ln-chip, .ln-nav__link, .ln-star, .ln-toggle, .za-option, .za-chip, .za-pick__card, .rv-btn, .sh-learner, .ln-corner, .hm-station__link, .cp-button) { transform: none !important; }
+/* Chỗ đặt thẻ "Tặng Chapy bó cỏ" dưới cột Liên kết (add-launch-access): giữ sẵn chiều cao để thẻ nạp lười không làm xô trang */
+.sf-gift-slot { min-block-size: 330px; margin-block-start: 18px; }
+/* Mời đăng nhập để học (add-launch-access): Chapy vẫy tay + bong bóng thoại chữ tối trên nền sáng, một nút Google */
+.lg-gate { display: grid; justify-items: center; gap: 12px; max-inline-size: 34rem; margin: 24px auto; padding: 24px 20px 28px; border-radius: 28px; text-align: center; color: #3D2516; background: radial-gradient(circle at 50% 0%, #FFFDF5, #FFF1D6 75%); border: 3px solid #78C850; box-shadow: 0 6px 0 #3E8E3A; }
+.lg-gate__chapy { inline-size: 140px; block-size: auto; margin-block-start: -70px; filter: drop-shadow(0 8px 10px rgb(60 30 0 / .2)); }
+.lg-gate__say { margin: 0; padding: 10px 16px; border-radius: 18px; background: #fff; font: 800 clamp(1.15rem, 1rem + .8vw, 1.5rem)/1.3 var(--font-display, inherit); }
+.lg-gate__say--soft { font: 600 1rem/1.55 var(--font-body, inherit); }
+.lg-gate__go { min-block-size: 52px; padding-inline: 28px; }
+.lg-gate__err { margin: 0; color: var(--color-danger, #B91C1C); font-weight: 700; }

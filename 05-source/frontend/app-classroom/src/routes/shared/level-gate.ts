@@ -1,0 +1,80 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/routes/shared/level-gate.ts
+ * @purpose Học lên theo tiến độ (add-launch-access, owner 2026-11-19): % hoàn thành một cấp = mục đã học (từ vựng bộ mẫu + mẫu câu + ngữ pháp của cấp, theo dải id trong manifest — không nạp gói) / tổng mục của cấp; HSK 4+ cần cấp trước ≥ N% (N = cài đặt "learning.unlockPercent", 0 = tắt) — luật dùng chung ở @classplay/domain
+ * @exports levelPercent, useLevelGate, LevelGate
+ * @reuses @classplay/domain (isLevelReachable, previousLevelOf, isLearned), learn/corner-progress (useCornerProgress), shared/zh-store (zhPacks, useLoad), app/site-settings-context
+ * @standards ALG-10 (đếm một lần), CC-01 (phần đếm thuần, có test)
+ * @change openspec/changes/add-launch-access
+ */
+import { DEFAULT_UNLOCK_PERCENT, isLearned, isLevelReachable, previousLevelOf, type SrsProgress } from "@classplay/domain";
+import type { LearnKind, ZhManifest } from "@classplay/schemas";
+import { useMemo } from "react";
+import { useSiteSettings } from "../../app/site-settings-context";
+import { useCornerProgress } from "../learn/corner-progress";
+import { useLoad, zhPacks } from "./zh-store";
+
+type ProgressByKind = ReadonlyMap<LearnKind, ReadonlyMap<number, SrsProgress>>;
+const DECK = "tu_vung_mau";
+const PERCENT = 100;
+
+/** Gói tính vào tiến độ của cấp: loại gói → loại tiến độ. */
+const KINDS: readonly (readonly [string, LearnKind])[] = [["vocab-index", "vocab"], ["sentences", "sentence"], ["grammar", "grammar"]];
+
+type Pack = ZhManifest["packs"][number];
+
+/** Gói tính vào tiến độ của cấp (bộ từ vựng mẫu, mẫu câu, ngữ pháp có dải id). */
+const counts = (p: Pack, packKind: string, level: string): boolean =>
+  p.kind === packKind && p.level === level && (packKind !== "vocab-index" || p.deck === DECK) && p.minId !== undefined && p.maxId !== undefined;
+
+/** Số mục đã học rơi vào dải id. */
+function learnedIn(progress: ReadonlyMap<number, SrsProgress> | undefined, minId: number, maxId: number): number {
+  let n = 0;
+  for (const [id, prog] of progress ?? new Map<number, SrsProgress>()) if (id >= minId && id <= maxId && isLearned(prog)) n += 1;
+  return n;
+}
+
+/** % hoàn thành một cấp (thuần, để test; làm tròn xuống). */
+export function levelPercent(m: ZhManifest, level: string, all: ProgressByKind): number {
+  let total = 0;
+  let learned = 0;
+  for (const [packKind, kind] of KINDS) {
+    for (const p of m.packs.filter((x) => counts(x, packKind, level))) {
+      total += p.count;
+      learned += learnedIn(all.get(kind), p.minId ?? 0, p.maxId ?? -1);
+    }
+  }
+  return total === 0 ? 0 : Math.floor((learned * PERCENT) / total);
+}
+
+/** Cổng học lên. */
+export interface LevelGate {
+  /** % cần đạt ở cấp trước (0 = tắt). */
+  readonly need: number;
+  /** Học được cấp này chưa (chưa tải xong tiến độ → coi như được, tránh khoá nhầm). */
+  readonly reachable: (level: string) => boolean;
+  /** Cấp phải học trước + % đã xong của nó (null = luôn mở). */
+  readonly before: (level: string) => { readonly level: string; readonly done: number } | null;
+}
+
+/** Cổng học lên theo tiến độ hiện tại (vẽ lại khi trả lời đúng ở đâu đó). */
+export function useLevelGate(): LevelGate {
+  const raw = useSiteSettings()["learning.unlockPercent"];
+  const need = typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT;
+  const all = useCornerProgress();
+  const manifest = useLoad("manifest", () => zhPacks().manifest());
+  const m = manifest.state === "ready" ? manifest.value : null;
+  return useMemo<LevelGate>(() => {
+    const cache = new Map<string, number>();
+    const done = (level: string): number => {
+      if (!m || !all) return PERCENT;
+      const hit = cache.get(level) ?? levelPercent(m, level, all);
+      cache.set(level, hit);
+      return hit;
+    };
+    return {
+      need,
+      reachable: (level) => isLevelReachable(level, done, need),
+      before: (level) => { const prev = previousLevelOf(level); return prev ? { level: prev, done: done(prev) } : null; },
+    };
+  }, [need, m, all]);
+}

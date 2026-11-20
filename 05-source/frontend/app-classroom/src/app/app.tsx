@@ -13,6 +13,8 @@ import { ErrorBoundary } from "./error-boundary";
 import { CLASSROOM_PATH, isAlias, useRoute, type RouteId } from "./router";
 import { ShellProvider } from "./shell-context";
 import { MaintenanceBanner, SiteSettingsProvider } from "./site-settings-context";
+import { GATED_ROUTES, LearnGate } from "./learn-gate";
+import { RatingSlot } from "./rating-ask";
 import { I18N_DEFAULTS, SITE_DEFAULTS, type CachedI18n, type CachedSettings } from "./site-settings";
 
 const HomePage = lazy(() => import("../routes/home/home-page").then((m) => ({ default: m.HomePage })));
@@ -28,10 +30,11 @@ const TranslatePage = lazy(() => import("../routes/practice/translate-page").the
 const SchedulePage = lazy(() => import("../routes/schedule/schedule-page").then((m) => ({ default: m.SchedulePage })));
 const ClassroomPage = lazy(() => import("../routes/classroom/classroom-page").then((m) => ({ default: m.ClassroomPage })));
 const CheckoutPage = lazy(() => import("../routes/checkout/checkout-page").then((m) => ({ default: m.CheckoutPage })));
+const GiftPage = lazy(() => import("../routes/checkout/gift-page").then((m) => ({ default: m.GiftPage })));
 const RemotePage = lazy(() => import("../routes/remote/remote-page").then((m) => ({ default: m.RemotePage })));
 
 /** Trang theo route (mỗi trang một chunk nạp lười). */
-const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["classroom", ClassroomPage], ["remote", RemotePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["review", ReviewPage], ["schedule", SchedulePage], ["arcade", ArcadePage], ["account", AccountPage], ["league", LeaguePage], ["careers", CareersPage], ["support", SupportPage], ["translate", TranslatePage], ["checkout", CheckoutPage]]);
+const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["classroom", ClassroomPage], ["remote", RemotePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["review", ReviewPage], ["schedule", SchedulePage], ["arcade", ArcadePage], ["account", AccountPage], ["league", LeaguePage], ["careers", CareersPage], ["support", SupportPage], ["translate", TranslatePage], ["checkout", CheckoutPage], ["gift", GiftPage]]);
 
 /** Root of the web app. `restore` (optional) applies saved preferences after hydration of a prerendered page. */
 export function App(props: { readonly prefs: PreferenceStore; readonly initial: ShellState; readonly restore?: () => Promise<ShellState>; readonly site?: CachedSettings; readonly i18n?: CachedI18n }): ReactNode {
@@ -44,9 +47,10 @@ export function App(props: { readonly prefs: PreferenceStore; readonly initial: 
     <SiteSettingsProvider prefs={props.prefs} initial={props.site ?? SITE_DEFAULTS} i18n={props.i18n ?? I18N_DEFAULTS}>
       <ShellProvider prefs={props.prefs} initial={props.initial} {...(props.restore ? { restore: props.restore } : {})}>
       <MaintenanceBanner />
+      <RatingSlot />
       <ErrorBoundary>
         <Suspense fallback={null}>
-          <Page />
+          {GATED_ROUTES.has(route) ? <LearnGate><Page /></LearnGate> : <Page />}
         </Suspense>
       </ErrorBoundary>
       </ShellProvider>

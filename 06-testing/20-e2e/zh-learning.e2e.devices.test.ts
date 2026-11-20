@@ -4,6 +4,7 @@ import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { layoutProblems } from "../50-devices/viewports";
 import { serveDist, type DistServer } from "../50-devices/serve-dist";
+import { openSales } from "../50-devices/open-sales";
 import { servePacks } from "../50-devices/fake-packs";
 
 let browser: Browser;
@@ -26,6 +27,7 @@ const open = async (path: string, width = 1280, height = 800): Promise<Page> => 
 
 const openHsk6WithFailedContent = async (entitled: boolean): Promise<Page> => {
   const page = await browser.newPage({ locale: "vi-VN", viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  await openSales(page); // luồng đang bán gói
   page.setDefaultTimeout(4_000);
   page.setDefaultNavigationTimeout(10_000);
   await servePacks(page, entitled);
@@ -41,13 +43,13 @@ const openHsk6WithFailedContent = async (entitled: boolean): Promise<Page> => {
 describe("Chinese learning zone", () => {
   it("home study board explains locked HSK 6 after a content load failure and links to plans", async () => {
     const page = await openHsk6WithFailedContent(false);
-    const loadFailure = page.getByText(/Chưa tải được bài học/i);
+    const loadFailure = page.getByText(/chưa lấy được bài học/i);
     await loadFailure.waitFor({ state: "visible", timeout: 4_000 });
     expect(await loadFailure.textContent()).not.toMatch(/kiểm tra mạng|mất kết nối|lỗi mạng|do mạng/i);
     const lockHelp = page.getByTestId("lock-help");
     await lockHelp.waitFor({ state: "visible", timeout: 4_000 });
     expect(await lockHelp.textContent()).toMatch(/HSK 6/);
-    expect(await lockHelp.textContent()).toMatch(/từ vựng khó hơn/i);
+    expect(await lockHelp.textContent()).toMatch(/đang khoá/i); // lời Chapy (add-launch-access)
     await page.getByTestId("lock-help-go").click({ timeout: 4_000 });
     await page.waitForURL("**/mua-goi");
     await page.close();
@@ -55,7 +57,7 @@ describe("Chinese learning zone", () => {
 
   it("entitled learner sees an HSK 6 load failure without an unlock purchase prompt", async () => {
     const page = await openHsk6WithFailedContent(true);
-    const loadFailure = page.getByText(/Chưa tải được bài học/i);
+    const loadFailure = page.getByText(/chưa lấy được bài học/i);
     await loadFailure.waitFor({ state: "visible", timeout: 15_000 });
     expect(await loadFailure.textContent()).not.toMatch(/kiểm tra mạng|mất kết nối|lỗi mạng|do mạng/i);
     expect(await page.getByTestId("lock-help").count()).toBe(0);

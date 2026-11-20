@@ -13,3 +13,4 @@ export { getPublicVersion } from "./get-public-version.api";
 export { getSiteSettings } from "./get-site-settings.api";
 export { getCareers } from "./get-careers.api";
 export { getCareer } from "./get-career.api";
+export { submitRating } from "./submit-rating.api";

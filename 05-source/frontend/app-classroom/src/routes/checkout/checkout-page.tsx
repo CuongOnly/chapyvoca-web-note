@@ -9,6 +9,8 @@
 import type { BillingOrder, BillingPlan } from "@classplay/schemas";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { startGoogleSignIn, useAccount } from "../../app/account";
+import { navigate } from "../../app/router";
+import { useSaleOpen } from "../../app/sale-open";
 import { useCheckoutT as useT } from "./checkout-t";
 import { refreshUnlock } from "../shared/pack-unlock";
 import { SiteLayout } from "../site/site-layout";
@@ -17,10 +19,11 @@ import { discountPercent, formatDay, formatVnd } from "./checkout-model";
 import { PayPanel } from "./pay-panel";
 import "../home/home.css";
 import "../learn/learn.css";
+import "./gift.css";
 
 const MONTHS_PER_YEAR = 12;
 const UNAVAILABLE = 503;
-const api = () => import("../../app/api-lazy");
+const api = () => import("../../app/api-zone");
 type Plans = { readonly state: "loading" } | { readonly state: "error" } |{ readonly state: "ready"; readonly plans: readonly BillingPlan[] };
 type Step = { readonly kind: "pick"; readonly error: string | null; readonly busy: boolean } | { readonly kind: "pay"; readonly order: BillingOrder } | { readonly kind: "paid" };
 
@@ -103,8 +106,34 @@ function PlanList({ plans, step, first, onPick, onRetry }: { readonly plans: Pla
   );
 }
 
-/** Trang Mua gói. */
+/** Chưa mở bán gói (add-launch-access): Chapy rủ học miễn phí + mời tặng bó cỏ (không có bảng giá, không tạo đơn). */
+function FreeForNow(): ReactNode {
+  const t = useT();
+  return (
+    <SiteLayout testId="checkout-ready">
+      <section className="gf-hero" aria-labelledby="co-free-h" data-testid="checkout-free">
+        <img className="gf-cry" src="/mascot/chapy/pose-play.svg" alt="" width={170} height={163} />
+        <div className="gf-bubbles">
+          <h1 id="co-free-h" className="gf-say gf-say--big">{t("checkout.freeNowTitle")}</h1>
+          <p className="gf-say">{t("checkout.freeNow1")}</p>
+          <p className="gf-say">{t("checkout.freeNow2")}</p>
+        </div>
+      </section>
+      <div className="ln-tools">
+        <button type="button" className="hm-play" onClick={() => { navigate("/hoc"); }}>{t("checkout.freeNowLearn")}</button>
+        <button type="button" className="cp-button" onClick={() => { navigate("/tang-co"); }} data-testid="checkout-gift">🌿 {t("checkout.freeNowGo")}</button>
+      </div>
+    </SiteLayout>
+  );
+}
+
+/** Trang Mua gói: chưa mở bán → lời mời của Chapy; đang bán → chọn gói + thanh toán. */
 export function CheckoutPage(): ReactNode {
+  return useSaleOpen() ? <SaleCheckout /> : <FreeForNow />;
+}
+
+/** Mua gói (đang mở bán). */
+function SaleCheckout(): ReactNode {
   const t = useT();
   const account = useAccount();
   const learner = account.kind === "learner";

@@ -6,7 +6,7 @@
  * @standards SEC (chữ thường — không innerHTML), UX (một hành động chính), WCAG (role=log, aria-live, nhãn), MOB (ô nhập & chip ≥ 48 px), ADR-0018
  * @change openspec/changes/redesign-2026-bento-ui
  */
-import { askChapy, requestHuman } from "@classplay/api-client";
+import { askChapy, requestHuman, sendSupportMessage } from "@classplay/api-client";
 import type { SupportMessage, SupportThread } from "@classplay/schemas";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
@@ -61,13 +61,40 @@ function QuickPrompts({ disabled, onPick }: { readonly disabled: boolean; readon
 
 type OnChanged = (threadId: string, extra: readonly SupportMessage[]) => void;
 
+/** Nhắn với ai: Chapy (AI trả lời liền) hay đội ChapyVoca (người thật, vào thẳng hộp thư quản trị). */
+export type ChatMode = "chapy" | "team";
+
+/** Chọn người nhận tin (kiểu Messenger). */
+function ModePicker({ mode, onMode }: { readonly mode: ChatMode; readonly onMode: (m: ChatMode) => void }): ReactNode {
+  const t = useT();
+  return (
+    <div className="sp-mode" role="radiogroup" aria-label={t("support.modeLabel")}>
+      {(["chapy", "team"] as const).map((m) => (
+        <button key={m} type="button" role="radio" aria-checked={mode === m} className="sp-mode__btn" onClick={() => { onMode(m); }} data-testid={`support-mode-${m}`}>
+          <span className="sp-mode__icon" aria-hidden="true">{m === "chapy" ? "🐹" : "💬"}</span>
+          <span><b>{t(`support.mode.${m}`)}</b><small>{t(`support.mode.${m}.hint`)}</small></span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Gửi tin cho đội ChapyVoca (không qua AI). */
+async function sendToTeam(chat: ChatState, message: string, onChanged: OnChanged): Promise<boolean> {
+  const r = await sendSupportMessage({ body: { threadId: chat.thread?.id ?? null, message } }).catch(() => null);
+  if (!r?.ok) return false;
+  onChanged(r.value.threadId, [{ id: -1, role: "user", body: message, sources: [], at: "" }]);
+  return true;
+}
+
 /** Gửi câu hỏi: trạng thái bận, trạng thái AI, lượt còn lại. */
-function useAsk(chat: ChatState, onChanged: OnChanged) {
+function useAsk(chat: ChatState, onChanged: OnChanged, mode: ChatMode) {
   const [busy, setBusy] = useState(false);
   const [ai, setAi] = useState<Ai | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const send = async (message: string): Promise<boolean> => {
     setBusy(true);
+    if (mode === "team") { const ok = await sendToTeam(chat, message, onChanged); setBusy(false); if (!ok) setAi("error"); return ok; }
     const r = await askChapy({ body: { threadId: chat.thread?.id ?? null, message } }).catch(() => null);
     setBusy(false);
     if (!r?.ok) { setAi("error"); return false; }
@@ -91,13 +118,40 @@ function ChatFoot({ thread, left, onHuman }: { readonly thread: SupportThread | 
   );
 }
 
-/** Khung trò chuyện; `onChanged(threadId, tin mới)` sau mỗi lần gửi để trang tải lại. */
-export function SupportChat({ chat, onChanged }: { readonly chat: ChatState; readonly onChanged: OnChanged }): ReactNode {
+/** Lời chào khi cuộc còn trống (theo người nhận). */
+function Hello({ mode, busy, onPick }: { readonly mode: ChatMode; readonly busy: boolean; readonly onPick: (q: string) => void }): ReactNode {
   const t = useT();
+  return (
+    <li className="sp-hello">
+      <img src="/brand/chapy-256.webp" width="96" height="96" alt="" />
+      <p>{t(mode === "team" ? "support.helloTeam" : "support.hello")}</p>
+      {mode === "chapy" && <QuickPrompts disabled={busy} onPick={onPick} />}
+    </li>
+  );
+}
+
+/** Chapy đang gõ. */
+function Typing(): ReactNode {
+  const t = useT();
+  return <li className="sp-msg sp-msg--assistant"><img src="/brand/chapy-256.webp" width="36" height="36" alt="" className="sp-avatar" /><div className="sp-bubble sp-typing" role="status">{t("support.typing")}</div></li>;
+}
+
+/** Chuyển cuộc đang mở sang người hỗ trợ (cuộc mới thì tin kế tiếp tự đi tới đội ChapyVoca). */
+function askHuman(thread: SupportThread | null, onChanged: OnChanged): void {
+  if (!thread) return;
+  const id = thread.id;
+  void requestHuman({ params: { id } }).catch(() => null).then(() => { onChanged(id, []); });
+}
+
+/** Lời nhắn trạng thái của Chapy AI (bảo trì / hết lượt / lỗi). */
+function AiNote({ ai }: { readonly ai: Ai | null }): ReactNode {
+  const t = useT();
+  return ai && ai !== "ok" ? <p className="sp-note" role="status" data-testid="support-ai-state">{t(`support.ai.${ai}`)}</p> : null;
+}
+
+/** Ô soạn tin: Enter gửi, Shift+Enter xuống dòng; gửi lỗi → trả lại chữ đã gõ. */
+function useComposer(a: { readonly busy: boolean; readonly send: (m: string) => Promise<boolean> }) {
   const [text, setText] = useState("");
-  const a = useAsk(chat, onChanged);
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [chat.messages.length, a.busy]);
   const send = async (e?: FormEvent): Promise<void> => {
     e?.preventDefault();
     const message = text.trim();
@@ -106,24 +160,31 @@ export function SupportChat({ chat, onChanged }: { readonly chat: ChatState; rea
     if (!(await a.send(message))) setText(message);
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>): void => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } };
-  const human = (): void => { if (chat.thread) { const id = chat.thread.id; void requestHuman({ params: { id } }).catch(() => null).then(() => { onChanged(id, []); }); } };
+  return { text, setText, send, onKey };
+}
+
+/** Khung trò chuyện; `onChanged(threadId, tin mới)` sau mỗi lần gửi để trang tải lại. */
+export function SupportChat({ chat, onChanged }: { readonly chat: ChatState; readonly onChanged: OnChanged }): ReactNode {
+  const t = useT();
+  const [mode, setMode] = useState<ChatMode>(chat.thread?.status === "needs_human" ? "team" : "chapy");
+  const a = useAsk(chat, onChanged, mode);
+  const { text, setText, send, onKey } = useComposer(a);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [chat.messages.length, a.busy]);
+  const human = (): void => { setMode("team"); askHuman(chat.thread, onChanged); };
+  const hint = t(mode === "team" ? "support.placeholderTeam" : "support.placeholder");
   return (
     <section className="sp-chat" aria-label={chat.thread?.title ?? t("support.newChat")}>
+      <ModePicker mode={mode} onMode={setMode} />
       <ol className="sp-log" role="log" aria-live="polite" data-testid="support-log">
-        {chat.messages.length === 0 && (
-          <li className="sp-hello">
-            <img src="/brand/chapy-256.webp" width="96" height="96" alt="" />
-            <p>{t("support.hello")}</p>
-            <QuickPrompts disabled={a.busy} onPick={(q) => { void a.send(q); }} />
-          </li>
-        )}
+        {chat.messages.length === 0 && <Hello mode={mode} busy={a.busy} onPick={(q) => { void a.send(q); }} />}
         {chat.messages.map((m, i) => <Bubble key={`${String(m.id)}-${String(i)}`} m={m} />)}
-        {a.busy && <li className="sp-msg sp-msg--assistant"><img src="/brand/chapy-256.webp" width="36" height="36" alt="" className="sp-avatar" /><div className="sp-bubble sp-typing" role="status">{t("support.typing")}</div></li>}
+        {a.busy && mode === "chapy" && <Typing />}
       </ol>
       <div ref={end} />
-      {a.ai && a.ai !== "ok" && <p className="sp-note" role="status" data-testid="support-ai-state">{t(`support.ai.${a.ai}`)}</p>}
+      <AiNote ai={a.ai} />
       <form className="sp-form" onSubmit={(e) => { void send(e); }}>
-        <textarea className="sp-input" rows={2} maxLength={MAX_LEN} value={text} placeholder={t("support.placeholder")} aria-label={t("support.placeholder")} onChange={(e) => { setText(e.target.value); }} onKeyDown={onKey} data-testid="support-input" />
+        <textarea className="sp-input" rows={2} maxLength={MAX_LEN} value={text} placeholder={hint} aria-label={hint} onChange={(e) => { setText(e.target.value); }} onKeyDown={onKey} data-testid="support-input" />
         <button type="submit" className="hm-play" disabled={a.busy || !text.trim()} data-testid="support-send">{t("support.send")}</button>
       </form>
       <ChatFoot thread={chat.thread} left={a.left} onHuman={human} />

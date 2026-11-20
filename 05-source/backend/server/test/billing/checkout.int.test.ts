@@ -11,6 +11,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AuthUser } from "../../src/core/auth/auth-plugin";
 import { buildApp } from "../../src/core/app/build-app";
+import { invalidateSaleState } from "../../src/core/billing/sale-state";
 import { loadConfig } from "../../src/core/config/load-config";
 import { ping } from "../../src/core/db/pool";
 
@@ -22,6 +23,8 @@ let app: FastifyInstance;
 
 beforeAll(async () => {
   db = await withTestDb();
+  await db.asSuperuser(`insert into app.site_settings (key, value, updated_by) values ('billing.saleMode', '"open"', 'test')`); // luồng ĐANG BÁN gói (add-launch-access: mặc định là hẹn ngày)
+  invalidateSaleState();
   await db.asSuperuser(`insert into auth."user" (id, name, email, role) values ('lrn-c1', 'Học Viên A', 'a@example.test', 'learner'), ('lrn-c2', 'Học Viên B', 'b@example.test', 'learner')`);
   const resolve = (req: { readonly headers: Record<string, string | string[] | undefined> }): Promise<AuthUser | null> => {
     const id = req.headers["x-test-user"];

@@ -18,8 +18,8 @@ begin
     raise exception 'bad transaction' using errcode = '22023';
   end if;
   v_amount := (p_tx->>'transferAmount')::bigint;
-  v_code := coalesce(substring(upper(coalesce(p_tx->>'code', '')) from '^CV[0-9A-HJKMNP-TV-Z]{8}$'),
-                     substring(upper(coalesce(p_tx->>'content', '')) from 'CV[0-9A-HJKMNP-TV-Z]{8}'));
+  v_code := coalesce(substring(upper(coalesce(p_tx->>'code', '')) from '^C[VG][0-9A-HJKMNP-TV-Z]{8}$'),
+                     substring(upper(coalesce(p_tx->>'content', '')) from 'C[VG][0-9A-HJKMNP-TV-Z]{8}')); -- CV = đơn mua gói, CG = tặng Chapy bó cỏ (add-launch-access)
   insert into app.bank_transactions (provider, provider_id, gateway, account_number, direction, amount_vnd, content, description, code, reference_code, bank_time, outcome)
   values (p_provider, (p_tx->>'id')::bigint, left(coalesce(p_tx->>'gateway', ''), 60), left(coalesce(p_tx->>'accountNumber', ''), 40),
           p_tx->>'transferType', v_amount, left(coalesce(p_tx->>'content', ''), 500), left(coalesce(p_tx->>'description', ''), 500),
@@ -30,5 +30,6 @@ begin
   if v_id is null then return 'duplicate'; end if;
   if p_tx->>'transferType' = 'out' then return 'outgoing'; end if;
   if v_code is null then return 'unmatched'; end if;
+  if left(v_code, 2) = 'CG' then return app.apply_gift_payment(v_id, v_code, v_amount); end if;
   return app.apply_order_payment(v_id, v_code, v_amount);
 end $$;

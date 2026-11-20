@@ -175,3 +175,16 @@
 .ad-dialogue__line > :not(.ad-dialogue__who) { grid-column: 2; }
 .ad-dialogue__line--B { justify-self: end; background: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface-raised)); }
 .ad-dialogue__who { grid-row: 1 / span 3; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-surface); }
+
+/* Đánh giá & quà (add-launch-access): điểm trung bình to, thanh theo mức sao, thẻ đánh giá, tổng tiền tặng cỏ */
+.ad-fb-summary { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: center; }
+.ad-fb-avg { display: grid; justify-items: start; gap: 2px; }
+.ad-fb-avg strong { font: 800 3rem/1 var(--font-display); }
+.ad-fb-stars { color: #E39B00; letter-spacing: .08em; font-size: 1.1rem; }
+.ad-fb-bars { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ad-fb-bars li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) 2.6em; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.ad-fb-bar { block-size: 10px; border-radius: 999px; background: color-mix(in oklab, var(--color-on-surface) 10%, transparent); overflow: hidden; }
+.ad-fb-bar > span { display: block; block-size: 100%; background: #FFC93C; border-radius: inherit; }
+.ad-fb-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ad-fb-item { display: grid; gap: 4px; }
+.ad-fb-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }

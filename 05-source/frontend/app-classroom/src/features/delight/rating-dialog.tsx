@@ -1,0 +1,126 @@
+/**
+ * @file 05-source/frontend/app-classroom/src/features/delight/rating-dialog.tsx
+ * @purpose Hộp đánh giá 5 sao kiểu Chapy trò chuyện (add-launch-access): Chapy hỏi → 5 ngôi sao (chữ cảm xúc theo số sao) → chọn sao thì hiện ô kể thêm → "Gửi cho Chapy" → Chapy cúi chào cảm ơn rồi tự đóng. Bấm ✕ / Esc / nền → KHÔNG đóng ngay mà hiện lời nhắn nhỏ "Đánh giá tiếp" / "Để sau nha" (để sau → học tiếp, 1 ngày không tự hỏi; đã gửi → 30 ngày không tự hỏi; nút bấm tay luôn mở)
+ * @exports RatingDialog, shouldAsk, RATED_KEY, LATER_KEY
+ * @reuses app/api-lazy (submitRating), delight/prefs, shared/zone-t, i18n/rating-*.json
+ * @standards WCAG (dialog có tiêu đề, radiogroup sao, focus vào sao đầu, aria-live), UX (không chặn học: một bấm để đi), rule 7
+ * @change openspec/changes/add-launch-access
+ */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useZoneT } from "../../routes/shared/zone-t";
+import en from "./i18n/rating-en.json";
+import vi from "./i18n/rating-vi.json";
+import { delightPrefs } from "./prefs";
+import "./rating.css";
+
+const CATALOG = { vi, en };
+/** Khoá lưu: lúc đã gửi / lúc bấm "để sau" (ms). */
+export const RATED_KEY = "ratedAt";
+export const LATER_KEY = "rateLaterAt";
+const DAY_MS = 86_400_000;
+const RATED_QUIET_DAYS = 30;
+const THANKS_MS = 2600;
+const STARS = [1, 2, 3, 4, 5] as const;
+const api = () => import("../../app/api-zone");
+
+type Step = "ask" | "leaving" | "sending" | "thanks" | "error";
+
+/** Có nên tự hỏi không (thuần): đã gửi trong 30 ngày hoặc "để sau" trong 1 ngày → không. */
+export function shouldAsk(ratedAt: number | null, laterAt: number | null, now: number): boolean {
+  if (ratedAt !== null && now - ratedAt < RATED_QUIET_DAYS * DAY_MS) return false;
+  return laterAt === null || now - laterAt >= DAY_MS;
+}
+
+const num = (v: unknown): number | null => (typeof v === "string" && /^\d+$/u.test(v) ? Number(v) : null);
+
+/** Hàng 5 ngôi sao. */
+function Stars({ value, onPick, label }: { readonly value: number; readonly onPick: (n: number) => void; readonly label: string }): ReactNode {
+  return (
+    <div className="rt-stars" role="radiogroup" aria-label={label}>
+      {STARS.map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${String(n)}★`} className={`rt-star${n <= value ? " is-on" : ""}`} onClick={() => { onPick(n); }} data-testid={`rate-star-${String(n)}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z" /></svg>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Nội dung khi hỏi. */
+function AskBody({ t, stars, setStars, comment, setComment, onSend, context }: { readonly t: (k: string, p?: Readonly<Record<string, string | number>>) => string; readonly stars: number; readonly setStars: (n: number) => void; readonly comment: string; readonly setComment: (s: string) => void; readonly onSend: () => void; readonly context: string }): ReactNode {
+  return (
+    <>
+      <p className="rt-bubble" id="rt-title">{t(context === "gift" ? "rate.titleGift" : "rate.title")}</p>
+      <p className="rt-ask">{t("rate.ask")}</p>
+      <Stars value={stars} onPick={setStars} label={t("rate.ask")} />
+      <p className="rt-feel" aria-live="polite">{stars > 0 ? t(`rate.star${String(stars)}`) : " "}</p>
+      {stars > 0 && (
+        <div className="rt-more">
+          <label className="rt-label" htmlFor="rt-comment">{t("rate.comment")}</label>
+          <textarea id="rt-comment" className="rt-area" maxLength={1000} rows={3} value={comment} placeholder={t("rate.placeholder")} onChange={(e) => { setComment(e.currentTarget.value); }} data-testid="rate-comment" />
+          <button type="button" className="hm-play rt-send" onClick={onSend} data-testid="rate-send">{t("rate.send")}</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Lời nhắn nhỏ khi định đóng. */
+function Leaving({ t, onStay, onLater }: { readonly t: (k: string) => string; readonly onStay: () => void; readonly onLater: () => void }): ReactNode {
+  return (
+    <div className="rt-leave" role="alertdialog" aria-labelledby="rt-leave-text" data-testid="rate-leaving">
+      <p id="rt-leave-text">{t("rate.leaving")}</p>
+      <div className="rt-leave__btns">
+        <button type="button" className="hm-play" onClick={onStay} data-testid="rate-stay">{t("rate.stay")}</button>
+        <button type="button" className="cp-button" onClick={onLater} data-testid="rate-later">{t("rate.later")}</button>
+      </div>
+    </div>
+  );
+}
+
+/** Tự hỏi: kiểm hẹn trước khi hiện (bấm tay luôn hiện). */
+function useAllowed(manual: boolean, onClose: () => void): boolean {
+  const [ok, setOk] = useState(manual);
+  useEffect(() => {
+    if (manual) return;
+    const p = delightPrefs();
+    void Promise.all([p.get(RATED_KEY), p.get(LATER_KEY)]).then(([r, l]) => { if (shouldAsk(num(r), num(l), Date.now())) setOk(true); else onClose(); }, () => { setOk(true); });
+  }, [manual, onClose]);
+  return ok;
+}
+
+/** Hộp đánh giá. */
+export function RatingDialog({ context, manual, onClose }: { readonly context: string; readonly manual: boolean; readonly onClose: () => void }): ReactNode {
+  const t = useZoneT(CATALOG);
+  const ref = useRef<HTMLDialogElement>(null);
+  const [step, setStep] = useState<Step>("ask");
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState("");
+  const allowed = useAllowed(manual, onClose);
+  useEffect(() => { const d = ref.current; if (allowed && d && !d.open) d.showModal(); }, [allowed]);
+  useEffect(() => { if (step !== "thanks") return undefined; const id = setTimeout(onClose, THANKS_MS); return () => { clearTimeout(id); }; }, [step, onClose]);
+  const later = (): void => { void delightPrefs().set(LATER_KEY, String(Date.now())).catch(() => undefined); onClose(); };
+  const leave = (): void => { setStep(step === "thanks" ? step : "leaving"); };
+  const send = (): void => {
+    setStep("sending");
+    void api().then((m) => m.submitRating({ body: { stars, comment: comment.trim(), context: context.slice(0, 60) } })).then((r) => {
+      if (!r.ok) { setStep("error"); return; }
+      void delightPrefs().set(RATED_KEY, String(Date.now())).catch(() => undefined);
+      setStep("thanks");
+    }, () => { setStep("error"); });
+  };
+  if (!allowed) return null;
+  return (
+    <dialog ref={ref} className="rt-dialog" aria-labelledby="rt-title" onCancel={(e) => { e.preventDefault(); leave(); }} onClick={(e) => { if (e.target === ref.current) leave(); }} data-testid="rating-dialog">
+      <div className="rt-card">
+        <button type="button" className="rt-x" aria-label={t("rate.close")} onClick={leave} data-testid="rate-close">✕</button>
+        <img className={`rt-chapy${step === "thanks" ? " is-bow" : ""}`} src={step === "thanks" ? "/mascot/chapy/pose-bow.svg" : "/mascot/chapy/pose-wave.svg"} alt="" width={150} height={144} />
+        {step === "thanks" ? <p className="rt-bubble rt-bubble--thanks" id="rt-title" role="status">{t("rate.thanks")}</p>
+          : <AskBody t={t} stars={stars} setStars={setStars} comment={comment} setComment={setComment} onSend={send} context={context} />}
+        {step === "sending" && <p className="rt-feel" role="status">{t("rate.sending")}</p>}
+        {step === "error" && <p className="rt-feel" role="alert">{t("rate.error")}</p>}
+        {step === "leaving" && <Leaving t={t} onStay={() => { setStep("ask"); }} onLater={later} />}
+      </div>
+    </dialog>
+  );
+}

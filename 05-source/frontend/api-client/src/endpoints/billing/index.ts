@@ -10,3 +10,5 @@ export { getBillingPlans } from "./get-billing-plans.api";
 export { createBillingOrder } from "./create-billing-order.api";
 export { getBillingOrder } from "./get-billing-order.api";
 export { getMyAccess } from "./get-my-access.api";
+export { createGift } from "./create-gift.api";
+export { getGift } from "./get-gift.api";

@@ -14,7 +14,7 @@ import { RatingSummary } from "./rating-summary";
 
 type Filter = "all" | "needs_human" | "needs_review" | "open" | "handled";
 const FILTERS: readonly Filter[] = ["needs_human", "needs_review", "all", "open", "handled"];
-const REFRESH_MS = 30_000;
+const REFRESH_MS = 8_000; // kiểu Messenger (add-launch-access): tin học viên hiện sau vài giây; tab ẩn thì không hỏi
 interface Open { readonly thread: SupportThread; readonly messages: readonly SupportMessage[] }
 
 /** Danh sách + cuộc đang mở + tải lại định kỳ. */
@@ -33,6 +33,10 @@ function useInbox(filter: Filter) {
     const tick = setInterval(() => { if (document.visibilityState === "visible") load(); }, REFRESH_MS);
     return () => { clearInterval(tick); };
   }, [load]);
+  useEffect(() => { // số cuộc chưa đọc lên tiêu đề tab: quản trị mở tab khác vẫn thấy có tin mới
+    const unread = threads.filter((x) => x.unread).length;
+    document.title = unread > 0 ? `(${String(unread)}) ${t("admin.title")}` : t("admin.title");
+  }, [threads]);
   return { threads, open, version, select: setOpenId, load, close: () => { setOpenId(null); setOpen(null); } };
 }
 

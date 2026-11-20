@@ -100,3 +100,13 @@
 .sp-rate__btn:disabled { cursor: progress; }
 .sp-rate__note { font-size: .82rem; color: var(--color-muted); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .sp-rate__btn { transition: none; } .sp-rate__btn:active { transform: none; } }
+/* Chọn người nhận kiểu Messenger (add-launch-access): Chapy (AI trả lời liền) / đội ChapyVoca (người thật, vào hộp thư quản trị) */
+.sp-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sp-mode__btn { display: flex; align-items: center; gap: 10px; min-block-size: 56px; padding: 8px 12px; border: 2px solid transparent; border-radius: 16px; background: var(--color-surface-raised); color: inherit; font: inherit; text-align: start; cursor: pointer; transition: border-color .15s, transform .15s; }
+.sp-mode__btn[aria-checked="true"] { border-color: var(--sun-orange); background: color-mix(in srgb, var(--sun-orange) 12%, var(--color-surface-raised)); }
+.sp-mode__btn:active { transform: scale(.98); }
+.sp-mode__btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.sp-mode__btn > span:last-child { display: grid; gap: 1px; min-inline-size: 0; }
+.sp-mode__btn small { color: var(--color-muted); font-size: .8rem; }
+.sp-mode__icon { font-size: 1.6rem; }
+@media (max-width: 420px) { .sp-mode { grid-template-columns: 1fr; } }
