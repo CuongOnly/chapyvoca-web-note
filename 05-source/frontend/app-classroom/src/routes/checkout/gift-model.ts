@@ -24,8 +24,7 @@ export type GiftLoad = { readonly kind: "loading" } | { readonly kind: "error" }
 export function readStored(raw: string | null): Gift | null {
   try {
     const parsed = createGiftContract.response.safeParse(raw ? JSON.parse(raw) : null);
-    if (!parsed.success || !parsed.data.qrUrl.startsWith("https://")) return null;
-    return { ...parsed.data, qrUrl: parsed.data.qrUrl.replace("template=compact", "template=qronly") }; // mã lưu từ trước: dùng QR thuần như mã mới
+    return parsed.success && parsed.data.qrUrl.startsWith("https://") ? parsed.data : null;
   } catch {
     return null;
   }
@@ -44,12 +43,11 @@ async function stillPending(g: Gift): Promise<boolean> {
   return r?.ok === true && r.value.status === "pending";
 }
 
-/** Lấy lượt tặng đang chờ hoặc tạo mới. `enabled` = false → chưa làm gì (chân trang chưa cuộn tới). */
-export function useGift(enabled = true): readonly [GiftLoad, () => void] {
+/** Lấy lượt tặng đang chờ hoặc tạo mới (thẻ chân trang chỉ được gắn khi sắp cuộn tới). */
+export function useGift(): readonly [GiftLoad, () => void] {
   const [load, setLoad] = useState<GiftLoad>({ kind: "loading" });
   const [tries, setTries] = useState(0);
   useEffect(() => {
-    if (!enabled) return undefined;
     let live = true;
     const run = async (): Promise<GiftLoad> => {
       const saved = await store.get();
@@ -66,7 +64,7 @@ export function useGift(enabled = true): readonly [GiftLoad, () => void] {
       if (next.kind === "error" && tries < AUTO_RETRIES) again = setTimeout(() => { setTries((n) => n + 1); }, RETRY_MS * (tries + 1) ** 2); // máy chủ bận / quá tần suất → tự thử lại (3 s, 12 s, 27 s)
     });
     return () => { live = false; if (again) clearTimeout(again); };
-  }, [enabled, tries]);
+  }, [tries]);
   return [load, () => { setLoad({ kind: "loading" }); setTries((n) => n + 1); }];
 }
 

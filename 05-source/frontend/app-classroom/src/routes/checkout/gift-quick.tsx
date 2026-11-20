@@ -9,11 +9,26 @@
 import type { ReactNode } from "react";
 import { SiteLink } from "../site/site-link";
 import { useCheckoutT as useT } from "./checkout-t";
-import { useGift, useReceived } from "./gift-model";
+import { useGift, useReceived, type GiftLoad } from "./gift-model";
 import { CRY, GiftThanks } from "./gift-thanks";
 import "./gift.css";
 
 const QR_FOOT = 220; // QR to, rõ trong thẻ chân trang
+
+/** Ô QR: đang tải → khung giữ chỗ; lỗi → nút thử lại; sẵn sàng → QR + mã CG…. */
+function QrBox({ load, retry }: { readonly load: GiftLoad; readonly retry: () => void }): ReactNode {
+  const t = useT();
+  if (load.kind === "loading") return <div className="gf-quick__qr gf-quick__qr--wait" aria-hidden="true" />;
+  if (load.kind === "error") {
+    return <div className="gf-quick__qr gf-quick__err" role="alert" data-testid="footer-gift-error"><p>{t("gift.error")}</p><button type="button" className="gf-quick__retry" onClick={retry}>{t("gift.retry")}</button></div>;
+  }
+  return (
+    <figure className="gf-quick__qr" data-testid="footer-gift-qr">
+      <img src={load.gift.qrUrl} width={QR_FOOT} height={QR_FOOT} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" />
+      <figcaption><b className="gf-quick__code">{load.gift.code}</b></figcaption>
+    </figure>
+  );
+}
 
 /** Thẻ QR gọn ở chân trang (dưới "Liên kết"): Chapy rưng rưng + QR quét liền + nội dung; tiền về → cúi chào ngay tại chỗ. */
 export function GiftQuick(): ReactNode {
@@ -27,13 +42,7 @@ export function GiftQuick(): ReactNode {
         <img className="gf-cry gf-quick__chapy" src={CRY} alt="" width={72} height={69} />
         <p className="gf-quick__say">{t("gift.quickSay")}</p>
       </div>
-      {load.kind === "ready" ? (
-        <figure className="gf-quick__qr" data-testid="footer-gift-qr">
-          <img src={load.gift.qrUrl} width={QR_FOOT} height={QR_FOOT} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" />
-          <figcaption><b className="gf-quick__code">{load.gift.code}</b></figcaption>
-        </figure>
-      ) : load.kind === "error" ? <div className="gf-quick__qr gf-quick__err" role="alert" data-testid="footer-gift-error"><p>{t("gift.error")}</p><button type="button" className="gf-quick__retry" onClick={retry}>{t("gift.retry")}</button></div>
-        : <div className="gf-quick__qr gf-quick__qr--wait" aria-hidden="true" />}
+      <QrBox load={load} retry={retry} />
       <SiteLink href="/tang-co" className="gf-quick__more" testId="footer-gift-more">🌿 {t("gift.footer.cta")} ›</SiteLink>
     </div>
   );
