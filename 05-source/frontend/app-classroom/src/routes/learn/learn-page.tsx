@@ -21,12 +21,14 @@ import { DeckView } from "./deck-view";
 import { LoadState } from "./learn-bits";
 import { LEARN_TABS, levelsFor, tabOfPath, type LearnTab } from "./learn-tabs";
 import { SpeakingView } from "./speaking-view";
+import { StarterView } from "./starter-view";
 import { GrammarView, ReadingView, SentencesView } from "./text-views";
 import "../home/home.css";
 import "./learn.css";
 
 /** Ký tự Hán tự nghệ thuật in chìm theo từng góc học. */
 const CORNER_SEALS: Readonly<Record<string, string>> = {
+  "mo-dau": "拼",
   "tu-vung": "词",
   "ngu-phap": "法",
   "luong-tu": "量",
@@ -52,8 +54,8 @@ function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
             <span className="bento-seal" aria-hidden="true" lang="zh">{CORNER_SEALS[tab.slug] ?? "汉"}</span>
             <span className="ln-corner__icon"><Icon name={tab.view === "speaking" ? "speak" : tab.view === "sentences" ? "chat" : "book"} size={28} /></span>
             <span className="ln-corner__name">{t(tab.key)}</span>
-            <span className="ln-corner__n">{t("learn.items", { n: cornerTotal(m, tab) })}</span>
-            {progress && tab.view !== "reading" && tab.view !== "speaking" && <CornerBar total={cornerTotal(m, tab)} p={progress.get(tab.slug) ?? { learned: 0, memorized: 0 }} />}
+            <span className="ln-corner__n">{tab.view === "starter" ? t("learn.starterHint") : t("learn.items", { n: cornerTotal(m, tab) })}</span>
+            {progress && tab.view !== "reading" && tab.view !== "speaking" && tab.view !== "starter" && <CornerBar total={cornerTotal(m, tab)} p={progress.get(tab.slug) ?? { learned: 0, memorized: 0 }} />}
           </SiteLink>
         </li>
       ))}
@@ -91,6 +93,7 @@ function CornerBar({ total, p }: { readonly total: number; readonly p: CornerPro
 function Corner({ tab, m }: { readonly tab: LearnTab; readonly m: ZhManifest }): ReactNode {
   const levels = levelsFor(m, tab);
   switch (tab.view) {
+    case "starter": return <StarterView />;
     case "deck": return <DeckView key={tab.deck} deck={tab.deck} levels={levels} />;
     case "grammar": return <GrammarView levels={levels} />;
     case "sentences": return <SentencesView levels={levels} />;

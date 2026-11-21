@@ -11,6 +11,7 @@ import type { ZhDeck, ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { useLoad, zhPacks } from "../shared/zh-store";
+import { SiteLink } from "../site/site-link";
 import { useLevel } from "./use-level";
 import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
 import { LevelProgress, useStatusFilter } from "./progress-bits";
@@ -68,11 +69,15 @@ function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readon
 
 /** Một bộ từ với chọn cấp. */
 export function DeckView({ deck, levels }: { readonly deck: ZhDeck; readonly levels: readonly ZhLevel[] }): ReactNode {
+  const t = useT();
   const [level, setLevel] = useLevel(levels);
   const data = useLoad(`${deck}-${level}`, () => zhPacks().vocab(deck, level));
   return (
     <>
-      <LevelChips levels={levels} value={level} onChange={setLevel} />
+      <div className="st-level-bar">
+        {deck === "tu_vung_mau" && <SiteLink href="/hoc/mo-dau" className="ln-chip st-chip">🌱 {t("learn.starterBeforeHsk1")}</SiteLink>}
+        <LevelChips levels={levels} value={level} onChange={setLevel} />
+      </div>
       {data.state === "ready" ? <WordList key={`${deck}-${level}`} words={data.value} level={level} /> : <LoadState data={data} level={level} />}
     </>
   );

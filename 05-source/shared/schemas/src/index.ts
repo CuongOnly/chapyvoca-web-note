@@ -51,3 +51,5 @@ export { zhGapsSchema } from "./zh/zh-gaps.schema";
 export type { ZhGapRow, ZhGaps } from "./zh/zh-gaps.schema";
 export { isGrammarPackKey, ZH_PACK_KEY_RE, zhPackEditRowSchema, zhPackGrammarPayloadSchema, zhPackItemSchema, zhPackKeySchema, zhPackPayloadSchema, zhPackVocabPayloadSchema } from "./zh/zh-pack-edit.schema";
 export type { ZhPackEditRow, ZhPackGrammarPayload, ZhPackItem, ZhPackPayload, ZhPackVocabPayload } from "./zh/zh-pack-edit.schema";
+export { zhStarterPackSchema } from "./zh/zh-starter.schema";
+export type { ZhStarterPack, ZhStarterPhoneme, ZhStarterRadical, ZhStarterStroke } from "./zh/zh-starter.schema";

@@ -11,10 +11,11 @@ import { ZH_LEVELS, type ZhDeck, type ZhLevel, type ZhManifest } from "@classpla
 /** Một góc học. */
 export type LearnTab =
   | { readonly slug: string; readonly view: "deck"; readonly deck: ZhDeck; readonly key: string }
-  | { readonly slug: string; readonly view: "grammar" | "sentences" | "reading" | "speaking"; readonly key: string };
+  | { readonly slug: string; readonly view: "starter" | "grammar" | "sentences" | "reading" | "speaking"; readonly key: string };
 
-/** Mọi góc học theo thứ tự hiển thị. */
+/** Mọi góc học theo thứ tự hiển thị (Mở đầu nằm trước HSK 1). */
 export const LEARN_TABS: readonly LearnTab[] = [
+  { slug: "mo-dau", view: "starter", key: "site.learn.starter" },
   { slug: "tu-vung", view: "deck", deck: "tu_vung_mau", key: "site.learn.vocab" },
   { slug: "ngu-phap", view: "grammar", key: "site.learn.grammar" },
   { slug: "ly-hop", view: "deck", deck: "dong_tu_ly_hop", key: "site.learn.separable" },
@@ -40,6 +41,7 @@ export function packKindOf(tab: LearnTab): "vocab-index" | "sentences" | "gramma
 
 /** Các cấp có dữ liệu cho một góc (theo manifest). */
 export function levelsFor(m: ZhManifest, tab: LearnTab): ZhLevel[] {
+  if (tab.view === "starter") return [];
   const kind = packKindOf(tab);
   const deck = tab.view === "deck" ? tab.deck : undefined;
   const have = new Set(m.packs.filter((p) => p.kind === kind && p.deck === deck).map((p) => p.level));
