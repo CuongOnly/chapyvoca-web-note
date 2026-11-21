@@ -251,6 +251,25 @@
 }
 .hm-teach__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 16px; }
 .hm-teach__head .hm-lead { flex: 1 1 20rem; }
+/* "Về ChapyVoca" + Hỏi nhanh (SEO: nội dung hiển thị khớp FAQPage) */
+.hm-about {
+  margin-block-start: 16px; padding: clamp(18px, 2.8vw, 30px); border-radius: 28px; display: grid; gap: 14px;
+  background: var(--color-surface-raised); border: 1.5px solid color-mix(in srgb, var(--sun-strong) 30%, transparent);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .8), 0 10px 28px -10px color-mix(in srgb, var(--sun-shadow) 18%, transparent);
+}
+.hm-about__intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.hm-about__chapy { inline-size: clamp(72px, 9vw, 112px); block-size: auto; }
+.hm-about__faq-h { margin: 6px 0 0; font: 800 1.1rem/1.3 var(--font-display); }
+.hm-about__faq { display: grid; gap: 8px; }
+@media (min-width: 900px) { .hm-about__faq { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.hm-faq { border-radius: 16px; background: var(--sun-soft); border: 1px solid color-mix(in srgb, var(--sun-strong) 22%, transparent); }
+.hm-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 48px; padding: 10px 16px; cursor: pointer; list-style: none; font-weight: 750; }
+.hm-faq__q::-webkit-details-marker { display: none; }
+.hm-faq__q::after { content: "+"; flex: none; display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; font-weight: 800; color: var(--color-primary); background: var(--color-surface-raised); transition: transform 180ms var(--ease-out); }
+.hm-faq[open] > .hm-faq__q::after { transform: rotate(45deg); }
+.hm-faq__q:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 16px; }
+.hm-faq__a { margin: 0; padding: 0 16px 14px; color: var(--color-muted); line-height: 1.55; }
+@media (max-width: 479.98px) { .hm-about__intro { grid-template-columns: 1fr; justify-items: start; } }
 .hm-teach .lp-section { padding-block: 0; }
 .hm-teach .lp-section > h2 { display: none; }
 

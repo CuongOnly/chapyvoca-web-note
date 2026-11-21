@@ -13,6 +13,7 @@ import { Steps } from "../landing/landing-sections";
 import { SiteLayout } from "../site/site-layout";
 import { DailyCommandDeck } from "./daily-deck";
 import { GameArena } from "./game-arena";
+import { HomeAbout } from "./home-about";
 import { LearningMap } from "./learning-map";
 import { StudyBoard } from "./study-board";
 import "./home.css";
@@ -56,6 +57,7 @@ export function HomePage(): ReactNode {
         <GameArena />
       </div>
       <TeacherBand />
+      <HomeAbout />
     </SiteLayout>
   );
 }

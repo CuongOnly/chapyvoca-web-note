@@ -2,10 +2,12 @@
  * @file 05-source/frontend/app-classroom/src/app/seo.ts
  * @purpose SEO một chỗ cho cả lúc chạy (cập nhật <head> khi đổi trang) lẫn lúc build (prerender từng trang công khai + sitemap): danh sách trang công khai lập chỉ mục được (tiêu đề, mô tả, độ ưu tiên), trang cá nhân → noindex; cài đặt quản trị nhóm "seo" (tên site, mẫu tiêu đề, mô tả, từ khoá, ảnh chia sẻ, mã xác minh Google/Bing, tiêu đề + mô tả riêng của 7 trang chính) đè mặc định; dựng thẻ meta / canonical / Open Graph / Twitter / JSON-LD (WebSite + EducationalOrganization + BreadcrumbList, Course cho góc học); thoát ký tự khi ghi chuỗi HTML (không chèn mã)
  * @exports SEO_ORIGIN, SeoPage, SEO_PAGES, SEO_OVERRIDABLE, SeoMeta, seoFor, seoHeadHtml, applySeo, sitemapXml
- * @reuses -
+ * @reuses routes/home/i18n/vi.json (Hỏi nhanh — cùng nguồn chữ với khối hiển thị trên trang chủ)
  * @standards SEC (escape — dữ liệu quản trị là DỮ LIỆU), PERFORMANCE (thuần, không thư viện), ADR-0013 (cài đặt quản trị)
  * @change openspec/changes/add-seo-admin
  */
+
+import homeVi from "../routes/home/i18n/vi.json";
 
 /** Domain chuẩn (canonical). */
 export const SEO_ORIGIN = "https://chapyvoca.io.vn";
@@ -15,7 +17,7 @@ export interface SeoPage { readonly id: string; readonly path: string; readonly 
 
 /** Trang công khai lập chỉ mục được (thứ tự = sitemap). */
 export const SEO_PAGES: readonly SeoPage[] = [
-  { id: "home", path: "/", priority: 1, title: "Học tiếng Trung miễn phí: từ vựng HSK 1–9, trò chơi, luyện dịch", description: "ChapyVoca giúp học từ vựng tiếng Trung HSK 1–9 qua thẻ ghi nhớ, 12 trò chơi, luyện dịch và luyện nói. Theo dõi từ đã học, nhớ lâu với lặp lại ngắt quãng. HSK 1–2 miễn phí." },
+  { id: "home", path: "/", priority: 1, title: "Học tiếng Trung miễn phí cùng capybara Chapy", description: "ChapyVoca (Chapy Voca) – học tiếng Trung miễn phí cùng chú capybara Chapy: từ vựng HSK 1–9 có pinyin, Hán Việt, 12 trò chơi, luyện dịch, luyện nói." },
   { id: "learn", path: "/hoc", priority: 0.9, title: "Góc học tập tiếng Trung: từ vựng, ngữ pháp, mẫu câu", description: "Học tiếng Trung theo cấp HSK: từ vựng, ngữ pháp, động từ ly hợp, lượng từ, từ vựng thương mại, mẫu câu giao tiếp, luyện nói và đọc mỗi ngày — có thanh tiến độ cho từng góc." },
   { id: "vocab", path: "/hoc/tu-vung", priority: 0.9, course: true, title: "Từ vựng HSK 1–9 có pinyin, Hán Việt, ví dụ và phát âm", description: "Danh sách từ vựng HSK 3.0 từ cấp 1 đến 7–9: chữ Hán, pinyin, nghĩa tiếng Việt, âm Hán Việt, câu ví dụ và phát âm chuẩn. Lọc từ chưa học, đánh dấu sao để ôn." },
   { id: "grammar", path: "/hoc/ngu-phap", priority: 0.8, course: true, title: "Ngữ pháp tiếng Trung HSK theo cấp, có ví dụ", description: "Các điểm ngữ pháp tiếng Trung theo cấp HSK, giải thích dễ hiểu bằng tiếng Việt kèm câu ví dụ có pinyin và phát âm." },
@@ -47,14 +49,27 @@ export interface SeoMeta {
 }
 
 const str = (v: unknown, d: string): string => (typeof v === "string" && v.trim() !== "" ? v.trim() : d);
-/** Nội dung trang chủ ĐÃ DUYỆT (test seo-output ghim) — chỉ quản trị đổi được. */
+/** Nội dung trang chủ (test seo-output ghim) — chủ site 2026-11-22: thương hiệu "ChapyVoca / Chapy Voca / Chapy tiếng Trung" + "học tiếng Trung miễn phí" + capybara Chapy; quản trị vẫn đè được. */
 const HOME = {
-  title: "ChapyVoca - Nền tảng học từ vựng tiếng Trung & Luyện thi HSK Miễn phí",
-  description: "ChapyVoca là nền tảng học từ vựng tiếng Trung và luyện thi HSK 1-6 tốt nhất. Tính năng học qua trò chơi, flashcard thông minh giúp nhớ nhanh, thi đậu HSK dễ dàng.",
-  ogTitle: "ChapyVoca - Học từ vựng tiếng Trung & Luyện thi HSK",
-  ogDescription: "Học từ vựng tiếng Trung qua Flashcard và trò chơi tương tác. Ôn thi HSK hiệu quả với ChapyVoca.",
+  title: "ChapyVoca (Chapy Voca) – Học tiếng Trung miễn phí cùng capybara Chapy",
+  description: "ChapyVoca (Chapy Voca) – học tiếng Trung miễn phí cùng chú capybara Chapy: từ vựng HSK 1–9 có pinyin, Hán Việt, 12 trò chơi, luyện dịch, luyện nói. Không cần cài app.",
+  ogTitle: "ChapyVoca – Học tiếng Trung miễn phí cùng capybara Chapy",
+  ogDescription: "Học tiếng Trung free cùng chú capybara Chapy: từ vựng HSK 1–9, 12 trò chơi, luyện dịch, luyện nói — ngay trên trình duyệt.",
 } as const;
-const DEFAULT_KEYWORDS = "học từ vựng tiếng trung, luyện thi hsk, từ vựng hsk 1, từ vựng hsk 2, phần mềm học tiếng trung, chapyvoca";
+const DEFAULT_KEYWORDS = "chapyvoca, chapy voca, chapy tiếng trung, chapy voca tiếng trung, học tiếng trung miễn phí, học tiếng trung free, học tiếng trung online, capybara tiếng trung, kapybara tiếng trung, từ vựng hsk, luyện thi hsk";
+/** Tên khác của thương hiệu (Google "site name" + truy vấn thương hiệu). */
+const ALT_NAMES = ["Chapy Voca", "Chapy", "Chapy tiếng Trung", "Chapy Voca tiếng Trung", "ChapyVoca tiếng Trung", "chapyvoca.io.vn"];
+const ORG_DESC = "ChapyVoca (Chapy Voca) – website học tiếng Trung miễn phí cùng chú capybara Chapy: từ vựng HSK 1–9, ngữ pháp, mẫu câu, trò chơi, luyện dịch, luyện nói.";
+/** Số thứ tự các câu hỏi có trong file chữ (about.q1, about.q2…). */
+const FAQ_IDS = Object.keys(homeVi).flatMap((k) => /^about\.q(\d+)$/u.exec(k)?.[1] ?? []).map(Number);
+const faqText = (k: string): string => { const v: unknown = Reflect.get(homeVi, k); return typeof v === "string" ? v : ""; };
+
+/** Riêng trang chủ: ứng dụng học miễn phí (WebApplication) + Hỏi nhanh (FAQPage — trùng chữ khối "Về ChapyVoca" đang hiển thị). */
+function homeLd(siteName: string): Record<string, unknown>[] {
+  const app = { "@type": "WebApplication", "@id": `${SEO_ORIGIN}/#app`, name: siteName, alternateName: ALT_NAMES, url: SEO_ORIGIN, applicationCategory: "EducationalApplication", operatingSystem: "Web, Android, iOS", inLanguage: "vi", isAccessibleForFree: true, description: ORG_DESC, offers: { "@type": "Offer", price: "0", priceCurrency: "VND" }, publisher: { "@id": `${SEO_ORIGIN}/#org` } };
+  const faq = { "@type": "FAQPage", "@id": `${SEO_ORIGIN}/#faq`, inLanguage: "vi", mainEntity: FAQ_IDS.map((n) => ({ "@type": "Question", name: faqText(`about.q${String(n)}`), acceptedAnswer: { "@type": "Answer", text: faqText(`about.a${String(n)}`) } })) };
+  return [app, faq];
+}
 
 /** Trang khớp đường dẫn ("/hoc/tu-vung/" → vocab); không có → null. */
 function pageOf(path: string): SeoPage | null {
@@ -65,8 +80,9 @@ function pageOf(path: string): SeoPage | null {
 /** JSON-LD: WebSite + tổ chức giáo dục + breadcrumb (+ Course cho góc học). */
 function jsonLdOf(page: SeoPage | null, m: { readonly siteName: string; readonly canonical: string; readonly title: string; readonly description: string }): string {
   const { siteName, canonical, title, description } = m;
-  const org = { "@type": "EducationalOrganization", "@id": `${SEO_ORIGIN}/#org`, name: siteName, url: SEO_ORIGIN, logo: `${SEO_ORIGIN}/icon-512.png` };
-  const graph: Record<string, unknown>[] = [{ "@type": "WebSite", "@id": `${SEO_ORIGIN}/#site`, name: siteName, url: SEO_ORIGIN, inLanguage: "vi", publisher: { "@id": `${SEO_ORIGIN}/#org` } }, org];
+  const org = { "@type": "EducationalOrganization", "@id": `${SEO_ORIGIN}/#org`, name: siteName, alternateName: ALT_NAMES, url: SEO_ORIGIN, logo: `${SEO_ORIGIN}/icon-512.png`, description: ORG_DESC, slogan: "Học tiếng Trung miễn phí cùng capybara Chapy" };
+  const graph: Record<string, unknown>[] = [{ "@type": "WebSite", "@id": `${SEO_ORIGIN}/#site`, name: siteName, alternateName: ALT_NAMES, url: SEO_ORIGIN, description: ORG_DESC, inLanguage: "vi", publisher: { "@id": `${SEO_ORIGIN}/#org` } }, org];
+  if (page?.id === "home") graph.push(...homeLd(siteName));
   if (page && page.path !== "/") {
     const parts = page.path.split("/").filter(Boolean);
     const items = [{ name: siteName, url: SEO_ORIGIN }, ...parts.map((_, i) => { const p = "/" + parts.slice(0, i + 1).join("/"); return { name: pageOf(p)?.title ?? p, url: SEO_ORIGIN + p }; })];

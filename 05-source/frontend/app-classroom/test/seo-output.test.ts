@@ -27,13 +27,24 @@ function sitemapLocations(xml: string): string[] {
 }
 
 describe("Homepage metadata uses the canonical origin", () => {
+  it("names the brand variants and the free FAQ in structured data that matches the visible About block", () => {
+    const ld = /<script type="application\/ld\+json" id="seo-jsonld">([^<]+)<\/script>/u.exec(html)?.[1] ?? "{}";
+    const graph: unknown = JSON.parse(ld);
+    const text = JSON.stringify(graph);
+    for (const name of ["Chapy Voca", "Chapy tiếng Trung", "FAQPage", "WebApplication", "isAccessibleForFree"]) expect(text).toContain(name);
+    const faq = /"@type":"FAQPage".*?"mainEntity":\[(.*?)\]\}/u.exec(text)?.[1] ?? "";
+    expect(faq.match(/"@type":"Question"/gu)?.length).toBe(5); // đủ 5 câu, không rỗng
+    expect(html).toContain('data-testid="home-about"'); // khối hiển thị được dựng sẵn trong HTML
+    expect(html).toContain("ChapyVoca có miễn phí không?");
+  });
+
   it("publishes the approved Chinese HSK title, description, canonical and share metadata", () => {
-    expect(html).toContain("<title>ChapyVoca - Nền tảng học từ vựng tiếng Trung &amp; Luyện thi HSK Miễn phí</title>");
-    expect(metaContent(html, "description")).toBe("ChapyVoca là nền tảng học từ vựng tiếng Trung và luyện thi HSK 1-6 tốt nhất. Tính năng học qua trò chơi, flashcard thông minh giúp nhớ nhanh, thi đậu HSK dễ dàng.");
-    expect(metaContent(html, "keywords")).toBe("học từ vựng tiếng trung, luyện thi hsk, từ vựng hsk 1, từ vựng hsk 2, phần mềm học tiếng trung, chapyvoca");
+    expect(html).toContain("<title>ChapyVoca (Chapy Voca) – Học tiếng Trung miễn phí cùng capybara Chapy</title>");
+    expect(metaContent(html, "description")).toBe("ChapyVoca (Chapy Voca) – học tiếng Trung miễn phí cùng chú capybara Chapy: từ vựng HSK 1–9 có pinyin, Hán Việt, 12 trò chơi, luyện dịch, luyện nói. Không cần cài app.");
+    expect(metaContent(html, "keywords")).toBe("chapyvoca, chapy voca, chapy tiếng trung, chapy voca tiếng trung, học tiếng trung miễn phí, học tiếng trung free, học tiếng trung online, capybara tiếng trung, kapybara tiếng trung, từ vựng hsk, luyện thi hsk");
     expect(html).toMatch(/<link\s+rel=["']canonical["']\s+href=["']https:\/\/chapyvoca\.io\.vn\/?["']/);
-    expect(metaContent(html, "og:title")).toBe("ChapyVoca - Học từ vựng tiếng Trung &amp; Luyện thi HSK");
-    expect(metaContent(html, "og:description")).toBe("Học từ vựng tiếng Trung qua Flashcard và trò chơi tương tác. Ôn thi HSK hiệu quả với ChapyVoca.");
+    expect(metaContent(html, "og:title")).toBe("ChapyVoca – Học tiếng Trung miễn phí cùng capybara Chapy");
+    expect(metaContent(html, "og:description")).toBe("Học tiếng Trung free cùng chú capybara Chapy: từ vựng HSK 1–9, 12 trò chơi, luyện dịch, luyện nói — ngay trên trình duyệt.");
     expect(metaContent(html, "og:url")).toBe("https://chapyvoca.io.vn");
     expect(metaContent(html, "og:type")).toBe("website");
     expect(metaContent(html, "og:image")).toBe("https://chapyvoca.io.vn/banner-share.jpg");

@@ -107,12 +107,12 @@ export default defineConfig({
       { name: "zone-fx", test: /engine-kit.src.fx./ }, // pháo giấy dùng chung (trò chơi + chúc mừng) — chunk nhỏ riêng, trò chơi không kéo theo cả gói hiệu ứng
       { name: "zone-delight", test: /src.features.delight./ }, // con trỏ sinh động, Chapy chạy quanh trang, pháo chúc mừng — nạp lười sau khi trang rảnh (add-delight-effects)
       { name: "zone-drive", test: /src.features.drive-backup./ }, // sao lưu ảnh lên Drive (ADR-0020 §5): chỉ tải ở bảng thiết lập
-      { name: "zone-seo", test: /src.app.seo.ts/ }, // dữ liệu SEO từng trang (add-seo-admin): nạp lười, không cộng vào shell
+      { name: "zone-seo", test: /src.(app.seo.ts|routes.home.i18n.vi.json)/ }, // dữ liệu SEO từng trang (add-seo-admin): nạp lười, không cộng vào shell
       { name: "zone-checkout", test: /src.routes.checkout./ }, // Mua gói + thẻ quyền dùng (add-paywall): chunk riêng, không cộng vào shell
       { name: "zone-practice", test: /src.routes.practice.|schemas.src.zh.practice-settings/ }, // Luyện dịch: chunk riêng — trang chủ (tải tĩnh zone-learn vì daily-deck) không tải kèm
       // Hợp đồng + lời gọi API CHỈ các khu dùng (mua gói, tặng cỏ, đánh giá, Học theo nghề, thi đua, hỏi đáp) — nằm cạnh khu, không cộng vào shell (add-launch-access)
       { name: "zone-api", test: /(api-client.src.endpoints|schemas.src.api).(billing.|learner.(get-my-league|get-support-thread|ask-chapy|request-human|rate-support-message|send-support-message)|public.(get-league|get-careers?|submit-rating|get-zh-pack-edits))|schemas.src.zh.(career-pack|support|league|zh-pack-edit)\.schema/ },
-      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.daily-deck|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t|pack-unlock|lock-banner|lock-i18n|level-gate|zh-store|pack-edits)|app.(zh-words|xp-sync|progress-sync|progress-merge|api-zone))|shared.domain.src.zh.pack-gate|frontend.content.src.zh.(load-pack|fetch-pack|lexicon-client|speech|speech-check|align-pinyin|pinyin-of|phrase-tokens)/ }, // + trang cá nhân học viên & Bento deck (ADR-0017) + khoá HSK 3+ (add-paywall)
+      { name: "zone-learn", test: /src.(routes.(learn|review|schedule|account|league|careers|support).|routes.home.(daily-deck|home-about|i18n.)|routes.shared.(glossed|speak-check|listen|selection-gloss|selection-model|motion-primitives|zone-t|pack-unlock|lock-banner|lock-i18n|level-gate|zh-store|pack-edits)|app.(zh-words|xp-sync|progress-sync|progress-merge|api-zone))|shared.domain.src.zh.pack-gate|frontend.content.src.zh.(load-pack|fetch-pack|lexicon-client|speech|speech-check|align-pinyin|pinyin-of|phrase-tokens)/ }, // + trang cá nhân học viên & Bento deck (ADR-0017) + khoá HSK 3+ (add-paywall)
     ] } } },
   },
   server: { port: 5173, strictPort: false, proxy: { "/api": "http://127.0.0.1:8787" } }, // dev: API chạy riêng (pnpm server:start)

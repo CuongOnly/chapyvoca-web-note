@@ -26,7 +26,7 @@ describe("SEO", () => {
     expect(m.title).toBe("Trò chơi tiếng Trung — Chapy");
     expect(m.image).toBe("https://chapyvoca.io.vn/og-image.jpg");
     expect(seoHeadHtml(m)).toContain('<meta name="google-site-verification" content="abc-123">');
-    expect(seoFor("/", {}).title).toBe("ChapyVoca - Nền tảng học từ vựng tiếng Trung & Luyện thi HSK Miễn phí"); // nội dung trang chủ đã duyệt
+    expect(seoFor("/", {}).title).toBe("ChapyVoca (Chapy Voca) – Học tiếng Trung miễn phí cùng capybara Chapy"); // thương hiệu + "miễn phí" (chủ site 2026-11-22)
     expect(seoFor("/ca-nhan", {}).index).toBe(false);
     expect(seoHeadHtml(seoFor("/ca-nhan", {}))).toContain('content="noindex, follow"');
   });
