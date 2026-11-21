@@ -35,11 +35,15 @@ describe("Chinese for careers", () => {
     await p.close();
   });
 
-  it("a built lesson shows 30 phrases with 'Xem thêm' and no dialogue tab; fits a 360 px phone", async () => {
+  it("a built lesson shows its authored A/B dialogue and 30 phrases with 'Xem thêm'; one without a dialogue has no dialogue tab; fits a 360 px phone", async () => {
     const p = await browser.newPage({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    await p.goto(`${site.url}/nghe-nghiep/ke-toan/thanh-toan-cong-no`);
+    await p.getByTestId("career-vocab").waitFor({ timeout: 10_000 });
+    expect(await p.getByTestId("career-tab-dialogue").count()).toBe(0); // bài chưa có hội thoại → không có tab trống
     await p.goto(`${site.url}/nghe-nghiep/ke-toan/hoa-don-thue`);
     await p.getByTestId("career-vocab").waitFor({ timeout: 10_000 });
-    expect(await p.getByTestId("career-tab-dialogue").count()).toBe(0);
+    await p.getByTestId("career-tab-dialogue").click(); // hội thoại A/B viết tay (enrich-career-lessons), gắn ngay khi dựng
+    expect(await p.locator(".cr-line").count()).toBe(6);
     await p.getByTestId("career-tab-phrases").click();
     expect(await p.locator("[data-testid=career-phrases] > li").count()).toBe(30);
     await p.getByTestId("career-phrases-more").click();

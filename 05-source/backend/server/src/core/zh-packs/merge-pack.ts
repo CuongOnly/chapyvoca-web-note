@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/zh-packs/merge-pack.ts
  * @purpose Đọc gói tĩnh HSK/Ngữ pháp theo packKey (không path traversal), gộp với bản sửa/thêm/xoá mềm từ DB, cấp mã mới cho mục thêm tay và lọc + phân trang nhẹ cho bảng Admin
- * @exports packFileOf, loadBaseItems, mergePackItems, nextCustomItemId, filterAndPage, invalidatePackEditsCache, packEditsVersion
+ * @exports packFileOf, loadBaseItems, mergePackItems, nextCustomItemId, filterAndPage, packEditsVersion
  * @reuses @classplay/schemas (isGrammarPackKey, zhPackGrammarPayloadSchema, zhPackVocabPayloadSchema), core/zh/pack-files
  * @standards SEC-07, SEC-24, CC-01, PERFORMANCE
  * @change openspec/changes/add-admin-hsk-cms
@@ -15,7 +15,6 @@ import { readPackFile } from "../zh/pack-files";
 
 const CUSTOM_ID_BASE = 1_000_000;
 const VERSION_HEX_LEN = 16;
-const editsVersionMap = new Map<string, string>();
 
 /** Tên tệp tĩnh tương ứng với packKey đã kiểm regex. */
 export function packFileOf(packKey: string): string {
@@ -60,8 +59,8 @@ function parseEditPayload(packKey: string, raw: Record<string, unknown>): ZhPack
   return parsed.success ? parsed.data : null;
 }
 
-/** Gộp gói tĩnh + bản ghi đè từ DB (bảo toàn thứ tự gốc, mục mới thêm xếp cuối). */
-export function mergePackItems(packKey: string, base: readonly ZhPackItem[], edits: readonly ZhPackEditRow[]): {
+/** Gộp gói tĩnh + bản ghi đè từ DB (bảo toàn thứ tự gốc, mục mới thêm xếp cuối). `keepDeleted` = bảng Admin: mục gốc đã xoá mềm vẫn hiện (source "deleted") để khôi phục; xuất/nhập Excel thì bỏ. */
+export function mergePackItems(packKey: string, base: readonly ZhPackItem[], edits: readonly ZhPackEditRow[], keepDeleted = false): {
   readonly items: ZhPackItem[]; readonly editedCount: number; readonly deletedCount: number;
 } {
   const editMap = new Map(edits.map((e) => [e.itemId, e]));
@@ -72,7 +71,7 @@ export function mergePackItems(packKey: string, base: readonly ZhPackItem[], edi
     const e = editMap.get(b.id);
     if (!e) { items.push(b); continue; }
     editMap.delete(b.id);
-    if (e.op === "delete") { deletedCount += 1; continue; }
+    if (e.op === "delete") { deletedCount += 1; if (keepDeleted) items.push({ ...b, source: "deleted" }); continue; }
     const payload = parseEditPayload(packKey, e.payload);
     if (payload) { editedCount += 1; items.push({ id: b.id, source: "edited", payload }); }
     else items.push(b);
@@ -111,17 +110,7 @@ export function filterAndPage(items: readonly ZhPackItem[], q: string, page: num
   return { total: matched.length, items: matched.slice(start, start + pageSize) };
 }
 
-/** Tính mã phiên bản ngắn (ETag) ổn định cho danh sách bản sửa của 1 gói. */
+/** Mã phiên bản ngắn (ETag) của danh sách bản sửa — băm thẳng từ dữ liệu DB mỗi lần (không đệm theo tiến trình → nhiều máy chủ / sửa từ nơi khác vẫn không trả bản cũ). */
 export function packEditsVersion(packKey: string, edits: readonly ZhPackEditRow[]): string {
-  const cached = editsVersionMap.get(packKey);
-  if (cached) return cached;
-  const hash = createHash("sha256").update(JSON.stringify(edits)).digest("hex").slice(0, VERSION_HEX_LEN);
-  editsVersionMap.set(packKey, hash);
-  return hash;
-}
-
-/** Xoá đệm phiên bản khi quản trị sửa/xoá/nhập gói. */
-export function invalidatePackEditsCache(packKey?: string): void {
-  if (packKey) editsVersionMap.delete(packKey);
-  else editsVersionMap.clear();
+  return createHash("sha256").update(packKey).update(JSON.stringify(edits)).digest("hex").slice(0, VERSION_HEX_LEN);
 }

@@ -105,4 +105,25 @@ describe("Launch: free for now, gift Chapy grass, 5-star rating", () => {
       await page.close();
     }
   });
+
+  it("a new learner picks a level right on the lesson page, then the lesson opens without leaving it", async () => {
+    const page = await browser.newPage({ locale: "vi-VN", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    const saved: unknown[] = [];
+    await page.route("**/api/learner/profile", (r) => {
+      if (r.request().method() === "POST") { saved.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true } }); }
+      return r.fulfill({ json: { googleName: "Bạn Mới", googleImage: null, googleLinked: true, profile: null } });
+    });
+    await page.goto(`${site.url}/hoc/tu-vung`);
+    await page.getByTestId("learn-onboard").waitFor({ timeout: 10_000 });
+    expect(new URL(page.url()).pathname).toBe("/hoc/tu-vung"); // không bị đẩy sang /ca-nhan
+    await page.getByTestId("profile-save").click();
+    await page.getByTestId("profile-level-error").waitFor(); // chưa chọn trình độ → Chapy nhắc
+    await page.getByTestId("level-2").click();
+    await page.getByTestId("profile-save").click();
+    await page.getByTestId("learn-onboard").waitFor({ state: "detached", timeout: 10_000 });
+    expect(new URL(page.url()).pathname).toBe("/hoc/tu-vung");
+    expect(saved).toHaveLength(1);
+    expect(await layoutProblems(page)).toEqual([]);
+    await page.close();
+  });
 });

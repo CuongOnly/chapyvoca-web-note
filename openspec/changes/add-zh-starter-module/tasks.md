@@ -26,3 +26,5 @@
 - [x] plan · 2026-11-21 · M3 của `add-zh-cms-and-starter` (Option A: gói tĩnh `starter.json` + `/hoc/mo-dau` trước HSK 1).
 - [x] design · 2026-11-21 · Thiết kế `zhStarterPackSchema`, `starter.json`, `StarterView` (Pinyin/Bộ thủ/Nét viết), 11 tệp.
 - [x] build · 2026-11-21 · Tạo schema, gói `starter.json`, `StarterView`, gắn trước HSK 1 + DOM test.
+- [x] review · 2026-11-21 · Chữ giao diện qua i18n (vi/en, giọng Chapy), tab đúng ARIA (tabpanel, mũi tên/Home/End), báo khi tìm bộ thủ không thấy, lọc trễ để gõ mượt.
+- [x] fix · 2026-11-21 · Mở đầu đứng đầu `LEARN_TABS` làm Ôn tập mặc định chọn "Mở đầu" (nạp nhầm ngữ pháp HSK 1) và Tổng kết đã học có góc 0/0 → thêm `isCardCorner`, chỉ góc có thẻ mới vào Ôn tập / tiến độ.

@@ -33,6 +33,11 @@
 .ad-scroll { overflow-x: auto; }
 .ad-table { border-collapse: collapse; inline-size: 100%; min-inline-size: 560px; }
 .ad-table th, .ad-table td { text-align: start; padding: 8px; border-block-end: 1px solid color-mix(in oklab, var(--color-on-surface) 12%, transparent); }
+.ad-row--deleted td:not(:last-child) { text-decoration: line-through; color: var(--color-muted); }
+.ad-src { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .85em; font-weight: 700; white-space: nowrap; background: color-mix(in oklab, var(--color-on-surface) 8%, transparent); }
+.ad-src--edited { background: color-mix(in oklab, var(--color-accent) 30%, transparent); }
+.ad-src--added { background: color-mix(in oklab, #3E8E3A 25%, transparent); }
+.ad-src--deleted { background: color-mix(in oklab, var(--color-danger) 18%, transparent); }
 .ad-signin { min-block-size: 100dvh; display: grid; place-items: center; padding: 16px; }
 .ad-signin-card { inline-size: min(100%, 440px); padding: 24px; display: grid; gap: 12px; }
 .ad-signin-card h1 { margin: 0; font-family: var(--font-display); }

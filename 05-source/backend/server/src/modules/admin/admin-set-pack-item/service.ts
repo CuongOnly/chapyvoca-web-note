@@ -12,7 +12,7 @@ import type { AuthUser } from "../../../core/auth/auth-plugin";
 import { withAdminRequest } from "../../../core/db/with-request";
 import { HttpError } from "../../../core/http/http-error";
 import type { RouteInput } from "../../../core/http/route-from-contract";
-import { invalidatePackEditsCache, loadBaseItems, nextCustomItemId } from "../../../core/zh-packs/merge-pack";
+import { loadBaseItems, nextCustomItemId } from "../../../core/zh-packs/merge-pack";
 import { listEditIds, saveEdit } from "./db";
 
 const BAD_REQUEST = 400;
@@ -37,6 +37,5 @@ export async function run(input: RouteInput<typeof adminSetPackItemContract>, de
     await saveEdit(tx, { packKey, itemId: resolved, op, payload });
     return resolved;
   });
-  invalidatePackEditsCache(packKey);
   return { packKey, itemId, op };
 }

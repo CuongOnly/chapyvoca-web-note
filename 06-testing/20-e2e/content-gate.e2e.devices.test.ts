@@ -6,7 +6,7 @@ import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readPack as read, servePacks } from "../50-devices/fake-packs";
 import { layoutProblems } from "../50-devices/viewports";
-import { serveDist, type DistServer } from "../50-devices/serve-dist";
+import { serveDist, type DistServer, TEST_PROFILE } from "../50-devices/serve-dist";
 import { openSales } from "../50-devices/open-sales";
 
 const APP = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom");
@@ -25,7 +25,7 @@ afterAll(async () => {
 
 /** Máy chủ giả: đủ gói khi `unlocked`, còn lại bản xem trước (cùng luật với máy chủ thật). */
 async function fakeServer(page: Page, unlocked: boolean): Promise<void> {
-  await page.route("**/api/learner/profile", (r) => r.fulfill({ json: { googleName: unlocked ? "Bạn Mở Khoá" : "Bạn Chưa Mua", googleImage: null, googleLinked: true, profile: null } })); // muốn học thì đăng nhập (add-launch-access): cả hai đều là học viên, khác nhau ở gói
+  await page.route("**/api/learner/profile", (r) => r.fulfill({ json: { googleName: unlocked ? "Bạn Mở Khoá" : "Bạn Chưa Mua", googleImage: null, googleLinked: true, profile: TEST_PROFILE } })); // muốn học thì đăng nhập (add-launch-access): cả hai đều là học viên, khác nhau ở gói
   await page.route("**/api/billing/access", (r) => r.fulfill({ json: { active: unlocked, free: false, unlocked, firstPurchase: !unlocked, lastDay: unlocked ? "2027-02-16" : null, daysLeft: unlocked ? 91 : 0, periods: [] } }));
   await servePacks(page, unlocked);
 }

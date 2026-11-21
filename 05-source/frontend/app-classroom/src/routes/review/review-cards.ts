@@ -8,7 +8,7 @@
  */
 import { parseExamples, type ZhExample, type ZhGrammar, type ZhLoadError, type ZhSentence, type ZhVocab } from "@classplay/content/zh";
 import { ok, type LearnKind, type Result, type ZhLevel } from "@classplay/schemas";
-import { LEARN_TABS, type LearnTab } from "../learn/learn-tabs";
+import { isCardCorner, LEARN_TABS, type LearnTab } from "../learn/learn-tabs";
 import { zhPacks } from "../shared/zh-store";
 
 /** Một thẻ ôn. `vocab` có → mặt sau nạp ví dụ từ khúc chi tiết. */
@@ -17,8 +17,8 @@ export interface ReviewCard {
   readonly pinyin: string; readonly meaning: string; readonly note: string; readonly example: ZhExample | null; readonly vocab: ZhVocab | null;
 }
 
-/** Nguồn ôn được: mọi góc trừ bài đọc. */
-export const REVIEW_SOURCES: readonly LearnTab[] = LEARN_TABS.filter((t) => t.view !== "reading" && t.view !== "speaking");
+/** Nguồn ôn được: các góc có thẻ (không gồm Mở đầu / Luyện nói / Bài đọc — Mở đầu từng đứng đầu và làm Ôn tập mặc định nạp nhầm ngữ pháp). */
+export const REVIEW_SOURCES: readonly LearnTab[] = LEARN_TABS.filter(isCardCorner);
 
 /** Loại tiến độ của một nguồn. */
 export function kindOf(tab: LearnTab): LearnKind {

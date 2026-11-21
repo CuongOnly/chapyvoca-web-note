@@ -12,7 +12,7 @@ import type { AuthUser } from "../../../core/auth/auth-plugin";
 import { withAdminRequest } from "../../../core/db/with-request";
 import { HttpError } from "../../../core/http/http-error";
 import type { RouteInput } from "../../../core/http/route-from-contract";
-import { invalidatePackEditsCache, loadBaseItems, mergePackItems, nextCustomItemId } from "../../../core/zh-packs/merge-pack";
+import { loadBaseItems, mergePackItems, nextCustomItemId } from "../../../core/zh-packs/merge-pack";
 import { previewPackWorkbook } from "../../../core/zh-packs/pack-xlsx";
 import { applyEdits, listEdits } from "./db";
 
@@ -35,6 +35,5 @@ export async function run(input: RouteInput<typeof importPackApplyContract>, dep
     const applied = preview.value.accepted.length > 0 ? await applyEdits(tx, packKey, preview.value.accepted) : 0;
     return { applied, rejected: preview.value.counts.rejected };
   });
-  invalidatePackEditsCache(packKey);
   return { packKey, applied: out.applied, rejected: out.rejected };
 }

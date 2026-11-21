@@ -10,7 +10,7 @@
 
 ## What Changes
 - Thêm `00-bootstrap/30-tools/content/careers-dialogues.json` chứa hội thoại A/B (6 lượt/bài) cho 11 nghề chưa có hội thoại (`cong-nghe`, `du-lich`, `giao-duc`, `ke-toan`, `nha-hang-khach-san`, `phien-dich`, `san-xuat`, `thuong-mai-dien-tu`, `van-phong`, `xuat-nhap-khau`, `y-te`), nâng độ phủ hội thoại lên **12/12 nghề nghiệp**.
-- Thêm script `00-bootstrap/30-tools/content/apply-career-dialogues.mjs` áp hội thoại vào `public/packs/zh/careers/*.json` (không chạm `chao-don-khach` gốc).
+- Hội thoại được gắn ngay trong bước dựng `pnpm content:zh-careers` (`attachDialogues` trong `zh-careers-lib.mjs`), nên dựng lại từ ĐSDS không làm mất hội thoại; không còn script áp riêng.
 - Bổ sung kiểm tra trong `06-testing/60-repo-gates/zh-careers.test.ts` xác nhận **cả 12/12 nghề đều có ít nhất 1 bài có hội thoại A/B**.
 
 ## Out of scope

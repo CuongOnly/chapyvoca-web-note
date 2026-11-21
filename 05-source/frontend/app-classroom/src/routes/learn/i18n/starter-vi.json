@@ -1,0 +1,22 @@
+{
+  "starter.tab.pinyin": "Pinyin & Thanh điệu",
+  "starter.tab.radicals": "50 Bộ thủ cơ bản",
+  "starter.tab.strokes": "Nét & Thuận bút",
+  "starter.tabs": "Nội dung Mở đầu",
+  "starter.tones": "4 thanh điệu + thanh nhẹ",
+  "starter.sandhi": "Quy tắc biến điệu quan trọng",
+  "starter.initials": "21 thanh mẫu (phụ âm đầu)",
+  "starter.finals": "36 vận mẫu (vần)",
+  "starter.search": "Tìm bộ thủ theo chữ, Hán Việt, nghĩa…",
+  "starter.searchLabel": "Tìm bộ thủ",
+  "starter.strokesN": "{n} nét",
+  "starter.example": "Ví dụ:",
+  "starter.sample": "Chữ mẫu:",
+  "starter.strokeList": "8 nét viết cơ bản",
+  "starter.rules": "7 quy tắc thuận bút",
+  "starter.none": "Chapy chưa thấy bộ thủ nào khớp — thử chữ khác nha.",
+  "starter.lead": "Bước 0 trước HSK 1: nắm Pinyin, thanh điệu, 50 bộ thủ và thuận bút trước là học HSK 1 nhẹ tênh luôn nè! 🌱",
+  "starter.next": "Vào học HSK 1 →",
+  "starter.loading": "Chapy đang mở phần Mở đầu…",
+  "starter.error": "Ui, Chapy chưa tải được phần Mở đầu — tải lại trang giúp Chapy nha."
+}

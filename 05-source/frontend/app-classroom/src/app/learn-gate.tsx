@@ -1,14 +1,14 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/learn-gate.tsx
- * @purpose Muốn học thì cần đăng nhập (owner 2026-11-20): trang học (góc học, ôn tập, lịch học, luyện dịch, học theo nghề, trò chơi học từ) chỉ mở cho học viên đã đăng nhập; khách thấy Chapy mời đăng nhập Google (lời thoại) rồi quay lại đúng trang đang mở; đang kiểm phiên → khung giữ chỗ (không nháy nội dung)
+ * @purpose Muốn học thì cần đăng nhập (owner 2026-11-20): trang học (góc học, ôn tập, lịch học, luyện dịch, học theo nghề, trò chơi học từ) chỉ mở cho học viên đã đăng nhập; khách thấy Chapy mời đăng nhập Google (lời thoại) rồi quay lại đúng trang đang mở; học viên mới chưa chọn trình độ → Chapy hỏi ngay tại chỗ (form hồ sơ, nạp lười); đang kiểm phiên → khung giữ chỗ (không nháy nội dung)
  * @exports LearnGate, GATED_ROUTES
  * @reuses app/account (useAccount, startGoogleSignIn), app/router (RouteId), shell-context, site/site-layout
  * @standards SEC-04 (máy chủ kiểm lại quyền gói), UX (một nút, quay lại đúng chỗ), WCAG (tiêu đề, role=status)
  * @change openspec/changes/add-launch-access
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { startGoogleSignIn, useAccount } from "./account";
-import { navigate, type RouteId } from "./router";
+import type { RouteId } from "./router";
 import { useT } from "./shell-context";
 import { useSiteSettings } from "./site-settings-context";
 import { SiteLayout } from "../routes/site/site-layout";
@@ -37,13 +37,29 @@ function SignInInvite(): ReactNode {
   );
 }
 
-/** Bọc trang học: học viên → nội dung (thiếu hồ sơ & bật bắt buộc trình độ → chuyển /ca-nhan); khách → lời mời đăng nhập; đang kiểm phiên → giữ chỗ. */
+const ProfileForm = lazy(() => import("../routes/account/profile-form").then((m) => ({ default: m.ProfileForm })));
+
+/** Học viên mới chưa có hồ sơ: Chapy hỏi trình độ ngay tại trang đang mở (không chuyển trang) — lưu xong nội dung bài hiện luôn. */
+function LevelOnboarding({ googleName }: { readonly googleName: string }): ReactNode {
+  const t = useT();
+  return (
+    <SiteLayout testId="learn-onboard">
+      <section className="lg-gate lg-gate--form" aria-labelledby="lg-onboard-h">
+        <img className="lg-gate__chapy" src="/mascot/chapy/pose-wave.svg" alt="" width={120} height={115} />
+        <h1 id="lg-onboard-h" className="lg-gate__say">{t("account.welcome", { name: googleName })}</h1>
+        <Suspense fallback={<p className="ln-msg ln-msg--hold" role="status" aria-busy="true" />}>
+          <ProfileForm initial={null} googleName={googleName} onDone={() => undefined} />
+        </Suspense>
+      </section>
+    </SiteLayout>
+  );
+}
+
+/** Bọc trang học: học viên → nội dung (thiếu hồ sơ & admin bắt chọn trình độ → hỏi ngay tại chỗ); khách → lời mời đăng nhập; đang kiểm phiên → giữ chỗ. */
 export function LearnGate({ children }: { readonly children: ReactNode }): ReactNode {
   const a = useAccount();
   const requireLevel = useSiteSettings()["learning.requireLevelOnSignup"] !== false;
-  const needProfile = a.kind === "learner" && requireLevel && !a.profile;
-  useEffect(() => { if (needProfile) navigate("/ca-nhan"); }, [needProfile]);
-  if (a.kind === "learner" && !needProfile) return children;
+  if (a.kind === "learner") return requireLevel && !a.profile ? <LevelOnboarding googleName={a.googleName} /> : children;
   if (a.kind === "guest") return <SignInInvite />;
   return <SiteLayout testId="learn-gate-wait"><p className="ln-msg ln-msg--hold" role="status" aria-busy="true" /></SiteLayout>;
 }

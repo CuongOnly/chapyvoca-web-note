@@ -22,7 +22,9 @@ function proxy(target: string, req: IncomingMessage, res: ServerResponse): void 
 }
 
 /** Học viên giả mặc định: muốn học thì cần đăng nhập (add-launch-access) — test cần KHÁCH thì `guest: true` hoặc tự giả lập /api/learner/profile (page.route được ưu tiên). */
-const TEST_LEARNER = JSON.stringify({ googleName: "Học Viên Thử", googleImage: null, googleLinked: true, profile: null });
+/** Hồ sơ học viên thử (đã chọn trình độ → không bị hỏi trình độ ở cổng học). */
+export const TEST_PROFILE = { displayName: "Học Viên Thử", hskLevel: "1", persona: "worker", goal: "talk", dailyMinutes: 15, hideName: false };
+const TEST_LEARNER = JSON.stringify({ googleName: "Học Viên Thử", googleImage: null, googleLinked: true, profile: TEST_PROFILE });
 
 /** Serve the built app; unknown paths (and extension-less routes) get index.html. Requires `pnpm build` first. `api` (optional) = base URL that /api/* is proxied to; `guest` = no signed-in learner. */
 export async function serveDist(opts: { readonly api?: () => string; readonly guest?: boolean } = {}): Promise<DistServer> {

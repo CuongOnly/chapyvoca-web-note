@@ -26,6 +26,11 @@ export const LEARN_TABS: readonly LearnTab[] = [
   { slug: "doc", view: "reading", key: "site.learn.reading" },
 ];
 
+/** Góc có thẻ để học thuộc / ôn / tính tiến độ (bỏ Mở đầu, Luyện nói, Bài đọc — không có thẻ từ). */
+export function isCardCorner(tab: LearnTab): boolean {
+  return tab.view === "deck" || tab.view === "grammar" || tab.view === "sentences";
+}
+
 /** Góc của đường dẫn "/hoc/<slug>"; "/hoc" → null (trang tổng quan). */
 export function tabOfPath(path: string): LearnTab | null {
   const slug = path.replace(/^\/hoc\/?/, "");

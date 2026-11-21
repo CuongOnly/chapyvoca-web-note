@@ -21,3 +21,5 @@ export function buildCareers(
   dict: ReadonlyMap<string, { pinyin: string; meaning: string; type?: string }>, sentences: readonly { zh: string; pinyin: string; vi: string }[],
   readings: (ch: string) => readonly string[], autoPinyin?: (zh: string) => string,
 ): { index: CareerIndexLike; packs: BuiltPack[]; report: { missing: string[]; empty: string[]; matched: number[] } };
+/** Gắn hội thoại A/B biên soạn tay vào gói vừa dựng; trả số bài được gắn. */
+export function attachDialogues(packs: BuiltPack[], dialogues: Readonly<Record<string, Readonly<Record<string, BuiltLesson["dialogue"]>>>>): number;

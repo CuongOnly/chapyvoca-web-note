@@ -79,9 +79,8 @@ export const SETTINGS: readonly SettingDef[] = [
   // Bán gói (add-launch-access, owner 2026-11-19): hẹn ngày mở bán (mặc định 30 ngày sau phát hành) / miễn phí không bán / mở bán ngay; chưa bán → mọi người học HSK 3+ miễn phí
   def("billing.saleMode", "billing", z.enum(["scheduled", "free", "open"]), "scheduled"),
   def("billing.saleOpensAt", "billing", z.string().regex(/^\d{4}-\d{2}-\d{2}$/u), "2026-12-19"),
-  def("billing.donate", "billing", z.boolean(), true), // nút "Tặng Chapy cốc cà phê" ở chân trang khi chưa bán gói
-  // Học tập: bật/tắt cổng tiến độ HSK, % hoàn thành cấp trước để mở cấp sau (0 = tắt), bắt buộc chọn trình độ khi đăng ký, hộp đánh giá 5 sao
-  def("learning.progressGateEnabled", "learning", z.boolean(), true),
+  def("billing.donate", "billing", z.boolean(), true), // nút "Tặng Chapy bó cỏ" ở chân trang khi chưa bán gói
+  // Học tập: % hoàn thành cấp trước để mở cấp sau (0 = tắt cổng tiến độ), bắt buộc chọn trình độ khi đăng ký, hộp đánh giá 5 sao
   def("learning.unlockPercent", "learning", z.number().int().min(0).max(100), 70),
   def("learning.requireLevelOnSignup", "learning", z.boolean(), true),
   def("learning.ratingPrompt", "learning", z.boolean(), true),

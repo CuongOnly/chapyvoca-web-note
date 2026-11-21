@@ -22,3 +22,8 @@ Hiện tại luật khóa tiến độ HSK 4+ (cần xong ≥ 70% HSK 3) chỉ c
 ## Out of scope
 - Không đổi quyền kiểm tra gói phía server (`SEC-04`: server vẫn quyết định trả bản xem trước hay bản đầy đủ cho HSK 3+ khi đang mở bán).
 - Không thay đổi cơ chế thanh toán VietQR hay bảng giá gói.
+
+## Review 2026-11-21 (owner: "bỏ những thứ bất hợp lý")
+- Bỏ `learning.progressGateEnabled`: trùng việc với `learning.unlockPercent = 0` (đã là "tắt"). Hai công tắc cho một việc dễ cấu hình sai; giờ chỉ còn một ô %.
+- Học viên mới chưa có hồ sơ KHÔNG bị chuyển sang `/ca-nhan` nữa: cổng học hỏi trình độ ngay tại trang đang mở (form hồ sơ nạp lười), lưu xong nội dung bài hiện luôn — không mất trang định vào.
+- Câu nhắc khoá tiến độ trở lại giọng Chapy (yêu cầu add-launch-access mục 5).

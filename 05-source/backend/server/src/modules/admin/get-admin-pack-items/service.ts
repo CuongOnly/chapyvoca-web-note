@@ -27,7 +27,7 @@ export async function run(input: RouteInput<typeof getAdminPackItemsContract>, d
     withAdminRequest(deps.pool, user.id, (tx) => query(tx, packKey)),
   ]);
   const edits = rows.map((r) => ({ itemId: r.item_id, op: r.op, payload: r.payload }));
-  const merged = mergePackItems(packKey, base, edits);
+  const merged = mergePackItems(packKey, base, edits, true); // mục đã xoá vẫn hiện để quản trị khôi phục
   const paged = filterAndPage(merged.items, q, page, pageSize);
   return { packKey, total: paged.total, editedCount: merged.editedCount, deletedCount: merged.deletedCount, page, pageSize, items: paged.items };
 }

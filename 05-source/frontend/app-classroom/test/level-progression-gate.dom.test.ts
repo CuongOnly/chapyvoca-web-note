@@ -13,19 +13,26 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const saveMock = vi.fn<() => Promise<boolean>>(() => Promise.resolve(true));
 let mockReachable = false;
 
-vi.mock("../src/app/shell-context", () => ({ useT: () => (k: string) => k }));
 vi.mock("../src/app/site-settings-context", () => ({
-  useSiteSettings: () => ({ "learning.requireLevelOnSignup": true, "learning.progressGateEnabled": true, "learning.unlockPercent": 70 }),
+  useSiteSettings: () => ({ "learning.requireLevelOnSignup": true, "learning.unlockPercent": 70 }),
+  useI18nOverrides: () => ({}),
 }));
 vi.mock("../src/app/account", () => ({ saveProfile: () => saveMock() }));
 vi.mock("../src/routes/shared/pack-unlock", () => ({ useUnlocked: () => false }));
 vi.mock("../src/routes/shared/level-gate", () => ({
   useLevelGate: () => ({ need: 70, reachable: () => mockReachable, before: () => ({ level: "4", done: 30 }) }),
 }));
-vi.mock("../src/routes/shared/zone-t", () => ({ useZoneT: () => (k: string) => k }));
 
+import { createMemoryPreferenceStore } from "@classplay/storage";
+import type { ReactNode } from "react";
+import { ShellProvider } from "../src/app/shell-context";
+import { DEFAULT_SHELL_STATE } from "../src/app/shell-state";
+import viText from "../src/i18n/vi.json";
 import { ProfileForm } from "../src/routes/account/profile-form";
 import { LockBanner } from "../src/routes/shared/lock-banner";
+
+/** Bọc trong ShellProvider thật (tiếng Việt mặc định) — không mock shell/zone để test không phụ thuộc thứ tự nạp module. */
+const inShell = (children: ReactNode) => createElement(ShellProvider, { prefs: createMemoryPreferenceStore(), initial: DEFAULT_SHELL_STATE, children });
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -40,13 +47,13 @@ describe("ProfileForm mandatory level on signup", () => {
     const root = createRoot(host);
     const onDone = vi.fn();
     await act(async () => {
-      root.render(createElement(ProfileForm, { initial: null, googleName: "Minh Anh", onDone }));
+      root.render(inShell(createElement(ProfileForm, { initial: null, googleName: "Minh Anh", onDone })));
       await Promise.resolve();
     });
     const form = host.querySelector<HTMLFormElement>("[data-testid='profile-form']");
     await act(async () => { form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await Promise.resolve(); });
     expect(saveMock).not.toHaveBeenCalled();
-    expect(host.querySelector("[data-testid='profile-level-error']")?.textContent).toBe("account.levelError");
+    expect(host.querySelector("[data-testid='profile-level-error']")?.textContent).toBe(viText["account.levelError"]);
 
     const hsk3 = host.querySelector<HTMLButtonElement>("[data-testid='level-3']");
     await act(async () => { hsk3?.click(); await Promise.resolve(); });
@@ -64,11 +71,11 @@ describe("LockBanner respects progression gate", () => {
     const root = createRoot(host);
 
     mockReachable = false;
-    await act(async () => { root.render(createElement(LockBanner, { level: "5" })); await Promise.resolve(); });
+    await act(async () => { root.render(inShell(createElement(LockBanner, { level: "5" }))); await Promise.resolve(); });
     expect(host.querySelector("[data-testid='lock-banner']")).toBeNull();
 
     mockReachable = true;
-    await act(async () => { root.render(createElement(LockBanner, { level: "4" })); await Promise.resolve(); });
+    await act(async () => { root.render(inShell(createElement(LockBanner, { level: "4" }))); await Promise.resolve(); });
     expect(host.querySelector("[data-testid='lock-banner']")).not.toBeNull();
     root.unmount();
   });

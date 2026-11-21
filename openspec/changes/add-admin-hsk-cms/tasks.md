@@ -51,3 +51,9 @@
 - [x] plan · 2026-11-19 · M2 của `add-zh-cms-and-starter` (Option A: `app.zh_pack_edits` overlay + Excel preview + bảng nhẹ 50 dòng/trang).
 - [x] design · 2026-11-19 · Thiết kế V0010, 3 hàm `api.*`, `report.zh_pack_edits`, 7 contracts, `merge-pack` + `pack-xlsx`, tab "Nội dung HSK" trong `app-admin`.
 - [x] build · 2026-11-21 · Group 1 (V0010 + 12 SQL checks + Neon/local apply) + Group 2 (7 APIs + 3/3 int tests) + Group 3 (api-client + tab Nội dung HSK + DOM test).
+
+## Review 2026-11-21 (owner: "bỏ những thứ bất hợp lý, nâng cấp UI UX")
+- [x] App học viên áp bản sửa CMS khi nạp gói từ vựng / ngữ pháp (`routes/shared/pack-edits.ts`, nạp lười từ `zh-store`): sửa thay dòng, xoá mềm bỏ dòng, thêm nối cuối (bản xem trước cấp khoá không nhận mục thêm); lỗi mạng / hết giờ 4 s → giữ gói tĩnh. Trước đó admin sửa nhưng học viên không thấy.
+- [x] `packEditsVersion` băm thẳng mỗi lần, bỏ bộ đệm theo tiến trình + `invalidatePackEditsCache` (nhiều máy chủ / sửa từ nơi khác có thể trả 304 bản cũ).
+- [x] Bảng Admin: hỏi lại trước khi xoá; mục đã xoá vẫn hiện (gạch ngang, nhãn "Đã xoá") để khôi phục; tìm kiếm chờ 300 ms; báo lỗi xoá/khôi phục/xuất Excel; mở form sửa → cuộn tới form; nhãn nguồn có màu; sửa class lỗi `ad-err` → `ad-error`.
+- Còn lại: mục thêm tay chưa có tệp chi tiết (ví dụ/cách dùng) và chưa vào `lexicon.json` (ô tìm từ toàn trang).

@@ -17,13 +17,18 @@ let epoch = 0;
 const epochListeners = new Set<() => void>();
 const subscribeEpoch = (l: () => void): (() => void) => { epochListeners.add(l); return () => { epochListeners.delete(l); }; };
 
-/** Gói HSK 3+ → máy chủ (cookie phiên; bỏ cờ preview trước khi kiểm bằng schema gói); gói khác → tệp tĩnh. */
+/** Tệp chỉ mục từ vựng / ngữ pháp có thể có bản sửa của quản trị (CMS Nội dung HSK). */
+const mayHaveEdits = (file: string): boolean => file.startsWith("vocab-") || file.startsWith("grammar-");
+
+/** Gói HSK 3+ → máy chủ (cookie phiên; bỏ cờ preview trước khi kiểm bằng schema gói); gói khác → tệp tĩnh. Tệp từ vựng / ngữ pháp → áp bản sửa của quản trị (nạp lười pack-edits). */
 const gatedFetch: ZhFetch = async (url) => {
   const file = url.startsWith(ZH_PACK_BASE) ? url.slice(ZH_PACK_BASE.length) : "";
-  if (!isLockedFile(file)) return fetch(url);
-  const res = await fetch("/api/learn/packs/" + encodeURIComponent(file), { credentials: "include" });
+  const locked = isLockedFile(file);
+  if (!locked && !mayHaveEdits(file)) return fetch(url);
+  const res = locked ? await fetch("/api/learn/packs/" + encodeURIComponent(file), { credentials: "include" }) : await fetch(url);
   if (!res.ok) return res;
-  const body: unknown = await res.json();
+  const raw: unknown = await res.json();
+  const body = mayHaveEdits(file) ? await import("./pack-edits").then((m) => m.withPackEdits(file, raw)) : raw;
   const pack = typeof body === "object" && body !== null ? Object.fromEntries(Object.entries(body).filter(([k]) => k !== "preview")) : body;
   return new Response(JSON.stringify(pack), { headers: { "content-type": "application/json" } });
 };

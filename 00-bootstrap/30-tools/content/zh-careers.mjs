@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildCareers, dsdsEntries } from "./zh-careers-lib.mjs";
+import { attachDialogues, buildCareers, dsdsEntries } from "./zh-careers-lib.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, "05-source/frontend/app-classroom/public/packs/zh");
@@ -43,12 +43,13 @@ const index = read("careers/index.json");
 const oldPacks = new Map(index.items.map((c) => { try { return [c.id, read(`careers/${c.id}.json`)]; } catch { return [c.id, undefined]; } }));
 const topics = JSON.parse(readFileSync(join(import.meta.dirname, "careers-topics.json"), "utf8"));
 const { index: nextIndex, packs, report } = buildCareers(topics, index, oldPacks, dsds.words, dict, sentences, readings, (zh) => pinyin(zh, { toneType: "symbol", type: "array" }).join(""));
+const dialogued = attachDialogues(packs, JSON.parse(readFileSync(join(import.meta.dirname, "careers-dialogues.json"), "utf8"))); // hội thoại A/B viết tay — cùng bước dựng nên không mất khi dựng lại
 
 for (const p of packs) {
   const lessons = p.lessons.map((l) => `${l.id} ${String(l.vocab.length)}w/${String(l.phrases.length)}s`).join(", ");
   process.stdout.write(`${p.id}: ${lessons}\n`);
 }
-process.stdout.write(`zh careers: ${String(packs.length)} careers · ${String(packs.reduce((n, p) => n + p.lessons.length, 0))} lessons · ĐSDS ${String(dsds.words.length)} words · missing seeds ${String(report.missing.length)} (${report.missing.join(" ")}) · matched sentences ${report.matched.join(",")} · empty ${report.empty.join(" ") || "-"}\n`);
+process.stdout.write(`zh careers: ${String(packs.length)} careers · ${String(packs.reduce((n, p) => n + p.lessons.length, 0))} lessons · ĐSDS ${String(dsds.words.length)} words · missing seeds ${String(report.missing.length)} (${report.missing.join(" ")}) · matched sentences ${report.matched.join(",")} · dialogues ${String(dialogued)} lessons · empty ${report.empty.join(" ") || "-"}\n`);
 if (flag === "--dry") process.exit(0);
 for (const p of packs) writeFileSync(join(OUT, `careers/${p.id}.json`), `${JSON.stringify(p)}\n`);
 writeFileSync(join(OUT, "careers/index.json"), `${JSON.stringify(nextIndex, null, 1)}\n`);

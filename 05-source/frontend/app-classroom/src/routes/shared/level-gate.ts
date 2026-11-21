@@ -60,9 +60,8 @@ export interface LevelGate {
 /** Cổng học lên theo tiến độ hiện tại + trình độ học viên đã chọn + cấu hình quản trị. */
 export function useLevelGate(): LevelGate {
   const settings = useSiteSettings();
-  const enabled = settings["learning.progressGateEnabled"] !== false;
   const raw = settings["learning.unlockPercent"];
-  const need = enabled ? (typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT) : 0;
+  const need = typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT; // 0 = admin tắt cổng
   const account = useAccount();
   const preferred = usePreferredLevel();
   const startLevel = account.kind === "learner" && account.profile ? account.profile.hskLevel : preferred;
@@ -79,8 +78,8 @@ export function useLevelGate(): LevelGate {
     };
     return {
       need,
-      reachable: (level) => isLevelReachable(level, done, need, { startLevel, enabled }),
+      reachable: (level) => isLevelReachable(level, done, need, { startLevel }),
       before: (level) => { const prev = previousLevelOf(level, startLevel); return prev ? { level: prev, done: done(prev) } : null; },
     };
-  }, [need, enabled, startLevel, m, all]);
+  }, [need, startLevel, m, all]);
 }

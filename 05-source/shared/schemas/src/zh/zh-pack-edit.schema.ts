@@ -49,10 +49,10 @@ export const zhPackEditRowSchema = z.object({
   updatedAt: z.string().optional(),
 }).strict();
 
-/** Một dòng đã gộp (gói tĩnh + bản sửa của quản trị) hiển thị trong bảng Admin. */
+/** Một dòng đã gộp (gói tĩnh + bản sửa của quản trị) hiển thị trong bảng Admin ("deleted" = đã xoá mềm, chỉ hiện ở bảng Admin để khôi phục). */
 export const zhPackItemSchema = z.object({
   id: z.number().int().nonnegative(),
-  source: z.enum(["base", "edited", "added"]),
+  source: z.enum(["base", "edited", "added", "deleted"]),
   payload: zhPackPayloadSchema,
 }).strict();
 

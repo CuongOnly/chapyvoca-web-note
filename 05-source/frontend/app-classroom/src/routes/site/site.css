@@ -305,4 +305,8 @@
 .lg-gate__say { margin: 0; padding: 10px 16px; border-radius: 18px; background: #fff; font: 800 clamp(1.15rem, 1rem + .8vw, 1.5rem)/1.3 var(--font-display, inherit); }
 .lg-gate__say--soft { font: 600 1rem/1.55 var(--font-body, inherit); }
 .lg-gate__go { min-block-size: 52px; padding-inline: 28px; }
+.lg-gate--form { max-inline-size: 40rem; text-align: start; }
+.lg-gate--form .lg-gate__chapy { inline-size: 110px; margin-block-start: -56px; }
+.lg-gate--form .lg-gate__say { text-align: center; }
+.lg-gate--form .ac-form { inline-size: 100%; }
 .lg-gate__err { margin: 0; color: var(--color-danger, #B91C1C); font-weight: 700; }

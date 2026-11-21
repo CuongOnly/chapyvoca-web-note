@@ -72,7 +72,7 @@ export function ContentImport({ packKey, onApplied }: { readonly packKey: string
   return (
     <div className="cp-card cp-stack" data-testid="content-import">
       <label className="cp-field"><span>Nhập từ tệp Excel (.xlsx, dùng đúng cột từ nút Xuất Excel)</span><input type="file" accept=".xlsx" onChange={(e) => { void pick(e); }} disabled={busy} /></label>
-      {error && <p className="ad-err" role="alert">{error}</p>}
+      {error && <p className="ad-error" role="alert">{error}</p>}
       {msg && <p role="status">{msg}</p>}
       {preview && <PreviewBox preview={preview} busy={busy} onApply={() => { void apply(); }} onCancel={() => { setPreview(null); }} />}
     </div>

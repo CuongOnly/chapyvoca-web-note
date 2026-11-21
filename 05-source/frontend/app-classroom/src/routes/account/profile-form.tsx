@@ -12,6 +12,7 @@ import { saveProfile } from "../../app/account";
 import { useT } from "../../app/shell-context";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { Toggle } from "../learn/learn-bits";
+import "./account.css"; // form dùng cả ở trang cá nhân lẫn bước hỏi trình độ trong cổng học (learn-gate) → nạp style tại chỗ
 
 const MINUTES = [5, 10, 15, 20, 30, 45, 60] as const;
 const NAME_LIMIT = 40;
@@ -44,38 +45,41 @@ const fresh = (name: string, requireLevel: boolean): DraftProfile => ({
   displayName: name.slice(0, NAME_LIMIT), hskLevel: requireLevel ? null : "1", persona: "worker", goal: "talk", dailyMinutes: DEFAULT_MINUTES, hideName: false,
 });
 
+/** Lỗi từng ô (báo cùng lúc). */
+interface FormErrors { readonly name: boolean; readonly level: boolean; readonly save: boolean }
+const NO_ERRORS: FormErrors = { name: false, level: false, save: false };
+
 /** Form hồ sơ; `onDone` sau khi lưu thành công. */
 export function ProfileForm({ initial, googleName, onDone }: { readonly initial: LearnerProfile | null; readonly googleName: string; readonly onDone: () => void }): ReactNode {
   const t = useT();
   const nameId = useId();
   const requireLevel = useSiteSettings()["learning.requireLevelOnSignup"] !== false;
   const [p, setP] = useState<DraftProfile>(() => initial ?? fresh(googleName, requireLevel));
-  const [error, setError] = useState<"name" | "level" | "save" | null>(null);
+  const [error, setError] = useState<FormErrors>(NO_ERRORS);
   const [busy, setBusy] = useState(false);
-  const patch = (x: Partial<DraftProfile>): void => { setP({ ...p, ...x }); setError(null); };
+  const patch = (x: Partial<DraftProfile>): void => { setP({ ...p, ...x }); setError(NO_ERRORS); };
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
-    if (!p.hskLevel) { setError("level"); return; }
-    const parsed = learnerProfileSchema.safeParse({ ...p, hskLevel: p.hskLevel });
-    if (!parsed.success) { setError("name"); return; }
+    const parsed = learnerProfileSchema.safeParse({ ...p, hskLevel: p.hskLevel ?? "0" }); // kiểm tên độc lập với trình độ → báo MỌI lỗi một lượt
+    if (!parsed.success || !p.hskLevel) { setError({ name: !parsed.success, level: !p.hskLevel, save: false }); return; }
     setBusy(true);
-    const ok = await saveProfile(parsed.data);
+    const ok = await saveProfile({ ...parsed.data, hskLevel: p.hskLevel });
     setBusy(false);
-    if (ok) onDone(); else setError("save");
+    if (ok) onDone(); else setError({ ...NO_ERRORS, save: true });
   };
   return (
     <form className="ac-form" onSubmit={(e) => { void submit(e); }} noValidate data-testid="profile-form">
       <div className="ac-field">
         <label className="ac-legend" htmlFor={nameId}>{t("account.name")}</label>
-        <input id={nameId} className="ac-input" value={p.displayName} maxLength={NAME_LIMIT} autoComplete="nickname" aria-invalid={error === "name"} aria-describedby={`${nameId}-hint`} onChange={(e) => { patch({ displayName: e.target.value }); }} data-testid="profile-name" />
-        <p id={`${nameId}-hint`} className={error === "name" ? "ac-error" : "hm-note"} role={error === "name" ? "alert" : undefined}>{t(error === "name" ? "account.nameError" : "account.nameHint")}</p>
+        <input id={nameId} className="ac-input" value={p.displayName} maxLength={NAME_LIMIT} autoComplete="nickname" aria-invalid={error.name} aria-describedby={`${nameId}-hint`} onChange={(e) => { patch({ displayName: e.target.value }); }} data-testid="profile-name" />
+        <p id={`${nameId}-hint`} className={error.name ? "ac-error" : "hm-note"} role={error.name ? "alert" : undefined}>{t(error.name ? "account.nameError" : "account.nameHint")}</p>
       </div>
-      <Choice name="level" legend={t("account.level")} items={LEARNER_LEVELS} value={p.hskLevel} onPick={(v) => { patch({ hskLevel: v }); }} label={(v) => (v === "0" ? t("account.level0") : `HSK ${v}`)} hint={!initial && requireLevel ? t("account.levelRequiredHint") : undefined} error={error === "level" ? t("account.levelError") : undefined} />
+      <Choice name="level" legend={t("account.level")} items={LEARNER_LEVELS} value={p.hskLevel} onPick={(v) => { patch({ hskLevel: v }); }} label={(v) => (v === "0" ? t("account.level0") : `HSK ${v}`)} hint={!initial && requireLevel ? t("account.levelRequiredHint") : undefined} error={error.level ? t("account.levelError") : undefined} />
       <Choice name="persona" legend={t("account.persona")} items={LEARNER_PERSONAS} value={p.persona} onPick={(v) => { patch({ persona: v }); }} label={(v) => `${PERSONA_ICON.get(v) ?? ""} ${t(`account.persona-${v}`)}`} />
       <Choice name="goal" legend={t("account.goal")} items={LEARNER_GOALS} value={p.goal} onPick={(v) => { patch({ goal: v }); }} label={(v) => `${GOAL_ICON.get(v) ?? ""} ${t(`account.goal-${v}`)}`} />
       <Choice name="minutes" legend={t("account.minutes")} items={MINUTES} value={MINUTES.find((m) => m === p.dailyMinutes) ?? DEFAULT_MINUTES} onPick={(v) => { patch({ dailyMinutes: v }); }} label={(v) => t("account.minutesN", { n: v })} />
       <Toggle on={p.hideName} onChange={(on) => { patch({ hideName: on }); }} label={t("account.hideName")} testId="profile-hide" />
-      {error === "save" && <p className="ac-error" role="alert">{t("account.saveError")}</p>}
+      {error.save && <p className="ac-error" role="alert">{t("account.saveError")}</p>}
       <button type="submit" className="hm-play hm-play--big" disabled={busy} data-testid="profile-save">{t(initial ? "account.save" : "account.start")}</button>
     </form>
   );

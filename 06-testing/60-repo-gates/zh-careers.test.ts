@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { careerDocSchema, careerIndexSchema } from "../../05-source/shared/schemas/src/index";
-import { buildCareers, dsdsEntries, type CareerIndexLike } from "../../00-bootstrap/30-tools/content/zh-careers-lib.mjs";
+import { attachDialogues, buildCareers, dsdsEntries, type CareerIndexLike } from "../../00-bootstrap/30-tools/content/zh-careers-lib.mjs";
 
 const QUIZ_MIN_WORDS = 4;
 const CAREERS = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom/public/packs/zh/careers");
@@ -46,6 +46,26 @@ describe("career builder", () => {
     expect(b.phrases.map((p) => p[0])).toEqual(["客户来了。"]);
     expect(next.items[0]?.lessons.map((l) => l.id)).toEqual(["hoa-don", "khach"]);
     expect(report.missing).toEqual([]);
+  });
+});
+
+describe("career dialogues", () => {
+  const readJson = (p: string): unknown => JSON.parse(readFileSync(resolve(import.meta.dirname, p), "utf8"));
+  const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+  const raw = readJson("../../00-bootstrap/30-tools/content/careers-dialogues.json");
+  const dialogues: Record<string, Record<string, unknown[]>> = {};
+  if (isObj(raw)) for (const [c, byLesson] of Object.entries(raw)) if (isObj(byLesson)) dialogues[c] = Object.fromEntries(Object.entries(byLesson).filter((e): e is [string, unknown[]] => Array.isArray(e[1])));
+  it("every authored dialogue points to a real career lesson (no typo silently dropped)", () => {
+    const index = careerIndexSchema.parse(readJson("../../05-source/frontend/app-classroom/public/packs/zh/careers/index.json"));
+    const lessons = new Set(index.items.flatMap((c) => c.lessons.map((l) => `${c.id}/${l.id}`)));
+    const keys = Object.entries(dialogues).flatMap(([c, byLesson]) => Object.keys(byLesson).map((l) => `${c}/${l}`));
+    expect(keys.filter((k) => !lessons.has(k))).toEqual([]);
+  });
+  it("attachDialogues fills only the lessons it knows and keeps the rest", () => {
+    const line = { speaker: "A" as const, zh: "你好", pinyin: "nǐ hǎo", meaning: "chào" };
+    const packs = [{ v: 1 as const, kind: "career" as const, id: "x", lessons: [{ id: "a", scenario: "", vocab: [], phrases: [], dialogue: [] }, { id: "b", scenario: "", vocab: [], phrases: [], dialogue: [line] }] }];
+    expect(attachDialogues(packs, { x: { a: [line, line] } })).toBe(1);
+    expect(packs[0]?.lessons.map((l) => l.dialogue.length)).toEqual([2, 1]);
   });
 });
 

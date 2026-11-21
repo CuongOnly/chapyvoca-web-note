@@ -83,7 +83,7 @@ export function ContentEditor({ packKey, item, onDone, onCancel }: Props): React
     <form className="cp-card cp-stack" onSubmit={(e) => { void submit(e); }} data-testid="content-editor">
       <h3>{item ? `Sửa mục #${String(item.id)}` : "Thêm mục mới"}</h3>
       {grammar ? <GrammarFields v={v} set={set} /> : <VocabFields v={v} set={set} />}
-      {error && <p className="ad-err" role="alert">{error}</p>}
+      {error && <p className="ad-error" role="alert">{error}</p>}
       <div className="cp-toolbar">
         <button type="submit" className="cp-button cp-button--primary" disabled={busy}>{busy ? "Đang lưu…" : "Lưu"}</button>
         <button type="button" className="cp-button" onClick={onCancel} disabled={busy}>Huỷ</button>

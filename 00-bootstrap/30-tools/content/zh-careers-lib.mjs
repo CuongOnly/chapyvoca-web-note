@@ -152,3 +152,21 @@ export function buildCareers(topics, index, oldPacks, dsdsWords, dict, sentences
   });
   return { index: { ...index, items }, packs, report };
 }
+
+/**
+ * Gắn hội thoại A/B biên soạn tay (careers-dialogues.json: nghề → bài → lượt thoại) vào các gói vừa dựng — chạy trong CÙNG bước dựng nên dựng lại từ ĐSDS không làm mất hội thoại. Bài không có trong tệp giữ hội thoại sẵn có.
+ * @param {{ id: string; lessons: { id: string; dialogue: object[] }[] }[]} packs gói nghề đã dựng
+ * @param {Record<string, Record<string, object[]>>} dialogues hội thoại theo nghề/bài
+ * @returns {number} số bài được gắn hội thoại
+ */
+export function attachDialogues(packs, dialogues) {
+  let n = 0;
+  for (const p of packs) {
+    const byLesson = Object.hasOwn(dialogues, p.id) ? new Map(Object.entries(dialogues[p.id])) : new Map();
+    for (const l of p.lessons) {
+      const d = byLesson.get(l.id);
+      if (Array.isArray(d) && d.length > 0) { l.dialogue = d; n += 1; }
+    }
+  }
+  return n;
+}

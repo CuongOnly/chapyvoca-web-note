@@ -46,9 +46,9 @@ describe("progress gate", () => {
     expect(isLevelReachable("5", pctLow, 70, { startLevel: "3" })).toBe(false);
     expect(isLevelReachable("5", pct, 70, { startLevel: "3" })).toBe(true);
   });
-  it("opens all levels when progress gate is disabled", () => {
+  it("opens all levels when admin sets 0% (gate off)", () => {
     const zero = (): number => 0;
-    expect(isLevelReachable("5", zero, 70, { startLevel: "3", enabled: false })).toBe(true);
-    expect(isLevelReachable("7-9", zero, 70, { startLevel: "1", enabled: false })).toBe(true);
+    expect(isLevelReachable("5", zero, 0, { startLevel: "3" })).toBe(true);
+    expect(isLevelReachable("7-9", zero, 0, { startLevel: "1" })).toBe(true);
   });
 });

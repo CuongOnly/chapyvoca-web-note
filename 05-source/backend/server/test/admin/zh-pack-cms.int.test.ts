@@ -15,7 +15,6 @@ import { buildApp } from "../../src/core/app/build-app";
 import type { AuthUser } from "../../src/core/auth/auth-plugin";
 import { loadConfig } from "../../src/core/config/load-config";
 import { ping } from "../../src/core/db/pool";
-import { invalidatePackEditsCache } from "../../src/core/zh-packs/merge-pack";
 
 const ORIGIN = "http://localhost:5173";
 let db: TestDb;
@@ -28,7 +27,6 @@ beforeAll(async () => {
     Promise.resolve(req.headers["x-test-user"] === "admin" ? { id: "adm-cms", schoolId: "", role: "platform_admin" } : req.headers["x-test-user"] === "teacher" ? { id: "t", schoolId: "", role: "teacher" } : null);
   const config = loadConfig({ NODE_ENV: "test", ALLOWED_ORIGINS: ORIGIN });
   app = await buildApp(config, { pool: db.pool, ping: () => ping(db.pool), auth: resolve, zhPacksDir: config.zhPacksDir }, { logger: false });
-  invalidatePackEditsCache();
 }, 60_000);
 afterAll(async () => { await app.close(); await db.close(); });
 

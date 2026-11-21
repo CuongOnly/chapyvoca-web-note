@@ -14,7 +14,7 @@ import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLink } from "../site/site-link";
 import { cornerProgress, cornerTotal, useCornerProgress } from "./corner-progress";
 import { useLearnT } from "./learn-t";
-import { LEARN_TABS } from "./learn-tabs";
+import { isCardCorner, LEARN_TABS } from "./learn-tabs";
 
 /** Bảng thành tích. */
 export function LearnedSummary(): ReactNode {
@@ -23,7 +23,7 @@ export function LearnedSummary(): ReactNode {
   const totals = useLearnerTotals();
   const manifest = useLoad("manifest", () => zhPacks().manifest());
   const all = useCornerProgress();
-  const corners = useMemo(() => (manifest.state === "ready" && all ? LEARN_TABS.filter((x) => x.view !== "reading" && x.view !== "speaking").map((tab) => ({ tab, total: cornerTotal(manifest.value, tab), p: cornerProgress(manifest.value, tab, all) })) : []), [manifest, all]);
+  const corners = useMemo(() => (manifest.state === "ready" && all ? LEARN_TABS.filter(isCardCorner).map((tab) => ({ tab, total: cornerTotal(manifest.value, tab), p: cornerProgress(manifest.value, tab, all) })) : []), [manifest, all]);
   return (
     <section className="ln-panel ln-summary" aria-labelledby="ln-summary-h" data-testid="learned-summary">
       <h2 id="ln-summary-h" className="hm-title">🏆 {lt("summary.title")}</h2>

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { layoutProblems } from "../50-devices/viewports";
-import { serveDist, type DistServer } from "../50-devices/serve-dist";
+import { serveDist, type DistServer, TEST_PROFILE } from "../50-devices/serve-dist";
 import { openSales } from "../50-devices/open-sales";
 
 let browser: Browser;
@@ -36,7 +36,7 @@ const ACTIVE = { active: true, free: false, unlocked: true, firstPurchase: false
 async function fakeApi(page: Page, learner: boolean): Promise<{ readonly pay: () => void }> {
   let paid = false;
   await page.route("https://vietqr.app/**", (r) => r.fulfill({ contentType: "image/png", body: PNG }));
-  await page.route("**/api/learner/profile", (r) => learner ? r.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: null, googleLinked: true, profile: null } }) : r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "c" } }));
+  await page.route("**/api/learner/profile", (r) => learner ? r.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: null, googleLinked: true, profile: TEST_PROFILE } }) : r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "c" } }));
   await page.route("**/api/billing/plans", (r) => r.fulfill({ json: { plans: PLANS } }));
   await page.route("**/api/billing/access", (r) => r.fulfill({ json: paid ? ACTIVE : NONE }));
   await page.route("**/api/billing/orders", (r) => r.fulfill({ json: {
@@ -80,7 +80,7 @@ describe("Mua gói", () => {
   it("signed-in Google learner can retry a failed public plans request without signing in again", async () => {
     const page = await browser.newPage({ locale: "vi-VN", viewport: { width: 1280, height: 900 } });
     await openSales(page); // luồng đang bán gói
-    await page.route("**/api/learner/profile", (r) => r.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: null, googleLinked: true, profile: null } }));
+    await page.route("**/api/learner/profile", (r) => r.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: null, googleLinked: true, profile: TEST_PROFILE } }));
     let planRequests = 0;
     await page.route("**/api/billing/plans", (r) => {
       planRequests += 1;

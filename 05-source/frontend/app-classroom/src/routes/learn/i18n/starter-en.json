@@ -1,0 +1,22 @@
+{
+  "starter.tab.pinyin": "Pinyin & tones",
+  "starter.tab.radicals": "50 basic radicals",
+  "starter.tab.strokes": "Strokes & stroke order",
+  "starter.tabs": "Starter content",
+  "starter.tones": "4 tones + neutral tone",
+  "starter.sandhi": "Key tone-change rules",
+  "starter.initials": "21 initials",
+  "starter.finals": "36 finals",
+  "starter.search": "Find a radical by character, Sino-Vietnamese, meaning…",
+  "starter.searchLabel": "Find a radical",
+  "starter.strokesN": "{n} strokes",
+  "starter.example": "Examples:",
+  "starter.sample": "Sample:",
+  "starter.strokeList": "8 basic strokes",
+  "starter.rules": "7 stroke-order rules",
+  "starter.none": "Chapy can't find a matching radical — try another one.",
+  "starter.lead": "Step 0 before HSK 1: learn pinyin, tones, 50 radicals and stroke order first and HSK 1 feels easy! 🌱",
+  "starter.next": "Start HSK 1 →",
+  "starter.loading": "Chapy is opening the Starter…",
+  "starter.error": "Oops, Chapy couldn't load the Starter — please reload the page."
+}

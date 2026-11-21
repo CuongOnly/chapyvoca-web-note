@@ -40,7 +40,6 @@ const DEFAULT_OPEN_INDEX = 2; // chỉ mục của HSK 3
 /** Tuỳ chọn cổng tiến độ theo hồ sơ học viên và cài đặt quản trị. */
 export interface LevelGateOptions {
   readonly startLevel?: string | null;
-  readonly enabled?: boolean;
 }
 
 /** Chỉ mục cao nhất được mở sẵn không cần cổng tiến độ (tối thiểu HSK 3; chọn HSK 3 → mở tới HSK 4). */
@@ -59,14 +58,14 @@ export function previousLevelOf(level: string, startLevel?: string | null): stri
   return PROGRESS_LEVELS.at(i - 1) ?? null;
 }
 
-/** Học được cấp này chưa: cấp trước đã xong ≥ `percent`% (tắt hoặc percent ≤ 0 → luôn được). */
+/** Học được cấp này chưa: cấp trước đã xong ≥ `percent`% (percent ≤ 0 → tắt cổng, luôn được). */
 export function isLevelReachable(
   level: string,
   percentDone: (level: string) => number,
   percent: number,
   options?: LevelGateOptions,
 ): boolean {
-  if (options?.enabled === false || percent <= 0) return true;
+  if (percent <= 0) return true;
   const prev = previousLevelOf(level, options?.startLevel);
   return prev === null || percentDone(prev) >= percent;
 }
