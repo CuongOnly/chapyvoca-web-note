@@ -7,6 +7,6 @@
   "lock.requiredHint": "Unlock to study every word, grammar point and sentence of this level. HSK 1–2 are always free; the first month is only 49,000 ₫.",
   "lock.go": "Unlock now",
   "lock.progressBadge": "Not yet — finish the previous level first",
-  "lock.progress": "Hold on~ HSK {level} is still closed! Finish {need}% of HSK {prev} and Chapy will open it 🐾",
+  "lock.progress": "Keep going! Complete {need}% of HSK {prev} to unlock HSK {level} 🐾",
   "lock.progressNow": "You have done {done}% of HSK {prev} — just a little more! 💪"
 }

@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { navigate } from "../../app/router";
 import en from "./lock-i18n/en.json";
 import vi from "./lock-i18n/vi.json";
+import { useLevelGate } from "./level-gate";
 import { useUnlocked } from "./pack-unlock";
 import { useZoneT } from "./zone-t";
 
@@ -22,11 +23,12 @@ export function useLockT(): Localizer["t"] {
   return useZoneT(CATALOG);
 }
 
-/** Dải khoá cho cấp `level` (null khi không cần). */
+/** Dải khoá cho cấp `level` (null khi đã mở, cấp miễn phí, hoặc đang bị khóa tiến độ %). */
 export function LockBanner({ level }: { readonly level: string }): ReactNode {
   const t = useLockT();
   const unlocked = useUnlocked();
-  if (unlocked || !isLockedLevel(level)) return null;
+  const gate = useLevelGate();
+  if (unlocked || !isLockedLevel(level) || !gate.reachable(level)) return null;
   return (
     <div className="ln-lock" role="note" data-testid="lock-banner">
       <span className="ln-lock__icon" aria-hidden="true">🔒</span>

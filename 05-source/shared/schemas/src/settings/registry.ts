@@ -80,8 +80,10 @@ export const SETTINGS: readonly SettingDef[] = [
   def("billing.saleMode", "billing", z.enum(["scheduled", "free", "open"]), "scheduled"),
   def("billing.saleOpensAt", "billing", z.string().regex(/^\d{4}-\d{2}-\d{2}$/u), "2026-12-19"),
   def("billing.donate", "billing", z.boolean(), true), // nút "Tặng Chapy cốc cà phê" ở chân trang khi chưa bán gói
-  // Học tập: lên HSK 4+ cần xong N% cấp trước (0 = tắt); hộp đánh giá 5 sao sau khi xong một phần
+  // Học tập: bật/tắt cổng tiến độ HSK, % hoàn thành cấp trước để mở cấp sau (0 = tắt), bắt buộc chọn trình độ khi đăng ký, hộp đánh giá 5 sao
+  def("learning.progressGateEnabled", "learning", z.boolean(), true),
   def("learning.unlockPercent", "learning", z.number().int().min(0).max(100), 70),
+  def("learning.requireLevelOnSignup", "learning", z.boolean(), true),
   def("learning.ratingPrompt", "learning", z.boolean(), true),
   def("limits.importMaxRows", "limits", z.number().int().min(1).max(HARD_LIMITS.importMaxRows), HARD_LIMITS.importMaxRows),
   def("limits.importMaxBytes", "limits", z.number().int().min(1024).max(HARD_LIMITS.importMaxBytes), HARD_LIMITS.importMaxBytes),

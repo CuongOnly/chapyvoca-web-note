@@ -8,14 +8,16 @@
  */
 import type { ReactNode } from "react";
 import { navigate } from "../../app/router";
+import { useLevelGate } from "./level-gate";
 import { useLockT } from "./lock-banner";
 import { useUnlocked } from "./pack-unlock";
 import "./locked-help.css";
 
-/** Hiện lời nhắc mở khoá khi học viên chưa có quyền. */
+/** Hiện lời nhắc mở khoá khi học viên chưa có quyền (ẩn khi cấp đang bị khóa tiến độ %). */
 export function LockedHelp({ level }: { readonly level: string }): ReactNode {
   const t = useLockT();
-  if (useUnlocked()) return null;
+  const gate = useLevelGate();
+  if (useUnlocked() || !gate.reachable(level)) return null;
   return (
     <p className="ln-lock__help" data-testid="lock-help">
       <strong>🔒 {t("lock.required", { level })}</strong> {t("lock.requiredHint")} {" "}

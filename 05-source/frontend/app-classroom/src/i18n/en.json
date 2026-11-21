@@ -395,6 +395,8 @@
   "account.nameError": "Use 2–40 characters without links, @ or < >.",
   "account.level": "Current level",
   "account.level0": "Beginner",
+  "account.levelRequiredHint": "Pick your current level so Chapy can unlock the right HSK levels for you.",
+  "account.levelError": "Please choose your current HSK level before starting.",
   "account.persona": "You are",
   "account.persona-pupil": "Pupil",
   "account.persona-student": "University student",

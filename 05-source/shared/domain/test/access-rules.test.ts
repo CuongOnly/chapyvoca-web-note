@@ -37,4 +37,18 @@ describe("progress gate", () => {
     expect(isLevelReachable("5", pct, 70)).toBe(true);
     expect(isLevelReachable("4", pct, 0)).toBe(true);
   });
+  it("opens up to startLevel + 1 when learner picks HSK 3 (HSK 1–4 open, HSK 5 needs 70% HSK 4)", () => {
+    const low = new Map([["4", 69], ["5", 0]]);
+    const pctLow = (l: string): number => low.get(l) ?? 0;
+    expect(["1", "2", "3", "4"].map((l) => previousLevelOf(l, "3"))).toEqual([null, null, null, null]);
+    expect(previousLevelOf("5", "3")).toBe("4");
+    expect(isLevelReachable("4", pctLow, 70, { startLevel: "3" })).toBe(true);
+    expect(isLevelReachable("5", pctLow, 70, { startLevel: "3" })).toBe(false);
+    expect(isLevelReachable("5", pct, 70, { startLevel: "3" })).toBe(true);
+  });
+  it("opens all levels when progress gate is disabled", () => {
+    const zero = (): number => 0;
+    expect(isLevelReachable("5", zero, 70, { startLevel: "3", enabled: false })).toBe(true);
+    expect(isLevelReachable("7-9", zero, 70, { startLevel: "1", enabled: false })).toBe(true);
+  });
 });

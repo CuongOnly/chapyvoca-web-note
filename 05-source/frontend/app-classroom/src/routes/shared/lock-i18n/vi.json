@@ -7,6 +7,6 @@
   "lock.requiredHint": "Mở khoá là học được đủ từ vựng, ngữ pháp, mẫu câu của cấp này luôn. HSK 1–2 vẫn miễn phí mãi nha; tháng đầu chỉ 49.000 ₫.",
   "lock.go": "Mở khoá thôi!",
   "lock.progressBadge": "Chưa mở — học xong cấp trước đã nha",
-  "lock.progress": "Khoan đã~ HSK {level} còn đóng cửa nè! Học xong {need}% HSK {prev} rồi Chapy mở cho nha 🐾",
+  "lock.progress": "Hãy cố gắng học hết {need}% HSK {prev} để được mở khóa HSK {level} nha! 🐾",
   "lock.progressNow": "Bạn đã xong {done}% HSK {prev} rồi đó — cố thêm chút xíu nữa thôi! 💪"
 }

@@ -33,19 +33,40 @@ export function isSaleOpen(settings: Readonly<Record<string, unknown>>, now: Dat
   return at !== null && now.getTime() >= at.getTime();
 }
 
-/** Các cấp theo thứ tự học (cấp đầu luôn mở tới HSK 3). */
+/** Các cấp theo thứ tự học (mặc định luôn mở tới HSK 3; nếu học viên chọn trình độ hiện tại L thì mở tới L + 1). */
 export const PROGRESS_LEVELS: readonly string[] = ["1", "2", "3", "4", "5", "6", "7-9"];
-const ALWAYS_OPEN = new Set(["1", "2", "3"]);
+const DEFAULT_OPEN_INDEX = 2; // chỉ mục của HSK 3
 
-/** Cấp phải học trước (null = luôn mở). */
-export function previousLevelOf(level: string): string | null {
-  if (ALWAYS_OPEN.has(level)) return null;
-  const i = PROGRESS_LEVELS.indexOf(level);
-  return i > 0 ? (PROGRESS_LEVELS.at(i - 1) ?? null) : null;
+/** Tuỳ chọn cổng tiến độ theo hồ sơ học viên và cài đặt quản trị. */
+export interface LevelGateOptions {
+  readonly startLevel?: string | null;
+  readonly enabled?: boolean;
 }
 
-/** Học được cấp này chưa: cấp trước đã xong ≥ `percent`% (percent ≤ 0 → luôn được). */
-export function isLevelReachable(level: string, percentDone: (level: string) => number, percent: number): boolean {
-  const prev = previousLevelOf(level);
-  return percent <= 0 || prev === null || percentDone(prev) >= percent;
+/** Chỉ mục cao nhất được mở sẵn không cần cổng tiến độ (tối thiểu HSK 3; chọn HSK 3 → mở tới HSK 4). */
+export function openUpToIndex(startLevel?: string | null): number {
+  const maxIndex = PROGRESS_LEVELS.length - 1;
+  if (!startLevel) return DEFAULT_OPEN_INDEX;
+  const idx = PROGRESS_LEVELS.indexOf(startLevel);
+  if (idx < 0) return DEFAULT_OPEN_INDEX;
+  return Math.min(maxIndex, Math.max(DEFAULT_OPEN_INDEX, idx + 1));
+}
+
+/** Cấp phải học trước (null = luôn mở theo trình độ hiện tại). */
+export function previousLevelOf(level: string, startLevel?: string | null): string | null {
+  const i = PROGRESS_LEVELS.indexOf(level);
+  if (i <= openUpToIndex(startLevel)) return null;
+  return PROGRESS_LEVELS.at(i - 1) ?? null;
+}
+
+/** Học được cấp này chưa: cấp trước đã xong ≥ `percent`% (tắt hoặc percent ≤ 0 → luôn được). */
+export function isLevelReachable(
+  level: string,
+  percentDone: (level: string) => number,
+  percent: number,
+  options?: LevelGateOptions,
+): boolean {
+  if (options?.enabled === false || percent <= 0) return true;
+  const prev = previousLevelOf(level, options?.startLevel);
+  return prev === null || percentDone(prev) >= percent;
 }

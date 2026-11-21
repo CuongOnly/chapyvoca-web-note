@@ -44,5 +44,5 @@ export { reviewQueue, TIER, tierOf } from "./srs/review-queue";
 export type { QueueContext, SrsTier } from "./srs/review-queue";
 export { previousDay, streakDays } from "./srs/streak";
 export { isLockedFile, isLockedLevel, LOCKED_LEVELS, packLevelOf, PREVIEW_GROUPS, previewIdsOf, previewRows, vocabIndexOf } from "./zh/pack-gate";
-export { DEFAULT_UNLOCK_PERCENT, isLevelReachable, isSaleOpen, previousLevelOf, PROGRESS_LEVELS, SALE_MODES, saleOpensAt } from "./zh/access-rules";
-export type { SaleMode } from "./zh/access-rules";
+export { DEFAULT_UNLOCK_PERCENT, isLevelReachable, isSaleOpen, openUpToIndex, previousLevelOf, PROGRESS_LEVELS, SALE_MODES, saleOpensAt } from "./zh/access-rules";
+export type { LevelGateOptions, SaleMode } from "./zh/access-rules";

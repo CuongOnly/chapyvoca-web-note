@@ -395,6 +395,8 @@
   "account.nameError": "Tên cần 2–40 ký tự, không có đường link, @ hay ký tự < > nha.",
   "account.level": "Trình độ hiện tại",
   "account.level0": "Chưa học",
+  "account.levelRequiredHint": "Chọn đúng trình độ hiện tại để Chapy mở sẵn các cấp phù hợp cho bạn nhé.",
+  "account.levelError": "Vui lòng chọn trình độ HSK hiện tại của bạn trước khi bắt đầu nha.",
   "account.persona": "Bạn là",
   "account.persona-pupil": "Học sinh",
   "account.persona-student": "Sinh viên",

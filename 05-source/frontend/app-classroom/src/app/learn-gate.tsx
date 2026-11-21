@@ -6,10 +6,11 @@
  * @standards SEC-04 (máy chủ kiểm lại quyền gói), UX (một nút, quay lại đúng chỗ), WCAG (tiêu đề, role=status)
  * @change openspec/changes/add-launch-access
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { startGoogleSignIn, useAccount } from "./account";
-import type { RouteId } from "./router";
+import { navigate, type RouteId } from "./router";
 import { useT } from "./shell-context";
+import { useSiteSettings } from "./site-settings-context";
 import { SiteLayout } from "../routes/site/site-layout";
 
 /** Trang cần đăng nhập. */
@@ -36,10 +37,13 @@ function SignInInvite(): ReactNode {
   );
 }
 
-/** Bọc trang học: học viên → nội dung; khách → lời mời đăng nhập; đang kiểm phiên → giữ chỗ. */
+/** Bọc trang học: học viên → nội dung (thiếu hồ sơ & bật bắt buộc trình độ → chuyển /ca-nhan); khách → lời mời đăng nhập; đang kiểm phiên → giữ chỗ. */
 export function LearnGate({ children }: { readonly children: ReactNode }): ReactNode {
   const a = useAccount();
-  if (a.kind === "learner") return children;
+  const requireLevel = useSiteSettings()["learning.requireLevelOnSignup"] !== false;
+  const needProfile = a.kind === "learner" && requireLevel && !a.profile;
+  useEffect(() => { if (needProfile) navigate("/ca-nhan"); }, [needProfile]);
+  if (a.kind === "learner" && !needProfile) return children;
   if (a.kind === "guest") return <SignInInvite />;
   return <SiteLayout testId="learn-gate-wait"><p className="ln-msg ln-msg--hold" role="status" aria-busy="true" /></SiteLayout>;
 }

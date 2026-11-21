@@ -9,6 +9,7 @@
 import { DEFAULT_UNLOCK_PERCENT, isLearned, isLevelReachable, previousLevelOf, type SrsProgress } from "@classplay/domain";
 import type { LearnKind, ZhManifest } from "@classplay/schemas";
 import { useMemo } from "react";
+import { useAccount, usePreferredLevel } from "../../app/account";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { useCornerProgress } from "../learn/corner-progress";
 import { useLoad, zhPacks } from "./zh-store";
@@ -56,10 +57,15 @@ export interface LevelGate {
   readonly before: (level: string) => { readonly level: string; readonly done: number } | null;
 }
 
-/** Cổng học lên theo tiến độ hiện tại (vẽ lại khi trả lời đúng ở đâu đó). */
+/** Cổng học lên theo tiến độ hiện tại + trình độ học viên đã chọn + cấu hình quản trị. */
 export function useLevelGate(): LevelGate {
-  const raw = useSiteSettings()["learning.unlockPercent"];
-  const need = typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT;
+  const settings = useSiteSettings();
+  const enabled = settings["learning.progressGateEnabled"] !== false;
+  const raw = settings["learning.unlockPercent"];
+  const need = enabled ? (typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT) : 0;
+  const account = useAccount();
+  const preferred = usePreferredLevel();
+  const startLevel = account.kind === "learner" && account.profile ? account.profile.hskLevel : preferred;
   const all = useCornerProgress();
   const manifest = useLoad("manifest", () => zhPacks().manifest());
   const m = manifest.state === "ready" ? manifest.value : null;
@@ -73,8 +79,8 @@ export function useLevelGate(): LevelGate {
     };
     return {
       need,
-      reachable: (level) => isLevelReachable(level, done, need),
-      before: (level) => { const prev = previousLevelOf(level); return prev ? { level: prev, done: done(prev) } : null; },
+      reachable: (level) => isLevelReachable(level, done, need, { startLevel, enabled }),
+      before: (level) => { const prev = previousLevelOf(level, startLevel); return prev ? { level: prev, done: done(prev) } : null; },
     };
-  }, [need, m, all]);
+  }, [need, enabled, startLevel, m, all]);
 }

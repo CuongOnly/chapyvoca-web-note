@@ -51,7 +51,7 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
       </div>
       {asked && <ProgressLock level={asked} gate={gate} />}
       <HskNote level={value} />
-      <LockBanner level={value} />
+      {!asked && <LockBanner level={value} />}
     </>
   );
 }
