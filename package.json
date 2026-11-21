@@ -9,7 +9,7 @@
     "spec:list": "openspec list",
     "spec:validate": "openspec validate --all --strict --no-interactive",
     "spec:refresh-skills": "bash 00-bootstrap/30-tools/refresh-openspec-skills.sh",
-    "prepare": "lefthook install",
+    "prepare": "node -e \"if(require('fs').existsSync('.git'))require('child_process').execSync('lefthook install',{stdio:'inherit'})\"",
     "media:zzfx": "node 00-bootstrap/30-tools/media/zzfx-to-wav.mjs",
     "media:build": "node 00-bootstrap/30-tools/media/build-media.mjs all",
     "media:check": "node 00-bootstrap/30-tools/media/build-media.mjs check",
