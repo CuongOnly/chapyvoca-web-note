@@ -12,6 +12,19 @@ const NS = "http://www.w3.org/2000/svg";
 const BASE = "/mascot/chapy/";
 const cache = new Map<string, Promise<Element[] | null>>();
 
+/** CSP `style-src 'self'` chặn thuộc tính style / thẻ <style> chèn vào trang: đổi `style="a: b"` thành thuộc tính trình bày SVG `a="b"` (transform-origin, fill, opacity…) và bỏ thẻ <style> — làm trên tài liệu tách rời (chưa vào trang). */
+function cspSafe(doc: Document): void {
+  for (const el of doc.querySelectorAll("[style]")) {
+    for (const decl of (el.getAttribute("style") ?? "").split(";")) {
+      const at = decl.indexOf(":");
+      const name = decl.slice(0, at).trim();
+      if (at > 0 && /^[a-z-]+$/u.test(name)) el.setAttribute(name, decl.slice(at + 1).trim());
+    }
+    el.removeAttribute("style");
+  }
+  for (const s of doc.querySelectorAll("style")) s.remove();
+}
+
 /** Các nhóm <g> cấp cao của một tệp SVG (null = lỗi / không an toàn). */
 function load(name: string): Promise<Element[] | null> {
   const hit = cache.get(name);
@@ -20,6 +33,7 @@ function load(name: string): Promise<Element[] | null> {
     if (!text) return null;
     const doc = new DOMParser().parseFromString(text, "image/svg+xml");
     if (doc.querySelector("parsererror, script, foreignObject") || /\son[a-z]+\s*=/i.test(text)) return null;
+    cspSafe(doc);
     return [...doc.documentElement.children];
   }, () => null);
   cache.set(name, p);

@@ -2,7 +2,7 @@
 // @standards ALG-13, CC-13
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { createFrameSampler, createQualityGovernor, probeTier, quickselect } from "../src/index";
+import { createFrameSampler, createQualityGovernor, detectSoftwareGpu, probeTier, quickselect } from "../src/index";
 
 describe("quickselect", () => {
   it("equals sorting for any input", () => {
@@ -44,5 +44,15 @@ describe("Quality adapts to the device", () => {
     expect(probeTier({ cores: 4, memoryGb: 4, width: 1920, dpr: 1 })).toBe("medium");
     expect(probeTier({ cores: 8, memoryGb: 8, width: 1920, dpr: 2 })).toBe("high");
     expect(probeTier({ width: 1024, dpr: 1 })).toBe("medium");
+    expect(probeTier({ cores: 16, memoryGb: 16, width: 2560, dpr: 2, softwareGpu: true })).toBe("low"); // vẽ bằng CPU → low dù máy mạnh
+  });
+
+  it("software rendering is detected from the WebGL renderer; no WebGL (Node) is not a downgrade", () => {
+    expect(detectSoftwareGpu()).toBe(false);
+    const gl = (renderer: string) => () => ({ RENDERER: 1, getExtension: (n: string) => (n === "WEBGL_debug_renderer_info" ? { UNMASKED_RENDERER_WEBGL: 2 } : null), getParameter: (p: number) => (p === 2 ? renderer : "WebKit WebGL") });
+    expect(detectSoftwareGpu(gl("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)"))).toBe(true);
+    expect(detectSoftwareGpu(gl("ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)"))).toBe(true);
+    expect(detectSoftwareGpu(gl("ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0)"))).toBe(false);
+    expect(detectSoftwareGpu(() => null)).toBe(true);
   });
 });

@@ -19,6 +19,7 @@ const QR_FOOT = 220; // QR to, rõ trong thẻ chân trang
 function QrBox({ load, retry }: { readonly load: GiftLoad; readonly retry: () => void }): ReactNode {
   const t = useT();
   if (load.kind === "loading") return <div className="gf-quick__qr gf-quick__qr--wait" aria-hidden="true" />;
+  if (load.kind === "off") return <div className="gf-quick__qr gf-quick__err" role="status" data-testid="footer-gift-off"><p>{t("gift.off")}</p></div>;
   if (load.kind === "error") {
     return <div className="gf-quick__qr gf-quick__err" role="alert" data-testid="footer-gift-error"><p>{t("gift.error")}</p><button type="button" className="gf-quick__retry" onClick={retry}>{t("gift.retry")}</button></div>;
   }

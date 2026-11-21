@@ -59,6 +59,7 @@ export function GiftPage(): ReactNode {
       </section>
       {received !== null ? <GiftThanks amount={received} />
         : load.kind === "ready" ? <GiftQr gift={load.gift} />
+        : load.kind === "off" ? <section className="ln-panel gf-pay" role="status" data-testid="gift-off"><p className="gf-say">{t("gift.off")}</p></section>
         : load.kind === "error" ? <section className="ln-panel gf-pay" role="alert"><p className="gf-say">{t("gift.error")}</p><button type="button" className="hm-play" onClick={retry}>{t("gift.retry")}</button></section>
         : <p className="ln-msg ln-msg--hold" role="status">{t("gift.loading")}</p>}
     </SiteLayout>

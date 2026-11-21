@@ -17,8 +17,11 @@ export const GIFT_KEY = "pendingGift";
 const AUTO_RETRIES = 3;
 const RETRY_MS = 3000;
 
-/** Trạng thái tải lượt tặng. */
-export type GiftLoad = { readonly kind: "loading" } | { readonly kind: "error" } | { readonly kind: "ready"; readonly gift: Gift };
+/** Máy chủ chưa bật nhận cỏ (chưa cấu hình tài khoản nhận tiền) → 503: không thử lại, báo "sắp mở". */
+const HTTP_UNAVAILABLE = 503;
+
+/** Trạng thái tải lượt tặng (`off` = máy chủ chưa mở nhận cỏ — không thử lại). */
+export type GiftLoad = { readonly kind: "loading" } | { readonly kind: "error" } | { readonly kind: "off" } | { readonly kind: "ready"; readonly gift: Gift };
 
 /** Lượt tặng đã lưu (hỏng / lạ / bị sửa tay → null): đúng hình dạng phản hồi create-gift + ảnh QR phải là https. */
 export function readStored(raw: string | null): Gift | null {
@@ -53,7 +56,7 @@ export function useGift(): readonly [GiftLoad, () => void] {
       const saved = await store.get();
       if (saved && await stillPending(saved)) return { kind: "ready", gift: saved };
       const r = await api().then((m) => m.createGift()).catch(() => null);
-      if (!r?.ok) return { kind: "error" };
+      if (!r?.ok) return r?.error.status === HTTP_UNAVAILABLE ? { kind: "off" } : { kind: "error" };
       store.set(r.value);
       return { kind: "ready", gift: r.value };
     };
