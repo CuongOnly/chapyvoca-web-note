@@ -1,0 +1,112 @@
+{
+  "cong-nghe": {
+    "may-tinh-su-co": [
+      { "speaker": "A", "zh": "你好，我的电脑突然打不开文件了。", "pinyin": "Nǐ hǎo, wǒ de diànnǎo tūrán dǎ bù kāi wénjiàn le.", "meaning": "Chào bạn, máy tính tôi đột nhiên không mở được tệp." },
+      { "speaker": "B", "zh": "请问屏幕上有错误提示吗？", "pinyin": "Qǐngwèn píngmù shàng yǒu cuòwù tíshì ma?", "meaning": "Cho hỏi trên màn hình có thông báo lỗi không?" },
+      { "speaker": "A", "zh": "有，它提示网络连接失败。", "pinyin": "Yǒu, tā tíshì wǎngluò liánjiē shībài.", "meaning": "Có, nó báo kết nối mạng thất bại." },
+      { "speaker": "B", "zh": "你先重启一下电脑，再检查网线。", "pinyin": "Nǐ xiān chóngqǐ yíxià diànnǎo, zài jiǎnchá wǎngxiàn.", "meaning": "Bạn khởi động lại máy trước rồi kiểm tra dây mạng nhé." },
+      { "speaker": "A", "zh": "我重启了，现在网络已经恢复正常。", "pinyin": "Wǒ chóngqǐ le, xiànzài wǎngluò yǐjīng huīfù zhèngcháng.", "meaning": "Tôi khởi động lại rồi, giờ mạng đã bình thường trở lại." },
+      { "speaker": "B", "zh": "太好了，记得经常备份重要数据。", "pinyin": "Tài hǎo le, jìde jīngcháng bèifèn zhòngyào shùjù.", "meaning": "Tốt quá, nhớ thường xuyên sao lưu dữ liệu quan trọng nhé." }
+    ]
+  },
+  "du-lich": {
+    "san-bay-chuyen-bay": [
+      { "speaker": "A", "zh": "您好，请出示您的护照和机票。", "pinyin": "Nín hǎo, qǐng chūshì nín de hùzhào hé jīpiào.", "meaning": "Xin chào, vui lòng xuất trình hộ chiếu và vé máy bay." },
+      { "speaker": "B", "zh": "给您。请问我有行李需要托运。", "pinyin": "Gěi nín. Qǐngwèn wǒ yǒu xíngli xūyào tuōyùn.", "meaning": "Gửi bạn. Cho hỏi tôi có hành lý cần ký gửi." },
+      { "speaker": "A", "zh": "好的，请把箱子放到秤上。", "pinyin": "Hǎo de, qǐng bǎ xiāngzi fàng dào chèng shàng.", "meaning": "Vâng, vui lòng đặt vali lên cân." },
+      { "speaker": "B", "zh": "请问我的座位靠窗吗？", "pinyin": "Qǐngwèn wǒ de zuòwèi kào chuāng ma?", "meaning": "Cho hỏi chỗ ngồi của tôi có gần cửa sổ không?" },
+      { "speaker": "A", "zh": "是的，这是您的登机牌，在十二号登机口。", "pinyin": "Shì de, zhè shì nín de dēngjīpái, zài shí'èr hào dēngjīkǒu.", "meaning": "Vâng, đây là thẻ lên máy bay của anh/chị, ở cửa lên máy bay số 12." },
+      { "speaker": "B", "zh": "谢谢，请问什么时候开始登机？", "pinyin": "Xièxie, qǐngwèn shénme shíhou kāishǐ dēngjī?", "meaning": "Cảm ơn, xin hỏi mấy giờ bắt đầu lên máy bay?" }
+    ]
+  },
+  "giao-duc": {
+    "lop-hoc-thi-cu": [
+      { "speaker": "A", "zh": "同学们好！今天我们学习第三课的生词。", "pinyin": "Tóngxuémen hǎo! Jīntiān wǒmen xuéxí dì sān kè de shēngcí.", "meaning": "Chào các em! Hôm nay chúng ta học từ mới bài 3." },
+      { "speaker": "B", "zh": "老师，请问下个星期有测验吗？", "pinyin": "Lǎoshī, qǐngwèn xià ge xīngqī yǒu cèyàn ma?", "meaning": "Thưa cô/thầy, tuần sau có bài kiểm tra không ạ?" },
+      { "speaker": "A", "zh": "有，星期五早上考听力和阅读。", "pinyin": "Yǒu, xīngqīwǔ zǎoshang kǎo tīnglì hé yuèdú.", "meaning": "Có, sáng thứ Sáu thi nghe và đọc hiểu." },
+      { "speaker": "B", "zh": "我们需要复习哪几课的内容？", "pinyin": "Wǒmen xūyào fùxí nǎ jǐ kè de nèiróng?", "meaning": "Chúng em cần ôn tập nội dung mấy bài nào ạ?" },
+      { "speaker": "A", "zh": "复习第一课到第三课，重点是语法和例句。", "pinyin": "Fùxí dì yī kè dào dì sān kè, zhòngdiǎn shì yǔfǎ hé lìjù.", "meaning": "Ôn từ bài 1 đến bài 3, trọng tâm là ngữ pháp và câu ví dụ." },
+      { "speaker": "B", "zh": "明白了，谢谢老师，我们会认真准备。", "pinyin": "Míngbai le, xièxie lǎoshī, wǒmen huì rènzhēn zhǔnbèi.", "meaning": "Em hiểu rồi, cảm ơn thầy/cô, chúng em sẽ chuẩn bị nghiêm túc ạ." }
+    ]
+  },
+  "ke-toan": {
+    "hoa-don-thue": [
+      { "speaker": "A", "zh": "请问这笔费用可以开增值税发票吗？", "pinyin": "Qǐngwèn zhè bǐ fèiyòng kěyǐ kāi zēngzhíshuì fāpiào ma?", "meaning": "Cho hỏi khoản chi phí này có thể xuất hóa đơn GTGT không?" },
+      { "speaker": "B", "zh": "可以，请把贵公司的税号和名称发给我。", "pinyin": "Kěyǐ, qǐng bǎ guì gōngsī de shuìhào hé míngchēng fā gěi wǒ.", "meaning": "Được ạ, vui lòng gửi mã số thuế và tên công ty của anh/chị cho tôi." },
+      { "speaker": "A", "zh": "我已经发到你的邮箱了，请查收。", "pinyin": "Wǒ yǐjīng fā dào nǐ de yóuxiāng le, qǐng cháshōu.", "meaning": "Tôi đã gửi vào email của bạn rồi, vui lòng kiểm tra." },
+      { "speaker": "B", "zh": "收到了，我核对一下金额和税率。", "pinyin": "Shōudào le, wǒ héduì yíxià jīn'é hé shuìlǜ.", "meaning": "Tôi nhận được rồi, để tôi đối chiếu lại số tiền và thuế suất." },
+      { "speaker": "A", "zh": "大约什么时候能拿到电子发票？", "pinyin": "Dàyuē shénme shíhou néng nádào diànzǐ fāpiào?", "meaning": "Khoảng khi nào thì nhận được hóa đơn điện tử?" },
+      { "speaker": "B", "zh": "今天下午三点前会发给您。", "pinyin": "Jīntiān xiàwǔ sāndiǎn qián huì fā gěi nín.", "meaning": "Trước 3 giờ chiều nay sẽ gửi cho anh/chị ạ." }
+    ]
+  },
+  "nha-hang-khach-san": {
+    "goi-mon-phuc-vu": [
+      { "speaker": "A", "zh": "欢迎光临！请问您几位？", "pinyin": "Huānyíng guānglín! Qǐngwèn nín jǐ wèi?", "meaning": "Chào mừng quý khách! Xin hỏi anh/chị đi mấy người ạ?" },
+      { "speaker": "B", "zh": "两位，我们要靠里面的桌子。", "pinyin": "Liǎng wèi, wǒmen yào kào lǐmiàn de zhuōzi.", "meaning": "Hai người, chúng tôi muốn bàn phía bên trong." },
+      { "speaker": "A", "zh": "好的，请这边坐。这是菜单，请问现在点菜吗？", "pinyin": "Hǎo de, qǐng zhèbiān zuò. Zhè shì càidān, qǐngwèn xiànzài diǎncài ma?", "meaning": "Vâng, mời ngồi bên này. Đây là thực đơn, quý khách gọi món ngay không ạ?" },
+      { "speaker": "B", "zh": "请给我一份宫保鸡丁，不要太辣，再来两碗米饭。", "pinyin": "Qǐng gěi wǒ yí fèn Gōngbǎo jīdīng, búyào tài là, zài lái liǎng wǎn mǐfàn.", "meaning": "Cho tôi một phần gà Cung Bảo, đừng cay quá, thêm hai bát cơm." },
+      { "speaker": "A", "zh": "请问要喝点什么饮料吗？", "pinyin": "Qǐngwèn yào hē diǎn shénme yǐnliào ma?", "meaning": "Quý khách có muốn dùng đồ uống gì không ạ?" },
+      { "speaker": "B", "zh": "来一壶热茶吧，谢谢。", "pinyin": "Lái yì hú rè chá ba, xièxie.", "meaning": "Cho một ấm trà nóng nhé, cảm ơn." }
+    ]
+  },
+  "phien-dich": {
+    "tro-ly-lich-hen": [
+      { "speaker": "A", "zh": "请问明天上午十点经理有空见客户吗？", "pinyin": "Qǐngwèn míngtiān shàngwǔ shídiǎn jīnglǐ yǒukòng jiàn kèhù ma?", "meaning": "Cho hỏi 10 giờ sáng mai giám đốc có rảnh gặp khách hàng không?" },
+      { "speaker": "B", "zh": "我查一下日程表。十点正好有空。", "pinyin": "Wǒ chá yíxià rìchéngbiǎo. Shídiǎn zhènghǎo yǒukòng.", "meaning": "Để tôi xem lịch trình. 10 giờ đúng lúc rảnh ạ." },
+      { "speaker": "A", "zh": "太好了，麻烦你安排会议室并准备翻译资料。", "pinyin": "Tài hǎo le, máfan nǐ ānpái huìyìshì bìng zhǔnbèi fānyì zīliào.", "meaning": "Tốt quá, phiền bạn sắp xếp phòng họp và chuẩn bị tài liệu dịch thuật." },
+      { "speaker": "B", "zh": "好的，请问这次会谈需要全程口译吗？", "pinyin": "Hǎo de, qǐngwèn zhè cì huìtán xūyào quánchéng kǒuyì ma?", "meaning": "Vâng, buổi trao đổi lần này có cần phiên dịch toàn bộ không ạ?" },
+      { "speaker": "A", "zh": "是的，对方的技术负责人也会参加。", "pinyin": "Shì de, duìfāng de jìshù fùzérén yě huì cānjiā.", "meaning": "Đúng vậy, trưởng bộ phận kỹ thuật bên đối tác cũng sẽ tham dự." },
+      { "speaker": "B", "zh": "明白，我马上确认时间并通知大家。", "pinyin": "Míngbai, wǒ mǎshàng quèrèn shíjiān bìng tōngzhī dàjiā.", "meaning": "Tôi hiểu rồi, tôi sẽ xác nhận thời gian và báo ngay cho mọi người." }
+    ]
+  },
+  "san-xuat": {
+    "nha-xuong-tien-do": [
+      { "speaker": "A", "zh": "主管，这批订单的生产进度怎么样了？", "pinyin": "Zhǔguǎn, zhè pī dìngdān de shēngchǎn jìndù zěnmeyàng le?", "meaning": "Quản đốc ơi, tiến độ sản xuất lô đơn hàng này thế nào rồi?" },
+      { "speaker": "B", "zh": "目前已经完成百分之八十，明天可以交货。", "pinyin": "Mùqián yǐjīng wánchéng bǎifēnzhī bāshí, míngtiān kěyǐ jiāohuò.", "meaning": "Hiện tại đã hoàn thành 80%, ngày mai có thể giao hàng." },
+      { "speaker": "A", "zh": "流水线的原料够不够用？", "pinyin": "Liúshuǐxiàn de yuánliào gòu bú gòu yòng?", "meaning": "Nguyên liệu trên dây chuyền có đủ dùng không?" },
+      { "speaker": "B", "zh": "包装材料快用完了，我已经通知仓库补货。", "pinyin": "Bāozhuāng cáiliào kuài yòng wán le, wǒ yǐjīng tōngzhī cāngkù bǔhuò.", "meaning": "Vật liệu đóng gói sắp hết, tôi đã báo kho bổ sung rồi." },
+      { "speaker": "A", "zh": "记住出货前一定要严格质检。", "pinyin": "Jìzhù chūhuò qián yídìng yào yángé zhìjiǎn.", "meaning": "Nhớ trước khi xuất hàng nhất định phải kiểm tra chất lượng nghiêm ngặt." },
+      { "speaker": "B", "zh": "放心吧，质检组正在逐批抽查。", "pinyin": "Fàngxīn ba, zhìjiǎnzǔ zhèngzài zhúpī chōuchá.", "meaning": "Yên tâm nhé, tổ QC đang kiểm tra mẫu từng lô." }
+    ]
+  },
+  "thuong-mai-dien-tu": {
+    "dang-ban-online": [
+      { "speaker": "A", "zh": "亲，请问这款耳机现在有现货吗？", "pinyin": "Qīn, qǐngwèn zhè kuǎn ěrjī xiànzài yǒu xiànhuò ma?", "meaning": "Shop ơi, cho hỏi mẫu tai nghe này hiện có sẵn hàng không?" },
+      { "speaker": "B", "zh": "您好，有现货的！今天下午四点前下单当天发货。", "pinyin": "Nín hǎo, yǒu xiànhuò de! Jīntiān xiàwǔ sìdiǎn qián xiàdān dāngtiān fāhuò.", "meaning": "Chào bạn, có sẵn hàng ạ! Đặt trước 4 giờ chiều nay sẽ gửi hàng trong ngày." },
+      { "speaker": "A", "zh": "请问运费怎么算？支持货到付款吗？", "pinyin": "Qǐngwèn yùnfèi zěnme suàn? Zhīchí huò dào fùkuǎn ma?", "meaning": "Cho hỏi phí vận chuyển tính thế nào? Có hỗ trợ thanh toán khi nhận hàng (COD) không?" },
+      { "speaker": "B", "zh": "满两百块包邮，支持货到付款。", "pinyin": "Mǎn liǎngbǎi kuài bāoyóu, zhīchí huò dào fùkuǎn.", "meaning": "Đơn từ 200 tệ được miễn phí ship, có hỗ trợ thanh toán khi nhận hàng ạ." },
+      { "speaker": "A", "zh": "如果收到后不合适可以退换吗？", "pinyin": "Rúguǒ shōudào hòu bù héshì kěyǐ tuìhuàn ma?", "meaning": "Nếu nhận hàng không phù hợp có được đổi trả không?" },
+      { "speaker": "B", "zh": "支持七天无理由退换货，请放心下单。", "pinyin": "Zhīchí qī tiān wú lǐyóu tuìhuànhuò, qǐng fàngxīn xiàdān.", "meaning": "Hỗ trợ đổi trả trong 7 ngày không cần lý do, bạn yên tâm đặt đơn nhé." }
+    ]
+  },
+  "van-phong": {
+    "mot-ngay-cong-so": [
+      { "speaker": "A", "zh": "早安！你今天来得真早，已经打卡了吗？", "pinyin": "Zǎo'ān! Nǐ jīntiān lái de zhēn zǎo, yǐjīng dǎkǎ le ma?", "meaning": "Chào buổi sáng! Hôm nay bạn đến sớm thật, đã chấm công chưa?" },
+      { "speaker": "B", "zh": "刚打卡，我先把昨天的报表整理一下。", "pinyin": "Gāng dǎkǎ, wǒ xiān bǎ zuótiān de bàobiǎo zhěnglǐ yíxià.", "meaning": "Vừa chấm công xong, tôi sắp xếp lại bảng báo cáo hôm qua trước." },
+      { "speaker": "A", "zh": "上午十点半部门开周会，别忘了带资料。", "pinyin": "Shàngwǔ shídiǎn bàn bùmén kāi zhōuhuì, bié wàng le dài zīliào.", "meaning": "10 giờ 30 sáng phòng họp giao ban tuần, đừng quên mang tài liệu nhé." },
+      { "speaker": "B", "zh": "好的，中午我们一起去食堂吃饭吗？", "pinyin": "Hǎo de, zhōngwǔ wǒmen yìqǐ qù shítáng chīfàn ma?", "meaning": "Được, trưa nay chúng ta cùng xuống nhà ăn ăn cơm nhé?" },
+      { "speaker": "A", "zh": "好呀，今天下班后我可能要加班一个小时。", "pinyin": "Hǎo ya, jīntiān xiàbān hòu wǒ kěnéng yào jiābān yí ge xiǎoshí.", "meaning": "Ừ nhé, hôm nay tan làm có thể tôi phải tăng ca một tiếng." },
+      { "speaker": "B", "zh": "辛苦了，有需要帮忙的地方随时告诉我。", "pinyin": "Xīnkǔ le, yǒu xūyào bāngmáng de dìfang suíshí gàosu wǒ.", "meaning": "Vất vả rồi, có chỗ nào cần giúp cứ nói tôi bất cứ lúc nào nhé." }
+    ]
+  },
+  "xuat-nhap-khau": {
+    "chung-tu-hai-quan": [
+      { "speaker": "A", "zh": "您好，这批货的装箱单和商业发票准备好了吗？", "pinyin": "Nín hǎo, zhè pī huò de zhuāngxiāngdān hé shāngyè fāpiào zhǔnbèi hǎo le ma?", "meaning": "Chào bạn, phiếu đóng gói (packing list) và hóa đơn thương mại lô hàng này chuẩn bị xong chưa?" },
+      { "speaker": "B", "zh": "已经准备好了，提单副本也一起发给报关行了。", "pinyin": "Yǐjīng zhǔnbèi hǎo le, tídān fùběn yě yìqǐ fā gěi bàoguānháng le.", "meaning": "Chuẩn bị xong rồi, bản sao vận đơn (B/L) cũng đã gửi cùng cho đại lý hải quan." },
+      { "speaker": "A", "zh": "请问海关查验需要多长时间？", "pinyin": "Qǐngwèn hǎiguān cháyàn xūyào duō cháng shíjiān?", "meaning": "Cho hỏi hải quan kiểm hóa mất khoảng bao lâu?" },
+      { "speaker": "B", "zh": "如果单证齐全，一般一到两个工作日就能放行。", "pinyin": "Rúguǒ dānzhèng qíquán, yìbān yī dào liǎng ge gōngzuòrì jiù néng fàngxíng.", "meaning": "Nếu chứng từ đầy đủ, thường 1 đến 2 ngày làm việc là thông quan." },
+      { "speaker": "A", "zh": "集装箱到港后请第一时间通知我们提货。", "pinyin": "Jízhuāngxiāng dào gǎng hòu qǐng dì yī shíjiān tōngzhī wǒmen tíhuò.", "meaning": "Khi container cập cảng vui lòng báo ngay cho chúng tôi ra lấy hàng." },
+      { "speaker": "B", "zh": "没问题，清关完成后我立刻联系您。", "pinyin": "Méi wèntí, qīngguān wánchéng hòu wǒ lìkè liánxì nín.", "meaning": "Không vấn đề gì, xong thủ tục thông quan tôi sẽ liên hệ ngay." }
+    ]
+  },
+  "y-te": {
+    "kham-benh": [
+      { "speaker": "A", "zh": "医生您好，我从昨天开始发烧、咳嗽。", "pinyin": "Yīshēng nín hǎo, wǒ cóng zuótiān kāishǐ fāshāo, késou.", "meaning": "Chào bác sĩ, tôi bắt đầu bị sốt và ho từ hôm qua." },
+      { "speaker": "B", "zh": "请问体温多少度？嗓子疼吗？", "pinyin": "Qǐngwèn tǐwēn duōshao dù? Sǎngzi téng ma?", "meaning": "Cho hỏi thân nhiệt bao nhiêu độ? Cổ họng có đau không?" },
+      { "speaker": "A", "zh": "三十八度五，嗓子有点干疼，头也晕。", "pinyin": "Sānshíbā dù wǔ, sǎngzi yǒudiǎn gān téng, tóu yě yūn.", "meaning": "38 độ 5, cổ họng hơi khô rát, đầu cũng hơi chóng mặt." },
+      { "speaker": "B", "zh": "先张开嘴我检查一下，您对什么药物过敏吗？", "pinyin": "Xiān zhāngkāi zuǐ wǒ jiǎnchá yíxià, nín duì shénme yàowù guòmǐn ma?", "meaning": "Mở miệng trước để tôi khám xem, anh/chị có dị ứng loại thuốc nào không?" },
+      { "speaker": "A", "zh": "没有过敏史。请问需要吃什么药？", "pinyin": "Méiyǒu guòmǐnshǐ. Qǐngwèn xūyào chī shénme yào?", "meaning": "Tôi không có tiền sử dị ứng. Cho hỏi tôi cần uống thuốc gì ạ?" },
+      { "speaker": "B", "zh": "我给您开退烧药和止咳药，饭后吃，多喝温水休息。", "pinyin": "Wǒ gěi nín kāi tuìshāoyào hé zhǐkéyào, fànhòu chī, duō hē wēnshuǐ xiūxi.", "meaning": "Tôi kê thuốc hạ sốt và thuốc ho, uống sau bữa ăn, uống nhiều nước ấm và nghỉ ngơi nhé." }
+    ]
+  }
+}

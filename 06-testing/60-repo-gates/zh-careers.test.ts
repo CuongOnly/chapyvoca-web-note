@@ -58,6 +58,9 @@ describe("career packs on disk", () => {
       const pack: unknown = JSON.parse(readFileSync(resolve(CAREERS, `${meta.id}.json`), "utf8"));
       const doc = careerDocSchema.safeParse({ meta, pack });
       expect(doc.success, meta.id).toBe(true);
+      if (doc.success) {
+        expect(doc.data.pack.lessons.some((l) => l.dialogue.length >= 6), `${meta.id} needs >= 1 dialogue`).toBe(true);
+      }
       if (doc.success) expect(doc.data.pack.lessons.every((l) => l.vocab.length >= QUIZ_MIN_WORDS && l.phrases.length > 0), meta.id).toBe(true); // ≥ 4 từ: Luyện tập chọn nghĩa cần 4 lựa chọn
     }
   });
