@@ -13,3 +13,5 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'classplay_billing') then create role classplay_billing login; end if; -- webhook SePay: chỉ hàm ghi giao dịch
   execute format('grant create on database %I to classplay_owner', current_database());
 end $$;
+-- Better Auth chỉ thấy schema auth: đặt ở vai trò (Postgres áp dụng cho mọi kết nối, kể cả qua pooler Neon/PgBouncer — pooler từ chối tham số khởi động `options=-c search_path=…`)
+alter role classplay_auth set search_path = auth;
