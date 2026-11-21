@@ -4,6 +4,7 @@
   "admin.loading": "Loading…",
   "admin.notAdmin": "This account cannot administer the website.",
   "admin.tab.settings": "Settings",
+  "admin.tab.content": "HSK content",
   "admin.tab.people": "Schools & teachers",
   "admin.tab.audit": "Audit log",
   "admin.signIn.title": "Admin sign-in",

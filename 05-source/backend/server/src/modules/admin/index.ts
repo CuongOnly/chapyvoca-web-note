@@ -27,6 +27,12 @@ import { route as importCareerPreview } from "./import-career-preview/route";
 import { route as importCareerApply } from "./import-career-apply/route";
 import { route as adminResetCareer } from "./admin-reset-career/route";
 import { route as getAdminFeedback } from "./get-admin-feedback/route";
+import { route as getAdminPackItems } from "./get-admin-pack-items/route";
+import { route as adminSetPackItem } from "./admin-set-pack-item/route";
+import { route as adminResetPackItem } from "./admin-reset-pack-item/route";
+import { route as exportPackItems } from "./export-pack-items/route";
+import { route as importPackPreview } from "./import-pack-preview/route";
+import { route as importPackApply } from "./import-pack-apply/route";
 import { route as resetSiteSetting } from "./reset-site-setting/route";
 import { route as setMessageEn } from "./set-message-en/route";
 import { route as setSiteSetting } from "./set-site-setting/route";
@@ -52,4 +58,4 @@ import { route as getAdminSessions } from "./get-admin-sessions/route";
 import { route as getSupportRatings } from "./get-support-ratings/route";
 import { route as setFreeAccess } from "./set-free-access/route";
 
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, exportWords, importWordsPreview, importWordsApply, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings, setFreeAccess, getAdminCareers, getAdminCareer, exportCareer, importCareerPreview, importCareerApply, adminResetCareer, getAdminFeedback];
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, exportWords, importWordsPreview, importWordsApply, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings, setFreeAccess, getAdminCareers, getAdminCareer, exportCareer, importCareerPreview, importCareerApply, adminResetCareer, getAdminFeedback, getAdminPackItems, adminSetPackItem, adminResetPackItem, exportPackItems, importPackPreview, importPackApply];

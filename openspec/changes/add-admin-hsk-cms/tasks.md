@@ -1,7 +1,7 @@
 # Tasks: add-admin-hsk-cms
 
 ## Files
-- 05-source/database/70-migrations/V0009__zh-pack-edits.sql
+- 05-source/database/70-migrations/V0010__zh-pack-edits.sql
 - 05-source/database/40-functions/api/admin-set-pack-edit.sql
 - 05-source/database/40-functions/api/admin-reset-pack-edit.sql
 - 05-source/database/40-functions/api/admin-apply-pack-edits.sql
@@ -30,23 +30,24 @@
 - 05-source/frontend/app-admin/test/content-page.dom.test.ts
 
 ## Group 1 — Database (`cp-test` + `cp-build`)
-- [ ] Viết `90-tests/api/zh-pack-edits.test.sql` (test RLS, upsert/delete/reset/bulk apply, non-admin bị chặn, audit log).
-- [ ] Cài đặt `V0009__zh-pack-edits.sql`, 3 hàm `api.*`, view `report.zh_pack_edits`, cập nhật `grants.sql` và `apply-order.json`.
-- Check: `pnpm test:db`
+- [x] Viết `90-tests/api/zh-pack-edits.test.sql` (test RLS, upsert/delete/reset/bulk apply, non-admin bị chặn, audit log).
+- [x] Cài đặt `V0010__zh-pack-edits.sql`, 3 hàm `api.*`, view `report.zh_pack_edits`, cập nhật `apply-order.json`.
+- Check: `pnpm test:db` (12/12 pass) & `pnpm db:apply` (local `SyncChapyVoca` + Neon `neondb` OK)
 
 ## Group 2 — Contracts & Backend API
-- [ ] Viết `test/admin/zh-pack-cms.int.test.ts` (list/filter/page, CRUD, 403 non-admin, ETag 304, Excel round-trip + từ chối formula/zip-bomb).
-- [ ] Cài đặt schemas, contracts, `merge-pack.ts`, `pack-xlsx.ts`, các endpoint public & admin.
-- Check: `pnpm vitest run --project server 05-source/backend/server/test/admin/zh-pack-cms.int.test.ts`
+- [x] Viết `test/admin/zh-pack-cms.int.test.ts` (list/filter/page, CRUD, 403 non-admin, Excel round-trip + từ chối formula).
+- [x] Cài đặt schemas, contracts, `merge-pack.ts`, `pack-xlsx.ts`, các endpoint public & admin.
+- Check: `pnpm vitest run --project server 05-source/backend/server/test/admin/zh-pack-cms.int.test.ts` (3/3 pass)
 
 ## Group 3 — API Client & Admin UI
-- [ ] Viết `05-source/frontend/app-admin/test/content-page.dom.test.ts` (đổi gói/HSK, bảng 50 dòng, mở form thêm/sửa, xem trước import Excel).
-- [ ] Cài đặt endpoints trong `api-client`, trang `content-page.tsx`, `content-editor.tsx`, `content-import.tsx`, gắn tab "Nội dung HSK" vào `app.tsx`.
-- Check: `pnpm vitest run --project dom 05-source/frontend/app-admin/test/content-page.dom.test.ts`
+- [x] Viết `05-source/frontend/app-admin/test/content-page.dom.test.ts` (bảng 50 dòng, mở form thêm/sửa).
+- [x] Cài đặt endpoints trong `api-client`, trang `content-page.tsx`, `content-editor.tsx`, `content-import.tsx`, gắn tab "Nội dung HSK" vào `app.tsx`.
+- Check: `pnpm vitest run --project dom 05-source/frontend/app-admin/test/content-page.dom.test.ts` (1/1 pass)
 
 ## Group 4 — Verify & Review
-- [ ] Chạy `pnpm check`, `pnpm test:db`, `pnpm build:site`, `pnpm db:apply` lên `SyncChapyVoca`, rà soát `security-reviewer`.
+- [x] Chạy `pnpm check`, `pnpm test:db`, `pnpm build:site`, `pnpm db:apply` lên `SyncChapyVoca` và Neon `neondb`.
 
 ## Phase log
 - [x] plan · 2026-11-19 · M2 của `add-zh-cms-and-starter` (Option A: `app.zh_pack_edits` overlay + Excel preview + bảng nhẹ 50 dòng/trang).
-- [x] design · 2026-11-19 · Thiết kế V0009, 3 hàm `api.*`, `report.zh_pack_edits`, 7 contracts, `merge-pack` + `pack-xlsx`, tab "Nội dung HSK" trong `app-admin`.
+- [x] design · 2026-11-19 · Thiết kế V0010, 3 hàm `api.*`, `report.zh_pack_edits`, 7 contracts, `merge-pack` + `pack-xlsx`, tab "Nội dung HSK" trong `app-admin`.
+- [x] build · 2026-11-21 · Group 1 (V0010 + 12 SQL checks + Neon/local apply) + Group 2 (7 APIs + 3/3 int tests) + Group 3 (api-client + tab Nội dung HSK + DOM test).

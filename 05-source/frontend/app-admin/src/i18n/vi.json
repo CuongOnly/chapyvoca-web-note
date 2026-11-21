@@ -4,6 +4,7 @@
   "admin.loading": "Đang tải…",
   "admin.notAdmin": "Tài khoản này không có quyền quản trị website.",
   "admin.tab.settings": "Cài đặt",
+  "admin.tab.content": "Nội dung HSK",
   "admin.tab.people": "Trường & giáo viên",
   "admin.tab.audit": "Nhật ký",
   "admin.signIn.title": "Đăng nhập quản trị",

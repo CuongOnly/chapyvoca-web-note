@@ -16,6 +16,7 @@ import { SettingsPage } from "./settings/settings-page";
 import { SignIn } from "./sign-in/sign-in";
 import { TranslationsPage } from "./translations/translations-page";
 import { WordsPage } from "./words/words-page";
+import { ContentPage } from "./content/content-page";
 import { CareersPage } from "./careers/careers-page";
 import { FeedbackPage } from "./feedback/feedback-page";
 import { AssistantPage } from "./support/assistant-page";
@@ -23,14 +24,14 @@ import { HelpPage } from "./support/help-page";
 import { InboxPage } from "./support/inbox-page";
 
 type Gate = "checking" | "signedOut" | "notAdmin" | "admin";
-type Tab = "support" | "activity" | "help" | "assistant" | "settings" | "people" | "translations" | "words" | "careers" | "feedback" | "audit";
-const TABS: readonly Tab[] = ["support", "activity", "help", "assistant", "settings", "people", "translations", "words", "careers", "feedback", "audit"];
+type Tab = "support" | "activity" | "help" | "assistant" | "settings" | "people" | "translations" | "words" | "content" | "careers" | "feedback" | "audit";
+const TABS: readonly Tab[] = ["support", "activity", "help", "assistant", "settings", "people", "translations", "words", "content", "careers", "feedback", "audit"];
 
 /** Trang của từng thẻ (bảng tra: thêm thẻ không làm hàm Page phức tạp thêm). */
 const PAGES: ReadonlyMap<Tab, () => ReactNode> = new Map<Tab, () => ReactNode>([
   ["support", () => <InboxPage />], ["activity", () => <ActivityPage />], ["help", () => <HelpPage />], ["assistant", () => <AssistantPage />],
   ["settings", () => <SettingsPage />], ["people", () => <PeoplePage />], ["translations", () => <TranslationsPage />], ["words", () => <WordsPage />],
-  ["careers", () => <CareersPage />], ["feedback", () => <FeedbackPage />], ["audit", () => <AuditPage />],
+  ["content", () => <ContentPage />], ["careers", () => <CareersPage />], ["feedback", () => <FeedbackPage />], ["audit", () => <AuditPage />],
 ]);
 
 /** Trang của một thẻ. */
