@@ -1,6 +1,6 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/site/site-header.tsx
- * @purpose Đầu trang công khai hiện đại: logo ChapyVoca, menu chính (Khu trò chơi mở danh sách game: học từ / lớp học), thẻ Cá nhân học viên tích hợp Google (ảnh đại diện Google mặc định khi đã đăng nhập + huy hiệu Google + XP + sao)
+ * @purpose Đầu trang công khai "Glass Dock 2027": thanh kính mờ dính đầu trang (mảnh dần khi cuộn — CSS scroll-timeline, không JS), menu dạng điều khiển phân đoạn có biểu tượng + chấm sáng mục đang mở (Khu trò chơi mở danh sách game), thẻ học viên gọn với vòng XP quanh ảnh đại diện Google; khách thấy nút "Đăng nhập" nổi bật; đang kiểm phiên → khung shimmer (không hiện chữ sai)
  * @exports SiteHeader
  * @reuses site-nav, site-link, site-icons, app/account, shell-context (useT)
  * @standards WCAG (menu: aria-expanded, Esc đóng, bấm ngoài đóng), MOB-01..05 (≥ 48 px), rule 7
@@ -14,9 +14,12 @@ import { SiteLink } from "./site-link";
 import { NAV_GAMES, NAV_MAIN } from "./site-nav";
 
 const DEFAULT_AVATAR = "/brand/chapy-256.webp";
+/** Chu vi vòng XP (r = 21 trong khung 48). */
+const RING = 131.95;
+const XP_PER_LEVEL = 100;
 
 /** Menu thả "Khu trò chơi" (đóng bằng Esc, bấm ra ngoài, hoặc chọn mục). */
-function GamesMenu(): ReactNode {
+function GamesMenu({ icon }: { readonly icon: ReactNode }): ReactNode {
   const t = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLLIElement>(null);
@@ -32,43 +35,63 @@ function GamesMenu(): ReactNode {
   return (
     <li className="sh-menu" ref={box}>
       <button type="button" className="sh-link" aria-expanded={open} aria-controls={id} onClick={() => { setOpen(!open); }}>
-        {t("site.nav.games")} <span className="sh-caret" aria-hidden="true">▾</span>
+        {icon}<span>{t("site.nav.games")}</span><svg className="sh-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <ul id={id} className="sh-drop" hidden={!open} onClick={() => { setOpen(false); }}>
-        {NAV_GAMES.map((g) => <li key={g.href}><SiteLink href={g.href} className="sh-drop__item"><Icon name={g.icon} size={20} />{t(g.key)}</SiteLink></li>)}
+        {NAV_GAMES.map((g) => <li key={g.href}><SiteLink href={g.href} className="sh-drop__item"><span className="sh-drop__icon"><Icon name={g.icon} size={18} /></span>{t(g.key)}</SiteLink></li>)}
       </ul>
     </li>
   );
 }
 
-/** Tính tên hiển thị, ảnh đại diện và cờ huy hiệu Google từ trạng thái tài khoản. */
-function learnerChipView(account: ReturnType<typeof useAccount>, imgErr: boolean): { readonly name: string | null; readonly avatar: string; readonly googleBadge: boolean } {
-  if (account.kind !== "learner") return { name: null, avatar: DEFAULT_AVATAR, googleBadge: account.kind === "guest" };
+type ChipKind = "wait" | "guest" | "learner";
+
+/** Tên hiển thị, ảnh đại diện, kiểu thẻ và cờ huy hiệu Google từ trạng thái tài khoản. */
+function learnerChipView(account: ReturnType<typeof useAccount>, imgErr: boolean): { readonly kind: ChipKind; readonly name: string | null; readonly avatar: string; readonly googleBadge: boolean } {
+  if (account.kind === "loading" || (account.kind === "guest" && account.offline === true)) return { kind: "wait", name: null, avatar: DEFAULT_AVATAR, googleBadge: false }; // máy chủ chưa trả lời: chưa biết đã đăng nhập hay chưa
+  if (account.kind === "guest") return { kind: "guest", name: null, avatar: DEFAULT_AVATAR, googleBadge: true };
   return {
+    kind: "learner",
     name: account.profile ? account.profile.displayName : null,
     avatar: !imgErr && account.googleImage ? account.googleImage : DEFAULT_AVATAR,
     googleBadge: account.googleLinked,
   };
 }
 
-/** Thẻ Cá nhân học viên (tích hợp huy hiệu Google + ảnh đại diện Google mặc định). */
+/** Ảnh đại diện trong vòng XP (SVG — không cần biến CSS động). */
+function AvatarRing({ src, progress, badge, onError }: { readonly src: string; readonly progress: number; readonly badge: boolean; readonly onError: () => void }): ReactNode {
+  return (
+    <span className="sh-learner__avatar-wrap">
+      <svg className="sh-ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle className="sh-ring__track" cx="24" cy="24" r="21" />
+        <circle className="sh-ring__value" cx="24" cy="24" r="21" strokeDasharray={`${(progress * RING).toFixed(1)} ${String(RING)}`} />
+      </svg>
+      <img src={src} width="36" height="36" alt="" decoding="async" referrerPolicy="no-referrer"
+        className="sh-learner__face" data-testid="learner-chip-avatar" onError={onError} />
+      {badge && <span className="sh-learner__badge" aria-hidden="true"><GoogleMark size={10} /></span>}
+    </span>
+  );
+}
+
+/** Thẻ Cá nhân học viên: khách → nút Đăng nhập; học viên → vòng XP + tên + cấp + sao; đang kiểm phiên → shimmer. */
 function LearnerChip({ xp, stars }: { readonly xp: number; readonly stars: number }): ReactNode {
   const t = useT();
-  const level = Math.floor(xp / 100);
+  const level = Math.floor(xp / XP_PER_LEVEL) + 1;
   const account = useAccount();
   const [imgErr, setImgErr] = useState(false);
   const view = learnerChipView(account, imgErr);
+  const name = view.kind === "wait" ? "" : view.name ?? t(view.kind === "guest" ? "site.learner.signIn" : "site.learner.name", { level });
   return (
-    <SiteLink href="/ca-nhan" className="sh-learner" testId="header-learner-chip" label={t("site.learner.label", { xp, stars })}>
-      <span className="sh-learner__avatar-wrap">
-        <img src={view.avatar} width="44" height="44" alt="" decoding="async" referrerPolicy="no-referrer"
-          className="sh-learner__face" data-testid="learner-chip-avatar" onError={() => { setImgErr(true); }} />
-        {view.googleBadge && <span className="sh-learner__badge" aria-hidden="true"><GoogleMark size={12} /></span>}
-      </span>
+    <SiteLink href="/ca-nhan" className={`sh-learner sh-learner--${view.kind}`} testId="header-learner-chip" label={t("site.learner.label", { xp, stars })}>
+      <AvatarRing src={view.avatar} progress={view.kind === "learner" ? (xp % XP_PER_LEVEL) / XP_PER_LEVEL : 0} badge={view.googleBadge} onError={() => { setImgErr(true); }} />
       <span className="sh-learner__text">
-        <span className="sh-learner__name" data-testid="learner-chip-name">{view.name ?? t(account.kind === "guest" ? "site.learner.signIn" : "site.learner.name", { level: level + 1 })}</span>
-        <progress className="sh-xp" value={xp % 100} max={100} aria-hidden="true" />
-        <span className="sh-learner__stars"><Icon name="star" size={16} /> {stars}</span>
+        <span className="sh-learner__name" data-testid="learner-chip-name">{name}</span>
+        {view.kind === "learner" && (
+          <span className="sh-learner__meta">
+            <span className="sh-learner__lv">{t("site.learner.level", { level })}</span>
+            <span className="sh-learner__stars"><Icon name="star" size={13} />{stars}</span>
+          </span>
+        )}
       </span>
     </SiteLink>
   );
@@ -85,9 +108,12 @@ export function SiteHeader({ xp = 0, stars = 0 }: { readonly xp?: number; readon
         </SiteLink>
         <nav className="sh-nav" aria-label={t("site.nav.label")}>
           <ul className="sh-list">
-            {NAV_MAIN.map((n) => (n.href === "/tro-choi"
-              ? <GamesMenu key={n.href} />
-              : <li key={n.href}><SiteLink href={n.href} className="sh-link">{t(n.key)}</SiteLink></li>))}
+            {NAV_MAIN.map((n) => {
+              const icon = <Icon name={n.icon} size={17} />;
+              return n.href === "/tro-choi"
+                ? <GamesMenu key={n.href} icon={icon} />
+                : <li key={n.href}><SiteLink href={n.href} className="sh-link">{icon}<span>{t(n.key)}</span></SiteLink></li>;
+            })}
           </ul>
         </nav>
         <LearnerChip xp={xp} stars={stars} />

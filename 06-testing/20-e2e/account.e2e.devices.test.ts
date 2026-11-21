@@ -45,6 +45,29 @@ describe("Account (Google sign-in + profile)", () => {
     await page.close();
   });
 
+  it("server unreachable: Review says the server is waking up (not a sign-in prompt), Try again opens the lesson once it answers; a returning guest sees the invite at once", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+    let up = false;
+    await page.route("**/api/learner/profile", (r) => (up ? r.fulfill({ json: { googleName: "Nguyễn Thử", googleImage: null, googleLinked: true, profile: { displayName: "Nguyễn Thử", hskLevel: "1", persona: "worker", goal: "talk", dailyMinutes: 15, hideName: false } } }) : r.abort("connectionrefused")));
+    await page.goto(`${site.url}/on-tap`);
+    await page.getByTestId("learn-gate-offline").waitFor();
+    expect(await page.getByTestId("gate-google").count()).toBe(0);
+    expect(await page.getByTestId("learner-chip-name").textContent()).toBe(""); // chưa biết đã đăng nhập hay chưa → khung chờ, không ghi "Đăng nhập"
+    up = true;
+    await page.getByTestId("gate-retry").click();
+    await expect.poll(async () => page.getByTestId("learner-chip-name").textContent(), { timeout: 5000 }).toBe("Nguyễn Thử");
+    expect(await page.getByTestId("learn-gate-offline").count()).toBe(0);
+    await page.unroute("**/api/learner/profile");
+    await page.route("**/api/learner/profile", (r) => r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "t" } })); // đăng xuất → lần này là khách
+    await page.reload();
+    await page.getByTestId("gate-google").waitFor();
+    await page.unroute("**/api/learner/profile");
+    await page.route("**/api/learner/profile", (r) => new Promise((done) => { setTimeout(() => { void r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "t" } }).then(done); }, 3000); }));
+    await page.reload();
+    await page.getByTestId("gate-google").waitFor({ timeout: 1500 }); // khách quay lại: lời mời hiện ngay, không chờ máy chủ 3 s
+    await page.close();
+  });
+
   it("Start Google sign-in from any public page", async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
     await page.route("**/api/learner/profile", (r) => r.fulfill({ status: 401, json: { errorKey: "error.auth.required", correlationId: "t" } })); // khách

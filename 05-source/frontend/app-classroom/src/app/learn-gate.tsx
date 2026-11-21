@@ -7,7 +7,7 @@
  * @change openspec/changes/add-launch-access
  */
 import { lazy, Suspense, useState, type ReactNode } from "react";
-import { startGoogleSignIn, useAccount } from "./account";
+import { retryAccount, startGoogleSignIn, useAccount } from "./account";
 import type { RouteId } from "./router";
 import { useT } from "./shell-context";
 import { useSiteSettings } from "./site-settings-context";
@@ -30,7 +30,7 @@ function SignInInvite(): ReactNode {
         <img className="lg-gate__chapy" src="/mascot/chapy/pose-wave.svg" alt="" width={150} height={144} />
         <h1 id="lg-gate-h" className="lg-gate__say">{t("gate.title")}</h1>
         <p className="lg-gate__say lg-gate__say--soft">{t("gate.why")}</p>
-        <button type="button" className="hm-play lg-gate__go" disabled={state === "busy"} onClick={go} data-testid="gate-google">{t("account.google")}</button>
+        <button type="button" className="hm-play lg-gate__go" disabled={state === "busy"} aria-busy={state === "busy"} onClick={go} data-testid="gate-google">{t(state === "busy" ? "gate.opening" : "account.google")}</button>
         {state === "error" && <p className="lg-gate__err" role="alert">{t("gate.error")}</p>}
       </section>
     </SiteLayout>
@@ -55,11 +55,26 @@ function LevelOnboarding({ googleName }: { readonly googleName: string }): React
   );
 }
 
-/** Bọc trang học: học viên → nội dung (thiếu hồ sơ & admin bắt chọn trình độ → hỏi ngay tại chỗ); khách → lời mời đăng nhập; đang kiểm phiên → giữ chỗ. */
+/** Đang kiểm phiên / máy chủ chưa trả lời: Chapy báo rõ đang làm gì (không để khung trống), có nút thử lại khi mất kết nối — máy chủ vẫn được thử lại nền. */
+function GateWait({ offline }: { readonly offline: boolean }): ReactNode {
+  const t = useT();
+  return (
+    <SiteLayout testId={offline ? "learn-gate-offline" : "learn-gate-wait"}>
+      <section className="lg-gate lg-gate--wait" role="status" aria-busy={!offline}>
+        <img className="lg-gate__chapy" src="/mascot/chapy/pose-wave.svg" alt="" width={120} height={115} />
+        {!offline && <span className="lg-gate__spin" aria-hidden="true" />}
+        <p className="lg-gate__say lg-gate__say--soft">{t(offline ? "gate.offline" : "gate.checking")}</p>
+        {offline && <button type="button" className="hm-play lg-gate__go" onClick={retryAccount} data-testid="gate-retry">{t("gate.retry")}</button>}
+      </section>
+    </SiteLayout>
+  );
+}
+
+/** Bọc trang học: học viên → nội dung (thiếu hồ sơ & admin bắt chọn trình độ → hỏi ngay tại chỗ); khách → lời mời đăng nhập; đang kiểm phiên / máy chủ chưa trả lời → Chapy báo + thử lại. */
 export function LearnGate({ children }: { readonly children: ReactNode }): ReactNode {
   const a = useAccount();
   const requireLevel = useSiteSettings()["learning.requireLevelOnSignup"] !== false;
   if (a.kind === "learner") return requireLevel && !a.profile ? <LevelOnboarding googleName={a.googleName} /> : children;
-  if (a.kind === "guest") return <SignInInvite />;
-  return <SiteLayout testId="learn-gate-wait"><p className="ln-msg ln-msg--hold" role="status" aria-busy="true" /></SiteLayout>;
+  if (a.kind === "guest" && !a.offline) return <SignInInvite />;
+  return <GateWait offline={a.kind === "guest"} />;
 }

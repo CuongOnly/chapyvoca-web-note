@@ -9,7 +9,7 @@
 import { askChapy, requestHuman, sendSupportMessage } from "@classplay/api-client";
 import type { SupportMessage, SupportThread } from "@classplay/schemas";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { useT } from "../../app/shell-context";
+import { useSupportT as useT } from "./support-t";
 import { SiteLink } from "../site/site-link";
 import { RateBar } from "./support-rating";
 

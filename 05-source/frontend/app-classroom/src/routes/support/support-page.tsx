@@ -10,7 +10,7 @@ import { getSupportThread, getSupportThreads } from "@classplay/api-client";
 import type { SupportMessage, SupportThread } from "@classplay/schemas";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useAccount } from "../../app/account";
-import { useT } from "../../app/shell-context";
+import { useSupportT as useT } from "./support-t";
 import { SiteLayout } from "../site/site-layout";
 import { SiteLink } from "../site/site-link";
 import { SupportChat, type ChatState } from "./support-chat";

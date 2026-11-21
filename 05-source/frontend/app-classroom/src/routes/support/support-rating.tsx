@@ -9,7 +9,7 @@
 import { rateSupportMessage } from "@classplay/api-client";
 import type { SupportMessage } from "@classplay/schemas";
 import { useState, type ReactNode } from "react";
-import { useT } from "../../app/shell-context";
+import { useSupportT as useT } from "./support-t";
 
 type Rating = 1 | -1 | null;
 

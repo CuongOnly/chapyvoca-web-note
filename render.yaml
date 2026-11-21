@@ -27,3 +27,11 @@ services:
         sync: false
       - key: BETTER_AUTH_SECRET
         sync: false
+      # Đăng nhập Google (ADR-0017): nhập CẢ HAI trên Render, thiếu một → server dừng; trống cả hai → nút Đăng nhập báo lỗi
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # Trợ lý Chapy (tuỳ chọn; trống = trợ lý tắt)
+      - key: GEMINI_API_KEY
+        sync: false
