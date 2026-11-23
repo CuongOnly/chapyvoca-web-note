@@ -17,6 +17,7 @@ import { SiteLayout } from "../site/site-layout";
 import { AccessBadge, useMyAccess } from "./access-badge";
 import { discountPercent, formatDay, formatVnd } from "./checkout-model";
 import { PayPanel } from "./pay-panel";
+import { clearPendingOrder, restorePendingOrder, savePendingOrder } from "./pending-order";
 import "../home/home.css";
 import "../learn/learn.css";
 import "./gift.css";
@@ -80,16 +81,40 @@ function PlanCard({ plan, busy, first, onPick }: { readonly plan: BillingPlan; r
   );
 }
 
-/** Tạo đơn cho gói (khách → đăng nhập trước). */
+/** Tham số `?goi=` (gói khách đã chọn trước khi đăng nhập) — chỉ nhận mã gói dạng chữ/số ngắn. */
+const PLAN_PARAM = "goi";
+const pendingPlan = (): string | null => { const v = new URLSearchParams(location.search).get(PLAN_PARAM); return v && /^[a-z0-9]{1,8}$/u.test(v) ? v : null; };
+
+/** Tạo đơn cho gói. Khách → đăng nhập Google rồi quay lại `/mua-goi?goi=…` (trang tự tiếp tục gói đó). Đơn tạo xong được lưu — tải lại trang vẫn thấy QR. */
 function usePick(learner: boolean, setStep: (s: Step) => void): (code: string) => void {
   return useCallback((code: string) => {
-    if (!learner) { void startGoogleSignIn("/mua-goi"); return; }
     setStep({ kind: "pick", error: null, busy: true });
+    if (!learner) {
+      void startGoogleSignIn(`/mua-goi?${PLAN_PARAM}=${code}`).then((ok) => { if (!ok) setStep({ kind: "pick", busy: false, error: "gate.error" }); });
+      return;
+    }
     void api().then((m) => m.createBillingOrder({ body: { plan: code } })).then((r) => {
-      if (r.ok) { setStep({ kind: "pay", order: r.value }); scrollTo({ top: 0 }); return; }
+      if (r.ok) { savePendingOrder(r.value); setStep({ kind: "pay", order: r.value }); scrollTo({ top: 0 }); return; }
       setStep({ kind: "pick", busy: false, error: r.error.status === UNAVAILABLE ? "checkout.unavailable" : r.error.errorKey });
     }, () => { setStep({ kind: "pick", busy: false, error: "error.network" }); });
   }, [learner, setStep]);
+}
+
+/** Học viên mở trang: đơn còn chờ → khung QR (đã trả → báo xong); vừa đăng nhập với `?goi=` → tự tạo đơn gói đó (một lần, xoá tham số khỏi địa chỉ). */
+function useResume(learner: boolean, plans: Plans, setStep: (s: Step) => void, pick: (code: string) => void): void {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!learner || done || plans.state !== "ready") return;
+    setDone(true);
+    void restorePendingOrder().then((r) => {
+      if (r.kind === "pay") { setStep({ kind: "pay", order: r.order }); return; }
+      if (r.kind === "paid") { setStep({ kind: "paid" }); return; }
+      const want = pendingPlan();
+      if (!want) return;
+      history.replaceState(history.state, "", location.pathname);
+      if (plans.plans.some((p) => p.code === want)) pick(want);
+    });
+  }, [learner, done, plans, setStep, pick]);
 }
 
 /** Bảng chọn gói. */
@@ -119,7 +144,7 @@ function FreeForNow(): ReactNode {
           <p className="gf-say">{t("checkout.freeNow2")}</p>
         </div>
       </section>
-      <div className="ln-tools">
+      <div className="co-free-tools">
         <button type="button" className="hm-play" onClick={() => { navigate("/hoc"); }}>{t("checkout.freeNowLearn")}</button>
         <button type="button" className="cp-button" onClick={() => { navigate("/tang-co"); }} data-testid="checkout-gift">🌿 {t("checkout.freeNowGo")}</button>
       </div>
@@ -142,9 +167,10 @@ function SaleCheckout(): ReactNode {
   const access = useMyAccess(learner, version);
   const { plans, retry } = usePlans();
   const pick = usePick(learner, setStep);
-  const onPaid = useCallback(() => { setStep({ kind: "paid" }); setVersion((v) => v + 1); void refreshUnlock(); }, []); // mở khoá HSK 3+ ngay (tải lại gói đầy đủ)
+  useResume(learner, plans, setStep, pick);
+  const onPaid = useCallback(() => { clearPendingOrder(); setStep({ kind: "paid" }); setVersion((v) => v + 1); void refreshUnlock(); }, []); // mở khoá HSK 3+ ngay (tải lại gói đầy đủ)
   const first = access?.firstPurchase ?? true; // khách: hiện giá lần đầu (máy chủ vẫn kiểm khi tạo đơn)
-  const back = useCallback(() => { setStep({ kind: "pick", error: null, busy: false }); }, []);
+  const back = useCallback(() => { clearPendingOrder(); setStep({ kind: "pick", error: null, busy: false }); }, []);
   const body = step.kind === "pick" ? <PlanList plans={plans} step={account.kind === "loading" ? { ...step, busy: true } : step} first={first} onPick={pick} onRetry={retry} />
     : step.kind === "pay" ? <PayPanel order={step.order} onPaid={onPaid} onBack={back} />
     : <PaidCard lastDay={access?.lastDay ?? null} />;

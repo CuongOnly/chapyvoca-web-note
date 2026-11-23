@@ -3,6 +3,7 @@
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { layoutProblems } from "../50-devices/viewports";
+import { pretendGpu } from "../50-devices/pretend-gpu";
 import { serveDist, type DistServer } from "../50-devices/serve-dist";
 
 let browser: Browser;
@@ -25,6 +26,7 @@ async function fakeSettings(page: Page, values: Readonly<Record<string, unknown>
 const open = async (opts: { readonly width?: number; readonly reduced?: boolean; readonly settings?: Readonly<Record<string, unknown>> } = {}): Promise<Page> => {
   const width = opts.width ?? 1280;
   const page = await browser.newPage({ locale: "vi-VN", viewport: { width, height: 800 }, reducedMotion: opts.reduced ? "reduce" : "no-preference", isMobile: width < 768, hasTouch: width < 768 });
+  await pretendGpu(page); // máy test vẽ bằng phần mềm → tier low tắt hiệu ứng; giả một GPU thật
   if (opts.settings) await fakeSettings(page, opts.settings);
   await page.goto(`${site.url}/hoc?delight=1`);
   await page.getByTestId("chapy").waitFor({ timeout: 15_000 });
@@ -98,6 +100,14 @@ describe("Chapy mascot", () => {
     expect(await page.locator(".dl-cursor-ring").getAttribute("data-mode")).toBe("card");
     await page.close();
   }, 60_000);
+
+  it("a browser drawing without a GPU drops to tier low: no glass blur in the header (smooth scrolling)", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }); // không pretendGpu: SwiftShader = vẽ bằng phần mềm
+    await page.goto(`${site.url}/`);
+    await expect.poll(() => page.locator("html").getAttribute("data-tier"), { timeout: 10_000 }).toBe("low");
+    expect(await page.locator(".sh-bar").evaluate((el) => getComputedStyle(el).backdropFilter)).toBe("none");
+    await page.close();
+  }, 30_000);
 
   it("fits a 360 px phone without horizontal overflow", async () => {
     const page = await open({ width: 360 });

@@ -133,6 +133,29 @@ describe("Mua gói", () => {
     await page.close();
   }, 30_000);
 
+  it("a reload during the transfer brings the same QR back; once paid, a reload says it is done", async () => {
+    const { page, pay } = await open("/mua-goi", true);
+    await page.getByTestId("plan-m3").getByRole("button").click();
+    await page.getByTestId("pay-panel").waitFor({ timeout: 15_000 });
+    await page.reload();
+    await page.getByTestId("pay-panel").waitFor({ timeout: 15_000 }); // không mất QR khi lỡ tải lại
+    await expect(page.getByTestId("pay-code").textContent()).resolves.toBe(CODE);
+    pay();
+    await page.reload();
+    await page.getByTestId("pay-done").waitFor({ timeout: 15_000 });
+    await page.close();
+  }, 40_000);
+
+  it("a guest who picked a plan comes back from Google sign-in straight to that plan's QR", async () => {
+    const { page } = await open("/mua-goi?goi=m3", true); // Google trả về /mua-goi?goi=m3 sau khi đăng nhập
+    let body = "";
+    page.on("request", (q) => { if (q.url().endsWith("/api/billing/orders") && q.method() === "POST") body = q.postData() ?? ""; });
+    await page.getByTestId("pay-panel").waitFor({ timeout: 15_000 });
+    expect(JSON.parse(body)).toEqual({ plan: "m3" });
+    expect(new URL(page.url()).search).toBe(""); // tham số đã dùng xong — tải lại không tạo đơn mới
+    await page.close();
+  }, 30_000);
+
   it("fits 360 px for plans and the QR panel; profile shows days left", async () => {
     const { page, pay } = await open("/mua-goi", true, 360);
     await page.getByTestId("plan-y3").waitFor({ timeout: 15_000 });
@@ -141,6 +164,8 @@ describe("Mua gói", () => {
     await page.getByTestId("plan-m3").getByRole("button").click();
     await page.getByTestId("pay-panel").waitFor();
     expect(await layoutProblems(page)).toEqual([]);
+    expect(await page.getByTestId("pay-save-qr").isVisible()).toBe(true); // trả bằng chính điện thoại: lưu ảnh QR để chọn trong app ngân hàng
+    await expect(page.getByTestId("pay-save-qr").getAttribute("href")).resolves.toContain(`des=${CODE}`);
     await shot(page, "pay-360");
     pay();
     await page.goto(`${site.url}/ca-nhan`);

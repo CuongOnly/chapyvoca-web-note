@@ -39,6 +39,10 @@
 .co-pay__grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
 .co-qr { margin: 0; display: grid; justify-items: center; gap: 8px; text-align: center; }
 .co-qr img { inline-size: min(100%, 240px); block-size: auto; border-radius: 16px; background: #fff; padding: 8px; }
+/* Trả bằng chính điện thoại đang mở web: không tự quét được màn hình mình → lưu ảnh QR rồi chọn ảnh trong app ngân hàng (chỉ hiện trên màn cảm ứng) */
+.co-qr__save { display: none; min-block-size: 48px; align-items: center; justify-content: center; text-decoration: none; }
+.co-qr__phone { display: none; margin: 0; max-inline-size: 30rem; font-size: .88rem; color: var(--color-muted); line-height: 1.45; }
+@media (hover: none) and (pointer: coarse) { .co-qr__save { display: inline-flex; } .co-qr__phone { display: block; } }
 .co-info { display: grid; gap: 10px; margin: 0; }
 .co-row { display: grid; gap: 4px; }
 .co-row dt { font-size: .82rem; font-weight: 700; letter-spacing: .02em; color: color-mix(in srgb, var(--color-on-surface) 65%, transparent); }

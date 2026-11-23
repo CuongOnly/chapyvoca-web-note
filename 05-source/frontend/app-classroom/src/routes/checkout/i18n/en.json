@@ -20,6 +20,8 @@
   "checkout.payTitle": "Scan to pay",
   "checkout.qrAlt": "Bank transfer QR code for {amount}",
   "checkout.qrHint": "Open your banking app → Scan QR. Amount and message are filled in.",
+  "checkout.saveQr": "Save QR image",
+  "checkout.samePhone": "Paying on this same phone? Tap “Save QR image” (hold the image → Save), then open your banking app → Scan QR → pick the saved image.",
   "checkout.amount": "Amount",
   "checkout.content": "Transfer message",
   "checkout.account": "Account number",

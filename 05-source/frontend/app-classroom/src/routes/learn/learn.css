@@ -310,7 +310,7 @@
 .gl-tip__py { color: var(--color-accent); font-weight: 700; }
 .gl-tip__mean { font-weight: 700; font-family: var(--font-body); }
 .gl-tip__type, .gl-tip__none { color: var(--color-muted); font-size: .82rem; font-family: var(--font-body); }
-.gl-tip__say { margin-block-start: 4px; min-block-size: 40px; padding-inline: 10px; border: 0; border-radius: 12px; background: var(--sun-bg); color: var(--sun-on); font: 700 .85rem/1 var(--font-body); cursor: pointer; }
+.gl-tip__say { margin-block-start: 4px; min-block-size: 48px; padding-inline: 10px; border: 0; border-radius: 12px; background: var(--sun-bg); color: var(--sun-on); font: 700 .85rem/1 var(--font-body); cursor: pointer; }
 .sk-hint { margin: 0; }
 @media (prefers-reduced-motion: no-preference) { [data-motion="full"] .gl-tip { animation: gl-in .16s ease-out; } }
 @keyframes gl-in { from { opacity: 0; transform: translateY(4px); } }

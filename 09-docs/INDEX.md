@@ -128,6 +128,7 @@
 - [RELEASE](../07-deployment/40-release/RELEASE.md)
 - [OPERATIONS](../07-deployment/50-operations/OPERATIONS.md)
 - [Hướng dẫn Google Cloud cũ](../07-deployment/60-google-cloud/GOOGLE-CLOUD.md)
+- [Sổ tay deploy ChapyVoca — đổi domain, đổi server, dựng lại từ đầu](../07-deployment/DEPLOY-RUNBOOK.md)
 - [Triển khai](../07-deployment/README.md)
 
 ## 08-features

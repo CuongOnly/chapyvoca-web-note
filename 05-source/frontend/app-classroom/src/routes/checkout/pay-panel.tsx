@@ -81,7 +81,9 @@ export function PayPanel({ order, onPaid, onBack }: { readonly order: BillingOrd
     <section className="ln-panel co-pay" data-testid="pay-panel" aria-labelledby="co-pay-title">
       <h2 id="co-pay-title" className="hm-title">{t("checkout.payTitle")}</h2>
       <div className="co-pay__grid">
-        <figure className="co-qr"><img src={order.qrUrl} width={QR_SIZE} height={QR_SIZE} alt={t("checkout.qrAlt", { amount: formatVnd(order.amountVnd) })} referrerPolicy="no-referrer" /><figcaption>{t("checkout.qrHint")}</figcaption></figure>
+        <figure className="co-qr"><img src={order.qrUrl} width={QR_SIZE} height={QR_SIZE} alt={t("checkout.qrAlt", { amount: formatVnd(order.amountVnd) })} referrerPolicy="no-referrer" /><figcaption>{t("checkout.qrHint")}</figcaption>
+          <a className="ln-chip co-qr__save" href={order.qrUrl} target="_blank" rel="noopener noreferrer" data-testid="pay-save-qr">⬇ {t("checkout.saveQr")}</a>
+          <p className="co-qr__phone">{t("checkout.samePhone")}</p></figure>
         <dl className="co-info">
           <CopyRow id="amount" label={t("checkout.amount")} value={String(order.amountVnd)} shown={formatVnd(order.amountVnd)} />
           <CopyRow id="code" label={t("checkout.content")} value={order.code} />

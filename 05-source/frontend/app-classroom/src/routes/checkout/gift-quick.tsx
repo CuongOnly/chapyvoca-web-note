@@ -16,10 +16,9 @@ import "./gift.css";
 const QR_FOOT = 220; // QR to, rõ trong thẻ chân trang
 
 /** Ô QR: đang tải → khung giữ chỗ; lỗi → nút thử lại; sẵn sàng → QR + mã CG…. */
-function QrBox({ load, retry }: { readonly load: GiftLoad; readonly retry: () => void }): ReactNode {
+function QrBox({ load, retry }: { readonly load: Exclude<GiftLoad, { readonly kind: "off" }>; readonly retry: () => void }): ReactNode {
   const t = useT();
   if (load.kind === "loading") return <div className="gf-quick__qr gf-quick__qr--wait" aria-hidden="true" />;
-  if (load.kind === "off") return <div className="gf-quick__qr gf-quick__err" role="status" data-testid="footer-gift-off"><p>{t("gift.off")}</p></div>;
   if (load.kind === "error") {
     return <div className="gf-quick__qr gf-quick__err" role="alert" data-testid="footer-gift-error"><p>{t("gift.error")}</p><button type="button" className="gf-quick__retry" onClick={retry}>{t("gift.retry")}</button></div>;
   }
@@ -37,6 +36,13 @@ export function GiftQuick(): ReactNode {
   const [load, retry] = useGift();
   const received = useReceived(load.kind === "ready" ? load.gift.code : null);
   if (received !== null) return <div className="gf-quick"><GiftThanks amount={received} compact /></div>;
+  if (load.kind === "off") { // chưa mở nhận cỏ: một lời nhắn, không khung QR trống, không nút dẫn vào trang cũng chưa mở
+    return (
+      <div className="gf-quick" data-testid="footer-gift-off" role="status">
+        <div className="gf-quick__top"><img className="gf-cry gf-quick__chapy" src={CRY} alt="" width={72} height={69} /><p className="gf-quick__say">{t("gift.off")}</p></div>
+      </div>
+    );
+  }
   return (
     <div className="gf-quick" data-testid="footer-gift">
       <div className="gf-quick__top">

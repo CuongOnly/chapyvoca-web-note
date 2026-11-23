@@ -20,6 +20,8 @@
   "checkout.payTitle": "Quét mã để thanh toán",
   "checkout.qrAlt": "Mã QR chuyển khoản {amount}",
   "checkout.qrHint": "Mở app ngân hàng → Quét QR. Số tiền với nội dung Chapy điền sẵn rồi nè.",
+  "checkout.saveQr": "Lưu ảnh QR",
+  "checkout.samePhone": "Đang trả bằng chính điện thoại này? Bấm “Lưu ảnh QR” (giữ ảnh → Lưu), rồi mở app ngân hàng → Quét QR → chọn ảnh vừa lưu.",
   "checkout.amount": "Số tiền",
   "checkout.content": "Nội dung chuyển khoản",
   "checkout.account": "Số tài khoản",

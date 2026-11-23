@@ -65,3 +65,7 @@
 .sf-gift-col .gf-quick__qr img { inline-size: clamp(120px, 36vw, 170px); }
 .sf-gift-col .gf-quick__qr--wait, .sf-gift-col .gf-quick__err { inline-size: clamp(138px, 40vw, 188px); min-block-size: 0; aspect-ratio: auto; block-size: clamp(160px, 46vw, 210px); }
 .sf-gift-col .gf-thanks--compact { grid-column: 1 / -1; }
+/* Mua gói khi đang miễn phí: hai nút cạnh nhau dưới lời Chapy (máy tính), xếp dọc đều chiều rộng (điện thoại) */
+.co-free-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-inline-start: calc(170px + 16px); }
+.co-free-tools > * { min-block-size: 52px; }
+@media (max-width: 599.98px) { .co-free-tools { margin-inline-start: 0; display: grid; } .co-free-tools > * { inline-size: 100%; justify-content: center; } }

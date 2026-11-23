@@ -2,6 +2,7 @@
 
 | Tài liệu | Nội dung |
 |---|---|
+| `DEPLOY-RUNBOOK.md` | **Sổ tay thao tác:** đổi domain, đổi server API, dựng database mới, bật Google đăng nhập, lỗi đã gặp và cách kiểm tra |
 | `20-render/RENDER.md` | Backend Fastify trên Render, Neon, secrets, kiểm tra sức khỏe và rollback |
 | `10-environments/ENVIRONMENTS.md` | Phân tách local, staging và production |
 | `20-ci-cd/CI-CD.md` | CI và điều kiện merge |
