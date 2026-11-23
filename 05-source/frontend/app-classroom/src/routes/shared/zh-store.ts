@@ -19,10 +19,16 @@ const subscribeEpoch = (l: () => void): (() => void) => { epochListeners.add(l);
 
 /** Tệp chỉ mục từ vựng / ngữ pháp có thể có bản sửa của quản trị (CMS Nội dung HSK). */
 const mayHaveEdits = (file: string): boolean => file.startsWith("vocab-") || file.startsWith("grammar-");
+/** Tệp chi tiết / ví dụ của khúc "ảo" (ZH_ADDED_PART) — từ quản trị thêm tay. */
+const ADDED_PART_FILE = /^vocab-.+-[de]9999\.json$/u; // 9999 = ZH_ADDED_PART (@classplay/schemas; test pack-edits ghim)
 
 /** Gói HSK 3+ → máy chủ (cookie phiên; bỏ cờ preview trước khi kiểm bằng schema gói); gói khác → tệp tĩnh. Tệp từ vựng / ngữ pháp → áp bản sửa của quản trị (nạp lười pack-edits). */
 const gatedFetch: ZhFetch = async (url) => {
   const file = url.startsWith(ZH_PACK_BASE) ? url.slice(ZH_PACK_BASE.length) : "";
+  if (ADDED_PART_FILE.test(file)) { // khúc "ảo" của từ quản trị thêm tay: không có tệp tĩnh → dựng từ bản sửa (không gọi mạng tĩnh)
+    const made = await import("./pack-edits").then((m) => m.withPackEdits(file, null));
+    return new Response(JSON.stringify(made), { headers: { "content-type": "application/json" } });
+  }
   const locked = isLockedFile(file);
   if (!locked && !mayHaveEdits(file)) return fetch(url);
   const res = locked ? await fetch("/api/learn/packs/" + encodeURIComponent(file), { credentials: "include" }) : await fetch(url);

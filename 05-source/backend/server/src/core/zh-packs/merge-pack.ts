@@ -8,7 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import {
-  isGrammarPackKey, zhPackGrammarPayloadSchema, zhPackVocabPayloadSchema,
+  isGrammarPackKey, ZH_DETAIL_CHUNK, zhPackGrammarPayloadSchema, zhPackVocabPayloadSchema,
   type ZhPackEditRow, type ZhPackItem, type ZhPackPayload,
 } from "@classplay/schemas";
 import { readPackFile } from "../zh/pack-files";
@@ -37,17 +37,34 @@ function rowToItem(row: readonly unknown[], grammar: boolean): ZhPackItem | null
   return { id: rawId, source: "base", payload };
 }
 
-/** Đọc toàn bộ mục gốc từ gói tĩnh (trả mảng rỗng nếu gói chưa có). */
+/** Ví dụ + cách dùng của từng từ trong các tệp chi tiết `vocab-…-d{n}.json` (khúc ZH_DETAIL_CHUNK dòng) — để Admin thấy và sửa được nội dung học viên đang xem. */
+async function loadDetails(dir: string, indexFile: string, rowCount: number): Promise<ReadonlyMap<number, { readonly examples: string; readonly usage: string }>> {
+  const stem = indexFile.replace(/\.json$/u, "");
+  const parts = Math.ceil(rowCount / ZH_DETAIL_CHUNK);
+  const files = await Promise.all(Array.from({ length: parts }, (_, n) => readPackFile(dir, `${stem}-d${String(n)}.json`)));
+  const out = new Map<number, { readonly examples: string; readonly usage: string }>();
+  for (const f of files) for (const [id, ex, us] of f?.rows ?? []) if (typeof id === "number") out.set(id, { examples: asStr(ex), usage: asStr(us) });
+  return out;
+}
+
+/** Thêm ví dụ / cách dùng (nếu có) vào payload từ vựng. */
+function withDetail(item: ZhPackItem, d: { readonly examples: string; readonly usage: string } | undefined): ZhPackItem {
+  if (!d || !("zh" in item.payload)) return item;
+  return { ...item, payload: { ...item.payload, ...(d.examples ? { examples: d.examples } : {}), ...(d.usage ? { usage: d.usage } : {}) } };
+}
+
+/** Đọc toàn bộ mục gốc từ gói tĩnh (trả mảng rỗng nếu gói chưa có); từ vựng kèm ví dụ + cách dùng từ tệp chi tiết. */
 export async function loadBaseItems(dir: string, packKey: string): Promise<ZhPackItem[]> {
   const file = packFileOf(packKey);
   if (!file) return [];
   const pack = await readPackFile(dir, file);
   if (!pack) return [];
   const grammar = isGrammarPackKey(packKey);
+  const details = grammar ? new Map<number, { readonly examples: string; readonly usage: string }>() : await loadDetails(dir, file, pack.rows.length);
   const out: ZhPackItem[] = [];
   for (const row of pack.rows) {
     const item = rowToItem(row, grammar);
-    if (item) out.push(item);
+    if (item) out.push(withDetail(item, details.get(item.id)));
   }
   return out;
 }

@@ -19,19 +19,20 @@ interface Props {
 
 interface FormValues {
   zh: string; pinyin: string; hanViet: string; meaning: string; wordType: string; lesson: string;
-  title: string; explanation: string; examples: string;
+  title: string; explanation: string; examples: string; usage: string;
 }
+
+/** Mẫu định dạng ví dụ (đúng kiểu tệp chi tiết — trang học viên tách 3 dòng một ví dụ). */
+const EXAMPLE_HINT = ["• 我爱我的家人。", "• Wǒ ài wǒ de jiārén.", "• Tôi yêu gia đình của tôi."].join("\n");
+
+const EMPTY: FormValues = { zh: "", pinyin: "", hanViet: "", meaning: "", wordType: "", lesson: "", title: "", explanation: "", examples: "", usage: "" };
 
 /** Giá trị ban đầu của biểu mẫu. */
 function initialValues(item: ZhPackItem | null): FormValues {
   const p = item?.payload;
-  if (p && "zh" in p) {
-    return { zh: p.zh, pinyin: p.pinyin, hanViet: p.hanViet, meaning: p.meaning, wordType: p.wordType, lesson: p.lesson, title: "", explanation: "", examples: "" };
-  }
-  if (p && "title" in p) {
-    return { zh: "", pinyin: "", hanViet: "", meaning: "", wordType: "", lesson: "", title: p.title, explanation: p.explanation, examples: p.examples };
-  }
-  return { zh: "", pinyin: "", hanViet: "", meaning: "", wordType: "", lesson: "", title: "", explanation: "", examples: "" };
+  if (p && "zh" in p) return { ...EMPTY, zh: p.zh, pinyin: p.pinyin, hanViet: p.hanViet, meaning: p.meaning, wordType: p.wordType, lesson: p.lesson, examples: p.examples ?? "", usage: p.usage ?? "" };
+  if (p && "title" in p) return { ...EMPTY, title: p.title, explanation: p.explanation, examples: p.examples };
+  return EMPTY;
 }
 
 /** Các ô nhập cho gói Ngữ pháp. */
@@ -55,6 +56,11 @@ function VocabFields({ v, set }: { readonly v: FormValues; readonly set: (patch:
       <label className="cp-field"><span>Nghĩa tiếng Việt *</span><input className="cp-input" value={v.meaning} onChange={(e) => { set({ meaning: e.target.value }); }} required /></label>
       <label className="cp-field"><span>Loại từ</span><input className="cp-input" value={v.wordType} onChange={(e) => { set({ wordType: e.target.value }); }} /></label>
       <label className="cp-field"><span>Bài / Chủ đề</span><input className="cp-input" value={v.lesson} onChange={(e) => { set({ lesson: e.target.value }); }} /></label>
+      <label className="cp-field ad-field--wide"><span>Ví dụ</span>
+        <textarea className="cp-input" rows={6} maxLength={4000} value={v.examples} onChange={(e) => { set({ examples: e.target.value }); }} placeholder={EXAMPLE_HINT} />
+        <small className="ad-hint">Mỗi ví dụ 3 dòng: chữ Hán · pinyin · nghĩa tiếng Việt, mỗi dòng bắt đầu bằng “• ”. Học viên thấy đúng nội dung này khi mở từ.</small>
+      </label>
+      <label className="cp-field ad-field--wide"><span>Cách dùng</span><textarea className="cp-input" rows={3} maxLength={4000} value={v.usage} onChange={(e) => { set({ usage: e.target.value }); }} /></label>
     </>
   );
 }
@@ -72,7 +78,7 @@ export function ContentEditor({ packKey, item, onDone, onCancel }: Props): React
     setBusy(true); setError(null);
     const payload: ZhPackPayload = grammar
       ? { title: v.title.trim(), explanation: v.explanation.trim(), examples: v.examples.trim() }
-      : { zh: v.zh.trim(), pinyin: v.pinyin.trim(), hanViet: v.hanViet.trim(), meaning: v.meaning.trim(), wordType: v.wordType.trim(), lesson: v.lesson.trim() };
+      : { zh: v.zh.trim(), pinyin: v.pinyin.trim(), hanViet: v.hanViet.trim(), meaning: v.meaning.trim(), wordType: v.wordType.trim(), lesson: v.lesson.trim(), examples: v.examples.trim(), usage: v.usage.trim() }; // luôn gửi (rỗng = xoá ví dụ khỏi trang học viên)
     const r = await adminSetPackItem({ packKey, itemId: item ? item.id : null, op: "upsert", payload });
     setBusy(false);
     if (!r.ok) { setError("Không lưu được — kiểm tra các trường bắt buộc."); return; }

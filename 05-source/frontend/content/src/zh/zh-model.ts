@@ -27,11 +27,13 @@ export interface ZhWord { readonly zh: string; readonly pinyin: string; readonly
 /** Một bài đọc. */
 export type ZhReading = ZhReadingPack["items"][number];
 
-/** Hàng chỉ mục → từ (khúc tính theo vị trí, cùng thứ tự với gói chi tiết). */
+/** Hàng chỉ mục → từ. Khúc chi tiết: cột 8 nếu có (gói đã áp bản sửa của quản trị — khúc gốc của dòng), không thì theo vị trí (cùng thứ tự với gói chi tiết). */
 export function vocabFromIndex(p: ZhVocabIndexPack): ZhVocab[] {
-  return p.rows.map(([id, zh, pinyin, hanViet, meaning, wordType, lesson], i) => ({
-    id, deck: p.deck, level: p.level, part: Math.floor(i / ZH_DETAIL_CHUNK), zh, pinyin, hanViet, meaning, wordType, lesson,
-  }));
+  return p.rows.map((row, i) => {
+    const [id, zh, pinyin, hanViet, meaning, wordType, lesson] = row;
+    const part = row.length === 8 ? row[7] : Math.floor(i / ZH_DETAIL_CHUNK);
+    return { id, deck: p.deck, level: p.level, part, zh, pinyin, hanViet, meaning, wordType, lesson };
+  });
 }
 
 /** Hàng mẫu câu → đối tượng. */

@@ -14,6 +14,8 @@ export const ZH_DECKS = ["tu_vung_mau", "luong_tu", "dong_tu_ly_hop", "tu_thuong
 export const ZH_LEVELS = ["1", "2", "3", "4", "5", "6", "7-9"] as const;
 /** Số từ mỗi khúc chi tiết. */
 export const ZH_DETAIL_CHUNK = 500;
+/** Khúc chi tiết "ảo" của từ quản trị thêm tay (CMS Nội dung HSK): ví dụ + cách dùng lấy từ bản sửa, không có tệp tĩnh. */
+export const ZH_ADDED_PART = 9999;
 
 /** Một bộ từ. */
 export type ZhDeck = (typeof ZH_DECKS)[number];
@@ -54,7 +56,8 @@ export const zhManifestSchema = z.object({
 /** Chỉ mục từ vựng: [id, chữ Hán, pinyin, Hán Việt, nghĩa, loại từ, bài]. */
 export const zhVocabIndexSchema = z.object({
   v: z.literal(1), kind: z.literal("vocab-index"), deck, level,
-  rows: z.array(z.tuple([id, short, short, short, mid, short, short])).max(MAX_ROWS),
+  // cột 8 (tuỳ chọn) = khúc chi tiết GỐC của dòng — có khi đã áp bản sửa của quản trị (xoá / thêm không làm lệch ví dụ của từ khác)
+  rows: z.array(z.union([z.tuple([id, short, short, short, mid, short, short]), z.tuple([id, short, short, short, mid, short, short, z.number().int().nonnegative().max(ZH_ADDED_PART)])])).max(MAX_ROWS),
 }).strict();
 
 /** Chi tiết theo khúc: [id, ví dụ, cách dùng] — cùng thứ tự với chỉ mục. */

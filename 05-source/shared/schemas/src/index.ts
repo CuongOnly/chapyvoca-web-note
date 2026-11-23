@@ -28,7 +28,7 @@ export type { TranslationProblem } from "./i18n/message-check";
 export { REMOTE_CODE, remoteCommandSchema, remoteStateSchema } from "./remote/messages";
 export type { RemoteCommand, RemoteState } from "./remote/messages";
 export {
-  ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, ZH_PRACTICE_CHUNK, zhGrammarPackSchema, zhLexiconSchema, zhLevelOf, zhManifestSchema, zhPracticePackSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabExamplesSchema, zhVocabIndexSchema,
+  ZH_ADDED_PART, ZH_DECKS, ZH_DETAIL_CHUNK, ZH_LEVELS, ZH_PRACTICE_CHUNK, zhGrammarPackSchema, zhLexiconSchema, zhLevelOf, zhManifestSchema, zhPracticePackSchema, zhReadingPackSchema, zhSentencePackSchema, zhVocabDetailSchema, zhVocabExamplesSchema, zhVocabIndexSchema,
 } from "./zh/zh-pack.schema";
 export type { ZhDeck, ZhLexiconPack, ZhGrammarPack, ZhLevel, ZhManifest, ZhPackEntry, ZhPracticePack, ZhReadingPack, ZhSentencePack, ZhVocabDetailPack, ZhVocabExamplesPack, ZhVocabIndexPack } from "./zh/zh-pack.schema";
 export { activitySchema, LEARN_KINDS, learnProgressSchema, MAX_ACTIVITY_XP, scheduleSchema, srsProgressSchema } from "./zh/learner.schema";
