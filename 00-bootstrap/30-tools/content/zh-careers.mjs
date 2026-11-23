@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { attachDialogues, buildCareers, dsdsEntries } from "./zh-careers-lib.mjs";
+import { attachDialogues, attachDrills, buildCareers, dsdsEntries } from "./zh-careers-lib.mjs";
+import { spacedPinyin } from "./zh-workbook-lib.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, "05-source/frontend/app-classroom/public/packs/zh");
@@ -43,13 +44,23 @@ const index = read("careers/index.json");
 const oldPacks = new Map(index.items.map((c) => { try { return [c.id, read(`careers/${c.id}.json`)]; } catch { return [c.id, undefined]; } }));
 const topics = JSON.parse(readFileSync(join(import.meta.dirname, "careers-topics.json"), "utf8"));
 const { index: nextIndex, packs, report } = buildCareers(topics, index, oldPacks, dsds.words, dict, sentences, readings, (zh) => pinyin(zh, { toneType: "symbol", type: "array" }).join(""));
+const words = new Set([...dict.keys()]); // từ đã biết → ghép pinyin theo từ ("Wǒ ài wǒ de jiārén")
+// Bài tập tình huống: pinyin-pro + sửa chữ đa âm / thanh nhẹ / 儿化 hay sai trong câu công sở (chỉ áp dụng từ đây — phần dựng phía trên không đổi)
+const customPinyin = pp.customPinyin ?? pp.default.customPinyin;
+customPinyin(JSON.parse(readFileSync(join(import.meta.dirname, "careers-drills-pinyin.json"), "utf8")));
+const sentencePinyin = (zh) => {
+  const syl = pinyin(zh, { toneType: "symbol", type: "array", nonZh: "removed" }).filter(Boolean);
+  const py = spacedPinyin(zh, syl.join(""), readings, words) ?? syl.join(" ");
+  return py.charAt(0).toUpperCase() + py.slice(1); // viết hoa đầu câu như hội thoại A/B
+};
+const drilled = attachDrills(packs, JSON.parse(readFileSync(join(import.meta.dirname, "careers-drills.json"), "utf8")), sentencePinyin); // bài tập tình huống viết tay — cùng bước dựng
 const dialogued = attachDialogues(packs, JSON.parse(readFileSync(join(import.meta.dirname, "careers-dialogues.json"), "utf8"))); // hội thoại A/B viết tay — cùng bước dựng nên không mất khi dựng lại
 
 for (const p of packs) {
   const lessons = p.lessons.map((l) => `${l.id} ${String(l.vocab.length)}w/${String(l.phrases.length)}s`).join(", ");
   process.stdout.write(`${p.id}: ${lessons}\n`);
 }
-process.stdout.write(`zh careers: ${String(packs.length)} careers · ${String(packs.reduce((n, p) => n + p.lessons.length, 0))} lessons · ĐSDS ${String(dsds.words.length)} words · missing seeds ${String(report.missing.length)} (${report.missing.join(" ")}) · matched sentences ${report.matched.join(",")} · dialogues ${String(dialogued)} lessons · empty ${report.empty.join(" ") || "-"}\n`);
+process.stdout.write(`zh careers: ${String(packs.length)} careers · ${String(packs.reduce((n, p) => n + p.lessons.length, 0))} lessons · ĐSDS ${String(dsds.words.length)} words · missing seeds ${String(report.missing.length)} (${report.missing.join(" ")}) · matched sentences ${report.matched.join(",")} · dialogues ${String(dialogued)} lessons · drills ${String(drilled)} · empty ${report.empty.join(" ") || "-"}\n`);
 if (flag === "--dry") process.exit(0);
 for (const p of packs) writeFileSync(join(OUT, `careers/${p.id}.json`), `${JSON.stringify(p)}\n`);
 writeFileSync(join(OUT, "careers/index.json"), `${JSON.stringify(nextIndex, null, 1)}\n`);

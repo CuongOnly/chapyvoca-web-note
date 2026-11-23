@@ -1,0 +1,15 @@
+{
+  "careers.tab.drill": "Tình huống",
+  "careers.drill.intro": "Tình huống thật ở chỗ làm, từ dễ đến khó. Rê chuột hoặc chạm vào chữ Hán để xem pinyin và nghĩa.",
+  "careers.drill.step": "Câu {n}/{total}",
+  "careers.drill.level1": "Dễ",
+  "careers.drill.level2": "Vừa",
+  "careers.drill.level3": "Khó",
+  "careers.drill.reply": "Bạn đáp lại thế nào?",
+  "careers.drill.fill": "Chọn từ điền vào chỗ trống",
+  "careers.drill.pick": "Chọn đáp án {key}",
+  "careers.drill.right": "✓ Chuẩn rồi! +{xp} XP",
+  "careers.drill.wrong": "Chưa đúng — câu chuẩn là:",
+  "careers.drill.done": "Xong {total} tình huống! Đúng {n} câu · +{xp} XP",
+  "careers.drill.again": "Làm lại"
+}

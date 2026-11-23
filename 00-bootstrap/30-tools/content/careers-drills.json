@@ -1,0 +1,274 @@
+{
+  "ban-hang": {
+    "chao-don-khach": [
+      { "lv": 1, "k": "r", "line": "你好，我想看看衬衫。", "lineVi": "Xin chào, tôi muốn xem áo sơ mi.", "opts": ["欢迎光临！衬衫在这边，请跟我来。", "对不起，我们已经下班了。", "您的衬衫太贵了。"], "vi": "Chào mừng quý khách! Áo sơ mi ở bên này, mời đi theo tôi.", "note": "Khách vào cửa hàng: chào 欢迎光临 rồi dẫn khách đến khu hàng." },
+      { "lv": 1, "k": "r", "line": "这件可以试穿吗？", "lineVi": "Cái này mặc thử được không?", "opts": ["可以，试衣间在那边。", "我们不卖这件。", "请先付款，再试穿。"], "vi": "Được ạ, phòng thử đồ ở bên kia.", "note": "试衣间 = phòng thử đồ. Trả lời 可以 rồi chỉ chỗ cho khách." },
+      { "lv": 2, "k": "f", "q": "您穿多大的＿＿？", "opts": ["尺码", "价格", "收据"], "vi": "Anh/chị mặc cỡ bao nhiêu?", "note": "尺码 = cỡ (size). 多大的尺码 là câu hỏi size quần áo." },
+      { "lv": 2, "k": "f", "q": "今天全场＿＿，这件只要两百块。", "opts": ["打折", "付款", "试穿"], "vi": "Hôm nay toàn cửa hàng giảm giá, chiếc này chỉ 200 tệ.", "note": "打折 = giảm giá; 全场打折 = giảm giá cả cửa hàng." },
+      { "lv": 3, "k": "r", "line": "我可以用微信付款吗？", "lineVi": "Tôi trả bằng WeChat được không?", "opts": ["可以，请扫这个二维码，付好了我给您开收据。", "我们只收美元现金。", "付款以后就不能换衣服了。"], "vi": "Được ạ, mời quét mã QR này, thanh toán xong tôi xuất biên lai cho anh/chị.", "note": "二维码 = mã QR; 开收据 = xuất/viết biên lai." },
+      { "lv": 3, "k": "f", "q": "如果尺码不合适，七天之内可以拿着＿＿来换。", "opts": ["收据", "顾客", "价格"], "vi": "Nếu cỡ không vừa, trong vòng 7 ngày có thể mang biên lai đến đổi.", "note": "之内 = trong vòng; 拿着收据 = cầm theo biên lai." }
+    ],
+    "doanh-so-hoa-hong": [
+      { "lv": 1, "k": "r", "line": "这个月的销售目标完成了吗？", "lineVi": "Chỉ tiêu bán hàng tháng này hoàn thành chưa?", "opts": ["完成了，我们超过了目标百分之十。", "我不知道目标是什么。", "下个月我不上班。"], "vi": "Hoàn thành rồi ạ, chúng em vượt chỉ tiêu 10%.", "note": "超过目标 = vượt chỉ tiêu; 百分之十 = 10%." },
+      { "lv": 1, "k": "r", "line": "最近工作压力大吗？", "lineVi": "Dạo này áp lực công việc có lớn không?", "opts": ["有一点儿大，不过我会努力的。", "压力在办公室里。", "我没有同事。"], "vi": "Hơi lớn một chút, nhưng em sẽ cố gắng.", "note": "有一点儿 + tính từ = hơi… (thường mang ý chưa hài lòng)." },
+      { "lv": 2, "k": "f", "q": "我们的工资是底薪加＿＿。", "opts": ["提成", "订单", "市场"], "vi": "Lương của chúng tôi là lương cơ bản cộng hoa hồng.", "note": "底薪 = lương cơ bản; 提成 = hoa hồng theo doanh số." },
+      { "lv": 2, "k": "f", "q": "这个客户昨天又＿＿了五百件。", "opts": ["下单", "推销", "竞争"], "vi": "Khách hàng này hôm qua lại đặt thêm 500 chiếc.", "note": "下单 = đặt hàng (lên đơn); 又 = lại (việc đã xảy ra)." },
+      { "lv": 3, "k": "r", "line": "为什么这个季度的业绩下降了？", "lineVi": "Vì sao doanh số quý này giảm?", "opts": ["主要是因为市场竞争越来越激烈，我们正在调整价格。", "因为我最近喜欢喝咖啡。", "业绩下降是好事，不用管。"], "vi": "Chủ yếu vì cạnh tranh thị trường ngày càng gay gắt, chúng em đang điều chỉnh giá.", "note": "主要是因为… = chủ yếu là vì…; 越来越 + tính từ = ngày càng…" },
+      { "lv": 3, "k": "f", "q": "只要达到销售目标，年底每个人都能拿到＿＿。", "opts": ["奖金", "压力", "客户"], "vi": "Chỉ cần đạt chỉ tiêu, cuối năm mỗi người đều được nhận thưởng.", "note": "只要…都/就… = chỉ cần… thì…; 奖金 = tiền thưởng." }
+    ],
+    "mac-ca-bao-gia": [
+      { "lv": 1, "k": "r", "line": "能便宜一点儿吗？", "lineVi": "Rẻ hơn một chút được không?", "opts": ["如果您买得多，我可以给您打九折。", "不行，你走吧。", "便宜的东西都不好。"], "vi": "Nếu anh/chị mua nhiều, tôi có thể bớt 10% (tính 90% giá).", "note": "打九折 = bán 90% giá, tức giảm 10% — không phải giảm 90%." },
+      { "lv": 1, "k": "r", "line": "请把报价单发给我。", "lineVi": "Gửi cho tôi bảng báo giá nhé.", "opts": ["好的，我今天下午发到您的邮箱。", "报价单在冰箱里。", "我没有电脑，不能工作。"], "vi": "Vâng, chiều nay tôi gửi vào email của anh/chị.", "note": "发到…的邮箱 = gửi vào hòm thư của…" },
+      { "lv": 2, "k": "f", "q": "如果您订一千件以上，我们可以按＿＿价给您。", "opts": ["批发", "零售", "定金"], "vi": "Nếu anh/chị đặt từ 1.000 chiếc trở lên, chúng tôi tính theo giá sỉ.", "note": "批发价 = giá sỉ; 零售价 = giá lẻ; 以上 = trở lên." },
+      { "lv": 2, "k": "f", "q": "签合同的时候，需要先付百分之三十的＿＿。", "opts": ["定金", "利润", "数量"], "vi": "Khi ký hợp đồng cần trả trước 30% tiền đặt cọc.", "note": "定金 = tiền đặt cọc; 先付 = trả trước." },
+      { "lv": 3, "k": "r", "line": "别的公司比你们便宜百分之五。", "lineVi": "Công ty khác rẻ hơn các anh 5%.", "opts": ["我们的价格虽然高一点儿，但是质量更好，售后服务也更有保障。", "那您去别的公司买吧。", "我们从来不降价，也不解释原因。"], "vi": "Giá chúng tôi tuy cao hơn một chút nhưng chất lượng tốt hơn, dịch vụ hậu mãi cũng đảm bảo hơn.", "note": "虽然…但是… = tuy… nhưng…; 售后服务 = dịch vụ hậu mãi." },
+      { "lv": 3, "k": "f", "q": "价格谈好了，我们今天就可以＿＿。", "opts": ["签合同", "涨价", "讨价还价"], "vi": "Giá đã thoả thuận xong, hôm nay chúng ta ký hợp đồng được luôn.", "note": "谈好 = bàn xong, thống nhất; 签合同 = ký hợp đồng." }
+    ],
+    "cham-soc-khach-hang": [
+      { "lv": 1, "k": "r", "line": "我买的杯子是坏的。", "lineVi": "Cái cốc tôi mua bị hỏng.", "opts": ["真抱歉！您可以拿来换一个新的。", "那是您自己弄坏的。", "我们不卖杯子。"], "vi": "Thật xin lỗi! Anh/chị có thể mang đến đổi cái mới.", "note": "Khách phàn nàn: xin lỗi trước (真抱歉) rồi đưa cách giải quyết." },
+      { "lv": 1, "k": "r", "line": "我想退货，可以吗？", "lineVi": "Tôi muốn trả hàng, được không?", "opts": ["可以，请问您带收据了吗？", "不可以，再见。", "退货是什么？我不知道。"], "vi": "Được ạ, xin hỏi anh/chị có mang biên lai không?", "note": "退货 = trả hàng; 带收据 = mang theo biên lai." },
+      { "lv": 2, "k": "f", "q": "这台电视还在＿＿内，我们免费帮您修。", "opts": ["保修期", "投诉", "退款"], "vi": "Chiếc TV này còn trong thời hạn bảo hành, chúng tôi sửa miễn phí.", "note": "保修期内 = trong thời hạn bảo hành; 免费 = miễn phí." },
+      { "lv": 2, "k": "f", "q": "给您带来不便，我们非常＿＿。", "opts": ["抱歉", "满意", "耐心"], "vi": "Đã gây bất tiện cho quý khách, chúng tôi vô cùng xin lỗi.", "note": "给您带来不便 = gây bất tiện cho quý khách — câu xin lỗi rất hay dùng." },
+      { "lv": 3, "k": "r", "line": "我已经打了三次电话，问题还没解决！", "lineVi": "Tôi gọi ba lần rồi mà vẫn chưa giải quyết!", "opts": ["非常理解您的心情，我现在马上处理，下午五点前给您答复。", "这不是我的问题。", "您别再打电话了。"], "vi": "Tôi rất hiểu tâm trạng của anh/chị, tôi xử lý ngay bây giờ, trước 5 giờ chiều sẽ trả lời.", "note": "理解您的心情 = hiểu tâm trạng của quý khách; 给您答复 = trả lời quý khách." },
+      { "lv": 3, "k": "f", "q": "如果您对处理结果不＿＿，可以随时联系我。", "opts": ["满意", "道歉", "质量"], "vi": "Nếu anh/chị không hài lòng với kết quả xử lý, có thể liên hệ tôi bất cứ lúc nào.", "note": "对…满意 = hài lòng với…; 随时 = bất cứ lúc nào." }
+    ]
+  },
+  "van-phong": {
+    "mot-ngay-cong-so": [
+      { "lv": 1, "k": "r", "line": "你每天几点上班？", "lineVi": "Mỗi ngày mấy giờ bạn đi làm?", "opts": ["我早上八点上班，下午五点下班。", "我不喜欢公司的车。", "上班在食堂。"], "vi": "Tôi đi làm lúc 8 giờ sáng, tan làm lúc 5 giờ chiều.", "note": "上班 / 下班 = đi làm / tan làm." },
+      { "lv": 1, "k": "r", "line": "中午一起去食堂吃饭吧？", "lineVi": "Trưa cùng đi ăn ở căng tin nhé?", "opts": ["好啊，十二点我在门口等你。", "食堂正在开会。", "我已经下班三年了。"], "vi": "Được đó, 12 giờ tớ đợi cậu ở cửa.", "note": "Lời mời …吧？ → đáp 好啊 rồi hẹn giờ, chỗ gặp." },
+      { "lv": 2, "k": "f", "q": "上班和下班都要记得＿＿。", "opts": ["打卡", "午休", "迟到"], "vi": "Đi làm và tan làm đều phải nhớ chấm công.", "note": "打卡 = chấm công (quẹt thẻ, vân tay)." },
+      { "lv": 2, "k": "f", "q": "今天的工作没做完，我得＿＿到八点。", "opts": ["加班", "早退", "班车"], "vi": "Việc hôm nay chưa làm xong, tôi phải tăng ca đến 8 giờ.", "note": "得 (děi) = phải; 加班 = tăng ca." },
+      { "lv": 3, "k": "r", "line": "明天路上可能堵车，你别迟到啊。", "lineVi": "Mai đường có thể tắc, bạn đừng đến muộn nhé.", "opts": ["放心，我明天早点儿出门，坐公司的班车来。", "迟到没关系，经理不会知道的。", "我明天不想准时。"], "vi": "Yên tâm, mai tôi ra khỏi nhà sớm, đi xe đưa đón của công ty.", "note": "早点儿 = sớm hơn chút; 班车 = xe đưa đón nhân viên." },
+      { "lv": 3, "k": "f", "q": "我们公司的工作环境很好，同事之间也互相＿＿。", "opts": ["帮助", "迟到", "下班"], "vi": "Môi trường làm việc công ty tôi rất tốt, đồng nghiệp cũng giúp đỡ lẫn nhau.", "note": "互相帮助 = giúp đỡ lẫn nhau; 之间 = giữa." }
+    ],
+    "hop-bao-cao": [
+      { "lv": 1, "k": "r", "line": "下午三点开会，你知道吗？", "lineVi": "3 giờ chiều họp, bạn biết chưa?", "opts": ["知道了，我会准时到会议室。", "开会是什么菜？", "我下午三点去旅游。"], "vi": "Biết rồi, tôi sẽ đến phòng họp đúng giờ.", "note": "准时 = đúng giờ; 会议室 = phòng họp." },
+      { "lv": 1, "k": "r", "line": "这个任务交给你，可以吗？", "lineVi": "Nhiệm vụ này giao cho bạn được không?", "opts": ["没问题，请问什么时候要完成？", "这个任务太简单，我不做。", "我不认识经理。"], "vi": "Không vấn đề, xin hỏi khi nào cần xong ạ?", "note": "Nhận việc xong nên hỏi ngay hạn chót: 什么时候要完成？" },
+      { "lv": 2, "k": "f", "q": "这个项目由小王＿＿。", "opts": ["负责", "通知", "讨论"], "vi": "Dự án này do Tiểu Vương phụ trách.", "note": "由…负责 = do… phụ trách." },
+      { "lv": 2, "k": "f", "q": "请你把会议的内容整理成＿＿，明天交给我。", "opts": ["报告", "上司", "总监"], "vi": "Bạn tổng hợp nội dung cuộc họp thành báo cáo, mai nộp cho tôi.", "note": "整理成… = sắp xếp thành…; 交给 = nộp cho." },
+      { "lv": 3, "k": "r", "line": "你手上的工作交接好了吗？", "lineVi": "Việc đang làm của bạn đã bàn giao xong chưa?", "opts": ["已经交接给小李了，有问题我也会随时配合。", "交接是下个月的事，现在不急。", "我不知道我做什么工作。"], "vi": "Đã bàn giao cho Tiểu Lý rồi, có vấn đề gì tôi cũng sẽ phối hợp bất cứ lúc nào.", "note": "交接给… = bàn giao cho…; 配合 = phối hợp." },
+      { "lv": 3, "k": "f", "q": "经过大家的讨论，经理最后＿＿下个月开始新的计划。", "opts": ["决定", "汇报", "交接"], "vi": "Sau khi mọi người thảo luận, cuối cùng quản lý quyết định tháng sau bắt đầu kế hoạch mới.", "note": "经过… = sau khi/thông qua…; 决定 + việc = quyết định làm gì." }
+    ],
+    "giay-to-email": [
+      { "lv": 1, "k": "r", "line": "文件打印好了吗？", "lineVi": "Tài liệu in xong chưa?", "opts": ["打印好了，放在您的桌子上。", "打印机在吃饭。", "我不喜欢文件。"], "vi": "In xong rồi, để trên bàn của anh/chị.", "note": "…好了 = (việc) đã xong." },
+      { "lv": 1, "k": "r", "line": "我的邮件你收到了吗？", "lineVi": "Bạn nhận được email của tôi chưa?", "opts": ["收到了，我马上回复您。", "邮件太贵了。", "我没有名字。"], "vi": "Nhận rồi, tôi trả lời anh/chị ngay.", "note": "收到 = đã nhận; 回复 = trả lời (email, tin nhắn)." },
+      { "lv": 2, "k": "f", "q": "合同在＿＿里，请您查收。", "opts": ["附件", "打印机", "草稿"], "vi": "Hợp đồng ở trong tệp đính kèm, mời anh/chị kiểm tra.", "note": "附件 = tệp đính kèm; 查收 = kiểm tra và nhận." },
+      { "lv": 2, "k": "f", "q": "这份文件需要经理＿＿以后才有效。", "opts": ["签字", "复印", "发送"], "vi": "Văn bản này cần giám đốc ký thì mới có hiệu lực.", "note": "…以后才… = sau khi… mới…; 有效 = có hiệu lực." },
+      { "lv": 3, "k": "r", "line": "请在五点之前把修改好的资料发给我。", "lineVi": "Trước 5 giờ hãy gửi tôi tài liệu đã sửa.", "opts": ["好的，我改完以后会再检查一遍，五点前发到您的邮箱。", "五点以后我才开始改。", "资料不用修改，原来的就很好。"], "vi": "Vâng, sửa xong tôi sẽ kiểm tra lại một lượt, trước 5 giờ gửi vào email anh/chị.", "note": "再检查一遍 = kiểm tra lại một lần nữa." },
+      { "lv": 3, "k": "f", "q": "这只是＿＿，正式的版本明天再发给您。", "opts": ["草稿", "档案", "备注"], "vi": "Đây chỉ là bản nháp, bản chính thức mai tôi gửi anh/chị.", "note": "草稿 = bản nháp; 正式版本 = bản chính thức." }
+    ],
+    "nhan-su-phuc-loi": [
+      { "lv": 1, "k": "r", "line": "你下个星期要请假吗？", "lineVi": "Tuần sau bạn muốn xin nghỉ à?", "opts": ["是的，我想请三天年假。", "请假是一种工作。", "下个星期是星期三。"], "vi": "Vâng, tôi muốn xin nghỉ phép năm ba ngày.", "note": "请 + số ngày + 假 = xin nghỉ… ngày; 年假 = phép năm." },
+      { "lv": 1, "k": "r", "line": "工资每个月几号发？", "lineVi": "Lương phát vào ngày mấy hằng tháng?", "opts": ["每个月十号发到你的银行卡上。", "工资在食堂里。", "我每个月都很忙。"], "vi": "Ngày 10 hằng tháng, chuyển vào thẻ ngân hàng của bạn.", "note": "发工资 = phát lương." },
+      { "lv": 2, "k": "f", "q": "新员工的＿＿是两个月。", "opts": ["试用期", "年假", "奖金"], "vi": "Thời gian thử việc của nhân viên mới là hai tháng.", "note": "试用期 = thời gian thử việc." },
+      { "lv": 2, "k": "f", "q": "公司每个月给员工五百块的交通＿＿。", "opts": ["补助", "面试", "事假"], "vi": "Công ty mỗi tháng hỗ trợ nhân viên 500 tệ tiền đi lại.", "note": "补助 = trợ cấp, phụ cấp." },
+      { "lv": 3, "k": "r", "line": "试用期结束以后，我什么时候可以转正？", "lineVi": "Hết thử việc thì khi nào tôi được lên chính thức?", "opts": ["如果试用期表现好，下个月一号就可以转正，工资也会提高。", "转正以后就不用上班了。", "试用期永远不会结束。"], "vi": "Nếu thể hiện tốt khi thử việc, mùng 1 tháng sau là lên chính thức, lương cũng sẽ tăng.", "note": "表现 = thể hiện; 转正 = lên nhân viên chính thức." },
+      { "lv": 3, "k": "f", "q": "除了基本工资以外，公司还有很多＿＿，比如免费体检。", "opts": ["福利", "面试", "请假"], "vi": "Ngoài lương cơ bản, công ty còn nhiều phúc lợi, ví dụ khám sức khoẻ miễn phí.", "note": "除了…以外，还… = ngoài… ra còn…; 福利 = phúc lợi." }
+    ],
+    "giao-tiep-cong-so": [
+      { "lv": 1, "k": "r", "line": "谢谢你的帮助！", "lineVi": "Cảm ơn bạn đã giúp đỡ!", "opts": ["不客气，我们是同事嘛。", "你不要说话。", "帮助是我的名字。"], "vi": "Không có gì, chúng ta là đồng nghiệp mà.", "note": "不客气 = không có chi; 嘛 nhấn mạnh điều hiển nhiên." },
+      { "lv": 1, "k": "r", "line": "对不起，我昨天说话太急了。", "lineVi": "Xin lỗi, hôm qua tôi nói hơi nóng.", "opts": ["没关系，我也有不对的地方。", "你每天都很急。", "我不想跟你说话。"], "vi": "Không sao, tôi cũng có chỗ chưa đúng.", "note": "有不对的地方 = có chỗ sai — cách nhận lỗi nhẹ nhàng." },
+      { "lv": 2, "k": "f", "q": "这个项目需要大家好好＿＿才能按时完成。", "opts": ["配合", "批评", "矛盾"], "vi": "Dự án này cần mọi người phối hợp tốt mới hoàn thành đúng hạn.", "note": "好好配合 = phối hợp tốt; 按时 = đúng hạn." },
+      { "lv": 2, "k": "f", "q": "我想这中间可能有＿＿，我们当面说清楚吧。", "opts": ["误会", "表扬", "信任"], "vi": "Tôi nghĩ ở giữa có thể có hiểu lầm, chúng ta nói rõ trực tiếp nhé.", "note": "误会 = hiểu lầm; 当面 = trực tiếp (mặt đối mặt)." },
+      { "lv": 3, "k": "r", "line": "进度慢了，是不是你那边的问题？", "lineVi": "Tiến độ chậm rồi, có phải do phía bạn không?", "opts": ["我先解释一下：材料晚到了两天，我们一起想办法赶进度吧。", "不是我的问题，你别问我。", "进度慢一点儿很正常，不用管。"], "vi": "Để tôi giải thích trước: nguyên liệu đến muộn hai ngày, chúng ta cùng nghĩ cách đuổi kịp tiến độ nhé.", "note": "解释一下 = giải thích chút; 赶进度 = đuổi kịp tiến độ." },
+      { "lv": 3, "k": "f", "q": "这次的错误是我的＿＿，以后我会更加注意。", "opts": ["责任", "认可", "沟通"], "vi": "Lỗi lần này là trách nhiệm của tôi, sau này tôi sẽ chú ý hơn.", "note": "是我的责任 = là trách nhiệm của tôi — cách nhận trách nhiệm chuyên nghiệp." }
+    ]
+  },
+  "thuong-mai-dien-tu": {
+    "dang-ban-online": [
+      { "lv": 1, "k": "r", "line": "这件衣服还有吗？", "lineVi": "Chiếc áo này còn không?", "opts": ["有的，您要什么颜色和尺码？", "衣服在网上很冷。", "我们只卖衣服的图片。"], "vi": "Còn ạ, anh/chị cần màu và size nào?", "note": "Bán online nên hỏi lại màu + size để chốt đơn." },
+      { "lv": 1, "k": "r", "line": "今天下单，什么时候发货？", "lineVi": "Hôm nay đặt thì khi nào gửi hàng?", "opts": ["今天下午四点前下单，当天就发货。", "发货是什么意思？", "明年再说吧。"], "vi": "Đặt trước 4 giờ chiều nay thì gửi hàng ngay trong ngày.", "note": "当天 = ngay trong ngày; 发货 = gửi hàng đi." },
+      { "lv": 2, "k": "f", "q": "不好意思，这个颜色暂时没有＿＿了。", "opts": ["库存", "好评", "链接"], "vi": "Xin lỗi, màu này tạm thời hết hàng.", "note": "暂时 = tạm thời; 没有库存 = hết hàng trong kho." },
+      { "lv": 2, "k": "f", "q": "收到货如果满意，麻烦给我们一个＿＿。", "opts": ["好评", "差评", "客服"], "vi": "Nhận hàng nếu hài lòng, phiền anh/chị cho chúng tôi một đánh giá tốt.", "note": "好评 / 差评 = đánh giá tốt / xấu." },
+      { "lv": 3, "k": "r", "line": "图片上的颜色和实物一样吗？", "lineVi": "Màu trên ảnh có giống hàng thật không?", "opts": ["基本一样，不过因为灯光和屏幕不同，可能有一点儿色差。", "不一样，图片是别人的。", "颜色不重要，您买吧。"], "vi": "Cơ bản giống, nhưng do ánh sáng và màn hình khác nhau nên có thể lệch màu chút.", "note": "基本 = cơ bản; 色差 = chênh lệch màu." },
+      { "lv": 3, "k": "f", "q": "这是商品的购买＿＿，您点进去就可以直接下单。", "opts": ["链接", "库存", "评价"], "vi": "Đây là đường link mua sản phẩm, bấm vào là đặt hàng được ngay.", "note": "链接 = đường link; 点进去 = bấm vào." }
+    ],
+    "don-hang-giao-hang": [
+      { "lv": 1, "k": "r", "line": "我的快递到哪儿了？", "lineVi": "Hàng của tôi đến đâu rồi?", "opts": ["请把订单号发给我，我帮您查一下。", "快递在睡觉。", "我不知道您是谁，再见。"], "vi": "Anh/chị gửi tôi mã đơn hàng, tôi kiểm tra giúp.", "note": "订单号 = mã đơn hàng; 帮您查一下 = kiểm tra giúp." },
+      { "lv": 1, "k": "r", "line": "运费多少钱？", "lineVi": "Phí vận chuyển bao nhiêu?", "opts": ["满两百块免运费，不满两百是十块。", "运费很好看。", "我们不用钱。"], "vi": "Đơn từ 200 tệ miễn phí vận chuyển, dưới 200 là 10 tệ.", "note": "满…免运费 = đủ… thì miễn phí vận chuyển." },
+      { "lv": 2, "k": "f", "q": "包裹已经到了，请您注意＿＿。", "opts": ["签收", "下单", "退款"], "vi": "Bưu kiện đã đến, anh/chị chú ý ký nhận.", "note": "签收 = ký nhận." },
+      { "lv": 2, "k": "f", "q": "我搬家了，能不能帮我改一下收货＿＿？", "opts": ["地址", "包装", "运费"], "vi": "Tôi chuyển nhà rồi, sửa giúp tôi địa chỉ nhận hàng được không?", "note": "收货地址 = địa chỉ nhận hàng." },
+      { "lv": 3, "k": "r", "line": "已经五天了，包裹还没到！", "lineVi": "Đã năm ngày rồi mà bưu kiện vẫn chưa đến!", "opts": ["非常抱歉，最近快递比较多，我马上联系快递公司，有消息第一时间告诉您。", "五天很快，您再等一个月吧。", "不是我们的问题，您问快递吧。"], "vi": "Rất xin lỗi, dạo này nhiều hàng chuyển phát, tôi liên hệ công ty vận chuyển ngay, có tin sẽ báo anh/chị sớm nhất.", "note": "第一时间 = ngay lập tức, sớm nhất." },
+      { "lv": 3, "k": "f", "q": "商品在运输中坏了，我们可以给您换货或者全额＿＿。", "opts": ["退款", "发货", "下单"], "vi": "Hàng bị hỏng trong lúc vận chuyển, chúng tôi có thể đổi hàng hoặc hoàn tiền toàn bộ.", "note": "全额退款 = hoàn tiền 100%." }
+    ]
+  },
+  "xuat-nhap-khau": {
+    "chung-tu-hai-quan": [
+      { "lv": 1, "k": "r", "line": "这批货报关了吗？", "lineVi": "Lô hàng này khai hải quan chưa?", "opts": ["已经报关了，正在等海关检查。", "报关是一种水果。", "我们不出口任何东西。"], "vi": "Đã khai hải quan rồi, đang chờ hải quan kiểm tra.", "note": "报关 = khai hải quan." },
+      { "lv": 1, "k": "r", "line": "还缺什么文件？", "lineVi": "Còn thiếu giấy tờ gì?", "opts": ["还缺一份原产地证明，我今天补上。", "不缺，什么都不要。", "文件在我家。"], "vi": "Còn thiếu một giấy chứng nhận xuất xứ, hôm nay tôi bổ sung.", "note": "原产地证明 = giấy chứng nhận xuất xứ (C/O); 补上 = bổ sung." },
+      { "lv": 2, "k": "f", "q": "货物被海关＿＿了，因为单证不全。", "opts": ["扣留", "批准", "进口"], "vi": "Hàng bị hải quan tạm giữ vì chứng từ không đầy đủ.", "note": "被…扣留 = bị tạm giữ; 不全 = không đầy đủ." },
+      { "lv": 2, "k": "f", "q": "进口这种设备要交百分之五的＿＿。", "opts": ["关税", "手续", "口岸"], "vi": "Nhập khẩu loại thiết bị này phải nộp 5% thuế quan.", "note": "交关税 = nộp thuế quan." },
+      { "lv": 3, "k": "r", "line": "海关说如果明天还不补齐文件，就要罚款。", "lineVi": "Hải quan nói nếu mai còn chưa bổ sung đủ giấy tờ thì sẽ phạt.", "opts": ["我马上联系报关代理，今天下班前把所有单证都发过去。", "罚款就罚款吧，没关系。", "海关不会真的罚款的。"], "vi": "Tôi liên hệ ngay đại lý khai quan, trước giờ tan làm hôm nay gửi hết chứng từ sang.", "note": "补齐 = bổ sung đủ; 报关代理 = đại lý khai hải quan." },
+      { "lv": 3, "k": "f", "q": "办理进口＿＿大概需要三个工作日。", "opts": ["手续", "罚款", "没收"], "vi": "Làm thủ tục nhập khẩu mất khoảng 3 ngày làm việc.", "note": "办理手续 = làm thủ tục; 工作日 = ngày làm việc." }
+    ],
+    "van-chuyen-cang": [
+      { "lv": 1, "k": "r", "line": "货什么时候到港？", "lineVi": "Khi nào hàng cập cảng?", "opts": ["船下星期三到港，到了我马上通知您。", "货在港口游泳。", "我不知道港口在哪个国家。"], "vi": "Thứ Tư tuần sau tàu cập cảng, đến nơi tôi báo anh/chị ngay.", "note": "到港 = cập cảng; 通知 = thông báo." },
+      { "lv": 1, "k": "r", "line": "一个集装箱能装多少件？", "lineVi": "Một container chứa được bao nhiêu chiếc?", "opts": ["大概能装两千件，我再帮您确认一下。", "集装箱很便宜。", "我们不用集装箱。"], "vi": "Khoảng 2.000 chiếc, tôi xác nhận lại giúp anh/chị.", "note": "装 = chứa, xếp hàng; 确认 = xác nhận." },
+      { "lv": 2, "k": "f", "q": "货物现在放在码头旁边的＿＿里。", "opts": ["仓库", "运费", "物流"], "vi": "Hàng hiện để trong kho cạnh bến cảng.", "note": "仓库 = kho; 码头 = bến cảng." },
+      { "lv": 2, "k": "f", "q": "因为台风，船晚了两天才＿＿。", "opts": ["离港", "交货", "运费"], "vi": "Vì bão, tàu trễ hai ngày mới rời cảng.", "note": "离港 = rời cảng; 才 = mới (muộn hơn dự kiến)." },
+      { "lv": 3, "k": "r", "line": "客户很着急，能不能提前交货？", "lineVi": "Khách rất gấp, giao hàng sớm hơn được không?", "opts": ["我跟船公司商量一下，如果能订到早一班的船，就可以提前三天。", "提前交货是不可能的，别问了。", "客户着急是客户的事。"], "vi": "Tôi bàn với hãng tàu, nếu đặt được chuyến sớm hơn thì có thể sớm ba ngày.", "note": "跟…商量 = bàn với…; 提前 = sớm hơn dự kiến." },
+      { "lv": 3, "k": "f", "q": "海运比空运便宜，但是＿＿时间比较长。", "opts": ["运输", "汇率", "报价"], "vi": "Đường biển rẻ hơn đường hàng không nhưng thời gian vận chuyển dài hơn.", "note": "海运 / 空运 = vận tải biển / hàng không." }
+    ],
+    "bao-gia-hop-dong": [
+      { "lv": 1, "k": "r", "line": "新的报价单收到了吗？", "lineVi": "Đã nhận bảng báo giá mới chưa?", "opts": ["收到了，我们研究一下，明天给您回复。", "报价单在冰箱里。", "我们不需要报价。"], "vi": "Nhận rồi, chúng tôi xem xét, mai trả lời anh/chị.", "note": "研究一下 = xem xét; 回复 = trả lời." },
+      { "lv": 1, "k": "r", "line": "你们一般用什么方式付款？", "lineVi": "Các anh thường thanh toán bằng cách nào?", "opts": ["我们一般用电汇，先付百分之三十定金。", "我们用手付款。", "付款以后再说。"], "vi": "Chúng tôi thường chuyển khoản điện (T/T), trả trước 30% tiền cọc.", "note": "电汇 = chuyển tiền điện T/T; 定金 = tiền cọc." },
+      { "lv": 2, "k": "f", "q": "这个价格是按今天的＿＿算的。", "opts": ["汇率", "供应商", "采购"], "vi": "Giá này tính theo tỷ giá hôm nay.", "note": "汇率 = tỷ giá; 按…算 = tính theo…" },
+      { "lv": 2, "k": "f", "q": "合同上写的＿＿是十月三十号。", "opts": ["交货期", "定金", "谈判"], "vi": "Thời hạn giao hàng ghi trong hợp đồng là ngày 30/10.", "note": "交货期 = thời hạn giao hàng." },
+      { "lv": 3, "k": "r", "line": "原料涨价了，我们的报价要提高百分之八。", "lineVi": "Nguyên liệu tăng giá, báo giá của chúng tôi phải tăng 8%.", "opts": ["我们理解成本的压力，但是百分之八太高了，能不能先提高百分之五？", "好的，提高百分之八十也可以。", "你们涨价，我们就不付钱了。"], "vi": "Chúng tôi hiểu áp lực chi phí, nhưng 8% quá cao, có thể tăng trước 5% được không?", "note": "Thương lượng: thể hiện thông cảm (理解…) rồi đưa đề nghị khác." },
+      { "lv": 3, "k": "f", "q": "双方同意以后，我们就把正式的＿＿寄给您签字。", "opts": ["合同", "汇率", "外币"], "vi": "Sau khi hai bên đồng ý, chúng tôi gửi hợp đồng chính thức để anh/chị ký.", "note": "双方 = hai bên; 签字 = ký tên." }
+    ]
+  },
+  "nha-hang-khach-san": {
+    "goi-mon-phuc-vu": [
+      { "lv": 1, "k": "r", "line": "服务员，请给我们菜单。", "lineVi": "Phục vụ ơi, cho chúng tôi thực đơn.", "opts": ["好的，请稍等，这是菜单。", "菜单不能吃。", "我们今天不开门。"], "vi": "Vâng, xin đợi chút, thực đơn đây ạ.", "note": "请稍等 = xin đợi một chút." },
+      { "lv": 1, "k": "r", "line": "你们这儿有什么好吃的？", "lineVi": "Ở đây có món gì ngon?", "opts": ["我们的海鲜和牛肉粉都很有名，我推荐您试试。", "什么都不好吃。", "我也不知道，我不吃饭。"], "vi": "Hải sản và phở bò ở đây rất nổi tiếng, tôi gợi ý anh/chị thử.", "note": "推荐 = giới thiệu, gợi ý." },
+      { "lv": 2, "k": "f", "q": "这个菜有点儿＿＿，您能吃吗？", "opts": ["辣", "饮料", "米饭"], "vi": "Món này hơi cay, anh/chị ăn được không?", "note": "有点儿辣 = hơi cay." },
+      { "lv": 2, "k": "f", "q": "吃好了吗？我去给您＿＿。", "opts": ["结账", "点菜", "预订"], "vi": "Anh/chị ăn xong chưa? Tôi đi tính tiền cho anh/chị.", "note": "结账 / 买单 = tính tiền." },
+      { "lv": 3, "k": "r", "line": "我们一共八个人，有大一点儿的桌子吗？", "lineVi": "Chúng tôi tổng cộng 8 người, có bàn lớn hơn không?", "opts": ["有，楼上有一个包间，可以坐十个人，我带您上去。", "我们只有两个人的桌子，你们分开坐吧。", "八个人太多了，不能吃饭。"], "vi": "Có ạ, trên lầu có một phòng riêng ngồi được 10 người, tôi dẫn anh chị lên.", "note": "包间 = phòng riêng; 一共 = tổng cộng." },
+      { "lv": 3, "k": "f", "q": "周末客人很多，最好提前＿＿位子。", "opts": ["预订", "买单", "点菜"], "vi": "Cuối tuần khách đông, tốt nhất nên đặt chỗ trước.", "note": "提前预订 = đặt trước." }
+    ],
+    "le-tan-khach-san": [
+      { "lv": 1, "k": "r", "line": "你好，我要办入住，我叫王明。", "lineVi": "Xin chào, tôi muốn nhận phòng, tôi tên Vương Minh.", "opts": ["您好，王先生，请给我看一下您的护照。", "入住是什么意思？", "我们没有房间，也没有名字。"], "vi": "Xin chào ông Vương, cho tôi xem hộ chiếu của ông.", "note": "办入住 = làm thủ tục nhận phòng (check-in)." },
+      { "lv": 1, "k": "r", "line": "早餐在几楼？", "lineVi": "Bữa sáng ở tầng mấy?", "opts": ["早餐在二楼，从早上六点半到九点半。", "早餐在您的房卡里。", "我们不吃早餐。"], "vi": "Bữa sáng ở tầng 2, từ 6 rưỡi đến 9 rưỡi sáng.", "note": "从…到… = từ… đến…" },
+      { "lv": 2, "k": "f", "q": "入住的时候需要交五百块＿＿，退房时还给您。", "opts": ["押金", "电梯", "钥匙"], "vi": "Khi nhận phòng cần đặt cọc 500 tệ, trả lại khi trả phòng.", "note": "押金 = tiền cọc; 还给您 = trả lại cho quý khách." },
+      { "lv": 2, "k": "f", "q": "这是您的＿＿，房间在八楼。", "opts": ["房卡", "前台", "楼下"], "vi": "Đây là thẻ phòng của anh/chị, phòng ở tầng 8.", "note": "房卡 = thẻ phòng." },
+      { "lv": 3, "k": "r", "line": "能不能给我换一个有窗户的房间？", "lineVi": "Đổi cho tôi phòng có cửa sổ được không?", "opts": ["我帮您查一下……有的，十二楼有一间安静的大床房，我现在给您换。", "有窗户的房间都很冷，不好。", "不能换，您就住这个吧。"], "vi": "Để tôi kiểm tra… có ạ, tầng 12 có một phòng giường đôi yên tĩnh, tôi đổi ngay cho anh/chị.", "note": "换房间 = đổi phòng; 大床房 = phòng giường đôi lớn." },
+      { "lv": 3, "k": "f", "q": "明天中午十二点以前要＿＿，如果晚了要多付钱。", "opts": ["退房", "订房", "入住"], "vi": "Ngày mai trước 12 giờ trưa phải trả phòng, nếu muộn phải trả thêm tiền.", "note": "退房 = trả phòng (check-out)." }
+    ]
+  },
+  "du-lich": {
+    "san-bay-chuyen-bay": [
+      { "lv": 1, "k": "r", "line": "我的航班几点起飞？", "lineVi": "Chuyến bay của tôi mấy giờ cất cánh?", "opts": ["您的航班上午十点起飞，九点半开始登机。", "飞机在睡觉。", "我不知道什么是飞机。"], "vi": "Chuyến bay của anh/chị cất cánh lúc 10 giờ sáng, 9 rưỡi bắt đầu lên máy bay.", "note": "起飞 = cất cánh; 登机 = lên máy bay." },
+      { "lv": 1, "k": "r", "line": "这个箱子要托运吗？", "lineVi": "Cái vali này phải ký gửi không?", "opts": ["要，这个太大了，不能带上飞机。", "箱子是给飞机的。", "托运很好吃。"], "vi": "Phải gửi, cái này quá to, không mang lên máy bay được.", "note": "托运 = ký gửi hành lý." },
+      { "lv": 2, "k": "f", "q": "请出示您的护照和＿＿。", "opts": ["登机牌", "降落", "接机"], "vi": "Xin xuất trình hộ chiếu và thẻ lên máy bay.", "note": "出示 = xuất trình; 登机牌 = thẻ lên máy bay." },
+      { "lv": 2, "k": "f", "q": "因为天气不好，航班＿＿了两个小时。", "opts": ["延误", "起飞", "托运"], "vi": "Vì thời tiết xấu, chuyến bay bị trễ hai tiếng.", "note": "延误 = trễ, chậm chuyến." },
+      { "lv": 3, "k": "r", "line": "航班延误了，我们要等多久？", "lineVi": "Chuyến bay bị trễ, chúng tôi phải chờ bao lâu?", "opts": ["大概还要等两个小时，我先带大家去休息区喝点东西，有消息马上通知大家。", "我也不知道，你们自己等吧。", "延误了我们就不坐飞机了。"], "vi": "Khoảng hai tiếng nữa, tôi đưa mọi người ra khu nghỉ uống chút gì, có tin sẽ báo ngay.", "note": "Hướng dẫn viên: thông báo thời gian + sắp xếp chỗ nghỉ + hứa cập nhật." },
+      { "lv": 3, "k": "f", "q": "飞机降落以后，我会在出口＿＿你们。", "opts": ["接", "托运", "登机"], "vi": "Sau khi máy bay hạ cánh, tôi sẽ đón mọi người ở cửa ra.", "note": "接 = đón (接机 = đón ở sân bay)." }
+    ],
+    "hoi-duong-chi-duong": [
+      { "lv": 1, "k": "r", "line": "请问，地铁站在哪儿？", "lineVi": "Xin hỏi, ga tàu điện ngầm ở đâu?", "opts": ["往前走两百米，就在银行旁边。", "地铁站很好吃。", "我不知道路是什么。"], "vi": "Đi thẳng 200 mét, ngay cạnh ngân hàng.", "note": "往前走 = đi thẳng; 旁边 = bên cạnh." },
+      { "lv": 1, "k": "r", "line": "离这儿远吗？", "lineVi": "Cách đây có xa không?", "opts": ["不太远，走路十分钟就到了。", "远是我的朋友。", "我不喜欢走路，再见。"], "vi": "Không xa lắm, đi bộ 10 phút là đến.", "note": "离这儿 = cách đây; 就到了 = là đến." },
+      { "lv": 2, "k": "f", "q": "到了第二个路口＿＿转，就能看到我们公司。", "opts": ["往右", "中间", "附近"], "vi": "Đến ngã tư thứ hai rẽ phải là thấy công ty chúng tôi.", "note": "往右转 = rẽ phải; 往左转 = rẽ trái." },
+      { "lv": 2, "k": "f", "q": "我们公司就在超市的＿＿，很好找。", "opts": ["对面", "离", "往"], "vi": "Công ty chúng tôi ở ngay đối diện siêu thị, rất dễ tìm.", "note": "对面 = đối diện; 好找 = dễ tìm." },
+      { "lv": 3, "k": "r", "line": "我在工业区里迷路了，你们公司在哪儿？", "lineVi": "Tôi bị lạc trong khu công nghiệp, công ty các anh ở đâu?", "opts": ["您别着急，您旁边有什么大楼？我发一个定位给您。", "工业区很大，您自己找吧。", "我们公司没有地址。"], "vi": "Anh đừng lo, cạnh anh có toà nhà nào? Tôi gửi vị trí định vị cho anh.", "note": "迷路 = lạc đường; 定位 = vị trí định vị trên bản đồ." },
+      { "lv": 3, "k": "f", "q": "工厂在郊区，＿＿市中心大概二十公里。", "opts": ["离", "往", "对面"], "vi": "Nhà máy ở ngoại ô, cách trung tâm thành phố khoảng 20 km.", "note": "A 离 B + khoảng cách = A cách B…" }
+    ],
+    "tham-quan-thanh-pho": [
+      { "lv": 1, "k": "r", "line": "这儿可以拍照吗？", "lineVi": "Ở đây chụp ảnh được không?", "opts": ["可以，这里的风景很漂亮，我帮你们拍吧。", "拍照是一种水果。", "你们不能看这里。"], "vi": "Được ạ, phong cảnh ở đây rất đẹp, để tôi chụp giúp mọi người.", "note": "拍照 = chụp ảnh; 风景 = phong cảnh." },
+      { "lv": 1, "k": "r", "line": "门票多少钱？", "lineVi": "Vé vào cửa bao nhiêu tiền?", "opts": ["成人一百块，学生半价。", "门票在公园里睡觉。", "我不知道钱是什么。"], "vi": "Người lớn 100 tệ, học sinh nửa giá.", "note": "门票 = vé vào cửa; 半价 = nửa giá." },
+      { "lv": 2, "k": "f", "q": "今天的＿＿是上午参观博物馆，下午去海边。", "opts": ["行程", "门票", "纪念品"], "vi": "Lịch trình hôm nay là sáng tham quan bảo tàng, chiều ra biển.", "note": "行程 = lịch trình." },
+      { "lv": 2, "k": "f", "q": "这是本地有名的＿＿，很多游客都买回去送朋友。", "opts": ["纪念品", "导游", "景点"], "vi": "Đây là quà lưu niệm nổi tiếng của địa phương, nhiều khách mua về tặng bạn bè.", "note": "纪念品 = quà lưu niệm; 游客 = du khách." },
+      { "lv": 3, "k": "r", "line": "附近有什么好吃的地方？", "lineVi": "Gần đây có chỗ nào ăn ngon?", "opts": ["海边有很多海鲜餐厅，晚上我带大家去尝尝本地的特色菜。", "我们今天不吃饭。", "我不喜欢吃东西，你们问别人。"], "vi": "Ven biển có nhiều nhà hàng hải sản, tối tôi đưa mọi người đi nếm món đặc sản địa phương.", "note": "尝尝 = nếm thử; 特色菜 = món đặc sản." },
+      { "lv": 3, "k": "f", "q": "请大家下午四点准时回到车上，不要＿＿。", "opts": ["迟到", "参观", "购物"], "vi": "Mọi người 4 giờ chiều đúng giờ quay lại xe, đừng đến muộn.", "note": "准时 = đúng giờ; 迟到 = đến muộn." }
+    ]
+  },
+  "san-xuat": {
+    "nha-xuong-tien-do": [
+      { "lv": 1, "k": "r", "line": "工厂一天能生产多少件？", "lineVi": "Nhà máy một ngày sản xuất được bao nhiêu chiếc?", "opts": ["一天大概能生产三千件。", "工厂在睡觉。", "我们不生产，只吃饭。"], "vi": "Một ngày khoảng 3.000 chiếc.", "note": "生产 = sản xuất; 大概 = khoảng." },
+      { "lv": 1, "k": "r", "line": "这批货什么时候能做好？", "lineVi": "Lô hàng này khi nào làm xong?", "opts": ["下个星期五可以做好。", "货在我的口袋里。", "明年也不知道。"], "vi": "Thứ Sáu tuần sau là làm xong.", "note": "做好 = làm xong; 这批货 = lô hàng này." },
+      { "lv": 2, "k": "f", "q": "因为＿＿还没到，生产进度慢了三天。", "opts": ["原料", "产量", "车间"], "vi": "Vì nguyên liệu chưa về, tiến độ sản xuất chậm ba ngày.", "note": "原料 = nguyên liệu; 进度 = tiến độ." },
+      { "lv": 2, "k": "f", "q": "新＿＿下个月安装好以后，产量会提高很多。", "opts": ["设备", "工人", "进度"], "vi": "Sau khi thiết bị mới lắp xong vào tháng sau, sản lượng sẽ tăng nhiều.", "note": "设备 = thiết bị; 安装 = lắp đặt; 产量 = sản lượng." },
+      { "lv": 3, "k": "r", "line": "客户问：能不能按时交货？", "lineVi": "Khách hỏi: có giao hàng đúng hạn được không?", "opts": ["我们正在加班赶进度，原料明天到，应该能按时交货。", "不能，您跟客户说再等一个月。", "交货不是我们车间的事。"], "vi": "Chúng tôi đang tăng ca đuổi tiến độ, nguyên liệu mai về, chắc sẽ giao đúng hạn.", "note": "赶进度 = đẩy nhanh tiến độ; 按时 = đúng hạn." },
+      { "lv": 3, "k": "f", "q": "这台机器坏了，需要换一个新的＿＿。", "opts": ["零件", "面料", "厂房"], "vi": "Máy này hỏng rồi, cần thay một linh kiện mới.", "note": "零件 = linh kiện, phụ tùng." }
+    ],
+    "kiem-hang-loi": [
+      { "lv": 1, "k": "r", "line": "这批货检查完了吗？", "lineVi": "Lô hàng này kiểm tra xong chưa?", "opts": ["检查完了，大部分都合格。", "检查是一种衣服。", "我不知道货在哪儿。"], "vi": "Kiểm tra xong rồi, phần lớn đều đạt.", "note": "合格 = đạt (tiêu chuẩn); 大部分 = phần lớn." },
+      { "lv": 1, "k": "r", "line": "这件衣服有什么问题？", "lineVi": "Chiếc áo này có vấn đề gì?", "opts": ["这里掉色了，还有一点儿脱线。", "这件衣服很好吃。", "没有问题，我不想看。"], "vi": "Chỗ này bị phai màu, còn hơi bung chỉ.", "note": "掉色 = phai màu; 脱线 = bung chỉ." },
+      { "lv": 2, "k": "f", "q": "这一箱有十件＿＿，要拿回去返工。", "opts": ["不良品", "合格", "品管"], "vi": "Thùng này có 10 sản phẩm lỗi, phải mang về làm lại.", "note": "不良品 = hàng lỗi; 返工 = làm lại." },
+      { "lv": 2, "k": "f", "q": "所有产品出厂前都要经过＿＿检查。", "opts": ["质量", "报废", "变形"], "vi": "Tất cả sản phẩm trước khi xuất xưởng đều phải qua kiểm tra chất lượng.", "note": "出厂 = xuất xưởng; 经过 = trải qua." },
+      { "lv": 3, "k": "r", "line": "不合格的比例这么高，怎么办？", "lineVi": "Tỷ lệ không đạt cao thế này, làm sao đây?", "opts": ["我先拍照记录，再跟车间一起找原因，今天把整改方案发给您。", "没关系，客户看不出来。", "不合格的我们直接发给客户。"], "vi": "Tôi chụp ảnh ghi lại trước, rồi cùng xưởng tìm nguyên nhân, hôm nay gửi anh phương án khắc phục.", "note": "比例 = tỷ lệ; 整改方案 = phương án khắc phục." },
+      { "lv": 3, "k": "f", "q": "这些产品已经＿＿了，不能再修，只能报废。", "opts": ["变形", "合格", "验货"], "vi": "Những sản phẩm này đã biến dạng, không sửa được nữa, chỉ có thể huỷ bỏ.", "note": "变形 = biến dạng; 报废 = huỷ bỏ (loại bỏ)." }
+    ],
+    "an-toan-quy-dinh": [
+      { "lv": 1, "k": "r", "line": "进车间要戴安全帽吗？", "lineVi": "Vào xưởng có phải đội mũ bảo hộ không?", "opts": ["要，进车间一定要戴安全帽。", "安全帽很好吃。", "不用，车间里没有人。"], "vi": "Phải, vào xưởng nhất định phải đội mũ bảo hộ.", "note": "戴安全帽 = đội mũ bảo hộ; 一定要 = nhất định phải." },
+      { "lv": 1, "k": "r", "line": "这里可以抽烟吗？", "lineVi": "Ở đây hút thuốc được không?", "opts": ["不可以，工厂里禁止抽烟。", "可以，随便抽。", "抽烟是一种运动。"], "vi": "Không được, trong nhà máy cấm hút thuốc.", "note": "禁止 = cấm." },
+      { "lv": 2, "k": "f", "q": "机器工作的时候，＿＿用手去摸。", "opts": ["禁止", "遵守", "义务"], "vi": "Khi máy đang chạy, cấm dùng tay sờ vào.", "note": "禁止 + hành động = cấm làm gì." },
+      { "lv": 2, "k": "f", "q": "每个工人都要＿＿工厂的安全规定。", "opts": ["遵守", "危险", "事故"], "vi": "Mỗi công nhân đều phải tuân thủ quy định an toàn của nhà máy.", "note": "遵守规定 = tuân thủ quy định." },
+      { "lv": 3, "k": "r", "line": "如果发生火灾，我们应该怎么办？", "lineVi": "Nếu xảy ra hoả hoạn, chúng ta phải làm gì?", "opts": ["先按警报，再从最近的安全出口离开，不要坐电梯。", "先回去拿手机和衣服。", "躲在车间里等别人来。"], "vi": "Trước tiên bấm chuông báo động, rồi ra theo lối thoát hiểm gần nhất, đừng đi thang máy.", "note": "火灾 = hoả hoạn; 安全出口 = lối thoát hiểm." },
+      { "lv": 3, "k": "f", "q": "上个月有工人受伤，所以公司重新检查了安全＿＿。", "opts": ["制度", "罚款", "紧急"], "vi": "Tháng trước có công nhân bị thương nên công ty rà soát lại chế độ an toàn.", "note": "受伤 = bị thương; 安全制度 = chế độ an toàn." }
+    ]
+  },
+  "ke-toan": {
+    "hoa-don-thue": [
+      { "lv": 1, "k": "r", "line": "可以开发票吗？", "lineVi": "Có xuất hoá đơn được không?", "opts": ["可以，请告诉我公司名称和税号。", "发票是一种茶。", "不可以，我们不收钱。"], "vi": "Được ạ, cho tôi tên công ty và mã số thuế.", "note": "开发票 = xuất hoá đơn; 税号 = mã số thuế." },
+      { "lv": 1, "k": "r", "line": "发票上的金额对吗？", "lineVi": "Số tiền trên hoá đơn đúng không?", "opts": ["我核对一下……金额没有问题。", "金额很漂亮。", "我不知道数字。"], "vi": "Để tôi đối chiếu… số tiền không có vấn đề.", "note": "核对 = đối chiếu; 金额 = số tiền." },
+      { "lv": 2, "k": "f", "q": "这张发票的＿＿写错了，麻烦重新开一张。", "opts": ["税号", "税率", "交税"], "vi": "Mã số thuế trên hoá đơn này ghi sai, phiền xuất lại tờ khác.", "note": "重新开一张 = xuất lại một tờ." },
+      { "lv": 2, "k": "f", "q": "这种商品的增值税＿＿是百分之十。", "opts": ["税率", "金额", "单位"], "vi": "Thuế suất VAT của loại hàng này là 10%.", "note": "增值税 = thuế giá trị gia tăng (VAT); 税率 = thuế suất." },
+      { "lv": 3, "k": "r", "line": "你们开的发票有问题，我们公司不能报销。", "lineVi": "Hoá đơn các anh xuất có vấn đề, công ty chúng tôi không thanh toán được.", "opts": ["真不好意思，请把发票寄回来，我们马上作废，重新开一张正确的。", "那是你们公司的问题。", "发票开了就不能改。"], "vi": "Thật ngại quá, anh/chị gửi hoá đơn về, chúng tôi huỷ ngay và xuất lại tờ đúng.", "note": "作废 = huỷ (hoá đơn); 报销 = thanh toán chi phí theo hoá đơn." },
+      { "lv": 3, "k": "f", "q": "每个月十五号以前要把上个月的税＿＿完。", "opts": ["交", "开", "改"], "vi": "Trước ngày 15 hằng tháng phải nộp xong thuế tháng trước.", "note": "交税 = nộp thuế." }
+    ],
+    "thanh-toan-cong-no": [
+      { "lv": 1, "k": "r", "line": "上个月的货款付了吗？", "lineVi": "Tiền hàng tháng trước trả chưa?", "opts": ["已经转账了，我把银行回单发给您。", "货款在银行里睡觉。", "我们从来不付钱。"], "vi": "Đã chuyển khoản rồi, tôi gửi anh/chị chứng từ ngân hàng.", "note": "转账 = chuyển khoản; 回单 = chứng từ ngân hàng." },
+      { "lv": 1, "k": "r", "line": "可以用现金付款吗？", "lineVi": "Trả bằng tiền mặt được không?", "opts": ["金额比较大，最好用银行转账。", "现金很好吃。", "不可以，我们只要美元。"], "vi": "Số tiền khá lớn, tốt nhất chuyển khoản ngân hàng.", "note": "最好 = tốt nhất nên." },
+      { "lv": 2, "k": "f", "q": "我们公司还＿＿你们两万块，下个星期一起付。", "opts": ["欠", "借", "存"], "vi": "Công ty chúng tôi còn nợ các anh 20.000 tệ, tuần sau trả một lần.", "note": "欠 = nợ; 一起付 = trả gộp một lần." },
+      { "lv": 2, "k": "f", "q": "请把对方的银行＿＿再确认一遍，别转错了。", "opts": ["账户", "利息", "汇率"], "vi": "Xác nhận lại tài khoản ngân hàng của bên kia một lần nữa, đừng chuyển nhầm.", "note": "账户 = tài khoản; 转错 = chuyển nhầm." },
+      { "lv": 3, "k": "r", "line": "这笔钱已经到期一个月了，什么时候还？", "lineVi": "Khoản này đã quá hạn một tháng rồi, khi nào trả?", "opts": ["很抱歉耽误了，财务这个星期五安排付款，付好以后马上通知您。", "到期了就不用还了。", "我们没有钱，您别问了。"], "vi": "Xin lỗi đã chậm trễ, phòng tài chính sẽ sắp xếp thanh toán thứ Sáu này, trả xong báo anh/chị ngay.", "note": "耽误 = làm chậm trễ; 安排付款 = sắp xếp thanh toán." },
+      { "lv": 3, "k": "f", "q": "如果超过付款期限，要按合同支付＿＿。", "opts": ["利息", "现金", "银行"], "vi": "Nếu quá hạn thanh toán, phải trả lãi theo hợp đồng.", "note": "付款期限 = hạn thanh toán; 支付利息 = trả lãi." }
+    ],
+    "bao-cao-tai-chinh": [
+      { "lv": 1, "k": "r", "line": "这个月的报表做好了吗？", "lineVi": "Báo cáo tháng này làm xong chưa?", "opts": ["做好了，我发到您的邮箱了。", "报表在食堂。", "我不会做任何东西。"], "vi": "Xong rồi, tôi đã gửi vào email của anh/chị.", "note": "报表 = bảng báo cáo." },
+      { "lv": 1, "k": "r", "line": "今年的利润比去年多吗？", "lineVi": "Lợi nhuận năm nay nhiều hơn năm ngoái không?", "opts": ["多了一点儿，比去年高百分之五。", "利润是我的同事。", "我不知道今年是哪一年。"], "vi": "Nhiều hơn một chút, cao hơn năm ngoái 5%.", "note": "A 比 B 高… = A cao hơn B…" },
+      { "lv": 2, "k": "f", "q": "这个季度的＿＿比预算多了十万块。", "opts": ["支出", "利润", "会计"], "vi": "Chi tiêu quý này vượt ngân sách 100.000 tệ.", "note": "支出 = chi tiêu; 预算 = ngân sách." },
+      { "lv": 2, "k": "f", "q": "请把每个部门的数据＿＿一下，明天给我。", "opts": ["统计", "亏本", "季度"], "vi": "Thống kê số liệu của từng bộ phận, mai đưa tôi.", "note": "统计 = thống kê; 部门 = bộ phận." },
+      { "lv": 3, "k": "r", "line": "为什么上半年亏本了？", "lineVi": "Vì sao nửa đầu năm bị lỗ?", "opts": ["主要是原料成本提高了百分之二十，我在报告里做了详细分析。", "亏本很正常，不用解释。", "上半年我不在公司，不知道。"], "vi": "Chủ yếu do chi phí nguyên liệu tăng 20%, em đã phân tích chi tiết trong báo cáo.", "note": "亏本 = lỗ vốn; 详细分析 = phân tích chi tiết." },
+      { "lv": 3, "k": "f", "q": "我们的收入增加了，但是＿＿也增加了，所以利润没有变化。", "opts": ["成本", "百分比", "会计"], "vi": "Doanh thu tăng nhưng chi phí cũng tăng nên lợi nhuận không đổi.", "note": "成本 = chi phí, giá thành; 利润 = lợi nhuận." }
+    ]
+  },
+  "cong-nghe": {
+    "may-tinh-su-co": [
+      { "lv": 1, "k": "r", "line": "我的电脑死机了，怎么办？", "lineVi": "Máy tính của tôi bị treo, làm sao đây?", "opts": ["你先重启一下试试。", "电脑很冷。", "死机是一种饮料。"], "vi": "Bạn thử khởi động lại trước xem.", "note": "死机 = treo máy; 重启 = khởi động lại." },
+      { "lv": 1, "k": "r", "line": "打印机连不上了。", "lineVi": "Không kết nối được máy in.", "opts": ["我过去帮你看看。", "打印机在睡觉。", "你不要用打印机。"], "vi": "Tôi qua xem giúp bạn.", "note": "连不上 = không kết nối được." },
+      { "lv": 2, "k": "f", "q": "你的电脑可能＿＿了，先别打开那个附件。", "opts": ["中毒", "开机", "硬件"], "vi": "Máy của bạn có thể bị nhiễm virus, đừng mở tệp đính kèm đó.", "note": "中毒 = nhiễm virus (máy tính)." },
+      { "lv": 2, "k": "f", "q": "系统问题太多了，只能＿＿。", "opts": ["重装系统", "关机", "屏幕"], "vi": "Hệ thống lỗi quá nhiều, chỉ còn cách cài lại hệ điều hành.", "note": "重装系统 = cài lại hệ điều hành." },
+      { "lv": 3, "k": "r", "line": "重装系统会不会把我的文件删掉？", "lineVi": "Cài lại hệ điều hành có xoá mất file của tôi không?", "opts": ["会的，所以我先帮你把重要文件备份到共享盘，再重装。", "不会，文件会自己跑到新电脑里。", "文件不重要，删掉吧。"], "vi": "Có, nên tôi sao lưu file quan trọng lên ổ chung trước rồi mới cài lại.", "note": "备份 = sao lưu; 共享盘 = ổ dùng chung." },
+      { "lv": 3, "k": "f", "q": "开机以后＿＿一直是黑的，可能是显卡坏了。", "opts": ["屏幕", "软件", "病毒"], "vi": "Sau khi bật máy màn hình cứ đen, có thể card màn hình hỏng.", "note": "屏幕 = màn hình; 显卡 = card đồ hoạ." }
+    ],
+    "phan-mem-du-lieu": [
+      { "lv": 1, "k": "r", "line": "新版本更新了吗？", "lineVi": "Đã cập nhật phiên bản mới chưa?", "opts": ["更新了，你重新登录一下就可以用。", "版本很好吃。", "我不知道什么是电脑。"], "vi": "Cập nhật rồi, bạn đăng nhập lại là dùng được.", "note": "更新 = cập nhật; 重新登录 = đăng nhập lại." },
+      { "lv": 1, "k": "r", "line": "这个文件太大了，发不了。", "lineVi": "File này quá lớn, không gửi được.", "opts": ["你可以先上传到共享盘，再把链接发给我。", "太大了就不要发了。", "文件很重，拿不动。"], "vi": "Bạn tải lên ổ chung trước rồi gửi link cho tôi.", "note": "上传 = tải lên; 链接 = đường link." },
+      { "lv": 2, "k": "f", "q": "下班以前请把今天的数据＿＿一下。", "opts": ["备份", "黑客", "研发"], "vi": "Trước khi tan làm hãy sao lưu dữ liệu hôm nay.", "note": "备份 = sao lưu; 数据 = dữ liệu." },
+      { "lv": 2, "k": "f", "q": "我不小心删了文件，还能＿＿吗？", "opts": ["恢复", "移动", "开发"], "vi": "Tôi lỡ xoá file, còn khôi phục được không?", "note": "不小心 = vô ý; 恢复 = khôi phục." },
+      { "lv": 3, "k": "r", "line": "更新以后，软件打开很慢。", "lineVi": "Sau khi cập nhật, phần mềm mở rất chậm.", "opts": ["可能是缓存的问题，我远程帮你清理一下，如果还慢就先回到旧版本。", "软件慢一点儿没关系，你等着吧。", "更新以后什么都不能用了。"], "vi": "Có thể do bộ nhớ đệm, tôi điều khiển từ xa dọn giúp bạn, nếu vẫn chậm thì tạm quay về bản cũ.", "note": "远程 = từ xa; 缓存 = bộ nhớ đệm." },
+      { "lv": 3, "k": "f", "q": "为了防止＿＿攻击，请大家每三个月改一次密码。", "opts": ["黑客", "程序", "版本"], "vi": "Để phòng tin tặc tấn công, mọi người đổi mật khẩu 3 tháng một lần.", "note": "黑客 = tin tặc (hacker); 防止 = phòng ngừa." }
+    ]
+  },
+  "y-te": {
+    "kham-benh": [
+      { "lv": 1, "k": "r", "line": "医生，我头疼，还有点儿发烧。", "lineVi": "Bác sĩ ơi, tôi đau đầu, còn hơi sốt.", "opts": ["我先给您量一下体温。", "头疼是好事。", "您回家睡觉吧，不用看病。"], "vi": "Tôi đo nhiệt độ cho anh/chị trước.", "note": "量体温 = đo nhiệt độ; 发烧 = sốt." },
+      { "lv": 1, "k": "r", "line": "这个药一天吃几次？", "lineVi": "Thuốc này một ngày uống mấy lần?", "opts": ["一天三次，饭后吃，每次一片。", "药很好喝。", "您想吃几次就吃几次。"], "vi": "Một ngày ba lần, uống sau ăn, mỗi lần một viên.", "note": "饭后 = sau bữa ăn; 一片 = một viên." },
+      { "lv": 2, "k": "f", "q": "您从什么时候开始＿＿的？", "opts": ["咳嗽", "护士", "医院"], "vi": "Anh/chị bắt đầu ho từ khi nào?", "note": "咳嗽 = ho." },
+      { "lv": 2, "k": "f", "q": "您需要先去二楼做一个血液＿＿。", "opts": ["检查", "打针", "病人"], "vi": "Anh/chị cần lên tầng 2 làm xét nghiệm máu trước.", "note": "血液检查 = xét nghiệm máu." },
+      { "lv": 3, "k": "r", "line": "我对青霉素过敏，这个药能吃吗？", "lineVi": "Tôi dị ứng penicillin, thuốc này uống được không?", "opts": ["这个药里有青霉素，不能吃，我给您换一种别的药。", "过敏没关系，多吃一点儿就好了。", "您自己决定吧。"], "vi": "Thuốc này có penicillin, không uống được, tôi đổi loại khác cho anh/chị.", "note": "过敏 = dị ứng; 青霉素 = penicillin." },
+      { "lv": 3, "k": "f", "q": "您的感冒不太严重，多喝水、多＿＿，三天就好了。", "opts": ["休息", "打针", "发烧"], "vi": "Cảm của anh/chị không nặng lắm, uống nhiều nước, nghỉ ngơi nhiều, ba ngày là khỏi.", "note": "严重 = nghiêm trọng; 休息 = nghỉ ngơi." }
+    ]
+  },
+  "phien-dich": {
+    "tro-ly-lich-hen": [
+      { "lv": 1, "k": "r", "line": "王总明天下午有空吗？", "lineVi": "Chiều mai giám đốc Vương có rảnh không?", "opts": ["王总明天下午三点以后有空，我帮您约一下。", "王总明天下午在天上。", "我不知道王总是谁。"], "vi": "Chiều mai sau 3 giờ giám đốc Vương rảnh, tôi hẹn giúp anh/chị.", "note": "有空 = rảnh; 约 = hẹn." },
+      { "lv": 1, "k": "r", "line": "会议能不能改到星期四？", "lineVi": "Cuộc họp dời sang thứ Năm được không?", "opts": ["我确认一下日程，然后回复您。", "不能改，星期四不存在。", "会议已经结束三年了。"], "vi": "Tôi xem lại lịch rồi trả lời anh/chị.", "note": "日程 = lịch trình; 确认 = xác nhận." },
+      { "lv": 2, "k": "f", "q": "明天上午有重要的会议，请您＿＿王总别忘了。", "opts": ["提醒", "取消", "接待"], "vi": "Sáng mai có cuộc họp quan trọng, nhờ anh/chị nhắc giám đốc Vương đừng quên.", "note": "提醒 = nhắc nhở." },
+      { "lv": 2, "k": "f", "q": "客户来参观工厂的时候，由我负责＿＿。", "opts": ["接待", "顺便", "有空"], "vi": "Khi khách đến thăm nhà máy, tôi phụ trách tiếp đón.", "note": "接待 = tiếp đón; 由…负责 = do… phụ trách." },
+      { "lv": 3, "k": "r", "line": "对方的飞机晚到了，见面时间要调整吗？", "lineVi": "Máy bay của đối tác đến muộn, giờ gặp có cần điều chỉnh không?", "opts": ["要的，我把见面改到四点半，顺便把晚饭的餐厅也改晚一点儿。", "不用调整，让他们自己来。", "飞机晚到是对方的错，我们不见了。"], "vi": "Có, tôi dời cuộc gặp sang 4 giờ 30, tiện thể đổi giờ nhà hàng tối muộn hơn chút.", "note": "顺便 = tiện thể; 调整 = điều chỉnh." },
+      { "lv": 3, "k": "f", "q": "这次＿＿的目的是加深双方的合作关系。", "opts": ["拜访", "应酬", "日程"], "vi": "Mục đích chuyến thăm lần này là thắt chặt quan hệ hợp tác hai bên.", "note": "拜访 = viếng thăm (trang trọng); 加深 = làm sâu sắc thêm." }
+    ],
+    "thanh-ngu-giao-tiep": [
+      { "lv": 1, "k": "r", "line": "我明天回国了，谢谢你们的照顾！", "lineVi": "Mai tôi về nước, cảm ơn các anh đã chăm lo!", "opts": ["不客气，祝您一路顺风！", "我们不照顾任何人。", "回国很麻烦，您别走。"], "vi": "Không có gì, chúc anh thượng lộ bình an!", "note": "一路顺风 = thuận buồm xuôi gió — lời chúc người đi xa." },
+      { "lv": 1, "k": "r", "line": "价格还能再商量吗？", "lineVi": "Giá còn thương lượng thêm được không?", "opts": ["当然，做生意就是讨价还价嘛，您说说您的想法。", "价格不会说话。", "我们不做生意。"], "vi": "Tất nhiên, làm ăn thì phải mặc cả mà, anh thử nói ý anh.", "note": "讨价还价 = mặc cả, cò kè." },
+      { "lv": 2, "k": "f", "q": "合同签了字，＿＿，谁也不能随便改。", "opts": ["白纸黑字", "乱七八糟", "一路平安"], "vi": "Hợp đồng đã ký, giấy trắng mực đen, không ai được tuỳ tiện sửa.", "note": "白纸黑字 = giấy trắng mực đen (văn bản rõ ràng)." },
+      { "lv": 2, "k": "f", "q": "谈判的时候情况很复杂，翻译要学会＿＿。", "opts": ["随机应变", "自以为是", "不懂装懂"], "vi": "Khi đàm phán tình hình phức tạp, phiên dịch phải biết tuỳ cơ ứng biến.", "note": "随机应变 = tuỳ cơ ứng biến." },
+      { "lv": 3, "k": "r", "line": "你们新来的翻译不懂装懂，翻错了好几次。", "lineVi": "Phiên dịch mới của các anh không hiểu mà làm như hiểu, dịch sai mấy lần rồi.", "opts": ["非常抱歉，我们马上安排一位经验更丰富的翻译，并且把会议记录重新核对一遍。", "翻译错了很正常，您别在意。", "是您说得不清楚。"], "vi": "Rất xin lỗi, chúng tôi lập tức bố trí một phiên dịch giàu kinh nghiệm hơn và đối chiếu lại biên bản họp.", "note": "不懂装懂 = không hiểu mà giả vờ hiểu; 核对 = đối chiếu." },
+      { "lv": 3, "k": "f", "q": "明天＿＿会下雨，我们把参观改到室内吧。", "opts": ["说不定", "光明正大", "名正言顺"], "vi": "Mai không chừng sẽ mưa, chúng ta chuyển phần tham quan vào trong nhà nhé.", "note": "说不定 = không chừng, có lẽ." }
+    ]
+  },
+  "giao-duc": {
+    "lop-hoc-thi-cu": [
+      { "lv": 1, "k": "r", "line": "老师，我的孩子最近学习怎么样？", "lineVi": "Thưa cô, dạo này cháu học thế nào ạ?", "opts": ["他最近进步很大，作业也做得很认真。", "您的孩子是谁？我不知道。", "学习不重要。"], "vi": "Dạo này em ấy tiến bộ nhiều, bài tập cũng làm rất chăm chỉ.", "note": "进步 = tiến bộ; 认真 = nghiêm túc, chăm chỉ." },
+      { "lv": 1, "k": "r", "line": "下个星期什么时候考试？", "lineVi": "Tuần sau khi nào thi?", "opts": ["星期三上午考，请提醒孩子好好复习。", "考试是一种游戏。", "我们从来不考试。"], "vi": "Sáng thứ Tư thi, nhờ phụ huynh nhắc cháu ôn bài kỹ.", "note": "复习 = ôn tập; 提醒 = nhắc nhở." },
+      { "lv": 2, "k": "f", "q": "这次考试他的＿＿比上次高了二十分。", "opts": ["成绩", "教室", "家长"], "vi": "Kỳ thi này điểm của em ấy cao hơn lần trước 20 điểm.", "note": "成绩 = thành tích, điểm số." },
+      { "lv": 2, "k": "f", "q": "上课以前最好先＿＿一下新课的内容。", "opts": ["预习", "下课", "培训"], "vi": "Trước giờ học tốt nhất nên xem trước nội dung bài mới.", "note": "预习 = chuẩn bị bài trước; 复习 = ôn lại." },
+      { "lv": 3, "k": "r", "line": "孩子说作业太多，每天写到很晚，怎么办？", "lineVi": "Cháu nói bài tập nhiều quá, ngày nào cũng làm đến khuya, phải làm sao?", "opts": ["谢谢您告诉我，我会跟其他老师商量，适当减少作业，也教他怎么安排时间。", "作业多是好事，让他继续写。", "那就别写作业了。"], "vi": "Cảm ơn phụ huynh đã cho tôi biết, tôi sẽ bàn với các giáo viên khác để giảm bài tập hợp lý, và chỉ em cách sắp xếp thời gian.", "note": "适当 = thích hợp, vừa phải; 安排时间 = sắp xếp thời gian." },
+      { "lv": 3, "k": "f", "q": "他的口语很好，但是写汉字还需要多＿＿。", "opts": ["练习", "上课", "分数"], "vi": "Khẩu ngữ của em ấy rất tốt, nhưng viết chữ Hán còn cần luyện tập nhiều.", "note": "口语 = khẩu ngữ (nói); 练习 = luyện tập." }
+    ]
+  }
+}

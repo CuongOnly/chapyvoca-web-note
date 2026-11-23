@@ -1,7 +1,7 @@
 /**
  * @file 05-source/backend/server/src/core/zh/careers-store.ts
  * @purpose Nội dung Học theo nghề nghiệp hiện hành = gói tĩnh (…/packs/zh/careers, đọc một lần mỗi tiến trình) + bản sửa của quản trị trong DB (report.zh_careers) đè lên cùng mã, nghề mới xếp sau; đệm bản gộp 60 s cho đường công khai, xoá đệm ngay khi quản trị lưu/khôi phục
- * @exports CareerState, readStaticCareers, mergeCareers, currentCareers, invalidateCareers, countsOf, toIndex
+ * @exports CareerState, readStaticCareers, mergeCareers, currentCareers, invalidateCareers, countsOf, toIndex, keepDrills
  * @reuses @classplay/schemas (careerIndexSchema, careerPackSchema, careerDocSchema), core/db (readView, withPublicRequest)
  * @standards SEC-24 (gói + dòng DB là DATA, Zod trước khi dùng), PERFORMANCE §3 (đệm), ADR-0015
  * @change openspec/changes/add-career-content
@@ -99,4 +99,15 @@ export function countsOf(doc: CareerDoc): { lessons: number; vocab: number; phra
 /** Chỉ mục từ nội dung hiện hành. */
 export function toIndex(states: readonly CareerState[]): CareerIndex {
   return { v: 1, kind: "career-index", items: states.map((s) => s.doc.meta) };
+}
+
+/** Nhập Excel một nghề (trang Excel không có bài tập tình huống): giữ bài tập hiện có của bài cùng mã — admin sửa từ vựng / mẫu câu / hội thoại không làm mất bài tập. */
+export function keepDrills(doc: CareerDoc, prev: CareerDoc | undefined): CareerDoc {
+  if (!prev) return doc;
+  const old = new Map(prev.pack.lessons.map((l) => [l.id, l.drills]));
+  const lessons = doc.pack.lessons.map((l) => {
+    const drills = old.get(l.id);
+    return l.drills || !drills ? l : { ...l, drills };
+  });
+  return { ...doc, pack: { ...doc.pack, lessons } };
 }

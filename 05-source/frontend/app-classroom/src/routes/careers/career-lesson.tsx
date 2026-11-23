@@ -18,11 +18,13 @@ import { Glossed } from "../shared/glossed";
 import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad } from "../shared/zh-store";
+import { CareerDrills } from "./career-drill";
 import { loadCareerPack } from "./careers-source";
+import { useCareersT } from "./careers-t";
 import { SiteLink } from "../site/site-link";
 
-type Tab = "vocab" | "phrases" | "dialogue" | "quiz";
-const TABS: readonly Tab[] = ["vocab", "phrases", "dialogue", "quiz"];
+type Tab = "vocab" | "phrases" | "dialogue" | "drill" | "quiz";
+const TABS: readonly Tab[] = ["vocab", "phrases", "dialogue", "drill", "quiz"];
 const QUIZ_SIZE = 8;
 
 /** Từ vựng. */
@@ -70,7 +72,8 @@ function PhraseList({ l, shown, open, setOpen }: { readonly l: CareerLesson; rea
 }
 
 /** Các thẻ của một bài: bài chưa có hội thoại thì ẩn thẻ Hội thoại. */
-const tabsOf = (l: CareerLesson): readonly Tab[] => (l.dialogue.length > 0 ? TABS : TABS.filter((x) => x !== "dialogue"));
+/** Thẻ của bài: bài chưa có hội thoại / bài tập tình huống → không có thẻ trống. */
+const tabsOf = (l: CareerLesson): readonly Tab[] => TABS.filter((x) => (x !== "dialogue" || l.dialogue.length > 0) && (x !== "drill" || (l.drills?.length ?? 0) > 0));
 
 /** Hội thoại A/B. */
 function Dialogue({ l }: { readonly l: CareerLesson }): ReactNode {
@@ -215,12 +218,14 @@ function Quiz({ l, title }: { readonly l: CareerLesson; readonly title: string }
 function TabBody({ tab, l, title }: { readonly tab: Tab; readonly l: CareerLesson; readonly title: string }): ReactNode {
   if (tab === "vocab") return <Vocab l={l} />;
   if (tab === "phrases") return <Phrases l={l} />;
+  if (tab === "drill") return <CareerDrills drills={l.drills ?? []} title={title} />;
   return tab === "dialogue" ? <Dialogue l={l} /> : <Quiz l={l} title={title} />;
 }
 
 /** Một bài học (nạp gói nghề khi mở). */
 export function CareerLessonView({ career, meta }: { readonly career: CareerSummary; readonly meta: CareerSummary["lessons"][number] }): ReactNode {
   const t = useT();
+  const tc = useCareersT(); // nhãn thẻ (thẻ "Tình huống" ở bộ chữ riêng của khu nghề)
   const pack = useLoad(`career-${career.id}`, () => loadCareerPack(career.id));
   const [tab, setTab] = useState<Tab>("vocab");
   if (pack.state !== "ready") return <LoadState data={pack} />;
@@ -233,7 +238,7 @@ export function CareerLessonView({ career, meta }: { readonly career: CareerSumm
         <>
           <p className="cr-scenario">💼 {l.scenario}</p>
           <div className="cr-tabs" role="tablist" aria-label={meta.title}>
-            {tabsOf(l).map((x) => <button key={x} type="button" role="tab" aria-selected={tab === x} className="cr-tab" onClick={() => { setTab(x); }} data-testid={`career-tab-${x}`}>{t(`careers.tab.${x}`)}</button>)}
+            {tabsOf(l).map((x) => <button key={x} type="button" role="tab" aria-selected={tab === x} className="cr-tab" onClick={() => { setTab(x); }} data-testid={`career-tab-${x}`}>{tc(`careers.tab.${x}`)}</button>)}
           </div>
           <div role="tabpanel"><TabBody tab={tab} l={l} title={`${career.title} · ${meta.title}`} /></div>
           <SelectionGloss />

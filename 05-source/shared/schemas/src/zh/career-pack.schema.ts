@@ -1,7 +1,7 @@
 /**
  * @file 05-source/shared/schemas/src/zh/career-pack.schema.ts
  * @purpose Gói "Học theo nghề nghiệp" (tĩnh, /packs/zh/careers/): chỉ mục các nghề (mã, tên Việt + Trung, biểu tượng, màu, tóm tắt, cấp gợi ý, danh sách bài) và gói từng nghề (mỗi bài: tình huống, từ vựng, mẫu câu, hội thoại A/B) — chủ dự án điền dữ liệu sau theo đúng hình dạng này
- * @exports CAREER_SLUG, careerIndexSchema, CareerIndex, CareerSummary, careerPackSchema, CareerPack, CareerLesson, CAREER_COLORS, CAREER_MAX_PHRASES, careerEntrySchema, careerDocSchema, CareerDoc
+ * @exports CAREER_SLUG, careerIndexSchema, CareerIndex, CareerSummary, careerPackSchema, CareerPack, CareerLesson, CAREER_COLORS, CAREER_MAX_PHRASES, careerEntrySchema, careerDocSchema, CareerDoc, careerDrillSchema, CareerDrill, CAREER_BLANK
  * @reuses zh/zh-pack.schema (ZH_LEVELS)
  * @standards SEC-24 (gói là DATA, Zod ở ranh giới), SEC-07 (mã nghề/bài là slug — không ghép đường dẫn lạ), TS-02
  * @change openspec/changes/add-careers
@@ -40,13 +40,40 @@ export const careerEntrySchema = z.object({
 /** careers/index.json. */
 export const careerIndexSchema = z.object({ v: z.literal(1), kind: z.literal("career-index"), items: z.array(careerEntrySchema).max(MAX_CAREERS) }).strict();
 
-/** Một bài đầy đủ: từ vựng [chữ Hán, pinyin, nghĩa, loại từ], mẫu câu [chữ Hán, pinyin, nghĩa], hội thoại A/B. */
+/** Chỗ trống trong câu điền từ. */
+export const CAREER_BLANK = "＿＿";
+const MAX_DRILLS = 40;
+const MIN_OPTIONS = 2;
+const MAX_OPTIONS = 4;
+const sentence = z.object({ zh: short, pinyin: mid, meaning: mid }).strict();
+
+/** Một bài tập tình huống nơi làm việc (Dễ 1 → Khó 3): "reply" = nghe câu của đồng nghiệp/khách (line) rồi chọn câu đáp lại; "fill" = điền từ vào câu (q có đúng một chỗ trống). `full` = câu đúng đầy đủ (pinyin + nghĩa) hiện sau khi trả lời; `note` = giải thích ngắn. */
+export const careerDrillSchema = z.object({
+  level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  kind: z.enum(["reply", "fill"]),
+  line: sentence.optional(),
+  q: short.optional(),
+  options: z.array(short).min(MIN_OPTIONS).max(MAX_OPTIONS),
+  answer: z.number().int().min(0).max(MAX_OPTIONS - 1),
+  full: sentence,
+  note: mid,
+}).strict().superRefine((d, ctx) => {
+  if (d.answer >= d.options.length) ctx.addIssue({ code: "custom", path: ["answer"], message: "answer out of range" });
+  if (new Set(d.options).size !== d.options.length) ctx.addIssue({ code: "custom", path: ["options"], message: "duplicate option" });
+  if (d.kind === "reply" && !d.line) ctx.addIssue({ code: "custom", path: ["line"], message: "reply needs a line" });
+  if (d.kind === "fill" && d.q?.split(CAREER_BLANK).length !== 2) ctx.addIssue({ code: "custom", path: ["q"], message: "fill needs exactly one blank" });
+});
+/** Một bài tập tình huống. */
+export type CareerDrill = z.output<typeof careerDrillSchema>;
+
+/** Một bài đầy đủ: từ vựng [chữ Hán, pinyin, nghĩa, loại từ], mẫu câu [chữ Hán, pinyin, nghĩa], hội thoại A/B, bài tập tình huống (tuỳ chọn, xếp dễ → khó). */
 const lesson = z.object({
   id: slug,
   scenario: mid,
   vocab: z.array(z.tuple([short, short, short, z.string().max(SHORT)])).max(MAX_ROWS),
   phrases: z.array(z.tuple([short, short, short])).max(MAX_PHRASES),
   dialogue: z.array(z.object({ speaker: z.enum(["A", "B"]), zh: short, pinyin: short, meaning: short }).strict()).max(MAX_LINES),
+  drills: z.array(careerDrillSchema).max(MAX_DRILLS).optional(),
 }).strict();
 
 /** careers/<mã nghề>.json. */

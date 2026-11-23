@@ -13,7 +13,7 @@ import { withAdminRequest } from "../../../core/db/with-request";
 import { readCareerWorkbook } from "../../../core/excel/read-careers-workbook";
 import { HttpError } from "../../../core/http/http-error";
 import type { RouteInput } from "../../../core/http/route-from-contract";
-import { countsOf, invalidateCareers } from "../../../core/zh/careers-store";
+import { countsOf, currentCareers, invalidateCareers, keepDrills } from "../../../core/zh/careers-store";
 import { query } from "./db";
 
 const BAD_REQUEST = 400;
@@ -22,8 +22,10 @@ const BAD_REQUEST = 400;
 export async function run(input: RouteInput<typeof importCareerApplyContract>, deps: AppDeps, user: AuthUser) {
   const read = await readCareerWorkbook(Buffer.from(input.body.file, "base64"));
   if (!read.ok) throw new HttpError(BAD_REQUEST, "error.file.invalid");
-  const doc = read.value.doc;
-  if (!doc) throw new HttpError(BAD_REQUEST, "error.validation");
+  const imported = read.value.doc;
+  if (!imported) throw new HttpError(BAD_REQUEST, "error.validation");
+  const prev = (await currentCareers(deps.pool, deps.zhPacksDir ?? deps.assistant?.packsDir, true)).find((c) => c.doc.meta.id === imported.meta.id)?.doc;
+  const doc = keepDrills(imported, prev); // Excel không chứa bài tập tình huống → giữ bài tập hiện có
   await withAdminRequest(deps.pool, user.id, (tx) => query(tx, doc));
   invalidateCareers();
   const c = countsOf(doc);

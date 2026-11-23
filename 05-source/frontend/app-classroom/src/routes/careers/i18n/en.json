@@ -1,0 +1,15 @@
+{
+  "careers.tab.drill": "Situations",
+  "careers.drill.intro": "Real situations at work, from easy to hard. Hover or tap a Chinese word to see its pinyin and meaning.",
+  "careers.drill.step": "Question {n}/{total}",
+  "careers.drill.level1": "Easy",
+  "careers.drill.level2": "Medium",
+  "careers.drill.level3": "Hard",
+  "careers.drill.reply": "How do you reply?",
+  "careers.drill.fill": "Pick the word for the blank",
+  "careers.drill.pick": "Choose answer {key}",
+  "careers.drill.right": "✓ Spot on! +{xp} XP",
+  "careers.drill.wrong": "Not quite — the right sentence is:",
+  "careers.drill.done": "Done with {total} situations! {n} right · +{xp} XP",
+  "careers.drill.again": "Try again"
+}

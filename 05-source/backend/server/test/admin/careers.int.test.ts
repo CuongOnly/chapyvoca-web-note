@@ -40,7 +40,7 @@ const exportOf = async (id: string | null): Promise<Uint8Array> => new Uint8Arra
 const preview = (bytes: Uint8Array) => app.inject({ method: "POST", url: "/api/admin/careers/import/preview", headers: h(), payload: { file: b64(bytes) } });
 const apply = (bytes: Uint8Array) => app.inject({ method: "POST", url: "/api/admin/careers/import/apply", headers: h(), payload: { file: b64(bytes) } });
 const pub = <T>(url: string) => app.inject({ method: "GET", url, headers: { origin: ORIGIN } }).then((r) => r.json<T>());
-interface Pack { readonly lessons: readonly { readonly id: string; readonly vocab: readonly string[][]; readonly phrases: readonly string[][] }[] }
+interface Pack { readonly lessons: readonly { readonly id: string; readonly vocab: readonly string[][]; readonly phrases: readonly string[][]; readonly drills?: readonly unknown[] }[] }
 
 /** Sửa tệp Excel như người dùng: hàm nhận workbook, trả bytes mới. */
 async function edit(bytes: Uint8Array, change: (wb: ExcelJS.Workbook) => void): Promise<Uint8Array> {
@@ -60,12 +60,15 @@ describe("career content", () => {
     expect(pack.lessons.every((l) => l.vocab.length > 0 && l.phrases.length > 0)).toBe(true);
   });
 
+  /** Bài không kèm bài tập tình huống (phần Excel không chứa). */
+  const withoutDrills = (l: object): unknown => Object.fromEntries(Object.entries(l).filter(([k]) => k !== "drills"));
+
   it("exports a career as Excel that reads back to the same content; teachers are refused", async () => {
     const bytes = await exportOf("ke-toan");
     const back = await readCareerWorkbook(bytes);
     const pack = await pub<Pack>("/api/public/careers/ke-toan");
     expect(back.ok && back.value.problems).toEqual([]);
-    expect(back.ok && back.value.doc?.pack.lessons).toEqual(pack.lessons);
+    expect(back.ok && back.value.doc?.pack.lessons).toEqual(pack.lessons.map(withoutDrills)); // bài tập tình huống không nằm trong Excel (nhập lại thì giữ nguyên — keepDrills)
     expect((await app.inject({ method: "POST", url: "/api/admin/careers/export", headers: h("teacher"), payload: { id: "ke-toan" } })).statusCode).toBe(403);
   });
 
@@ -81,6 +84,7 @@ describe("career content", () => {
     expect((await apply(changed)).statusCode).toBe(200);
     const pack = await pub<Pack>("/api/public/careers/y-te");
     expect(pack.lessons[0]?.vocab.at(-1)?.[0]).toBe("挂号");
+    expect(pack.lessons[0]?.drills?.length).toBe(6); // sửa qua Excel không làm mất bài tập tình huống
     const list = (await app.inject({ method: "GET", url: "/api/admin/careers", headers: h() })).json<{ careers: { meta: { id: string }; edited: boolean }[] }>();
     expect(list.careers.find((c) => c.meta.id === "y-te")?.edited).toBe(true);
     expect((await app.inject({ method: "POST", url: "/api/admin/careers/reset", headers: h(), payload: { id: "y-te" } })).statusCode).toBe(200);

@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { careerDocSchema, careerIndexSchema } from "../../05-source/shared/schemas/src/index";
-import { attachDialogues, buildCareers, dsdsEntries, type CareerIndexLike } from "../../00-bootstrap/30-tools/content/zh-careers-lib.mjs";
+import { CAREER_BLANK, careerDocSchema, careerIndexSchema, careerPackSchema } from "../../05-source/shared/schemas/src/index";
+import { attachDialogues, attachDrills, buildCareers, DRILL_BLANK, dsdsEntries, type CareerIndexLike } from "../../00-bootstrap/30-tools/content/zh-careers-lib.mjs";
 
 const QUIZ_MIN_WORDS = 4;
 const CAREERS = resolve(import.meta.dirname, "../../05-source/frontend/app-classroom/public/packs/zh/careers");
@@ -83,5 +83,43 @@ describe("career packs on disk", () => {
       }
       if (doc.success) expect(doc.data.pack.lessons.every((l) => l.vocab.length >= QUIZ_MIN_WORDS && l.phrases.length > 0), meta.id).toBe(true); // ≥ 4 từ: Luyện tập chọn nghĩa cần 4 lựa chọn
     }
+  });
+});
+
+describe("career situation drills", () => {
+  const packOf = (id: string): unknown => JSON.parse(readFileSync(resolve(CAREERS, `${id}.json`), "utf8"));
+  const index = careerIndexSchema.parse(JSON.parse(readFileSync(resolve(CAREERS, "index.json"), "utf8")));
+  const PER_LESSON = 6;
+  const PER_LEVEL = 2;
+
+  it("every shipped career pack still parses with the app's schema (one bad drill would hide a whole career)", () => {
+    for (const c of index.items) expect(careerPackSchema.safeParse(packOf(c.id)).success, c.id).toBe(true);
+  });
+
+  /** Một câu bài tập: pinyin viết hoa đầu câu, không cách trước dấu câu, 儿化 ghép vào âm trước; câu điền từ = đề + đáp án. */
+  const checkDrill = (d: NonNullable<ReturnType<typeof careerPackSchema.parse>["lessons"][number]["drills"]>[number], where: string): void => {
+    for (const s of [d.full, ...(d.line ? [d.line] : [])]) {
+      expect(s.pinyin, s.zh).toMatch(/^\p{Lu}/u);
+      expect(s.pinyin, s.zh).not.toMatch(/\s[，。？！,.?!]|\s$/u);
+      expect(s.pinyin, s.zh).not.toMatch(/(^|\s)ér([\s,.?!]|$)/u);
+    }
+    if (d.kind === "fill") expect(d.full.zh, where).toBe((d.q ?? "").replace(CAREER_BLANK, d.options[d.answer] ?? ""));
+  };
+
+  it("every lesson has six drills, two per level, ordered easy → hard, with tidy capitalised pinyin", () => {
+    const lessons = index.items.flatMap((c) => careerPackSchema.parse(packOf(c.id)).lessons.map((l) => ({ where: `${c.id}/${l.id}`, drills: l.drills ?? [] })));
+    for (const { where, drills } of lessons) {
+      expect(drills.length, where).toBe(PER_LESSON);
+      expect(drills.map((d) => d.level), where).toEqual([1, 1, 2, 2, 3, 3].slice(0, PER_LEVEL * 3));
+      for (const d of drills) checkDrill(d, where);
+    }
+  });
+
+  it("attachDrills rejects a typo in a lesson id and a fill sentence without exactly one blank", () => {
+    const packs = [{ v: 1 as const, kind: "career" as const, id: "ban-hang", lessons: [{ id: "chao-don-khach", scenario: "", vocab: [], phrases: [], dialogue: [] }] }];
+    const ok = { lv: 1 as const, k: "f" as const, q: `您穿多大的${DRILL_BLANK}？`, opts: ["尺码", "价格"], vi: "Cỡ?", note: "n" };
+    expect(attachDrills(packs, { "ban-hang": { "chao-don-khach": [ok] } }, (zh) => zh)).toBe(1);
+    expect(() => attachDrills(packs, { "ban-hang": { "chao-don-khac": [ok] } }, (zh) => zh)).toThrow(/chao-don-khac/u);
+    expect(() => attachDrills(packs, { "ban-hang": { "chao-don-khach": [{ ...ok, q: "没有空" }] } }, (zh) => zh)).toThrow(/＿＿/u);
   });
 });

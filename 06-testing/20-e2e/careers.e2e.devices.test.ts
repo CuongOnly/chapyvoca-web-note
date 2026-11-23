@@ -52,6 +52,31 @@ describe("Chinese for careers", () => {
     await p.close();
   });
 
+  it("Situations tab: easy → hard workplace drills, hover a word for pinyin, all six right gives +30 XP; fits a 360 px phone", async () => {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" });
+    await p.goto(`${site.url}/nghe-nghiep/ban-hang/chao-don-khach`);
+    await p.getByTestId("career-vocab").waitFor({ timeout: 10_000 });
+    await p.getByTestId("career-tab-drill").click();
+    await p.getByTestId("career-drill").waitFor();
+    expect(await p.locator(".cr-drill__lv").first().textContent()).toBe("Dễ"); // bắt đầu từ câu dễ
+    await p.locator(".cr-drill__q .gl-w").first().hover(); // rê chuột vào một từ của câu khách nói
+    await expect.poll(async () => p.locator(".gl-tip").first().textContent(), { timeout: 10_000 }).toMatch(/[āáǎàēéěèīíǐìōóǒòūúǔù]/u); // bong bóng có pinyin
+    for (let i = 0; i < 6; i += 1) {
+      await p.getByTestId("career-drill-right").click();
+      await p.getByTestId("career-drill-feedback").waitFor();
+      await p.getByTestId("career-drill-next").click();
+    }
+    expect(await p.getByTestId("career-drill-done").textContent()).toContain("+30 XP");
+    await p.close();
+    const phone = await browser.newPage({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+    await phone.goto(`${site.url}/nghe-nghiep/ke-toan/hoa-don-thue`);
+    await phone.getByTestId("career-tab-drill").click();
+    await phone.getByTestId("career-drill-option").first().click(); // chọn sai → hiện câu chuẩn + giải thích
+    await phone.getByTestId("career-drill-feedback").waitFor();
+    expect(await layoutProblems(phone)).toEqual([]);
+    await phone.close();
+  }, 60_000);
+
   it("career pages fit a 360 px phone", async () => {
     const p = await browser.newPage({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
     await p.goto(`${site.url}/nghe-nghiep`);

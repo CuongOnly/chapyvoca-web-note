@@ -1,5 +1,5 @@
 // @purpose Dựng gói "Học theo nghề nghiệp" từ bảng chủ đề (careers-topics.json) + sổ từ công sở ĐSDS + kho câu ví dụ đang có (thuần — cùng đầu vào → cùng kết quả): từ vựng mỗi bài = từ khoá của bài (tra từ điển dự án) + từ ĐSDS có nghĩa khớp chủ đề (mỗi từ ĐSDS vào MỘT bài đầu tiên khớp); mẫu câu = mọi câu chứa từ của bài (từ ≥ 2 chữ), câu chứa nhiều từ của bài xếp trước, mỗi câu chỉ ở một bài trong một nghề; bài đánh dấu keep giữ nguyên bản viết tay (cả hội thoại).
-// @exports dsdsEntries, buildCareers, PHRASES_MAX, VOCAB_MAX
+// @exports dsdsEntries, buildCareers, attachDialogues, attachDrills, DRILL_BLANK, PHRASES_MAX, VOCAB_MAX
 // @standards ADR-0015, rule 7 (pinyin của sổ phải khớp chữ, không thì lấy từ điển — không đoán nghĩa), có test ở 06-testing/60-repo-gates/zh-careers.test.ts
 import { alignPinyin } from "../../../05-source/frontend/content/src/zh/align-pinyin.ts";
 
@@ -166,6 +166,46 @@ export function attachDialogues(packs, dialogues) {
     for (const l of p.lessons) {
       const d = byLesson.get(l.id);
       if (Array.isArray(d) && d.length > 0) { l.dialogue = d; n += 1; }
+    }
+  }
+  return n;
+}
+
+/** Chỗ trống của câu điền từ (khớp CAREER_BLANK trong career-pack.schema). */
+export const DRILL_BLANK = "＿＿";
+
+/** Một bài tập viết tay (careers-drills.json) → dạng gói: "r" nghe-đáp (line + lineVi), "f" điền từ (q có đúng một ＿＿); đáp án đúng luôn là opts[0] (giao diện xáo thứ tự). */
+function drillOf(d, where, toPinyin) {
+  const opts = Array.isArray(d.opts) ? d.opts.map(String) : [];
+  if (opts.length < 2 || new Set(opts).size !== opts.length) throw new Error(`${where}: cần ≥ 2 phương án khác nhau`);
+  if (![1, 2, 3].includes(d.lv)) throw new Error(`${where}: lv phải là 1, 2 hoặc 3`);
+  if (d.k === "r") {
+    if (!d.line || !d.lineVi) throw new Error(`${where}: câu nghe-đáp cần line + lineVi`);
+    return { level: d.lv, kind: "reply", line: { zh: d.line, pinyin: toPinyin(d.line), meaning: d.lineVi }, options: opts, answer: 0, full: { zh: opts[0], pinyin: toPinyin(opts[0]), meaning: d.vi }, note: d.note };
+  }
+  if (d.k !== "f" || typeof d.q !== "string" || d.q.split(DRILL_BLANK).length !== 2) throw new Error(`${where}: câu điền từ cần đúng một ${DRILL_BLANK}`);
+  const full = d.q.replace(DRILL_BLANK, opts[0]);
+  return { level: d.lv, kind: "fill", q: d.q, options: opts, answer: 0, full: { zh: full, pinyin: toPinyin(full), meaning: d.vi }, note: d.note };
+}
+
+/**
+ * Gắn bài tập tình huống viết tay (careers-drills.json: { mã nghề: { mã bài: [...] } }) vào bài cùng mã — cùng bước dựng nên không mất khi dựng lại; xếp dễ → khó. Mã nghề / mã bài không có → lỗi (bắt gõ sai).
+ * @param {readonly { id: string; lessons: { id: string; drills?: unknown[] }[] }[]} packs
+ * @param {Readonly<Record<string, Readonly<Record<string, readonly unknown[]>>>>} drills
+ * @param {(zh: string) => string} toPinyin pinyin theo từ của một câu
+ * @returns {number} số câu đã gắn
+ */
+export function attachDrills(packs, drills, toPinyin) {
+  const byId = new Map(packs.map((p) => [p.id, p]));
+  let n = 0;
+  for (const [careerId, lessons] of Object.entries(drills)) {
+    const pack = byId.get(careerId);
+    if (!pack) throw new Error(`careers-drills: không có nghề ${careerId}`);
+    for (const [lessonId, list] of Object.entries(lessons)) {
+      const lesson = pack.lessons.find((l) => l.id === lessonId);
+      if (!lesson) throw new Error(`careers-drills: nghề ${careerId} không có bài ${lessonId}`);
+      lesson.drills = list.map((d, i) => drillOf(d, `${careerId}/${lessonId}#${String(i + 1)}`, toPinyin)).sort((a, b) => a.level - b.level);
+      n += lesson.drills.length;
     }
   }
   return n;

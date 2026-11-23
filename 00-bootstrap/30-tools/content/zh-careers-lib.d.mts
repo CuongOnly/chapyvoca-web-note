@@ -4,7 +4,7 @@ export const VOCAB_MAX: number;
 /** Một mục từ của sổ ĐSDS. */
 export interface DsdsWord { zh: string; pinyin: string; vi: string }
 /** Một bài đã dựng. */
-export interface BuiltLesson { id: string; scenario: string; vocab: [string, string, string, string][]; phrases: [string, string, string][]; dialogue: { speaker: "A" | "B"; zh: string; pinyin: string; meaning: string }[] }
+export interface BuiltLesson { id: string; scenario: string; vocab: [string, string, string, string][]; phrases: [string, string, string][]; dialogue: { speaker: "A" | "B"; zh: string; pinyin: string; meaning: string }[]; drills?: unknown[] }
 /** Một gói nghề đã dựng. */
 export interface BuiltPack { v: 1; kind: "career"; id: string; lessons: BuiltLesson[] }
 /** Mục bài trong chỉ mục. */
@@ -23,3 +23,9 @@ export function buildCareers(
 ): { index: CareerIndexLike; packs: BuiltPack[]; report: { missing: string[]; empty: string[]; matched: number[] } };
 /** Gắn hội thoại A/B biên soạn tay vào gói vừa dựng; trả số bài được gắn. */
 export function attachDialogues(packs: BuiltPack[], dialogues: Readonly<Record<string, Readonly<Record<string, BuiltLesson["dialogue"]>>>>): number;
+/** Chỗ trống của câu điền từ. */
+export const DRILL_BLANK: "＿＿";
+/** Bài tập viết tay trong careers-drills.json ("r" nghe-đáp, "f" điền từ; đáp án đúng = opts[0]). */
+export interface DrillSource { readonly lv: 1 | 2 | 3; readonly k: "r" | "f"; readonly line?: string; readonly lineVi?: string; readonly q?: string; readonly opts: readonly string[]; readonly vi: string; readonly note: string }
+/** Gắn bài tập tình huống vào bài cùng mã (xếp dễ → khó); mã lạ → lỗi; trả số câu đã gắn. */
+export function attachDrills(packs: BuiltPack[], drills: Readonly<Record<string, Readonly<Record<string, readonly DrillSource[]>>>>, toPinyin: (zh: string) => string): number;
