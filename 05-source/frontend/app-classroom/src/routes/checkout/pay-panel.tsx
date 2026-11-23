@@ -1,7 +1,7 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/checkout/pay-panel.tsx
  * @purpose Khung chuyển khoản của một đơn: ảnh VietQR + thông tin ngân hàng (sao chép từng dòng), nội dung chuyển khoản là mã đơn, đếm ngược hạn chờ 24 giờ, tự hỏi trạng thái đơn mỗi 5 s (dừng khi tab ẩn, khi đã trả, khi hết hạn, khi rời trang) → báo "đã thanh toán"
- * @exports PayPanel, CopyRow
+ * @exports PayPanel, CopyRow, SaveQr
  * @reuses @classplay/api-client (getBillingOrder), checkout-t, checkout-model
  * @standards UX-01 (một hành động chính: quét QR), WCAG (aria-live, nút có nhãn), MOB (chạm ≥ 48 px), rule 4 (dọn hẹn giờ), ADR-0019 §2
  * @change openspec/changes/add-paywall
@@ -68,6 +68,17 @@ export function CopyRow({ label, value, shown, id }: { readonly label: string; r
   );
 }
 
+/** Trả bằng chính điện thoại đang mở web (không tự quét được màn hình mình): lưu ảnh QR rồi chọn ảnh trong app ngân hàng — CSS chỉ hiện trên màn cảm ứng. */
+export function SaveQr({ url, testId }: { readonly url: string; readonly testId: string }): ReactNode {
+  const t = useT();
+  return (
+    <>
+      <a className="ln-chip co-qr__save" href={url} target="_blank" rel="noopener noreferrer" data-testid={testId}>⬇ {t("checkout.saveQr")}</a>
+      <p className="co-qr__phone">{t("checkout.samePhone")}</p>
+    </>
+  );
+}
+
 /** Khung chuyển khoản; `onPaid` khi máy chủ báo đã nhận tiền, `onBack` chọn gói khác. */
 export function PayPanel({ order, onPaid, onBack }: { readonly order: BillingOrder; readonly onPaid: () => void; readonly onBack: () => void }): ReactNode {
   const t = useT();
@@ -82,8 +93,7 @@ export function PayPanel({ order, onPaid, onBack }: { readonly order: BillingOrd
       <h2 id="co-pay-title" className="hm-title">{t("checkout.payTitle")}</h2>
       <div className="co-pay__grid">
         <figure className="co-qr"><img src={order.qrUrl} width={QR_SIZE} height={QR_SIZE} alt={t("checkout.qrAlt", { amount: formatVnd(order.amountVnd) })} referrerPolicy="no-referrer" /><figcaption>{t("checkout.qrHint")}</figcaption>
-          <a className="ln-chip co-qr__save" href={order.qrUrl} target="_blank" rel="noopener noreferrer" data-testid="pay-save-qr">⬇ {t("checkout.saveQr")}</a>
-          <p className="co-qr__phone">{t("checkout.samePhone")}</p></figure>
+          <SaveQr url={order.qrUrl} testId="pay-save-qr" /></figure>
         <dl className="co-info">
           <CopyRow id="amount" label={t("checkout.amount")} value={String(order.amountVnd)} shown={formatVnd(order.amountVnd)} />
           <CopyRow id="code" label={t("checkout.content")} value={order.code} />

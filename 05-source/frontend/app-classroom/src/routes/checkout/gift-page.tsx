@@ -13,7 +13,7 @@ import { SiteLayout } from "../site/site-layout";
 import { useCheckoutT as useT } from "./checkout-t";
 import { useGift, useReceived } from "./gift-model";
 import { BOW, CRY, GiftThanks } from "./gift-thanks";
-import { CopyRow } from "./pay-panel";
+import { CopyRow, SaveQr } from "./pay-panel";
 import "./gift.css";
 
 const QR_SIZE = 240;
@@ -25,7 +25,7 @@ function GiftQr({ gift }: { readonly gift: Gift }): ReactNode {
     <section className="ln-panel gf-pay" aria-labelledby="gf-pay-h" data-testid="gift-pay">
       <p id="gf-pay-h" className="gf-say gf-say--big">{t("gift.payTitle")}</p>
       <div className="gf-pay__grid">
-        <figure className="co-qr gf-qr"><img src={gift.qrUrl} width={QR_SIZE} height={QR_SIZE} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" /><figcaption>{t("gift.qrHint")}</figcaption></figure>
+        <figure className="co-qr gf-qr"><img src={gift.qrUrl} width={QR_SIZE} height={QR_SIZE} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" /><figcaption>{t("gift.qrHint")}</figcaption><SaveQr url={gift.qrUrl} testId="gift-save-qr" /></figure>
         <div className="gf-side">
           <dl className="co-info">
             <CopyRow id="code" label={t("checkout.content")} value={gift.code} />
