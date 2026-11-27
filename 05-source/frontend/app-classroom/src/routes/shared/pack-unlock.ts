@@ -38,12 +38,17 @@ export async function refreshUnlock(who = checkedFor ?? "learner"): Promise<void
   set(r?.ok === true && r.value.unlocked);
 }
 
-/** Đã mở khoá HSK 3+ chưa (vẽ lại khi đổi). */
-export function useUnlocked(): boolean {
+/** Tài khoản có thực sự đang sở hữu gói mở khoá còn hạn không (không tính chế độ miễn phí toàn trang `!sale`). */
+export function useHasPaidPlan(): boolean {
   const a = useAccount();
   const who = a.kind === "learner" ? a.googleName : a.kind === "guest" ? "guest" : null;
-  const sale = useSaleOpen();
   useEffect(() => { if (who !== null && who !== checkedFor) void refreshUnlock(who); }, [who]);
-  const bought = useSyncExternalStore(subscribe, () => unlocked, () => false);
+  return useSyncExternalStore(subscribe, () => unlocked, () => false);
+}
+
+/** Đã mở khoá HSK 3+ chưa (vẽ lại khi đổi). */
+export function useUnlocked(): boolean {
+  const bought = useHasPaidPlan();
+  const sale = useSaleOpen();
   return bought || !sale; // chưa bán gói → ai cũng mở (khách cũng vậy; máy chủ trả đủ gói)
 }

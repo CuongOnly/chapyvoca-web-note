@@ -12,7 +12,7 @@ import { useMemo } from "react";
 import { useAccount, usePreferredLevel } from "../../app/account";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { useCornerProgress } from "../learn/corner-progress";
-import { useUnlocked } from "./pack-unlock";
+import { useHasPaidPlan } from "./pack-unlock";
 import { useLoad, zhPacks } from "./zh-store";
 
 type ProgressByKind = ReadonlyMap<LearnKind, ReadonlyMap<number, SrsProgress>>;
@@ -69,7 +69,7 @@ export function useLevelGate(): LevelGate {
   const mode: UnlockMode = UNLOCK_MODES.find((x) => x === rawMode) ?? "progressive_or_paid";
   const raw = settings["learning.unlockPercent"];
   const need = typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT;
-  const paidBypass = useUnlocked();
+  const paidBypass = useHasPaidPlan();
   const account = useAccount();
   const preferred = usePreferredLevel();
   const startLevel = account.kind === "learner" && account.profile ? account.profile.hskLevel : preferred;
