@@ -8,5 +8,11 @@
   "lock.go": "Mở khoá thôi!",
   "lock.progressBadge": "Chưa mở — học xong cấp trước đã nha",
   "lock.progress": "HSK {level} còn khoá nè~ Bạn học xong {need}% HSK {prev} là Chapy mở cửa liền nha! 🐾",
-  "lock.progressNow": "Bạn đã xong {done}% HSK {prev} rồi đó — cố thêm chút xíu nữa thôi! 💪"
+  "lock.progressNow": "Bạn đã xong {done}% HSK {prev} rồi đó — cố thêm chút xíu nữa thôi! 💪",
+  "lock.tease": "Hihi, nóng vội thế bạn ơi~ Học hết {need}% HSK {prev} để mở HSK {level}, hoặc lười cày thì mở gói VIP để Chapy mở tung 100% toàn bộ bài học ngay luôn nè! 🐾✨",
+  "lock.teaseCta": "Mở khóa full 100% ngay →",
+  "lock.curtainTitle": "Hihi, Chapy chỉ hé 2 dòng đầu của HSK {level} cho bạn ngắm thử thôi nè 👀",
+  "lock.curtainNote": "Còn {more} mục phía sau đang ngủ kỹ lắm! Mở khóa gói để xem trọn 100% bài học & bỏ qua mọi giới hạn nha ✨",
+  "lock.topicTease": "Ối, nóng vội thế bạn ơi~ Học xong {need}% nhóm \"{prev}\" thì Chapy mới mở \"{next}\" nha! Hoặc muốn mở tung 100% mọi chủ đề ngay khỏi chờ thì bấm nút dưới đây nè 🐾✨",
+  "lock.topicNow": "Nhóm \"{prev}\" đã học {done}/{total} câu ({pct}%)"
 }

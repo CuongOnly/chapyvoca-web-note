@@ -9,6 +9,7 @@
 import { isLockedLevel } from "@classplay/domain";
 import type { ZhLevel } from "@classplay/schemas";
 import { useEffect, useState, type ReactNode } from "react";
+import { navigate } from "../../app/router";
 import { useT } from "../../app/shell-context";
 import { HskNote } from "./hsk-note";
 import { Icon } from "../site/site-icons";
@@ -57,16 +58,43 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
   );
 }
 
-/** Chapy nhắc học xong cấp trước (cổng tiến độ). */
+/** Số dòng hiển thị rõ trước khi che mờ ở cấp bị khoá. */
+export const PREVIEW_VISIBLE = 2;
+
+/** Màn che mờ nội dung sau 2 hàng đầu của cấp bị khoá kèm lời trêu Chapy + nút mở khoá. */
+export function PreviewCurtain({ level, more, children }: { readonly level: string; readonly more: number; readonly children: ReactNode }): ReactNode {
+  const lt = useLockT();
+  if (more <= 0) return null;
+  return (
+    <div className="ln-curtain" data-testid="preview-curtain">
+      <div className="ln-curtain__blur" aria-hidden="true">{children}</div>
+      <div className="ln-curtain__overlay" role="note">
+        <span className="ln-curtain__chapy" aria-hidden="true">🐹</span>
+        <p className="ln-curtain__text">
+          <strong>{lt("lock.curtainTitle", { level })}</strong>
+          <span>{lt("lock.curtainNote", { more })}</span>
+        </p>
+        <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid="curtain-unlock">{lt("lock.teaseCta")}</button>
+      </div>
+    </div>
+  );
+}
+
+/** Chapy nhắc học xong cấp trước (hoặc trêu học viên mua gói mở full 100%). */
 function ProgressLock({ level, gate }: { readonly level: ZhLevel; readonly gate: LevelGate }): ReactNode {
   const lt = useLockT();
   const prev = gate.before(level);
   if (!prev) return null;
+  const tease = gate.mode === "progressive_or_paid";
   return (
     <div className="ln-lock ln-lock--progress" role="status" data-testid="progress-lock">
       <span className="ln-lock__icon" aria-hidden="true">🐹</span>
-      <p className="ln-lock__text"><strong>{lt("lock.progress", { level, prev: prev.level, need: gate.need })}</strong><span>{lt("lock.progressNow", { done: prev.done, prev: prev.level })}</span></p>
+      <p className="ln-lock__text">
+        <strong>{lt(tease ? "lock.tease" : "lock.progress", { level, prev: prev.level, need: gate.need })}</strong>
+        <span>{lt("lock.progressNow", { done: prev.done, prev: prev.level })}</span>
+      </p>
       <progress className="ln-lock__bar" max={gate.need} value={Math.min(prev.done, gate.need)} aria-hidden="true" />
+      {tease && <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid="progress-lock-buy">{lt("lock.teaseCta")}</button>}
     </div>
   );
 }

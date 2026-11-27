@@ -75,6 +75,19 @@
 .ln-guide__text strong { font: 800 1rem/1.25 var(--font-display); color: var(--color-on-surface); }
 .ln-guide__text span { font-size: .9rem; color: var(--color-muted); }
 .ln-guide__btn { min-block-size: 48px; padding-inline: 18px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.ln-curtain { position: relative; margin-block-start: 10px; border-radius: 22px; overflow: hidden; min-block-size: 15rem; }
+.ln-curtain__blur { filter: blur(6px); opacity: .52; pointer-events: none; user-select: none; max-block-size: 20rem; overflow: hidden; }
+.ln-curtain__overlay {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px;
+  padding: 20px; text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 55%, transparent), color-mix(in srgb, var(--sun-soft) 92%, var(--color-surface-raised)) 42%);
+  border: 2px dashed color-mix(in srgb, var(--sun-orange) 55%, transparent); border-radius: 22px;
+}
+.ln-curtain__chapy { font-size: 2.2rem; line-height: 1; }
+.ln-curtain__text { display: grid; gap: 6px; margin: 0; max-inline-size: 36rem; }
+.ln-curtain__text strong { font: 800 1.04rem/1.3 var(--font-display); color: var(--color-on-surface); }
+.ln-curtain__text span { font-size: .92rem; color: var(--color-muted); line-height: 1.45; }
+.tp-card--locked { opacity: .72; filter: grayscale(.35); }
 
 .ln-tools {
   display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;

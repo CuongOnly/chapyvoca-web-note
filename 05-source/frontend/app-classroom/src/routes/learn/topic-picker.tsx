@@ -7,12 +7,17 @@
  * @change openspec/changes/add-hsk-topic-groups
  */
 import { TOPIC_GROUPS, topicGroupOf, type TopicGroupId, type ZhSentence } from "@classplay/content/zh";
-import { isLearned } from "@classplay/domain";
+import { isLearned, isTopicGroupReachable } from "@classplay/domain";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { askRating } from "../../app/rating-ask";
+import { navigate } from "../../app/router";
 import { reportSection } from "../../app/xp-sync";
 import { useT } from "../../app/shell-context";
+import { useLevelGate } from "../shared/level-gate";
+import { useLockT } from "../shared/lock-banner";
 import type { ProgressApi } from "./use-progress";
+
+const PERCENT_FULL = 100;
 
 interface GroupBase { readonly id: TopicGroupId; readonly icon: string; readonly total: number; readonly ids: readonly number[]; readonly topics: readonly string[] }
 interface GroupStat extends GroupBase { readonly learned: number }
@@ -52,12 +57,12 @@ export function useTopicFilter(items: readonly ZhSentence[], progress: ProgressA
   return { groups, group, topic, setGroup: (g) => { setGroupState(g); setTopic(""); }, setTopic, match, level: items.at(0)?.level ?? null };
 }
 
-/** Thẻ một nhóm. */
-function GroupCard({ g, on, onPick }: { readonly g: GroupStat; readonly on: boolean; readonly onPick: () => void }): ReactNode {
+/** Thẻ một nhóm (nhóm bị khoá tuần tự có biểu tượng 🔒). */
+function GroupCard({ g, on, locked, onPick }: { readonly g: GroupStat; readonly on: boolean; readonly locked: boolean; readonly onPick: () => void }): ReactNode {
   const t = useT();
   return (
-    <button type="button" role="radio" aria-checked={on} className={`tp-card tp-card--${g.id}`} onClick={onPick} data-testid={`topic-group-${g.id}`}>
-      <span className="tp-card__icon" aria-hidden="true">{g.icon}</span>
+    <button type="button" role="radio" aria-checked={on} className={`tp-card tp-card--${g.id}${locked ? " tp-card--locked" : ""}`} onClick={onPick} data-testid={`topic-group-${g.id}`}>
+      <span className="tp-card__icon" aria-hidden="true">{locked ? "🔒" : g.icon}</span>
       <span className="tp-card__name">{t(`topicGroup.${g.id}`)}</span>
       <span className="tp-card__n">{t("topicGroup.learned", { n: g.learned, total: g.total })}</span>
       <progress className="ln-corner__bar tp-card__bar" max={Math.max(1, g.total)} value={g.learned} aria-hidden="true" />
@@ -65,32 +70,83 @@ function GroupCard({ g, on, onPick }: { readonly g: GroupStat; readonly on: bool
   );
 }
 
-/** Chọn nhóm (thẻ) + chủ đề nhỏ (chip). `allowAll` = có lựa chọn "Tất cả". */
-export function TopicPicker({ f, allowAll = true }: { readonly f: TopicFilter; readonly allowAll?: boolean }): ReactNode {
+/** Chapy trêu khi học viên bấm vào nhóm chủ đề giao tiếp chưa mở khoá. */
+function TopicLockNotice({ prev, next, need }: { readonly prev: GroupStat; readonly next: GroupStat; readonly need: number }): ReactNode {
   const t = useT();
-  const doneAtOpen = useRef<Set<string> | null>(null); // phần đã xong từ trước khi mở trang — không hỏi đánh giá lại
+  const lt = useLockT();
+  const pct = prev.total > 0 ? Math.floor((prev.learned * PERCENT_FULL) / prev.total) : 0;
+  const prevName = t(`topicGroup.${prev.id}`);
+  const nextName = t(`topicGroup.${next.id}`);
+  return (
+    <div className="ln-lock ln-lock--progress" role="status" data-testid="topic-lock">
+      <span className="ln-lock__icon" aria-hidden="true">🐹</span>
+      <p className="ln-lock__text">
+        <strong>{lt("lock.topicTease", { prev: prevName, next: nextName, need })}</strong>
+        <span>{lt("lock.topicNow", { prev: prevName, done: prev.learned, total: prev.total, pct })}</span>
+      </p>
+      <progress className="ln-lock__bar" max={need} value={Math.min(pct, need)} aria-hidden="true" />
+      <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid="topic-lock-buy">{lt("lock.teaseCta")}</button>
+    </div>
+  );
+}
+
+/** Ghi nhận nhóm chủ đề vừa học xong 100% → báo thi đua & xin đánh giá. */
+function useSectionDoneEffect(groups: readonly GroupStat[], level: ZhSentence["level"] | null): void {
+  const doneAtOpen = useRef<Set<string> | null>(null);
   useEffect(() => {
-    const done = f.groups.filter((g) => f.level && g.total > 0 && g.learned >= g.total);
-    for (const g of done) if (f.level) reportSection(f.level, g.id); // phần xong → thi đua
-    if (f.groups.length === 0) return;
+    const done = groups.filter((g) => level && g.total > 0 && g.learned >= g.total);
+    for (const g of done) if (level) reportSection(level, g.id);
+    if (groups.length === 0) return;
     if (doneAtOpen.current === null) { doneAtOpen.current = new Set(done.map((g) => g.id)); return; }
     const fresh = done.find((g) => !doneAtOpen.current?.has(g.id));
-    if (fresh) { doneAtOpen.current.add(fresh.id); askRating(`section:topic-${fresh.id}`); } // vừa học xong một phần → Chapy xin đánh giá (add-launch-access)
-  }, [f.groups, f.level]);
-  const current = f.groups.find((g) => g.id === f.group);
-  const subs = current?.topics ?? [];
+    if (fresh) { doneAtOpen.current.add(fresh.id); askRating(`section:topic-${fresh.id}`); }
+  }, [groups, level]);
+}
+
+/** Chip chủ đề con bên dưới nhóm đã chọn. */
+function SubTopics({ f, showAll, subs }: { readonly f: TopicFilter; readonly showAll: boolean; readonly subs: readonly string[] }): ReactNode {
+  const t = useT();
+  if (!showAll && subs.length <= 1) return null;
+  return (
+    <div className="ln-chips tp-sub" role="radiogroup" aria-label={t("learn.topic")}>
+      {showAll && <button type="button" role="radio" aria-checked={f.group === null} className="ln-chip" onClick={() => { f.setGroup(null); }} data-testid="topic-all">✨ {t("learn.allTopics")}</button>}
+      {subs.length > 1 && <button type="button" role="radio" aria-checked={f.topic === ""} className="ln-chip" onClick={() => { f.setTopic(""); }}>{t("topicGroup.allIn")}</button>}
+      {subs.map((x) => <button key={x} type="button" role="radio" aria-checked={f.topic === x} className="ln-chip" onClick={() => { f.setTopic(x); }}>{x}</button>)}
+    </div>
+  );
+}
+
+/** Cặp (nhóm trước, nhóm bị khoá) khi người học bấm vào nhóm chưa mở. */
+function lockedPair(groups: readonly GroupStat[], idx: number | null): readonly [GroupStat, GroupStat] | null {
+  if (idx === null || idx <= 0) return null;
+  const prev = groups.at(idx - 1);
+  const next = groups.at(idx);
+  return prev && next ? [prev, next] : null;
+}
+
+/** Chọn nhóm (thẻ) + chủ đề nhỏ (chip); ở chế độ tuần tự chỉ mở nhóm đầu (Chào hỏi) cho tới khi hoàn thành % hoặc mua gói. */
+export function TopicPicker({ f, allowAll = true }: { readonly f: TopicFilter; readonly allowAll?: boolean }): ReactNode {
+  const t = useT();
+  const gate = useLevelGate();
+  const sequential = gate.mode === "progressive_or_paid" && !gate.paidBypass && gate.need > 0;
+  const [askedIdx, setAskedIdx] = useState<number | null>(null);
+  useSectionDoneEffect(f.groups, f.level);
+  useEffect(() => {
+    const first = f.groups.at(0);
+    if (sequential && f.group === null && first) f.setGroup(first.id);
+  }, [sequential, f]);
+  const subs = f.groups.find((g) => g.id === f.group)?.topics ?? [];
+  const pair = lockedPair(f.groups, askedIdx);
   return (
     <div className="tp">
       <div className="tp-grid" role="radiogroup" aria-label={t("topicGroup.label")}>
-        {f.groups.map((g) => <GroupCard key={g.id} g={g} on={g.id === f.group} onPick={() => { f.setGroup(g.id); }} />)}
+        {f.groups.map((g, i) => {
+          const open = !sequential || isTopicGroupReachable(i, f.groups, gate.need, gate.paidBypass);
+          return <GroupCard key={g.id} g={g} on={g.id === f.group} locked={!open} onPick={() => { if (open) { setAskedIdx(null); f.setGroup(g.id); } else setAskedIdx(i); }} />;
+        })}
       </div>
-      {(allowAll || subs.length > 1) && (
-        <div className="ln-chips tp-sub" role="radiogroup" aria-label={t("learn.topic")}>
-          {allowAll && <button type="button" role="radio" aria-checked={f.group === null} className="ln-chip" onClick={() => { f.setGroup(null); }} data-testid="topic-all">✨ {t("learn.allTopics")}</button>}
-          {subs.length > 1 && <button type="button" role="radio" aria-checked={f.topic === ""} className="ln-chip" onClick={() => { f.setTopic(""); }}>{t("topicGroup.allIn")}</button>}
-          {subs.map((x) => <button key={x} type="button" role="radio" aria-checked={f.topic === x} className="ln-chip" onClick={() => { f.setTopic(x); }}>{x}</button>)}
-        </div>
-      )}
+      {pair && <TopicLockNotice prev={pair[0]} next={pair[1]} need={gate.need} />}
+      <SubTopics f={f} showAll={allowAll && !sequential} subs={subs} />
     </div>
   );
 }

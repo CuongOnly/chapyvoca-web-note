@@ -7,7 +7,7 @@
  * @change openspec/changes/add-launch-access
  */
 import { describe, expect, it } from "vitest";
-import { isLevelReachable, isSaleOpen, previousLevelOf, saleOpensAt } from "../src/zh/access-rules";
+import { isLevelReachable, isSaleOpen, isTopicGroupReachable, previousLevelOf, saleOpensAt } from "../src/zh/access-rules";
 
 describe("sale mode", () => {
   const at = (iso: string): Date => new Date(iso);
@@ -50,5 +50,18 @@ describe("progress gate", () => {
     const zero = (): number => 0;
     expect(isLevelReachable("5", zero, 0, { startLevel: "3" })).toBe(true);
     expect(isLevelReachable("7-9", zero, 0, { startLevel: "1" })).toBe(true);
+  });
+  it("supports progressive_or_paid mode: HSK 1→2 needs 100% HSK 1, HSK 3 signup opens HSK 1–4, paidBypass opens 100%", () => {
+    const map = new Map([["1", 99], ["4", 0]]);
+    const p = (l: string): number => map.get(l) ?? 0;
+    expect(isLevelReachable("1", p, 100, { startLevel: "1", mode: "progressive_or_paid" })).toBe(true);
+    expect(isLevelReachable("2", p, 100, { startLevel: "1", mode: "progressive_or_paid" })).toBe(false);
+    expect(isLevelReachable("4", p, 100, { startLevel: "3", mode: "progressive_or_paid" })).toBe(true);
+    expect(isLevelReachable("5", p, 100, { startLevel: "3", mode: "progressive_or_paid" })).toBe(false);
+    expect(isLevelReachable("5", p, 100, { startLevel: "3", mode: "progressive_or_paid", paidBypass: true })).toBe(true);
+    const groups = [{ learned: 5, total: 10 }, { learned: 0, total: 10 }];
+    expect(isTopicGroupReachable(0, groups, 100, false)).toBe(true);
+    expect(isTopicGroupReachable(1, groups, 100, false)).toBe(false);
+    expect(isTopicGroupReachable(1, groups, 100, true)).toBe(true);
   });
 });

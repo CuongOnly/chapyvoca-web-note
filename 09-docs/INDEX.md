@@ -282,6 +282,8 @@
 - [Tasks](../openspec/changes/fix-ui-audit/tasks.md)
 - [fix-vite-port-fallback](../openspec/changes/fix-vite-port-fallback/README.md)
 - [Tasks](../openspec/changes/fix-vite-port-fallback/tasks.md)
+- [Proposal: Chế độ mở khóa tuần tự 100% hoặc Mua gói mở full + Che mờ sau 2 hàng đầu](../openspec/changes/progressive-or-paid-unlock-curtain/proposal.md)
+- [Tasks: progressive-or-paid-unlock-curtain](../openspec/changes/progressive-or-paid-unlock-curtain/tasks.md)
 - [Design](../openspec/changes/update-home-chapy-art/design.md)
 - [Proposal](../openspec/changes/update-home-chapy-art/proposal.md)
 - [Spec Delta](../openspec/changes/update-home-chapy-art/specs/ui-sunny-shell/spec.md)

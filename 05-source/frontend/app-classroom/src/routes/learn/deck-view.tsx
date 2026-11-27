@@ -7,13 +7,15 @@
  * @change openspec/changes/zh-learning
  */
 import { foldQuery, keyMatches, searchKey, type ZhVocab } from "@classplay/content/zh";
+import { isLockedLevel } from "@classplay/domain";
 import type { ZhDeck, ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
+import { useUnlocked } from "../shared/pack-unlock";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLink } from "../site/site-link";
 import { useLevel } from "./use-level";
-import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
+import { LevelChips, LoadState, Pager, pageOf, PREVIEW_VISIBLE, PreviewCurtain, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
 import { LevelProgress, useStatusFilter } from "./progress-bits";
 import { useProgress, type ProgressApi } from "./use-progress";
 import { WordCard } from "./word-card";
@@ -41,9 +43,12 @@ function useFiltered(words: readonly ZhVocab[], query: string, starredOnly: bool
   return useMemo(() => words.filter((w, i) => (!starredOnly || progress.of(w.id)?.flagged) && (!searching || keyMatches(keys.at(i) ?? "", q))), [words, keys, q, searching, starredOnly, progress]);
 }
 
-/** Danh sách đã nạp. */
+const CURTAIN_ROWS = 4;
+
+/** Danh sách đã nạp (cấp bị khoá chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
 function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
+  const locked = !useUnlocked() && isLockedLevel(level);
   const progress = useProgress("vocab");
   const status = useStatusFilter(words, progress);
   const [query, setQuery] = useState("");
@@ -52,6 +57,8 @@ function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readon
   const [open, setOpen] = useState<ZhVocab | null>(null);
   const filtered = useFiltered(status.shown, query, starredOnly, progress);
   const view = pageOf(filtered, page);
+  const visible = locked ? view.rows.slice(0, PREVIEW_VISIBLE) : view.rows;
+  const blurred = locked ? view.rows.slice(PREVIEW_VISIBLE, PREVIEW_VISIBLE + CURTAIN_ROWS) : [];
   return (
     <>
       <LevelProgress level={level} unit="word" counts={status.counts} filter={status.filter} onFilter={(f) => { status.setFilter(f); setPage(0); }} />
@@ -60,8 +67,9 @@ function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readon
         <Toggle on={starredOnly} onChange={(v) => { setStarredOnly(v); setPage(0); }} label={t("learn.starredOnly")} />
         <span className="hm-note" role="status">{t("learn.count", { n: filtered.length })}</span>
       </div>
-      <ul className="ln-words" data-empty={t("learn.emptyList")}>{view.rows.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => { setOpen(w); }} />)}</ul>
-      <Pager page={view.page} pages={view.pages} onChange={(p) => { setPage(p); scrollTo({ top: 0 }); }} />
+      <ul className="ln-words" data-empty={t("learn.emptyList")}>{visible.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => { setOpen(w); }} />)}</ul>
+      {locked && <PreviewCurtain level={level} more={Math.max(0, filtered.length - PREVIEW_VISIBLE)}><ul className="ln-words">{blurred.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => undefined} />)}</ul></PreviewCurtain>}
+      {!locked && <Pager page={view.page} pages={view.pages} onChange={(p) => { setPage(p); scrollTo({ top: 0 }); }} />}
       {open && <WordCard word={open} starred={progress.of(open.id)?.flagged ?? false} onStar={() => { progress.toggleStar(open.id); }} onClose={() => { setOpen(null); }} />}
     </>
   );

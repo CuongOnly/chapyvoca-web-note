@@ -10,12 +10,14 @@ import { describe, expect, it } from "vitest";
 import { parseSettingValue, resolveSettings, settingDef } from "../src/settings/registry";
 
 describe("learning progression & signup settings", () => {
-  it("registers requireLevelOnSignup with safe defaults", () => {
+  it("registers unlockMode and requireLevelOnSignup with safe defaults", () => {
+    expect(settingDef("learning.unlockMode")?.defaultValue).toBe("progressive_or_paid");
     expect(settingDef("learning.requireLevelOnSignup")?.defaultValue).toBe(true);
-    expect(settingDef("learning.unlockPercent")?.defaultValue).toBe(70);
+    expect(settingDef("learning.unlockPercent")?.defaultValue).toBe(100);
     const resolved = resolveSettings({});
+    expect(resolved["learning.unlockMode"]).toBe("progressive_or_paid");
     expect(resolved["learning.requireLevelOnSignup"]).toBe(true);
-    expect(resolved["learning.unlockPercent"]).toBe(70);
+    expect(resolved["learning.unlockPercent"]).toBe(100);
   });
 
   it("validates boolean toggles and rejects non-boolean values", () => {

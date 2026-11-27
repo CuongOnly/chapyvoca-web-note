@@ -6,12 +6,13 @@
  * @standards ALG-10 (đếm một lần), CC-01 (phần đếm thuần, có test)
  * @change openspec/changes/add-launch-access
  */
-import { DEFAULT_UNLOCK_PERCENT, isLearned, isLevelReachable, previousLevelOf, type SrsProgress } from "@classplay/domain";
+import { DEFAULT_UNLOCK_PERCENT, isLearned, isLevelReachable, previousLevelOf, UNLOCK_MODES, type SrsProgress, type UnlockMode } from "@classplay/domain";
 import type { LearnKind, ZhManifest } from "@classplay/schemas";
 import { useMemo } from "react";
 import { useAccount, usePreferredLevel } from "../../app/account";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { useCornerProgress } from "../learn/corner-progress";
+import { useUnlocked } from "./pack-unlock";
 import { useLoad, zhPacks } from "./zh-store";
 
 type ProgressByKind = ReadonlyMap<LearnKind, ReadonlyMap<number, SrsProgress>>;
@@ -49,19 +50,26 @@ export function levelPercent(m: ZhManifest, level: string, all: ProgressByKind):
 
 /** Cổng học lên. */
 export interface LevelGate {
-  /** % cần đạt ở cấp trước (0 = tắt). */
+  /** % cần đạt ở cấp/chủ đề trước (0 = tắt). */
   readonly need: number;
+  /** Chế độ mở khoá đang bật. */
+  readonly mode: UnlockMode;
+  /** Đã mua gói mở full 100% (bỏ qua khoá tiến độ). */
+  readonly paidBypass: boolean;
   /** Học được cấp này chưa (chưa tải xong tiến độ → coi như được, tránh khoá nhầm). */
   readonly reachable: (level: string) => boolean;
   /** Cấp phải học trước + % đã xong của nó (null = luôn mở). */
   readonly before: (level: string) => { readonly level: string; readonly done: number } | null;
 }
 
-/** Cổng học lên theo tiến độ hiện tại + trình độ học viên đã chọn + cấu hình quản trị. */
+/** Cổng học lên theo tiến độ hiện tại + trình độ học viên đã chọn + trạng thái mua gói + cấu hình quản trị. */
 export function useLevelGate(): LevelGate {
   const settings = useSiteSettings();
+  const rawMode = settings["learning.unlockMode"];
+  const mode: UnlockMode = UNLOCK_MODES.find((x) => x === rawMode) ?? "progressive_or_paid";
   const raw = settings["learning.unlockPercent"];
-  const need = typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT; // 0 = admin tắt cổng
+  const need = typeof raw === "number" ? raw : DEFAULT_UNLOCK_PERCENT;
+  const paidBypass = useUnlocked();
   const account = useAccount();
   const preferred = usePreferredLevel();
   const startLevel = account.kind === "learner" && account.profile ? account.profile.hskLevel : preferred;
@@ -78,8 +86,10 @@ export function useLevelGate(): LevelGate {
     };
     return {
       need,
-      reachable: (level) => isLevelReachable(level, done, need, { startLevel }),
-      before: (level) => { const prev = previousLevelOf(level, startLevel); return prev ? { level: prev, done: done(prev) } : null; },
+      mode,
+      paidBypass,
+      reachable: (level) => isLevelReachable(level, done, need, { startLevel, mode, paidBypass }),
+      before: (level) => { const prev = previousLevelOf(level, startLevel, mode); return prev ? { level: prev, done: done(prev) } : null; },
     };
-  }, [need, startLevel, m, all]);
+  }, [need, mode, paidBypass, startLevel, m, all]);
 }

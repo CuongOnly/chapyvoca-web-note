@@ -20,7 +20,7 @@ vi.mock("../src/app/site-settings-context", () => ({
 vi.mock("../src/app/account", () => ({ saveProfile: () => saveMock() }));
 vi.mock("../src/routes/shared/pack-unlock", () => ({ useUnlocked: () => false }));
 vi.mock("../src/routes/shared/level-gate", () => ({
-  useLevelGate: () => ({ need: 70, reachable: () => mockReachable, before: () => ({ level: "4", done: 30 }) }),
+  useLevelGate: () => ({ need: 100, mode: "progressive_or_paid", paidBypass: false, reachable: () => mockReachable, before: () => ({ level: "4", done: 30 }) }),
 }));
 
 import { createMemoryPreferenceStore } from "@classplay/storage";

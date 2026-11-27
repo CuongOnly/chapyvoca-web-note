@@ -7,14 +7,16 @@
  * @change openspec/changes/zh-learning
  */
 import { foldQuery, keyMatches, parseExamples, searchKey, type ZhGrammar, type ZhSentence } from "@classplay/content/zh";
+import { isLockedLevel } from "@classplay/domain";
 import type { ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { Glossed } from "../shared/glossed";
+import { useUnlocked } from "../shared/pack-unlock";
 import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
-import { LevelChips, LoadState, Pager, pageOf, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
+import { LevelChips, LoadState, Pager, pageOf, PREVIEW_VISIBLE, PreviewCurtain, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
 import { LevelProgress, useStatusFilter } from "./progress-bits";
 import { useLevel } from "./use-level";
 import { TopicPicker, useTopicFilter } from "./topic-picker";
@@ -47,18 +49,24 @@ function GrammarItem({ g }: { readonly g: ZhGrammar }): ReactNode {
   );
 }
 
-/** Danh sách ngữ pháp đã nạp. */
+const CURTAIN_ROWS = 4;
+
+/** Danh sách ngữ pháp đã nạp (cấp bị khoá chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
 function GrammarList({ items, level }: { readonly items: readonly ZhGrammar[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
+  const locked = !useUnlocked() && isLockedLevel(level);
   const progress = useProgress("grammar");
   const status = useStatusFilter(items, progress);
   const s = useListState(status.shown, grammarFields);
+  const visible = locked ? s.view.rows.slice(0, PREVIEW_VISIBLE) : s.view.rows;
+  const blurred = locked ? s.view.rows.slice(PREVIEW_VISIBLE, PREVIEW_VISIBLE + CURTAIN_ROWS) : [];
   return (
     <>
       <LevelProgress level={level} unit="grammar" counts={status.counts} filter={status.filter} onFilter={(x) => { status.setFilter(x); s.setPage(0); }} />
       <div className="ln-tools"><SearchBox value={s.query} onChange={s.setQuery} /><span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span></div>
-      <div className="ln-list" data-empty={t("learn.emptyList")}>{s.view.rows.map((g) => <GrammarItem key={g.id} g={g} />)}</div>
-      <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />
+      <div className="ln-list" data-empty={t("learn.emptyList")}>{visible.map((g) => <GrammarItem key={g.id} g={g} />)}</div>
+      {locked && <PreviewCurtain level={level} more={Math.max(0, s.count - PREVIEW_VISIBLE)}><div className="ln-list">{blurred.map((g) => <GrammarItem key={g.id} g={g} />)}</div></PreviewCurtain>}
+      {!locked && <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />}
     </>
   );
 }
@@ -84,14 +92,17 @@ function SentenceRow({ x, open, onPractice }: { readonly x: ZhSentence; readonly
   );
 }
 
-/** Danh sách mẫu câu đã nạp (lọc theo chủ đề). */
+/** Danh sách mẫu câu đã nạp (lọc theo chủ đề; cấp bị khoá chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
 function SentenceList({ items, level }: { readonly items: readonly ZhSentence[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
+  const locked = !useUnlocked() && isLockedLevel(level);
   const progress = useProgress("sentence");
   const status = useStatusFilter(items, progress);
   const f = useTopicFilter(items, progress);
   const s = useListState(status.shown, sentenceFields, f.match);
   const [practice, setPractice] = useState<number | null>(null);
+  const visible = locked ? s.view.rows.slice(0, PREVIEW_VISIBLE) : s.view.rows;
+  const blurred = locked ? s.view.rows.slice(PREVIEW_VISIBLE, PREVIEW_VISIBLE + CURTAIN_ROWS) : [];
   return (
     <>
       <LevelProgress level={level} unit="sentence" counts={status.counts} filter={status.filter} onFilter={(x) => { status.setFilter(x); s.setPage(0); }} />
@@ -101,8 +112,9 @@ function SentenceList({ items, level }: { readonly items: readonly ZhSentence[];
         <span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span>
       </div>
       <SelectionGloss />
-      <ul className="ln-sents" data-empty={t("learn.emptyList")}>{s.view.rows.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>
-      <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />
+      <ul className="ln-sents" data-empty={t("learn.emptyList")}>{visible.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>
+      {locked && <PreviewCurtain level={level} more={Math.max(0, s.count - PREVIEW_VISIBLE)}><ul className="ln-sents">{blurred.map((x) => <SentenceRow key={x.id} x={x} open={false} onPractice={() => undefined} />)}</ul></PreviewCurtain>}
+      {!locked && <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />}
     </>
   );
 }

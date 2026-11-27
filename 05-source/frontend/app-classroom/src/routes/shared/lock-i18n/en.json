@@ -8,5 +8,11 @@
   "lock.go": "Unlock now",
   "lock.progressBadge": "Not yet — finish the previous level first",
   "lock.progress": "HSK {level} is still closed~ Finish {need}% of HSK {prev} and Chapy opens it right away! 🐾",
-  "lock.progressNow": "You have done {done}% of HSK {prev} — just a little more! 💪"
+  "lock.progressNow": "You have done {done}% of HSK {prev} — just a little more! 💪",
+  "lock.tease": "Hehe, in a hurry? Finish {need}% of HSK {prev} to unlock HSK {level}, or skip the grind with a VIP plan and Chapy unlocks 100% of every lesson right now! 🐾✨",
+  "lock.teaseCta": "Unlock 100% now →",
+  "lock.curtainTitle": "Hehe, Chapy is only peeking the first 2 rows of HSK {level} for you 👀",
+  "lock.curtainNote": "{more} more items are hidden behind the curtain! Unlock a plan to access 100% of every lesson with zero limits ✨",
+  "lock.topicTease": "Whoa, eager learner~ Complete {need}% of \"{prev}\" to unlock \"{next}\"! Or grab a plan below to unlock 100% of all topics immediately 🐾✨",
+  "lock.topicNow": "\"{prev}\" progress: {done}/{total} ({pct}%)"
 }
