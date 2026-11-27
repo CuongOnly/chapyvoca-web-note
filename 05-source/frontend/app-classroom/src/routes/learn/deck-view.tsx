@@ -4,18 +4,17 @@
  * @exports DeckView
  * @reuses @classplay/content/zh (matchesQuery, ZhVocab), shared/zh-store, learn/{learn-bits,learn-tabs,use-progress,word-card}, shell-context
  * @standards ALG-16 (≤ 50 dòng), ALG-19 (truy vấn trễ), PERF §3 (khoá tính sẵn: lọc ≤ vài ms), rule 7, MOB
- * @change openspec/changes/zh-learning
+ * @change openspec/changes/zh-learning, openspec/changes/fix-unlock-gate
  */
 import { foldQuery, keyMatches, searchKey, type ZhVocab } from "@classplay/content/zh";
-import { isLockedLevel } from "@classplay/domain";
 import type { ZhDeck, ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
-import { useUnlocked } from "../shared/pack-unlock";
+import { useLevelAccess, useLevelCount } from "../shared/level-gate";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLink } from "../site/site-link";
 import { useLevel } from "./use-level";
-import { LevelChips, LoadState, Pager, pageOf, PREVIEW_VISIBLE, PreviewCurtain, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
+import { AccessHold, LevelChips, LoadState, Pager, pageOf, PREVIEW_VISIBLE, PreviewCurtain, SearchBox, SpeakBtn, StarBtn, Toggle } from "./learn-bits";
 import { LevelProgress, useStatusFilter } from "./progress-bits";
 import { useProgress, type ProgressApi } from "./use-progress";
 import { WordCard } from "./word-card";
@@ -45,10 +44,12 @@ function useFiltered(words: readonly ZhVocab[], query: string, starredOnly: bool
 
 const CURTAIN_ROWS = 4;
 
-/** Danh sách đã nạp (cấp bị khoá chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
-function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readonly level: ZhLevel }): ReactNode {
+/** Danh sách đã nạp (cấp chưa mở — khoá tiến độ hoặc trả phí — chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
+function WordList({ words, deck, level }: { readonly words: readonly ZhVocab[]; readonly deck: ZhDeck; readonly level: ZhLevel }): ReactNode {
   const t = useT();
-  const locked = !useUnlocked() && isLockedLevel(level);
+  const access = useLevelAccess(level);
+  const locked = access !== "open";
+  const total = Math.max(useLevelCount("vocab-index", level, deck), words.length);
   const progress = useProgress("vocab");
   const status = useStatusFilter(words, progress);
   const [query, setQuery] = useState("");
@@ -67,8 +68,8 @@ function WordList({ words, level }: { readonly words: readonly ZhVocab[]; readon
         <Toggle on={starredOnly} onChange={(v) => { setStarredOnly(v); setPage(0); }} label={t("learn.starredOnly")} />
         <span className="hm-note" role="status">{t("learn.count", { n: filtered.length })}</span>
       </div>
-      <ul className="ln-words" data-empty={t("learn.emptyList")}>{visible.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => { setOpen(w); }} />)}</ul>
-      {locked && <PreviewCurtain level={level} more={Math.max(0, filtered.length - PREVIEW_VISIBLE)}><ul className="ln-words">{blurred.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => undefined} />)}</ul></PreviewCurtain>}
+      {access === "loading" ? <AccessHold /> : <ul className="ln-words" data-empty={t("learn.emptyList")}>{visible.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => { setOpen(w); }} />)}</ul>}
+      {locked && <PreviewCurtain level={level} total={total}><ul className="ln-words">{blurred.map((w) => <WordRow key={w.id} w={w} progress={progress} onOpen={() => undefined} />)}</ul></PreviewCurtain>}
       {!locked && <Pager page={view.page} pages={view.pages} onChange={(p) => { setPage(p); scrollTo({ top: 0 }); }} />}
       {open && <WordCard word={open} starred={progress.of(open.id)?.flagged ?? false} onStar={() => { progress.toggleStar(open.id); }} onClose={() => { setOpen(null); }} />}
     </>
@@ -86,7 +87,7 @@ export function DeckView({ deck, levels }: { readonly deck: ZhDeck; readonly lev
         {deck === "tu_vung_mau" && <SiteLink href="/hoc/mo-dau" className="ln-chip st-chip">🌱 {t("learn.starterBeforeHsk1")}</SiteLink>}
         <LevelChips levels={levels} value={level} onChange={setLevel} />
       </div>
-      {data.state === "ready" ? <WordList key={`${deck}-${level}`} words={data.value} level={level} /> : <LoadState data={data} level={level} />}
+      {data.state === "ready" ? <WordList key={`${deck}-${level}`} words={data.value} deck={deck} level={level} /> : <LoadState data={data} level={level} />}
     </>
   );
 }

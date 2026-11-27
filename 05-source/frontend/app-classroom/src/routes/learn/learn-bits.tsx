@@ -1,15 +1,16 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/learn/learn-bits.tsx
  * @purpose Mảnh giao diện dùng chung của Góc học tập: chip cấp HSK (radio), ô tìm kiếm, phân trang (≤ 50 dòng/trang — không vẽ cả nghìn dòng), trạng thái đang tải/lỗi, nút nghe, nút sao
- * @exports LevelChips, SearchBox, Pager, PAGE_SIZE, pageOf, LoadState, SpeakBtn, StarBtn, Toggle
- * @reuses learn/hsk-note, shared/{lock-banner,locked-help,pack-unlock}, shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
- * @standards ALG-16 (không vẽ > 50 dòng), WCAG (radiogroup, nhãn), MOB (≥ 48 px), rule 13
- * @change openspec/changes/zh-learning
+ * @exports LevelChips, SearchBox, Pager, PAGE_SIZE, pageOf, LoadState, SpeakBtn, StarBtn, Toggle, PREVIEW_VISIBLE, PreviewCurtain, BuyButton, AccessHold
+ * @reuses learn/hsk-note, shared/{lock-banner,locked-help,pack-unlock,level-gate}, app/sale-open, shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
+ * @standards ALG-16 (không vẽ > 50 dòng), WCAG (radiogroup, nhãn, inert cho phần che), MOB (≥ 48 px), rule 13
+ * @change openspec/changes/zh-learning, openspec/changes/fix-unlock-gate
  */
 import { isLockedLevel } from "@classplay/domain";
 import type { ZhLevel } from "@classplay/schemas";
 import { useEffect, useState, type ReactNode } from "react";
 import { navigate } from "../../app/router";
+import { useSaleOpen } from "../../app/sale-open";
 import { useT } from "../../app/shell-context";
 import { HskNote } from "./hsk-note";
 import { Icon } from "../site/site-icons";
@@ -17,7 +18,7 @@ import { canSpeak, speakZh } from "../shared/speak";
 import { LockBanner, useLockT } from "../shared/lock-banner";
 import { LockedHelp } from "../shared/locked-help";
 import { useUnlocked } from "../shared/pack-unlock";
-import { useLevelGate, type LevelGate } from "../shared/level-gate";
+import { useLevelAccess, useLevelGate, type LevelGate } from "../shared/level-gate";
 import type { Loadable } from "../shared/zh-store";
 import "./learn.css";
 
@@ -44,6 +45,7 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
     if (ok) onChange(ok);
   }, [gate, value, levels, onChange]);
   const pick = (l: ZhLevel): void => { if (gate.reachable(l)) { setAsked(null); onChange(l); } else setAsked(l); };
+  const shown = asked ?? (gate.reachable(value) ? null : value); // góc chỉ có cấp đang khoá (vd. Thương mại HSK 6) → Chapy nhắc luôn, không đợi bấm
   return (
     <>
       <div className="ln-chips" role="radiogroup" aria-label={t("learn.level")}>
@@ -51,9 +53,9 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
           <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { pick(l); }} data-testid={`level-${l}`}>HSK {l}{(!gate.reachable(l) || (!unlocked && isLockedLevel(l))) && <span className="ln-chip__lock" aria-label={lt(gate.reachable(l) ? "lock.badge" : "lock.progressBadge")}> 🔒</span>}</button>
         ))}
       </div>
-      {asked && <ProgressLock level={asked} gate={gate} />}
+      {shown && <ProgressLock level={shown} gate={gate} />}
       <HskNote level={value} />
-      {!asked && <LockBanner level={value} />}
+      {!shown && <LockBanner level={value} />}
     </>
   );
 }
@@ -61,31 +63,52 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
 /** Số dòng hiển thị rõ trước khi che mờ ở cấp bị khoá. */
 export const PREVIEW_VISIBLE = 2;
 
-/** Màn che mờ nội dung sau 2 hàng đầu của cấp bị khoá kèm lời trêu Chapy + nút mở khoá. */
-export function PreviewCurtain({ level, more, children }: { readonly level: string; readonly more: number; readonly children: ReactNode }): ReactNode {
+/** Nút "Mở khóa full 100%" → trang mua gói; chưa mở bán gói thì ẩn (bấm vào cũng không mua được). */
+export function BuyButton({ testId }: { readonly testId: string }): ReactNode {
   const lt = useLockT();
-  if (more <= 0) return null;
+  if (!useSaleOpen()) return null;
+  return <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid={testId}>{lt("lock.teaseCta")}</button>;
+}
+
+/** Lời dưới tiêu đề màn che: khoá tiến độ → học xong cấp trước (± mua gói); khoá trả phí → mua gói. */
+function useCurtainNote(level: string, more: number, progress: boolean): string {
+  const lt = useLockT();
+  const gate = useLevelGate();
+  const sale = useSaleOpen();
+  const prev = gate.before(level);
+  if (!progress || !prev) return lt("lock.curtainNote", { more });
+  return lt(sale ? "lock.curtainProgressNote" : "lock.curtainProgressNoteFree", { more, need: gate.need, prev: prev.level });
+}
+
+/** Màn che sau 2 hàng đầu của cấp chưa mở (khoá tiến độ hoặc khoá trả phí) kèm lời trêu Chapy + nút mở khoá; `total` = tổng mục thật của cấp (manifest), phần bị che không bấm/Tab được (inert). */
+export function PreviewCurtain({ level, total, children }: { readonly level: string; readonly total: number; readonly children: ReactNode }): ReactNode {
+  const lt = useLockT();
+  const access = useLevelAccess(level);
+  const more = Math.max(0, total - PREVIEW_VISIBLE);
+  const note = useCurtainNote(level, more, access === "progress");
+  if ((access !== "progress" && access !== "paid") || more <= 0) return null;
   return (
-    <div className="ln-curtain" data-testid="preview-curtain">
-      <div className="ln-curtain__blur" aria-hidden="true">{children}</div>
+    <div className="ln-curtain" data-testid="preview-curtain" data-lock={access}>
+      <div className="ln-curtain__blur" aria-hidden="true" inert>{children}</div>
       <div className="ln-curtain__overlay" role="note">
         <span className="ln-curtain__chapy" aria-hidden="true">🐹</span>
         <p className="ln-curtain__text">
-          <strong>{lt("lock.curtainTitle", { level })}</strong>
-          <span>{lt("lock.curtainNote", { more })}</span>
+          <strong>{lt(access === "progress" ? "lock.curtainProgress" : "lock.curtainTitle", { level })}</strong>
+          <span>{note}</span>
         </p>
-        <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid="curtain-unlock">{lt("lock.teaseCta")}</button>
+        <BuyButton testId="curtain-unlock" />
       </div>
     </div>
   );
 }
 
-/** Chapy nhắc học xong cấp trước (hoặc trêu học viên mua gói mở full 100%). */
+/** Chapy nhắc học xong cấp trước (đã mở bán gói → trêu thêm: hoặc mua gói mở full 100%). */
 function ProgressLock({ level, gate }: { readonly level: ZhLevel; readonly gate: LevelGate }): ReactNode {
   const lt = useLockT();
+  const sale = useSaleOpen();
   const prev = gate.before(level);
   if (!prev) return null;
-  const tease = gate.mode === "progressive_or_paid";
+  const tease = gate.mode === "progressive_or_paid" && sale;
   return (
     <div className="ln-lock ln-lock--progress" role="status" data-testid="progress-lock">
       <span className="ln-lock__icon" aria-hidden="true">🐹</span>
@@ -94,7 +117,7 @@ function ProgressLock({ level, gate }: { readonly level: ZhLevel; readonly gate:
         <span>{lt("lock.progressNow", { done: prev.done, prev: prev.level })}</span>
       </p>
       <progress className="ln-lock__bar" max={gate.need} value={Math.min(prev.done, gate.need)} aria-hidden="true" />
-      {tease && <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid="progress-lock-buy">{lt("lock.teaseCta")}</button>}
+      {tease && <BuyButton testId="progress-lock-buy" />}
     </div>
   );
 }
@@ -121,6 +144,12 @@ export function Pager({ page, pages, onChange }: { readonly page: number; readon
       <button type="button" className="cp-button" disabled={page >= pages - 1} onClick={() => { onChange(page + 1); }} data-testid="page-next">{t("learn.next")} →</button>
     </nav>
   );
+}
+
+/** Giữ chỗ khi chưa biết cấp có bị khoá không (không vẽ cả danh sách rồi co lại). */
+export function AccessHold(): ReactNode {
+  const t = useT();
+  return <p className="ln-msg ln-msg--hold" role="status">{t("learn.loading")}</p>;
 }
 
 /** Đang tải / lỗi (null = đã sẵn sàng → người gọi tự vẽ). */

@@ -4,11 +4,11 @@
  * @exports CornerProgress, cornerProgress, useCornerProgress
  * @reuses app/learner, learn/learn-tabs, schemas (ZhManifest, LearnKind), domain (SrsProgress)
  * @standards ALG-10 (đếm một lần, không nạp gói), ADR-0015
- * @change openspec/changes/zh-learning-plus
+ * @change openspec/changes/zh-learning-plus, openspec/changes/fix-unlock-gate
  */
 import { isLearned, type SrsProgress } from "@classplay/domain";
 import type { LearnKind, ZhManifest } from "@classplay/schemas";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { PROGRESS_EVENT } from "../../app/answers";
 import { learner } from "../../app/learner";
 import { packKindOf, type LearnTab } from "./learn-tabs";
@@ -44,16 +44,36 @@ export function cornerProgress(m: ZhManifest, tab: LearnTab, all: ProgressByKind
   return { learned, memorized };
 }
 
-/** Tiến độ của mọi loại (đọc một lần khi mở trang tổng quan). */
+const KINDS: readonly LearnKind[] = ["vocab", "sentence", "grammar"];
+let shared: ProgressByKind | null = null;
+let generation = 0;
+const subscribers = new Set<() => void>();
+
+/** Đọc lại 3 loại tiến độ MỘT lần cho mọi nơi đang xem (lần đọc mới hơn thắng). */
+function loadShared(): void {
+  generation += 1;
+  const mine = generation;
+  void Promise.all(KINDS.map((k) => learner().progressOf(k))).then((maps) => {
+    if (mine !== generation || subscribers.size === 0) return;
+    shared = new Map(KINDS.map((k, i) => [k, maps.at(i) ?? new Map<number, SrsProgress>()]));
+    for (const s of subscribers) s();
+  }, () => undefined);
+}
+
+/** Người xem đầu tiên → đọc + nghe PROGRESS_EVENT; người cuối rời → gỡ nghe, bỏ bộ đệm (lần sau đọc mới). */
+function subscribe(s: () => void): () => void {
+  subscribers.add(s);
+  if (subscribers.size === 1) { addEventListener(PROGRESS_EVENT, loadShared); loadShared(); }
+  return () => {
+    subscribers.delete(s);
+    if (subscribers.size > 0) return;
+    removeEventListener(PROGRESS_EVENT, loadShared);
+    shared = null;
+    generation += 1;
+  };
+}
+
+/** Tiến độ của mọi loại, dùng chung cả trang (một lần đọc IndexedDB mỗi sự kiện dù nhiều nơi gọi; null = đang đọc). */
 export function useCornerProgress(): ProgressByKind | null {
-  const [all, setAll] = useState<ProgressByKind | null>(null);
-  useEffect(() => {
-    let live = true;
-    const kinds: readonly LearnKind[] = ["vocab", "sentence", "grammar"];
-    const load = (): void => { void Promise.all(kinds.map((k) => learner().progressOf(k))).then((maps) => { if (live) setAll(new Map(kinds.map((k, i) => [k, maps.at(i) ?? new Map()]))); }, () => undefined); };
-    load();
-    addEventListener(PROGRESS_EVENT, load); // vừa trả lời ở đâu đó → cập nhật thanh tiến độ
-    return () => { live = false; removeEventListener(PROGRESS_EVENT, load); };
-  }, []);
-  return all;
+  return useSyncExternalStore(subscribe, () => shared, () => null);
 }

@@ -4,7 +4,7 @@
  * @exports ArcadePage
  * @reuses features/zh-arcade (GAMES, mount, pickWords, recordAnswer), home/arena-art, learn/{learn-tabs,learn-bits}, shared/{zh-store,speak}, app/learner, site/site-layout, shell-context
  * @standards rule 2 (trò chơi là module mệnh lệnh), rule 4 (destroy khi rời), rule 6, rule 8 (giảm chuyển động/yên tĩnh truyền vào), MOB
- * @change openspec/changes/zh-games
+ * @change openspec/changes/zh-games, openspec/changes/fix-unlock-gate
  */
 import type { ZhLoadError, ZhVocab } from "@classplay/content/zh";
 import type { SrsProgress } from "@classplay/domain";
@@ -18,6 +18,7 @@ import { useShell, useT } from "../../app/shell-context";
 import { ARCADE_GAMES, mountArcade, pickWords, recordAnswer, type ArcadeGameId, type ArcadeResult } from "../../features/zh-arcade";
 import { ArenaArt } from "../home/arena-art";
 import { LevelChips, LoadState } from "../learn/learn-bits";
+import { useLevelAccess } from "../shared/level-gate";
 import { LEARN_TABS, levelsFor } from "../learn/learn-tabs";
 import { startLevel } from "../learn/use-level";
 import { newRng } from "../review/review-model";
@@ -122,14 +123,16 @@ function Setup({ onPlay }: { readonly onPlay: (deck: ZhDeck, level: ZhLevel) => 
   const [level, setLevel] = useState<ZhLevel | null>(null);
   const preferred = usePreferredLevel();
   const tab = DECKS.at(deckIdx) ?? DECKS.at(0);
-  if (manifest.state !== "ready" || !tab) return <LoadState data={manifest} />;
-  const levels = levelsFor(manifest.value, tab);
+  const levels = manifest.state === "ready" && tab ? levelsFor(manifest.value, tab) : [];
   const lv = level && levels.includes(level) ? level : startLevel(levels, preferred);
+  const access = useLevelAccess(lv);
+  const blocked = access === "progress" || access === "loading"; // cấp chưa mở (hoặc chưa biết): Chapy nhắc ở LevelChips, ẩn nút Chơi
+  if (manifest.state !== "ready" || !tab) return <LoadState data={manifest} />;
   return (
     <div className="rv-setup">
       <div className="ln-chips" role="radiogroup" aria-label={t("review.deck")}>{DECKS.map((d, i) => <button key={d.slug} type="button" role="radio" aria-checked={i === deckIdx} className="ln-chip" onClick={() => { setDeckIdx(i); }}>{t(d.key)}</button>)}</div>
       <LevelChips levels={levels} value={lv} onChange={setLevel} />
-      <button type="button" className="hm-play hm-play--big" onClick={() => { onPlay(tab.deck, lv); }} data-testid="arcade-play">{t("home.arena.play")}</button>
+      {!blocked && <button type="button" className="hm-play hm-play--big" onClick={() => { onPlay(tab.deck, lv); }} data-testid="arcade-play">{t("home.arena.play")}</button>}
     </div>
   );
 }

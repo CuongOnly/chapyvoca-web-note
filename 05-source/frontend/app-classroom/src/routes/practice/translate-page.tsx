@@ -4,12 +4,13 @@
  * @exports TranslatePage
  * @reuses translate-source, practice-progress, app/site-settings-context, translate-model, translate-card, settings-panel, practice-settings, practice-t, shared/zh-store (useLoad), learn/learn-bits (LevelChips, LoadState), review/review-model (newRng), site/site-layout
  * @standards UX-01, rule 6 (tổng kết chỉ khen, XP chỉ cộng), MOB (320 px, nút ≥ 48 px), CC (một trách nhiệm: điều phối trang)
- * @change openspec/changes/add-practice-translate
+ * @change openspec/changes/add-practice-translate, openspec/changes/fix-unlock-gate
  */
 import type { Localizer, Rng } from "@classplay/contracts";
 import { PRACTICE_TIME_LIMITS, ZH_LEVELS, type ZhLevel } from "@classplay/schemas";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { LevelChips, LoadState } from "../learn/learn-bits";
+import { useLevelAccess } from "../shared/level-gate";
 import { newRng } from "../review/review-model";
 import { useLoad } from "../shared/zh-store";
 import { SiteLayout } from "../site/site-layout";
@@ -130,6 +131,8 @@ export function TranslatePage(): ReactNode {
   const data = useLoad(`${key}:${plan.order}:${String(plan.size)}:${String(plan.maxChars)}:${String(round)}`, async () => loadBatch({ source: s.source, level, plan, cursor: await readCursor(key) }, rng));
   const nextLevel = levels.at(levels.indexOf(level) + 1) ?? null;
   const { stage, jump } = useJumpToStage(data.state === "ready");
+  const access = useLevelAccess(level);
+  const blocked = access === "progress" || access === "loading"; // cấp chưa mở (hoặc chưa biết): Chapy nhắc ở LevelChips, không cho luyện
   const after = (batch: Batch): After => ({
     batch, plan, nextLevel,
     onAgain: () => { setRound((n) => n + 1); },
@@ -142,7 +145,7 @@ export function TranslatePage(): ReactNode {
       <Controls s={{ ...s, level }} levels={levels} t={t} onSettings={() => { setSettingsOpen(true); }} onLevel={(l) => { jump.current = true; updatePracticeSettings({ level: l }); }} />
       {settingsOpen && <SettingsPanel t={t} onClose={() => { setSettingsOpen(false); }} />}
       <div className="pr-stage" ref={stage}>
-        {data.state === "ready"
+        {blocked ? null : data.state === "ready"
           ? <BatchView key={`${key}:${String(round)}`} batch={data.value} after={after(data.value)} rng={rng} s={s} t={t} progressKey={key} />
           : <LoadState data={data} level={level} />}
       </div>

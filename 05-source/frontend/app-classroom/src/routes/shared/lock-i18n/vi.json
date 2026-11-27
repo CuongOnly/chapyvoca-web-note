@@ -14,5 +14,8 @@
   "lock.curtainTitle": "Hihi, Chapy chỉ hé 2 dòng đầu của HSK {level} cho bạn ngắm thử thôi nè 👀",
   "lock.curtainNote": "Còn {more} mục phía sau đang ngủ kỹ lắm! Mở khóa gói để xem trọn 100% bài học & bỏ qua mọi giới hạn nha ✨",
   "lock.topicTease": "Ối, nóng vội thế bạn ơi~ Học xong {need}% nhóm \"{prev}\" thì Chapy mới mở \"{next}\" nha! Hoặc muốn mở tung 100% mọi chủ đề ngay khỏi chờ thì bấm nút dưới đây nè 🐾✨",
-  "lock.topicNow": "Nhóm \"{prev}\" đã học {done}/{total} câu ({pct}%)"
+  "lock.topicNow": "Nhóm \"{prev}\" đã học {done}/{total} câu ({pct}%)",
+  "lock.curtainProgress": "Hihi, HSK {level} chưa mở đâu nè~ Chapy chỉ hé 2 dòng đầu cho bạn ngắm thử thôi 👀",
+  "lock.curtainProgressNote": "Còn {more} mục phía sau. Học xong {need}% HSK {prev} là Chapy mở liền, hoặc mở gói để xem trọn 100% ngay nha ✨",
+  "lock.curtainProgressNoteFree": "Còn {more} mục phía sau. Học xong {need}% HSK {prev} là Chapy mở liền nha ✨"
 }

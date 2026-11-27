@@ -1,20 +1,20 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/learn/topic-picker.tsx
  * @purpose Chọn chủ đề hai bước cho mẫu câu / luyện nói: thẻ nhóm chủ đề (biểu tượng, số câu, thanh tiến độ đã học) → chip chủ đề nhỏ trong nhóm; nhóm rỗng ở cấp đó không hiện
- * @exports useTopicFilter, TopicPicker, TopicFilter
- * @reuses @classplay/content/zh (TOPIC_GROUPS, topicGroupOf), learn/use-progress (ProgressApi), app/xp-sync (reportSection), shell-context
+ * @exports useTopicFilter, TopicPicker, TopicFilter, openGroupCount
+ * @reuses @classplay/content/zh (TOPIC_GROUPS, topicGroupOf), @classplay/domain (isTopicGroupReachable), learn/{use-progress,learn-bits}, shared/{level-gate,lock-banner}, app/xp-sync (reportSection), shell-context
  * @standards UX (≤ 9 lựa chọn mỗi bước, một thao tác), WCAG (radiogroup, aria-checked, tiến độ bằng chữ — không chỉ màu), MOB (thẻ ≥ 56 px)
- * @change openspec/changes/add-hsk-topic-groups
+ * @change openspec/changes/add-hsk-topic-groups, openspec/changes/fix-unlock-gate
  */
 import { TOPIC_GROUPS, topicGroupOf, type TopicGroupId, type ZhSentence } from "@classplay/content/zh";
 import { isLearned, isTopicGroupReachable } from "@classplay/domain";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { askRating } from "../../app/rating-ask";
-import { navigate } from "../../app/router";
 import { reportSection } from "../../app/xp-sync";
 import { useT } from "../../app/shell-context";
 import { useLevelGate } from "../shared/level-gate";
 import { useLockT } from "../shared/lock-banner";
+import { BuyButton } from "./learn-bits";
 import type { ProgressApi } from "./use-progress";
 
 const PERCENT_FULL = 100;
@@ -85,7 +85,7 @@ function TopicLockNotice({ prev, next, need }: { readonly prev: GroupStat; reado
         <span>{lt("lock.topicNow", { prev: prevName, done: prev.learned, total: prev.total, pct })}</span>
       </p>
       <progress className="ln-lock__bar" max={need} value={Math.min(pct, need)} aria-hidden="true" />
-      <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid="topic-lock-buy">{lt("lock.teaseCta")}</button>
+      <BuyButton testId="topic-lock-buy" />
     </div>
   );
 }
@@ -124,24 +124,43 @@ function lockedPair(groups: readonly GroupStat[], idx: number | null): readonly 
   return prev && next ? [prev, next] : null;
 }
 
-/** Chọn nhóm (thẻ) + chủ đề nhỏ (chip); ở chế độ tuần tự chỉ mở nhóm đầu (Chào hỏi) cho tới khi hoàn thành % hoặc mua gói. */
+/** Số nhóm đầu đang mở theo chuỗi (nhóm i mở khi MỌI nhóm trước nó đã đạt % — không nhảy cóc qua nhóm còn khoá). */
+export function openGroupCount(groups: readonly { readonly learned: number; readonly total: number }[], need: number): number {
+  let i = 1;
+  while (i < groups.length && isTopicGroupReachable(i, groups, need, false)) i += 1;
+  return Math.min(i, groups.length);
+}
+
+/** Chế độ tuần tự: nhóm đang chọn chưa có / đang khoá (chọn trước đó, gói vừa hết hạn) → về nhóm cao nhất đã mở (nhóm đang học dở). */
+function useKeepOpenGroup(f: TopicFilter, sequential: boolean, opened: number): void {
+  const setGroup = useRef(f.setGroup);
+  setGroup.current = f.setGroup;
+  const { groups, group } = f;
+  useEffect(() => {
+    if (!sequential || groups.length === 0) return;
+    const idx = groups.findIndex((g) => g.id === group);
+    if (idx >= 0 && idx < opened) return;
+    const target = groups.at(opened - 1);
+    if (target) setGroup.current(target.id);
+  }, [sequential, groups, group, opened]);
+}
+
+/** Chọn nhóm (thẻ) + chủ đề nhỏ (chip); chế độ tuần tự: chỉ mở nhóm đầu (Chào hỏi) cho tới khi học xong % của nó hoặc mua gói, rồi lần lượt các nhóm sau. */
 export function TopicPicker({ f, allowAll = true }: { readonly f: TopicFilter; readonly allowAll?: boolean }): ReactNode {
   const t = useT();
   const gate = useLevelGate();
   const sequential = gate.mode === "progressive_or_paid" && !gate.paidBypass && gate.need > 0;
+  const opened = sequential ? openGroupCount(f.groups, gate.need) : f.groups.length;
   const [askedIdx, setAskedIdx] = useState<number | null>(null);
   useSectionDoneEffect(f.groups, f.level);
-  useEffect(() => {
-    const first = f.groups.at(0);
-    if (sequential && f.group === null && first) f.setGroup(first.id);
-  }, [sequential, f]);
+  useKeepOpenGroup(f, sequential, opened);
   const subs = f.groups.find((g) => g.id === f.group)?.topics ?? [];
-  const pair = lockedPair(f.groups, askedIdx);
+  const pair = lockedPair(f.groups, askedIdx === null ? null : Math.min(askedIdx, opened));
   return (
     <div className="tp">
       <div className="tp-grid" role="radiogroup" aria-label={t("topicGroup.label")}>
         {f.groups.map((g, i) => {
-          const open = !sequential || isTopicGroupReachable(i, f.groups, gate.need, gate.paidBypass);
+          const open = i < opened;
           return <GroupCard key={g.id} g={g} on={g.id === f.group} locked={!open} onPick={() => { if (open) { setAskedIdx(null); f.setGroup(g.id); } else setAskedIdx(i); }} />;
         })}
       </div>

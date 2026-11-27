@@ -14,5 +14,8 @@
   "lock.curtainTitle": "Hehe, Chapy is only peeking the first 2 rows of HSK {level} for you 👀",
   "lock.curtainNote": "{more} more items are hidden behind the curtain! Unlock a plan to access 100% of every lesson with zero limits ✨",
   "lock.topicTease": "Whoa, eager learner~ Complete {need}% of \"{prev}\" to unlock \"{next}\"! Or grab a plan below to unlock 100% of all topics immediately 🐾✨",
-  "lock.topicNow": "\"{prev}\" progress: {done}/{total} ({pct}%)"
+  "lock.topicNow": "\"{prev}\" progress: {done}/{total} ({pct}%)",
+  "lock.curtainProgress": "Hehe, HSK {level} is not open yet~ Chapy only lets you peek at the first 2 rows 👀",
+  "lock.curtainProgressNote": "{more} more items are waiting. Finish {need}% of HSK {prev} and Chapy opens them, or get a plan to see 100% right now ✨",
+  "lock.curtainProgressNoteFree": "{more} more items are waiting. Finish {need}% of HSK {prev} and Chapy opens them right away ✨"
 }

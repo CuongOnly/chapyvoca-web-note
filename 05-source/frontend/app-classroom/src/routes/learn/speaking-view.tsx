@@ -4,7 +4,7 @@
  * @exports SpeakingView
  * @reuses @classplay/content/zh (ZhSentence), shared/{zh-store,speak-check}, learn/learn-bits, review/review-model (newRng), shell-context
  * @standards UX (một việc mỗi lúc), rule 7 (lang="zh"), MOB, ADR-0015
- * @change openspec/changes/zh-learning-plus
+ * @change openspec/changes/zh-learning-plus, openspec/changes/fix-unlock-gate
  */
 import type { ZhSentence } from "@classplay/content/zh";
 import type { ZhLevel } from "@classplay/schemas";
@@ -16,6 +16,7 @@ import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
 import { LevelChips, LoadState, Toggle } from "./learn-bits";
+import { useLevelAccess } from "../shared/level-gate";
 import { useLevel } from "./use-level";
 import { TopicPicker, useTopicFilter } from "./topic-picker";
 import { useProgress } from "./use-progress";
@@ -73,5 +74,7 @@ function Drill({ items }: { readonly items: readonly ZhSentence[] }): ReactNode 
 export function SpeakingView({ levels }: { readonly levels: readonly ZhLevel[] }): ReactNode {
   const [level, setLevel] = useLevel(levels);
   const data = useLoad(`sentences-${level}`, () => zhPacks().sentences(level));
-  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{data.state === "ready" ? <Drill key={level} items={data.value} /> : <LoadState data={data} level={level} />}</>;
+  const access = useLevelAccess(level);
+  const blocked = access === "progress" || access === "loading"; // cấp chưa mở (hoặc chưa biết): Chapy nhắc ở LevelChips, không cho luyện
+  return <><LevelChips levels={levels} value={level} onChange={setLevel} />{blocked ? null : data.state === "ready" ? <Drill key={level} items={data.value} /> : <LoadState data={data} level={level} />}</>;
 }

@@ -4,19 +4,18 @@
  * @exports GrammarView, SentencesView, ReadingView
  * @reuses @classplay/content/zh (matchesQuery, parseExamples), shared/zh-store, learn/learn-bits, shell-context
  * @standards ALG-16 (≤ 50 dòng), rule 7 (lang="zh"), rule 13, WCAG (<details>, nhãn)
- * @change openspec/changes/zh-learning
+ * @change openspec/changes/zh-learning, openspec/changes/fix-unlock-gate
  */
 import { foldQuery, keyMatches, parseExamples, searchKey, type ZhGrammar, type ZhSentence } from "@classplay/content/zh";
-import { isLockedLevel } from "@classplay/domain";
 import type { ZhLevel } from "@classplay/schemas";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { useT } from "../../app/shell-context";
 import { Glossed } from "../shared/glossed";
-import { useUnlocked } from "../shared/pack-unlock";
+import { useLevelAccess, useLevelCount } from "../shared/level-gate";
 import { GlossLine, SelectionGloss } from "../shared/selection-gloss";
 import { SpeakCheck } from "../shared/speak-check";
 import { useLoad, zhPacks } from "../shared/zh-store";
-import { LevelChips, LoadState, Pager, pageOf, PREVIEW_VISIBLE, PreviewCurtain, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
+import { AccessHold, LevelChips, LoadState, Pager, pageOf, PREVIEW_VISIBLE, PreviewCurtain, SearchBox, SpeakBtn, Toggle } from "./learn-bits";
 import { LevelProgress, useStatusFilter } from "./progress-bits";
 import { useLevel } from "./use-level";
 import { TopicPicker, useTopicFilter } from "./topic-picker";
@@ -51,10 +50,12 @@ function GrammarItem({ g }: { readonly g: ZhGrammar }): ReactNode {
 
 const CURTAIN_ROWS = 4;
 
-/** Danh sách ngữ pháp đã nạp (cấp bị khoá chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
+/** Danh sách ngữ pháp đã nạp (cấp chưa mở — khoá tiến độ hoặc trả phí — chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
 function GrammarList({ items, level }: { readonly items: readonly ZhGrammar[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
-  const locked = !useUnlocked() && isLockedLevel(level);
+  const access = useLevelAccess(level);
+  const locked = access !== "open";
+  const total = Math.max(useLevelCount("grammar", level), items.length);
   const progress = useProgress("grammar");
   const status = useStatusFilter(items, progress);
   const s = useListState(status.shown, grammarFields);
@@ -64,8 +65,8 @@ function GrammarList({ items, level }: { readonly items: readonly ZhGrammar[]; r
     <>
       <LevelProgress level={level} unit="grammar" counts={status.counts} filter={status.filter} onFilter={(x) => { status.setFilter(x); s.setPage(0); }} />
       <div className="ln-tools"><SearchBox value={s.query} onChange={s.setQuery} /><span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span></div>
-      <div className="ln-list" data-empty={t("learn.emptyList")}>{visible.map((g) => <GrammarItem key={g.id} g={g} />)}</div>
-      {locked && <PreviewCurtain level={level} more={Math.max(0, s.count - PREVIEW_VISIBLE)}><div className="ln-list">{blurred.map((g) => <GrammarItem key={g.id} g={g} />)}</div></PreviewCurtain>}
+      {access === "loading" ? <AccessHold /> : <div className="ln-list" data-empty={t("learn.emptyList")}>{visible.map((g) => <GrammarItem key={g.id} g={g} />)}</div>}
+      {locked && <PreviewCurtain level={level} total={total}><div className="ln-list">{blurred.map((g) => <GrammarItem key={g.id} g={g} />)}</div></PreviewCurtain>}
       {!locked && <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />}
     </>
   );
@@ -95,7 +96,9 @@ function SentenceRow({ x, open, onPractice }: { readonly x: ZhSentence; readonly
 /** Danh sách mẫu câu đã nạp (lọc theo chủ đề; cấp bị khoá chỉ hiện rõ 2 dòng đầu, phần dưới che mờ kèm nút mở khoá). */
 function SentenceList({ items, level }: { readonly items: readonly ZhSentence[]; readonly level: ZhLevel }): ReactNode {
   const t = useT();
-  const locked = !useUnlocked() && isLockedLevel(level);
+  const access = useLevelAccess(level);
+  const locked = access !== "open";
+  const total = Math.max(useLevelCount("sentences", level), items.length);
   const progress = useProgress("sentence");
   const status = useStatusFilter(items, progress);
   const f = useTopicFilter(items, progress);
@@ -112,8 +115,8 @@ function SentenceList({ items, level }: { readonly items: readonly ZhSentence[];
         <span className="hm-note" role="status">{t("learn.count", { n: s.count })}</span>
       </div>
       <SelectionGloss />
-      <ul className="ln-sents" data-empty={t("learn.emptyList")}>{visible.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>
-      {locked && <PreviewCurtain level={level} more={Math.max(0, s.count - PREVIEW_VISIBLE)}><ul className="ln-sents">{blurred.map((x) => <SentenceRow key={x.id} x={x} open={false} onPractice={() => undefined} />)}</ul></PreviewCurtain>}
+      {access === "loading" ? <AccessHold /> : <ul className="ln-sents" data-empty={t("learn.emptyList")}>{visible.map((x) => <SentenceRow key={x.id} x={x} open={practice === x.id} onPractice={() => { setPractice(practice === x.id ? null : x.id); }} />)}</ul>}
+      {locked && <PreviewCurtain level={level} total={total}><ul className="ln-sents">{blurred.map((x) => <SentenceRow key={x.id} x={x} open={false} onPractice={() => undefined} />)}</ul></PreviewCurtain>}
       {!locked && <Pager page={s.view.page} pages={s.view.pages} onChange={s.setPage} />}
     </>
   );
