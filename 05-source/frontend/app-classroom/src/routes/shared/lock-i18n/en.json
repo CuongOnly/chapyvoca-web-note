@@ -17,5 +17,6 @@
   "lock.topicNow": "\"{prev}\" progress: {done}/{total} ({pct}%)",
   "lock.curtainProgress": "Hehe, HSK {level} is not open yet~ Chapy only lets you peek at the first 2 rows 👀",
   "lock.curtainProgressNote": "{more} more items are waiting. Finish {need}% of HSK {prev} and Chapy opens them, or get a plan to see 100% right now ✨",
-  "lock.curtainProgressNoteFree": "{more} more items are waiting. Finish {need}% of HSK {prev} and Chapy opens them right away ✨"
+  "lock.curtainProgressNoteFree": "{more} more items are waiting. Finish {need}% of HSK {prev} and Chapy opens them right away ✨",
+  "lock.kept": "You finished 100% of HSK {level} while your plan was active — Chapy keeps this level open for you forever, even after the plan ends! 🐾"
 }

@@ -4,9 +4,9 @@
  * @exports run
  * @reuses @classplay/domain (isLockedFile, previewRows, previewIdsOf, vocabIndexOf), core/zh/pack-files, core/db/with-request, ./db
  * @standards SEC-04 (máy chủ quyết định quyền), ADR-0019
- * @change openspec/changes/add-paywall
+ * @change openspec/changes/add-paywall, openspec/changes/add-kept-levels
  */
-import { isLockedFile, previewIdsOf, previewRows, vocabIndexOf } from "@classplay/domain";
+import { isLockedFile, packLevelOf, previewIdsOf, previewRows, vocabIndexOf } from "@classplay/domain";
 import type { getZhPackContract } from "@classplay/schemas";
 import type { AppDeps } from "../../../core/app/app-deps";
 import type { AuthUser } from "../../../core/auth/auth-plugin";
@@ -20,12 +20,12 @@ import { query } from "./db";
 const NOT_FOUND = 404;
 const UNAVAILABLE = 503;
 
-/** Người này được xem đủ gói không. */
-async function unlocked(deps: AppDeps, user: AuthUser | null): Promise<boolean> {
+/** Người này được xem đủ gói của tệp không (cấp đã giữ vĩnh viễn cũng tính). */
+async function unlocked(deps: AppDeps, user: AuthUser | null, file: string): Promise<boolean> {
   if (user?.role === "platform_admin") return true;
   if (user?.role !== "learner") return false; // khách chỉ xem trước — muốn học thì đăng nhập (add-launch-access)
   if (!(await saleOpenNow(deps.pool))) return true; // chưa bán gói → học viên đã đăng nhập học đủ HSK 3+
-  return withLearnerRequest(deps.pool, user.id, (tx) => query(tx));
+  return withLearnerRequest(deps.pool, user.id, (tx) => query(tx, packLevelOf(file)));
 }
 
 /** Id các từ được xem trước (cho tệp chi tiết / ví dụ từ vựng). */
@@ -43,6 +43,6 @@ export async function run(input: RouteInput<typeof getZhPackContract>, deps: App
   if (!dir) throw new HttpError(UNAVAILABLE, "error.unavailable");
   const pack = await readPackFile(dir, file);
   if (!pack) throw new HttpError(NOT_FOUND, "error.notFound");
-  if (await unlocked(deps, user)) return { ...pack, preview: false };
+  if (await unlocked(deps, user, file)) return { ...pack, preview: false };
   return { ...pack, rows: previewRows(pack.kind, pack.rows, pack.part ?? 0, await previewIds(dir, file)), preview: true };
 }

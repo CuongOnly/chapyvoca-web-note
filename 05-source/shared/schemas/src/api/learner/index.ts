@@ -12,6 +12,7 @@ export { syncLearnerXpContract } from "./sync-learner-xp.contract";
 export { syncLearnerProgressContract } from "./sync-learner-progress.contract";
 export { getLearnerProgressContract } from "./get-learner-progress.contract";
 export { completeSectionContract } from "./complete-section.contract";
+export { KEEPABLE_LEVELS, keepLevelContract } from "./keep-level.contract";
 export { getMyLeagueContract, leagueQuerySchema } from "./get-my-league.contract";
 export { getSupportThreadsContract } from "./get-support-threads.contract";
 export { getSupportThreadContract } from "./get-support-thread.contract";

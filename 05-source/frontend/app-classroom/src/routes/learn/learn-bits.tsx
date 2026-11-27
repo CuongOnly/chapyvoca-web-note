@@ -4,7 +4,7 @@
  * @exports LevelChips, SearchBox, Pager, PAGE_SIZE, pageOf, LoadState, SpeakBtn, StarBtn, Toggle, PREVIEW_VISIBLE, PreviewCurtain, BuyButton, AccessHold
  * @reuses learn/hsk-note, shared/{lock-banner,locked-help,pack-unlock,level-gate}, app/sale-open, shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
  * @standards ALG-16 (không vẽ > 50 dòng), WCAG (radiogroup, nhãn, inert cho phần che), MOB (≥ 48 px), rule 13
- * @change openspec/changes/zh-learning, openspec/changes/fix-unlock-gate, openspec/changes/add-quick-plans
+ * @change openspec/changes/zh-learning, openspec/changes/fix-unlock-gate, openspec/changes/add-quick-plans, openspec/changes/add-kept-levels
  */
 import { isLockedLevel } from "@classplay/domain";
 import type { ZhLevel } from "@classplay/schemas";
@@ -17,7 +17,8 @@ import { canSpeak, speakZh } from "../shared/speak";
 import { LockBanner, useLockT } from "../shared/lock-banner";
 import { LockedHelp } from "../shared/locked-help";
 import { BuyPlanButton } from "../shared/buy-plan-button";
-import { useUnlocked } from "../shared/pack-unlock";
+import { useKeptLevels, useUnlocked } from "../shared/pack-unlock";
+import { useKeepFinishedLevels } from "../shared/keep-levels";
 import { useLevelAccess, useLevelGate, type LevelGate } from "../shared/level-gate";
 import type { Loadable } from "../shared/zh-store";
 import "./learn.css";
@@ -37,7 +38,9 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
   const t = useT();
   const lt = useLockT();
   const unlocked = useUnlocked();
+  const kept = useKeptLevels();
   const gate = useLevelGate();
+  useKeepFinishedLevels(); // đang có gói + cấp đạt 100% → giữ vĩnh viễn (add-kept-levels)
   const [asked, setAsked] = useState<ZhLevel | null>(null); // cấp vừa bấm nhưng chưa đủ tiến độ → Chapy nhắc
   useEffect(() => { // cấp đang chọn (vd. lưu từ trước) chưa đủ tiến độ → về cấp cao nhất học được
     if (gate.reachable(value)) return;
@@ -50,12 +53,13 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
     <>
       <div className="ln-chips" role="radiogroup" aria-label={t("learn.level")}>
         {levels.map((l) => (
-          <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { pick(l); }} data-testid={`level-${l}`}>HSK {l}{(!gate.reachable(l) || (!unlocked && isLockedLevel(l))) && <span className="ln-chip__lock" aria-label={lt(gate.reachable(l) ? "lock.badge" : "lock.progressBadge")}> 🔒</span>}</button>
+          <button key={l} type="button" role="radio" aria-checked={l === value} className="ln-chip" onClick={() => { pick(l); }} data-testid={`level-${l}`}>HSK {l}{(!gate.reachable(l) || (!unlocked && isLockedLevel(l) && !kept.includes(l))) && <span className="ln-chip__lock" aria-label={lt(gate.reachable(l) ? "lock.badge" : "lock.progressBadge")}> 🔒</span>}</button>
         ))}
       </div>
       {shown && <ProgressLock level={shown} gate={gate} />}
+      {kept.includes(value) && <p className="ln-lock ln-lock--kept" role="status" data-testid="kept-note"><span className="ln-lock__icon" aria-hidden="true">🎉</span><span className="ln-lock__text">{lt("lock.kept", { level: value })}</span></p>}
       <HskNote level={value} />
-      {!shown && <LockBanner level={value} />}
+      {!shown && !kept.includes(value) && <LockBanner level={value} />}
     </>
   );
 }

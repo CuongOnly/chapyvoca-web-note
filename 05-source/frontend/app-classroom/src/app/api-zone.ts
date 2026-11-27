@@ -7,5 +7,5 @@
  * @change openspec/changes/add-launch-access
  */
 export {
-  createBillingOrder, createGift, getBillingOrder, getBillingPlans, getCareer, getCareers, getGift, getLeague, getMyAccess, getMyLeague, submitRating,
+  createBillingOrder, createGift, getBillingOrder, getBillingPlans, getCareer, getCareers, getGift, getLeague, getMyAccess, getMyLeague, keepLevel, submitRating,
 } from "@classplay/api-client";

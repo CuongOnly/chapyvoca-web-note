@@ -13,6 +13,7 @@ import { route as syncLearnerXp } from "./sync-learner-xp/route";
 import { route as syncLearnerProgress } from "./sync-learner-progress/route";
 import { route as getLearnerProgress } from "./get-learner-progress/route";
 import { route as completeSection } from "./complete-section/route";
+import { route as keepLevel } from "./keep-level/route";
 import { route as getMyLeague } from "./get-my-league/route";
 
 /** Route học viên. */
@@ -26,4 +27,4 @@ import { route as sessionHeartbeat } from "./session-heartbeat/route";
 
 import { route as rateSupportMessage } from "./rate-support-message/route";
 
-export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat, rateSupportMessage, syncLearnerProgress, getLearnerProgress, sendSupportMessage];
+export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, keepLevel, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat, rateSupportMessage, syncLearnerProgress, getLearnerProgress, sendSupportMessage];

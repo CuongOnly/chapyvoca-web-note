@@ -4,7 +4,7 @@
  * @exports run
  * @reuses core/db/with-request, get-my-access/db
  * @standards ADR-0019 §5, SEC-04
- * @change openspec/changes/add-paywall
+ * @change openspec/changes/add-paywall, openspec/changes/add-kept-levels
  */
 import type { getMyAccessContract } from "@classplay/schemas";
 import type { AppDeps } from "../../../core/app/app-deps";
@@ -22,7 +22,7 @@ export async function run(_input: RouteInput<typeof getMyAccessContract>, deps: 
   const active = rows.some((r) => r.active);
   const last = active ? rows.find((r) => r.days_left > 0) : undefined; // khoảng còn hạn kết thúc muộn nhất (đang chạy hoặc nối tiếp)
   return {
-    active, free: ent.free, unlocked: ent.unlocked || !saleOpen, firstPurchase: ent.firstPurchase, lastDay: last?.last_day ?? null, daysLeft: last?.days_left ?? 0,
+    active, free: ent.free, unlocked: ent.unlocked || !saleOpen, firstPurchase: ent.firstPurchase, keptLevels: [...ent.keptLevels], lastDay: last?.last_day ?? null, daysLeft: last?.days_left ?? 0,
     periods: rows.map((r) => ({ plan: r.plan_code, source: r.source, startsAt: r.starts_at.toISOString(), lastDay: r.last_day, active: r.active })),
   };
 }

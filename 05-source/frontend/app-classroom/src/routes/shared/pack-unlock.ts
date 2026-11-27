@@ -1,10 +1,10 @@
 /**
  * @file 05-source/frontend/app-classroom/src/routes/shared/pack-unlock.ts
  * @purpose Trạng thái mở khoá nội dung HSK 3+ phía trình duyệt (CHỈ để hiển thị khoá / nút Mở khoá — máy chủ mới là nơi quyết định): khách = chưa mở; học viên = hỏi /api/billing/access (nạp lười), hỏi lại khi quay lại tab (≥ 5 phút) để gói hết hạn khoá ngay; tách "mở vì chưa bán gói" khỏi "đã mua gói / được miễn phí" (chỉ cái sau bỏ qua khoá tiến độ); đổi trạng thái → báo zh-store bỏ bộ đệm gói
- * @exports useUnlocked, useHasPaidPlan, useAccessKnown, refreshUnlock, onUnlockChange
+ * @exports useUnlocked, useHasPaidPlan, useAccessKnown, useKeptLevels, refreshUnlock, onUnlockChange
  * @reuses app/account (useAccount), app/sale-open (useSaleOpen), @classplay/api-client (getMyAccess, nạp lười)
  * @standards SEC-04 (không tin trình duyệt), rule 4 (gỡ người nghe), ADR-0019
- * @change openspec/changes/fix-unlock-gate
+ * @change openspec/changes/fix-unlock-gate, openspec/changes/add-kept-levels
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { useAccount } from "../../app/account";
@@ -14,6 +14,7 @@ const RECHECK_MS = 5 * 60 * 1000;
 
 let unlocked = false; // máy chủ trả đủ gói (gói còn hạn, miễn phí, hoặc chưa mở bán)
 let paid = false; // gói còn hạn hoặc tài khoản được quản trị cho miễn phí
+let kept: readonly string[] = []; // cấp đã giữ vĩnh viễn (học xong 100% khi còn gói)
 let known = false; // đã có câu trả lời cho người hiện tại (tránh khoá rồi mở lại với người đã mua)
 let checkedFor: string | null = null;
 let checkedAt = 0;
@@ -23,13 +24,15 @@ const changeHooks = new Set<() => void>();
 const subscribe = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 const api = () => import("../../app/api-zone");
 
-const set = (v: boolean, p: boolean): void => {
+const set = (v: boolean, p: boolean, k: readonly string[] = []): void => {
   const wasKnown = known;
   known = true;
-  if (v === unlocked && p === paid && wasKnown) return;
-  const packsChanged = v !== unlocked;
+  const keptChanged = k.join() !== kept.join();
+  if (v === unlocked && p === paid && !keptChanged && wasKnown) return;
+  const packsChanged = v !== unlocked || keptChanged; // cấp mới được giữ → tải lại bản đầy đủ
   unlocked = v;
   paid = p;
+  kept = k;
   if (packsChanged) for (const h of changeHooks) h();
   for (const l of listeners) l();
 };
@@ -47,7 +50,7 @@ export async function refreshUnlock(who = checkedFor ?? "learner"): Promise<void
   checkedAt = Date.now();
   if (who === "guest") { set(false, false); return; }
   const r = await api().then((m) => m.getMyAccess()).catch(() => null);
-  if (r?.ok === true) set(r.value.unlocked, r.value.active || r.value.free);
+  if (r?.ok === true) set(r.value.unlocked, r.value.active || r.value.free, r.value.keptLevels);
   else set(false, false);
 }
 
@@ -66,6 +69,12 @@ export function useHasPaidPlan(): boolean {
   const who = a.kind === "learner" ? a.googleName : a.kind === "guest" ? "guest" : null;
   useEffect(() => { watchVisibility(); if (who !== null && who !== checkedFor) void refreshUnlock(who); }, [who]);
   return useSyncExternalStore(subscribe, () => paid, () => false);
+}
+
+/** Các cấp đã giữ vĩnh viễn của người hiện tại. */
+export function useKeptLevels(): readonly string[] {
+  useHasPaidPlan();
+  return useSyncExternalStore(subscribe, () => kept, () => kept);
 }
 
 /** Đã biết quyền của người hiện tại chưa (khách: biết ngay). */

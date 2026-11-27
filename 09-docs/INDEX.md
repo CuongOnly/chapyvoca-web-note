@@ -189,6 +189,7 @@
 - [Why](../openspec/changes/add-email-otp/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-email-otp/specs/email-otp/spec.md)
 - [Files](../openspec/changes/add-email-otp/tasks.md)
+- [Design: add-kept-levels](../openspec/changes/add-kept-levels/design.md)
 - [add-kept-levels — học xong cấp trong thời gian có gói thì giữ mở cấp đó vĩnh viễn (+ bảng ](../openspec/changes/add-kept-levels/proposal.md)
 - [Tasks: add-kept-levels](../openspec/changes/add-kept-levels/tasks.md)
 - [Proposal](../openspec/changes/add-launch-access/proposal.md)

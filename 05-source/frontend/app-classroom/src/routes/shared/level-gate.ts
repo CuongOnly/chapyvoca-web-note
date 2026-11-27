@@ -12,7 +12,7 @@ import { useMemo } from "react";
 import { useAccount, usePreferredLevel } from "../../app/account";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { useCornerProgress } from "../learn/corner-progress";
-import { useAccessKnown, useHasPaidPlan, useUnlocked } from "./pack-unlock";
+import { useAccessKnown, useHasPaidPlan, useKeptLevels, useUnlocked } from "./pack-unlock";
 import { useLoad, zhPacks } from "./zh-store";
 
 type ProgressByKind = ReadonlyMap<LearnKind, ReadonlyMap<number, SrsProgress>>;
@@ -71,6 +71,8 @@ export interface LevelGate {
   readonly paidBypass: boolean;
   /** Học được cấp này chưa (chưa tải xong tiến độ → coi như được, tránh khoá nhầm). */
   readonly reachable: (level: string) => boolean;
+  /** % đã xong của một cấp (chỉ đúng khi ready). */
+  readonly percent: (level: string) => number;
   /** Cấp phải học trước + % đã xong của nó (null = luôn mở). */
   readonly before: (level: string) => { readonly level: string; readonly done: number } | null;
 }
@@ -105,6 +107,7 @@ export function useLevelGate(): LevelGate {
       mode,
       paidBypass,
       reachable: (level) => !ready || isLevelReachable(level, done, need, { startLevel, mode, paidBypass }),
+      percent: done,
       before: (level) => { const prev = previousLevelOf(level, startLevel, mode); return prev ? { level: prev, done: done(prev) } : null; },
     };
   }, [need, mode, paidBypass, known, startLevel, m, all]);
@@ -117,9 +120,10 @@ export type LevelAccess = "loading" | "open" | "paid" | "progress";
 export function useLevelAccess(level: string): LevelAccess {
   const gate = useLevelGate();
   const unlocked = useUnlocked();
+  const kept = useKeptLevels();
   if (!gate.ready) return "loading"; // chưa biết → giữ chỗ, không vẽ cả danh sách rồi co lại
   if (!gate.reachable(level)) return "progress";
-  return !unlocked && isLockedLevel(level) ? "paid" : "open";
+  return !unlocked && isLockedLevel(level) && !kept.includes(level) ? "paid" : "open"; // cấp đã giữ vĩnh viễn: mở dù gói hết hạn
 }
 
 /** Tổng số mục của một loại gói ở một cấp theo manifest (thuần; bộ từ = gói chỉ mục của bộ đó). */

@@ -17,5 +17,6 @@
   "lock.topicNow": "Nhóm \"{prev}\" đã học {done}/{total} câu ({pct}%)",
   "lock.curtainProgress": "Hihi, HSK {level} chưa mở đâu nè~ Chapy chỉ hé 2 dòng đầu cho bạn ngắm thử thôi 👀",
   "lock.curtainProgressNote": "Còn {more} mục phía sau. Học xong {need}% HSK {prev} là Chapy mở liền, hoặc mở gói để xem trọn 100% ngay nha ✨",
-  "lock.curtainProgressNoteFree": "Còn {more} mục phía sau. Học xong {need}% HSK {prev} là Chapy mở liền nha ✨"
+  "lock.curtainProgressNoteFree": "Còn {more} mục phía sau. Học xong {need}% HSK {prev} là Chapy mở liền nha ✨",
+  "lock.kept": "Bạn đã học xong 100% HSK {level} khi còn gói — Chapy giữ mở cấp này cho bạn mãi mãi, kể cả khi gói hết hạn nha! 🐾"
 }
