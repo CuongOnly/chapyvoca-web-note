@@ -296,6 +296,8 @@
 - [Tasks](../openspec/changes/update-paywall-offer-copy/tasks.md)
 - [Proposal: Nâng cấp tranh minh họa "Bản đồ học tập kỳ thú"](../openspec/changes/upgrade-learning-map-art/proposal.md)
 - [Tasks: upgrade-learning-map-art](../openspec/changes/upgrade-learning-map-art/tasks.md)
+- [Proposal: Nâng cấp UX Góc học tập, thứ tự Header, đánh giá sau bài học & Lộ trình HSK / Gi](../openspec/changes/upgrade-learning-ux-and-roadmap/proposal.md)
+- [Tasks: upgrade-learning-ux-and-roadmap](../openspec/changes/upgrade-learning-ux-and-roadmap/tasks.md)
 - [accounts Specification](../openspec/specs/accounts/spec.md)
 - [admin-console Specification](../openspec/specs/admin-console/spec.md)
 - [audio-synth Specification](../openspec/specs/audio-synth/spec.md)

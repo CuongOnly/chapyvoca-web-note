@@ -7,6 +7,7 @@
  * @change openspec/changes/add-launch-access
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useAccount } from "../../app/account";
 import { useZoneT } from "../../routes/shared/zone-t";
 import en from "./i18n/rating-en.json";
 import vi from "./i18n/rating-vi.json";
@@ -17,21 +18,37 @@ const CATALOG = { vi, en };
 /** Khoá lưu: lúc đã gửi / lúc bấm "để sau" (ms). */
 export const RATED_KEY = "ratedAt";
 export const LATER_KEY = "rateLaterAt";
-const DAY_MS = 86_400_000;
-const RATED_QUIET_DAYS = 30;
 const THANKS_MS = 2600;
 const STARS = [1, 2, 3, 4, 5] as const;
 const api = () => import("../../app/api-zone");
 
 type Step = "ask" | "leaving" | "sending" | "thanks" | "error";
 
-/** Có nên tự hỏi không (thuần): đã gửi trong 30 ngày hoặc "để sau" trong 1 ngày → không. */
-export function shouldAsk(ratedAt: number | null, laterAt: number | null, now: number): boolean {
-  if (ratedAt !== null && now - ratedAt < RATED_QUIET_DAYS * DAY_MS) return false;
-  return laterAt === null || now - laterAt >= DAY_MS;
+/** Chuẩn hoá tên tài khoản để lưu danh sách tài khoản đã đánh giá trong `RATED_KEY`. */
+export function ratedKeyFor(accountName: string | null): string {
+  const safe = accountName ? accountName.trim().toLowerCase().replace(/[^a-z0-9_-]+/gu, "_").slice(0, 40) : "";
+  return safe || "guest";
 }
 
-const num = (v: unknown): number | null => (typeof v === "string" && /^\d+$/u.test(v) ? Number(v) : null);
+/** Tài khoản này đã từng đánh giá chưa (hỗ trợ cả giá trị số cũ lẫn danh sách tài khoản). */
+export function hasRated(stored: unknown, accountKey: string): boolean {
+  if (typeof stored !== "string" || stored === "") return false;
+  if (/^\d+$/u.test(stored)) return true;
+  return stored.split(",").includes(accountKey);
+}
+
+/** Ghi thêm tài khoản vào danh sách đã đánh giá (thuần). */
+export function markRated(stored: unknown, accountKey: string): string {
+  if (typeof stored !== "string" || stored === "" || /^\d+$/u.test(stored)) return accountKey;
+  const set = new Set(stored.split(",").filter(Boolean));
+  set.add(accountKey);
+  return [...set].join(",");
+}
+
+/** Có nên tự hỏi không (thuần): chỉ hỏi 1 lần duy nhất cho mỗi tài khoản chưa từng đánh giá. */
+export function shouldAsk(ratedAt: number | null): boolean {
+  return ratedAt === null;
+}
 
 /** Hàng 5 ngôi sao. */
 function Stars({ value, onPick, label }: { readonly value: number; readonly onPick: (n: number) => void; readonly label: string }): ReactNode {
@@ -47,13 +64,14 @@ function Stars({ value, onPick, label }: { readonly value: number; readonly onPi
 }
 
 /** Nội dung khi hỏi. */
-function AskBody({ t, stars, setStars, comment, setComment, onSend, context }: { readonly t: (k: string, p?: Readonly<Record<string, string | number>>) => string; readonly stars: number; readonly setStars: (n: number) => void; readonly comment: string; readonly setComment: (s: string) => void; readonly onSend: () => void; readonly context: string }): ReactNode {
+function AskBody({ t, stars, setStars, comment, setComment, onSend, context, required }: { readonly t: (k: string, p?: Readonly<Record<string, string | number>>) => string; readonly stars: number; readonly setStars: (n: number) => void; readonly comment: string; readonly setComment: (s: string) => void; readonly onSend: () => void; readonly context: string; readonly required: boolean }): ReactNode {
   return (
     <>
       <p className="rt-bubble" id="rt-title">{t(context === "gift" ? "rate.titleGift" : "rate.title")}</p>
       <p className="rt-ask">{t("rate.ask")}</p>
+      {required && <p className="rt-feel" data-testid="rate-required-hint">{t("rate.requiredHint")}</p>}
       <Stars value={stars} onPick={setStars} label={t("rate.ask")} />
-      <p className="rt-feel" aria-live="polite">{stars > 0 ? t(`rate.star${String(stars)}`) : " "}</p>
+      <p className="rt-feel" aria-live="polite">{stars > 0 ? t(`rate.star${String(stars)}`) : "\u00A0"}</p>
       {stars > 0 && (
         <div className="rt-more">
           <label className="rt-label" htmlFor="rt-comment">{t("rate.comment")}</label>
@@ -97,34 +115,38 @@ function Leaving({ t, onStay, onLater }: { readonly t: (k: string) => string; re
   );
 }
 
-/** Tự hỏi: kiểm hẹn trước khi hiện (bấm tay luôn hiện). */
-function useAllowed(manual: boolean, onClose: () => void): boolean {
+/** Tự hỏi: kiểm xem tài khoản này đã đánh giá chưa (bấm tay luôn hiện). */
+function useAllowed(manual: boolean, accountKey: string, onClose: () => void): boolean {
   const [ok, setOk] = useState(manual);
   useEffect(() => {
     if (manual) return;
     const p = delightPrefs();
-    void Promise.all([p.get(RATED_KEY), p.get(LATER_KEY)]).then(([r, l]) => { if (shouldAsk(num(r), num(l), Date.now())) setOk(true); else onClose(); }, () => { setOk(true); });
-  }, [manual, onClose]);
+    void p.get(RATED_KEY).then((r) => { if (!hasRated(r, accountKey)) setOk(true); else onClose(); }, () => { setOk(true); });
+  }, [manual, accountKey, onClose]);
   return ok;
 }
 
-/** Hộp đánh giá. */
+/** Hộp đánh giá (tự động sau bài học đầu tiên = bắt buộc 1 lần/tài khoản, ẩn nút đóng; bấm tay = đóng được). */
 export function RatingDialog({ context, manual, onClose }: { readonly context: string; readonly manual: boolean; readonly onClose: () => void }): ReactNode {
   const t = useZoneT(CATALOG);
+  const account = useAccount();
+  const accountKey = ratedKeyFor(account.kind === "learner" ? account.googleName : null);
+  const required = !manual;
   const ref = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<Step>("ask");
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
-  const allowed = useAllowed(manual, onClose);
+  const allowed = useAllowed(manual, accountKey, onClose);
   useEffect(() => { const d = ref.current; if (allowed && d && !d.open) d.showModal(); }, [allowed]);
   useEffect(() => { if (step !== "thanks") return undefined; const id = setTimeout(onClose, THANKS_MS); return () => { clearTimeout(id); }; }, [step, onClose]);
   const later = (): void => { void delightPrefs().set(LATER_KEY, String(Date.now())).catch(() => undefined); onClose(); };
-  const leave = (): void => { setStep(step === "thanks" ? step : "leaving"); };
+  const leave = (): void => { if (!required) setStep(step === "thanks" ? step : "leaving"); };
   const send = (): void => {
     setStep("sending");
     void api().then((m) => m.submitRating({ body: { stars, comment: comment.trim(), context: context.slice(0, 60) } })).then((r) => {
       if (!r.ok) { setStep("error"); return; }
-      void delightPrefs().set(RATED_KEY, String(Date.now())).catch(() => undefined);
+      const p = delightPrefs();
+      void p.get(RATED_KEY).then((cur) => p.set(RATED_KEY, markRated(cur, accountKey))).catch(() => undefined);
       setStep("thanks");
     }, () => { setStep("error"); });
   };
@@ -132,13 +154,13 @@ export function RatingDialog({ context, manual, onClose }: { readonly context: s
   return (
     <dialog ref={ref} className="rt-dialog" aria-labelledby="rt-title" onCancel={(e) => { e.preventDefault(); leave(); }} onClick={(e) => { if (e.target === ref.current) leave(); }} data-testid="rating-dialog">
       <div className="rt-card">
-        <button type="button" className="rt-x" aria-label={t("rate.close")} onClick={leave} data-testid="rate-close">✕</button>
+        {!required && <button type="button" className="rt-x" aria-label={t("rate.close")} onClick={leave} data-testid="rate-close">✕</button>}
         <Mascot step={step} stars={stars} />
         {step === "thanks" ? <p className="rt-bubble rt-bubble--thanks" id="rt-title" role="status">{t("rate.thanks")}</p>
-          : <AskBody t={t} stars={stars} setStars={setStars} comment={comment} setComment={setComment} onSend={send} context={context} />}
+          : <AskBody t={t} stars={stars} setStars={setStars} comment={comment} setComment={setComment} onSend={send} context={context} required={required} />}
         {step === "sending" && <p className="rt-feel" role="status">{t("rate.sending")}</p>}
         {step === "error" && <p className="rt-feel" role="alert">{t("rate.error")}</p>}
-        {step === "leaving" && <Leaving t={t} onStay={() => { setStep("ask"); }} onLater={later} />}
+        {!required && step === "leaving" && <Leaving t={t} onStay={() => { setStep("ask"); }} onLater={later} />}
       </div>
     </dialog>
   );

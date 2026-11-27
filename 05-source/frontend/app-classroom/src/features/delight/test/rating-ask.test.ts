@@ -10,18 +10,23 @@ import { NEW_PROGRESS, type SrsProgress } from "@classplay/domain";
 import { zhManifestSchema, type LearnKind } from "@classplay/schemas";
 import { describe, expect, it } from "vitest";
 import { levelPercent } from "../../../routes/shared/level-gate";
-import { shouldAsk } from "../rating-dialog";
+import { hasRated, markRated, ratedKeyFor, shouldAsk } from "../rating-dialog";
 
 const DAY = 86_400_000;
 
 describe("rating prompt frequency", () => {
-  it("waits 30 days after a rating and 1 day after 'later'", () => {
+  it("asks exactly once per account until rated, then never auto-asks again", () => {
     const now = 100 * DAY;
-    expect(shouldAsk(null, null, now)).toBe(true);
-    expect(shouldAsk(now - 29 * DAY, null, now)).toBe(false);
-    expect(shouldAsk(now - 30 * DAY, null, now)).toBe(true);
-    expect(shouldAsk(null, now - DAY / 2, now)).toBe(false);
-    expect(shouldAsk(null, now - DAY, now)).toBe(true);
+    expect(shouldAsk(null)).toBe(true);
+    expect(shouldAsk(now - DAY)).toBe(false);
+    expect(shouldAsk(now - 90 * DAY)).toBe(false);
+    const k1 = ratedKeyFor("Minh Anh");
+    const k2 = ratedKeyFor("Lan");
+    expect(hasRated(null, k1)).toBe(false);
+    const saved = markRated(null, k1);
+    expect(hasRated(saved, k1)).toBe(true);
+    expect(hasRated(saved, k2)).toBe(false);
+    expect(hasRated(markRated(saved, k2), k2)).toBe(true);
   });
 });
 

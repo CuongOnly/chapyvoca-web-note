@@ -1,7 +1,8 @@
 {
-  "rate.title": "Yay, you finished a part! 🎉",
+  "rate.title": "Yay, you completed your first lesson! 🎉",
   "rate.titleGift": "Chapy would love to hear from you! 🌱",
   "rate.ask": "How is learning with Chapy? Give Chapy some stars~",
+  "rate.requiredHint": "One-time quick rating for your account — pick stars and tap Send to continue learning!",
   "rate.star1": "Oh no, Chapy will try harder… 😢",
   "rate.star2": "Hmm… Chapy is still clumsy 😕",
   "rate.star3": "Not bad, Chapy will do better! 🙂",

@@ -1,0 +1,60 @@
+/* @file 05-source/frontend/app-classroom/src/routes/roadmap/roadmap.css
+   @purpose Giao diện trang Lộ trình học /lo-trinh (2 tab riêng: Lộ trình HSK & Lộ trình Giao tiếp), thẻ chặng cân đối, thanh tiến độ và nút bước tiếp theo
+   @standards MOB (≥ 48 px, 320–1024 px), WCAG (tương phản, focus), MOTION-MEDIA §9 (chỉ transform)
+   @change openspec/changes/upgrade-learning-ux-and-roadmap */
+.rm-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-block-end: 18px; }
+.rm-tab {
+  min-block-size: 52px; padding: 10px 20px; border-radius: 999px; cursor: pointer;
+  border: 2px solid color-mix(in srgb, var(--sun-strong) 55%, transparent);
+  background: var(--color-surface-raised); color: var(--color-on-surface);
+  font: 800 1rem/1.2 var(--font-display); transition: transform var(--motion-quick) var(--ease-out);
+}
+.rm-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, var(--sun-orange), var(--color-primary)); color: var(--sun-on-tab);
+  border-color: transparent; box-shadow: 0 4px 0 color-mix(in srgb, var(--sun-shadow) 45%, transparent);
+}
+@media (hover: hover) { .rm-tab:hover { transform: translateY(-2px); } }
+.rm-tab:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+.rm-hero {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  margin-block-end: 20px; padding: 18px 22px; border-radius: 22px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sun-bg) 48%, var(--color-surface-raised)), var(--sun-soft));
+  border: 2px solid color-mix(in srgb, var(--sun-strong) 50%, transparent);
+}
+.rm-hero__info { display: grid; gap: 4px; }
+.rm-hero__label { font: 800 .85rem/1.2 var(--font-display); color: var(--sun-orange); text-transform: uppercase; letter-spacing: .04em; }
+.rm-hero__title { margin: 0; font: 800 1.25rem/1.25 var(--font-display); color: var(--color-on-surface); }
+.rm-hero__cta { min-block-size: 52px; padding-inline: 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+
+.rm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.rm-stage {
+  display: grid; gap: 12px; padding: 20px; border-radius: 22px;
+  background: var(--color-surface-raised);
+  border: 1.5px solid color-mix(in srgb, var(--sun-strong) 38%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--sun-shadow) 12%, transparent);
+}
+.rm-stage--active { border-color: var(--sun-orange); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sun-orange) 22%, transparent), 0 10px 24px color-mix(in srgb, var(--sun-shadow) 18%, transparent); }
+.rm-stage--locked { opacity: .82; background: color-mix(in srgb, var(--sun-soft) 55%, var(--color-surface-raised)); }
+.rm-stage__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rm-stage__title { margin: 0; font: 800 1.12rem/1.25 var(--font-display); color: var(--color-on-surface); }
+.rm-stage__desc { margin: 0; color: var(--color-muted); font-size: .94rem; line-height: 1.5; }
+.rm-badge {
+  padding: 5px 12px; border-radius: 999px; font: 800 .82rem/1.1 var(--font-display);
+  background: var(--sun-soft); color: var(--color-on-surface);
+}
+.rm-badge--done { background: color-mix(in srgb, var(--sun-grass) 22%, var(--color-surface-raised)); color: #166534; }
+.rm-badge--active { background: var(--sun-bg); color: var(--sun-on); }
+.rm-badge--locked { background: color-mix(in srgb, var(--sun-strong) 25%, var(--color-surface-raised)); color: var(--color-muted); }
+
+.rm-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.rm-step {
+  display: inline-flex; align-items: center; gap: 6px; min-block-size: 48px; padding: 8px 14px;
+  border-radius: 14px; text-decoration: none; font: 700 .9rem/1.2 var(--font-display);
+  background: var(--sun-soft); color: var(--color-on-surface);
+  border: 1.5px solid color-mix(in srgb, var(--sun-strong) 40%, transparent);
+  transition: transform var(--motion-quick) var(--ease-out);
+}
+@media (hover: hover) { .rm-step:hover { background: var(--sun-bg); transform: translateY(-1px); } }
+.rm-step:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.rm-step--disabled { opacity: .65; cursor: not-allowed; pointer-events: none; }

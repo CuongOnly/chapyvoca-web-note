@@ -40,42 +40,55 @@ const CORNER_SEALS: Readonly<Record<string, string>> = {
 };
 
 
-/** Trang tổng quan: thẻ mỗi góc có chữ Hán in chìm nghệ thuật. */
+/** Một thẻ góc học cố định (Nghề nghiệp / Luyện dịch). */
+function ExtraCorner({ href, seal, icon, name, hint, tone, testId }: { readonly href: string; readonly seal: string; readonly icon: "briefcase" | "chat"; readonly name: string; readonly hint: string; readonly tone: string; readonly testId?: string }): ReactNode {
+  const lt = useLearnT();
+  return (
+    <li>
+      <SiteLink href={href} className={`ln-corner ${tone}`} {...(testId ? { testId } : {})}>
+        <span className="bento-seal" aria-hidden="true" lang="zh">{seal}</span>
+        <span className="ln-corner__icon"><Icon name={icon} size={28} /></span>
+        <span className="ln-corner__name">{name}</span>
+        <span className="ln-corner__n">{hint}</span>
+        <span className="ln-corner__cta">{lt("learnZone.openNow")} →</span>
+      </SiteLink>
+    </li>
+  );
+}
+
+/** Trang tổng quan: thẻ mỗi góc có chữ Hán in chìm nghệ thuật, đều chiều cao + gợi ý Lộ trình HSK & Giao tiếp. */
 function Overview({ m }: { readonly m: ZhManifest }): ReactNode {
   const t = useT();
   const lt = useLearnT();
   const all = useCornerProgress();
   const progress = useMemo(() => (all ? new Map(LEARN_TABS.map((tab) => [tab.slug, cornerProgress(m, tab, all)])) : null), [m, all]);
   return (
-    <ul className="ln-corners">
-      {LEARN_TABS.map((tab, i) => (
-        <li key={tab.slug}>
-          <SiteLink href={`/hoc/${tab.slug}`} className={`ln-corner ln-corner--${String(i % 4)}`}>
-            <span className="bento-seal" aria-hidden="true" lang="zh">{CORNER_SEALS[tab.slug] ?? "汉"}</span>
-            <span className="ln-corner__icon"><Icon name={tab.view === "speaking" ? "speak" : tab.view === "sentences" ? "chat" : "book"} size={28} /></span>
-            <span className="ln-corner__name">{t(tab.key)}</span>
-            <span className="ln-corner__n">{tab.view === "starter" ? t("learn.starterHint") : t("learn.items", { n: cornerTotal(m, tab) })}</span>
-            {progress && tab.view !== "reading" && tab.view !== "speaking" && tab.view !== "starter" && <CornerBar total={cornerTotal(m, tab)} p={progress.get(tab.slug) ?? { learned: 0, memorized: 0 }} />}
-          </SiteLink>
-        </li>
-      ))}
-      <li>
-        <SiteLink href="/nghe-nghiep" className="ln-corner ln-corner--3 ln-corner--career">
-          <span className="bento-seal" aria-hidden="true" lang="zh">业</span>
-          <span className="ln-corner__icon"><Icon name="briefcase" size={28} /></span>
-          <span className="ln-corner__name">{t("careers.title")}</span>
-          <span className="ln-corner__n">{t("careers.cornerHint")}</span>
-        </SiteLink>
-      </li>
-      <li>
-        <SiteLink href="/luyen-dich" className="ln-corner ln-corner--1 ln-corner--translate" testId="corner-translate">
-          <span className="bento-seal" aria-hidden="true" lang="zh">译</span>
-          <span className="ln-corner__icon"><Icon name="chat" size={28} /></span>
-          <span className="ln-corner__name">{t("site.learn.translate")}</span>
-          <span className="ln-corner__n">{lt("learnZone.translateHint")}</span>
-        </SiteLink>
-      </li>
-    </ul>
+    <>
+      <div className="ln-guide">
+        <p className="ln-guide__text"><strong>🗺️ {lt("learnZone.guideTitle")}</strong><span>{lt("learnZone.guideDesc")}</span></p>
+        <SiteLink href="/lo-trinh" className="hm-play ln-guide__btn" testId="learn-roadmap-cta">{lt("learnZone.roadmapCta")} →</SiteLink>
+      </div>
+      <ul className="ln-corners">
+        {LEARN_TABS.map((tab, i) => {
+          const hasBar = progress && tab.view !== "reading" && tab.view !== "speaking" && tab.view !== "starter";
+          return (
+            <li key={tab.slug}>
+              <SiteLink href={`/hoc/${tab.slug}`} className={`ln-corner ln-corner--${String(i % 4)}`}>
+                <span className="bento-seal" aria-hidden="true" lang="zh">{CORNER_SEALS[tab.slug] ?? "汉"}</span>
+                <span className="ln-corner__icon"><Icon name={tab.view === "speaking" ? "speak" : tab.view === "sentences" ? "chat" : "book"} size={28} /></span>
+                <span className="ln-corner__name">{t(tab.key)}</span>
+                <span className="ln-corner__n">{tab.view === "starter" ? t("learn.starterHint") : t("learn.items", { n: cornerTotal(m, tab) })}</span>
+                {hasBar
+                  ? <CornerBar total={cornerTotal(m, tab)} p={progress.get(tab.slug) ?? { learned: 0, memorized: 0 }} />
+                  : <span className="ln-corner__cta">{lt("learnZone.openNow")} →</span>}
+              </SiteLink>
+            </li>
+          );
+        })}
+        <ExtraCorner href="/nghe-nghiep" seal="业" icon="briefcase" name={t("careers.title")} hint={t("careers.cornerHint")} tone="ln-corner--3 ln-corner--career" />
+        <ExtraCorner href="/luyen-dich" seal="译" icon="chat" name={t("site.learn.translate")} hint={lt("learnZone.translateHint")} tone="ln-corner--1 ln-corner--translate" testId="corner-translate" />
+      </ul>
+    </>
   );
 }
 
@@ -105,8 +118,10 @@ function Corner({ tab, m }: { readonly tab: LearnTab; readonly m: ZhManifest }):
 /** Thanh chọn góc. */
 function CornerNav(): ReactNode {
   const t = useT();
+  const lt = useLearnT();
   return (
     <nav className="ln-nav" aria-label={t("site.nav.learn")}>
+      <SiteLink href="/lo-trinh" className="ln-nav__link">🗺️ {lt("learnZone.roadmapTab")}</SiteLink>
       {LEARN_TABS.map((tab) => <SiteLink key={tab.slug} href={`/hoc/${tab.slug}`} className="ln-nav__link">{t(tab.key)}</SiteLink>)}
       <SiteLink href="/nghe-nghiep" className="ln-nav__link">💼 {t("site.nav.careers")}</SiteLink>
     </nav>
