@@ -11,6 +11,7 @@ import { useEffect, useMemo, useSyncExternalStore, type FormEvent, type ReactNod
 import { useShell } from "../../app/shell-context";
 import { POINTS } from "@classplay/domain";
 import { createRemoteLink, type RemoteClient } from "./remote-link";
+import "../classroom/classroom.css";
 import "./remote.css";
 
 /** Màn nhập mã. */

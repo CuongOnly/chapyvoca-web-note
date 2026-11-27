@@ -26,6 +26,7 @@ import { useLoad, zhPacks } from "../shared/zh-store";
 import { SiteLayout } from "../site/site-layout";
 import "../home/home.css";
 import "../learn/learn.css";
+import "../review/review.css";
 import "./arcade.css";
 
 /** Từ cho ván: từ yếu/đến hạn trước theo trí nhớ SRS; xếp pinyin cần cả cấp (ghép âm tiết từ chữ đơn) nên dùng đủ bộ. */

@@ -14,6 +14,7 @@ import { useCheckoutT as useT } from "./checkout-t";
 import { useGift, useReceived } from "./gift-model";
 import { BOW, CRY, GiftThanks } from "./gift-thanks";
 import { CopyRow, SaveQr } from "./pay-panel";
+import "../learn/learn.css";
 import "./gift.css";
 
 const QR_SIZE = 240;

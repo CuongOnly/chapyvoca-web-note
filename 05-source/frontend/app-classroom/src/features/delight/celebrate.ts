@@ -9,6 +9,7 @@
 import type { QualityPort, QualityTier } from "@classplay/contracts";
 import { createSeededRng, expandSeed } from "@classplay/domain";
 import { createConfetti, createScope } from "@classplay/engine-kit";
+import "./delight.css";
 
 /** Loại chúc mừng. */
 export type CelebrateKind = "game" | "level";

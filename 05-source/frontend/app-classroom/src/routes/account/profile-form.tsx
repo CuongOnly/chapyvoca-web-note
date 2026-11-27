@@ -12,6 +12,7 @@ import { saveProfile } from "../../app/account";
 import { useT } from "../../app/shell-context";
 import { useSiteSettings } from "../../app/site-settings-context";
 import { Toggle } from "../learn/learn-bits";
+import "../learn/learn.css"; // .ln-chip, .ln-toggle khi form nạp lười trong LearnGate
 import "./account.css"; // form dùng cả ở trang cá nhân lẫn bước hỏi trình độ trong cổng học (learn-gate) → nạp style tại chỗ
 
 const MINUTES = [5, 10, 15, 20, 30, 45, 60] as const;

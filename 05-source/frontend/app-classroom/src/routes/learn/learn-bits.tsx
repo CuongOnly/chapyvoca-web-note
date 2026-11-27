@@ -18,6 +18,7 @@ import { LockedHelp } from "../shared/locked-help";
 import { useUnlocked } from "../shared/pack-unlock";
 import { useLevelGate, type LevelGate } from "../shared/level-gate";
 import type { Loadable } from "../shared/zh-store";
+import "./learn.css";
 
 /** Số dòng mỗi trang. */
 export const PAGE_SIZE = 50;

@@ -20,6 +20,7 @@ import { PayPanel } from "./pay-panel";
 import { clearPendingOrder, restorePendingOrder, savePendingOrder } from "./pending-order";
 import "../home/home.css";
 import "../learn/learn.css";
+import "../account/account.css";
 import "./gift.css";
 
 const MONTHS_PER_YEAR = 12;

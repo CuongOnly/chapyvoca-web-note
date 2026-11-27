@@ -15,6 +15,7 @@ import vi from "./lock-i18n/vi.json";
 import { useLevelGate } from "./level-gate";
 import { useUnlocked } from "./pack-unlock";
 import { useZoneT } from "./zone-t";
+import "../learn/learn.css";
 
 const CATALOG = { vi, en };
 

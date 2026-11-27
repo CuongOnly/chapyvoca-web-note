@@ -16,6 +16,7 @@ import { SiteLink } from "../site/site-link";
 import { SupportChat, type ChatState } from "./support-chat";
 import "../home/home.css";
 import "../learn/learn.css";
+import "../account/account.css";
 import "./support.css";
 
 const REFRESH_MS = 5_000; // kiểu Messenger (add-launch-access): trả lời của đội ChapyVoca hiện sau vài giây; tab ẩn thì không hỏi
