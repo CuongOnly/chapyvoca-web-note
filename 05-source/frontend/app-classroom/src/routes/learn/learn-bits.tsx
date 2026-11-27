@@ -4,12 +4,11 @@
  * @exports LevelChips, SearchBox, Pager, PAGE_SIZE, pageOf, LoadState, SpeakBtn, StarBtn, Toggle, PREVIEW_VISIBLE, PreviewCurtain, BuyButton, AccessHold
  * @reuses learn/hsk-note, shared/{lock-banner,locked-help,pack-unlock,level-gate}, app/sale-open, shared/speak, site/site-icons, shell-context, shared/zh-store (Loadable)
  * @standards ALG-16 (không vẽ > 50 dòng), WCAG (radiogroup, nhãn, inert cho phần che), MOB (≥ 48 px), rule 13
- * @change openspec/changes/zh-learning, openspec/changes/fix-unlock-gate
+ * @change openspec/changes/zh-learning, openspec/changes/fix-unlock-gate, openspec/changes/add-quick-plans
  */
 import { isLockedLevel } from "@classplay/domain";
 import type { ZhLevel } from "@classplay/schemas";
 import { useEffect, useState, type ReactNode } from "react";
-import { navigate } from "../../app/router";
 import { useSaleOpen } from "../../app/sale-open";
 import { useT } from "../../app/shell-context";
 import { HskNote } from "./hsk-note";
@@ -17,6 +16,7 @@ import { Icon } from "../site/site-icons";
 import { canSpeak, speakZh } from "../shared/speak";
 import { LockBanner, useLockT } from "../shared/lock-banner";
 import { LockedHelp } from "../shared/locked-help";
+import { BuyPlanButton } from "../shared/buy-plan-button";
 import { useUnlocked } from "../shared/pack-unlock";
 import { useLevelAccess, useLevelGate, type LevelGate } from "../shared/level-gate";
 import type { Loadable } from "../shared/zh-store";
@@ -63,11 +63,10 @@ export function LevelChips({ levels, value, onChange }: { readonly levels: reado
 /** Số dòng hiển thị rõ trước khi che mờ ở cấp bị khoá. */
 export const PREVIEW_VISIBLE = 2;
 
-/** Nút "Mở khóa full 100%" → trang mua gói; chưa mở bán gói thì ẩn (bấm vào cũng không mua được). */
+/** Nút "Mở khóa full 100%" → trang Mua gói cũ (add-quick-plans); chưa mở bán / đã có gói thì ẩn. */
 export function BuyButton({ testId }: { readonly testId: string }): ReactNode {
   const lt = useLockT();
-  if (!useSaleOpen()) return null;
-  return <button type="button" className="hm-play ln-lock__go" onClick={() => { navigate("/mua-goi"); }} data-testid={testId}>{lt("lock.teaseCta")}</button>;
+  return <BuyPlanButton label={lt("lock.teaseCta")} testId={testId} />;
 }
 
 /** Lời dưới tiêu đề màn che: khoá tiến độ → học xong cấp trước (± mua gói); khoá trả phí → mua gói. */

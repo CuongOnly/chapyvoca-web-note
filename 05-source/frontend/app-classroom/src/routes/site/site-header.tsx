@@ -2,16 +2,19 @@
  * @file 05-source/frontend/app-classroom/src/routes/site/site-header.tsx
  * @purpose Đầu trang công khai "Glass Dock 2027": thanh kính mờ dính đầu trang (mảnh dần khi cuộn — CSS scroll-timeline, không JS), menu dạng điều khiển phân đoạn có biểu tượng + chấm sáng mục đang mở (Khu trò chơi mở danh sách game), thẻ học viên gọn với vòng XP quanh ảnh đại diện Google; khách thấy nút "Đăng nhập" nổi bật; đang kiểm phiên → khung shimmer (không hiện chữ sai)
  * @exports SiteHeader
- * @reuses site-nav, site-link, site-icons, app/account, shell-context (useT)
+ * @reuses site-nav, site-link, site-icons, app/account, shell-context (useT), shared/buy-plan-button (nút Mở full 100% → /mua-goi)
  * @standards WCAG (menu: aria-expanded, Esc đóng, bấm ngoài đóng), MOB-01..05 (≥ 48 px), rule 7
- * @change openspec/changes/modernize-google-account-ui
+ * @change openspec/changes/modernize-google-account-ui, openspec/changes/add-quick-plans
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useAccount } from "../../app/account";
 import { useT } from "../../app/shell-context";
 import { GoogleMark, Icon } from "./site-icons";
 import { SiteLink } from "./site-link";
 import { NAV_GAMES, NAV_MAIN } from "./site-nav";
+
+/** Nút "Mở full 100%" nạp lười (kiểm tra gói/mở bán không vào shell — ngân sách 250 KB). */
+const BuyPlanButton = lazy(() => import("../shared/buy-plan-button").then((m) => ({ default: m.BuyPlanButton })));
 
 const DEFAULT_AVATAR = "/brand/chapy-256.webp";
 /** Chu vi vòng XP (r = 21 trong khung 48). */
@@ -116,6 +119,7 @@ export function SiteHeader({ xp = 0, stars = 0 }: { readonly xp?: number; readon
             })}
           </ul>
         </nav>
+        <Suspense fallback={null}><BuyPlanButton label={t("site.buy")} className="sh-buy" testId="header-buy" /></Suspense>
         <LearnerChip xp={xp} stars={stars} />
       </div>
     </header>

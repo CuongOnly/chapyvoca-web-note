@@ -215,7 +215,7 @@
 - [add-progress-sync — "đã học" theo tài khoản (size M)](../openspec/changes/add-progress-sync/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-progress-sync/specs/learner-progress/spec.md)
 - [- [x] V0006 table + RLS, api.learner_save_progress, report.my_progress, SQL tests](../openspec/changes/add-progress-sync/tasks.md)
-- [add-quick-plans — bảng gói bật nhanh (1/2 của add-kept-levels)](../openspec/changes/add-quick-plans/proposal.md)
+- [add-quick-plans — một nút "Mở full 100%" dùng lại trang Mua gói cũ (1/2 của add-kept-level](../openspec/changes/add-quick-plans/proposal.md)
 - [Tasks: add-quick-plans](../openspec/changes/add-quick-plans/tasks.md)
 - [add-seo-admin — SEO từng trang + cấu hình SEO trong admin (size M)](../openspec/changes/add-seo-admin/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-seo-admin/specs/seo/spec.md)

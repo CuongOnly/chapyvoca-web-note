@@ -562,5 +562,6 @@
   "drive.busy": "Dừng trình chiếu / trò chơi để sao lưu.",
   "drive.error.denied": "Chapy chưa được cấp quyền Drive — bấm lại và chọn Cho phép nha.",
   "drive.error.network": "Chapy chưa nối được Google Drive — kiểm tra mạng rồi thử lại nha.",
-  "drive.error.script": "Chapy chưa mở được trang đăng nhập Google — kiểm tra mạng hoặc trình chặn quảng cáo nha."
+  "drive.error.script": "Chapy chưa mở được trang đăng nhập Google — kiểm tra mạng hoặc trình chặn quảng cáo nha.",
+  "site.buy": "Mở full 100%"
 }

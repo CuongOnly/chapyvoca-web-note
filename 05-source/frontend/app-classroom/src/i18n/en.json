@@ -562,5 +562,6 @@
   "drive.busy": "Stop presenting / the game to back up.",
   "drive.error.denied": "Drive access was not granted — try again and choose Allow.",
   "drive.error.network": "Could not reach Google Drive — check the network and try again.",
-  "drive.error.script": "Could not load Google sign-in — check the network or your ad blocker."
+  "drive.error.script": "Could not load Google sign-in — check the network or your ad blocker.",
+  "site.buy": "Unlock 100%"
 }

@@ -1,21 +1,16 @@
-# add-quick-plans — bảng gói bật nhanh (1/2 của add-kept-levels)
+# add-quick-plans — một nút "Mở full 100%" dùng lại trang Mua gói cũ (1/2 của add-kept-levels)
 
-Size: M (chỉ app-classroom). Chủ dự án đã duyệt 2026-11-27.
+Size: S/M (chỉ app-classroom). Chủ dự án chốt 2026-11-27: "tận dụng các thiết kế cũ" — không làm hộp thoại gói mới.
 
 ## What
-Nút "Mở khóa full 100%" (mọi chỗ khoá, màn che, Chapy trêu) và nút "Mua gói" trên thanh đầu trang mở một hộp thoại `<dialog>` liệt kê các gói (giá, giá gạch, giá/tháng, giá lần đầu nếu còn). Chọn gói → `/mua-goi?goi=<mã>`: trang mua đã có sẵn luồng tự tạo đơn cho gói đó (khách: đăng nhập Google rồi quay lại).
+Một nút "Mở full 100%" dùng chung ở mọi chỗ khoá, màn che, lời Chapy trêu và thanh đầu trang → trang Mua gói cũ `/mua-goi` (chọn gói → QR SePay, gói mở toàn bộ theo thời hạn). Ẩn khi chưa mở bán gói hoặc đã có gói còn hạn.
 
 ## Options
-- **A. `<dialog>` gốc, nạp lười (chunk checkout), dùng lại `?goi=`** — chọn: không thư viện mới, không đổi máy chủ, shell chỉ thêm một nút nhỏ.
-- B. Mua ngay trong hộp thoại (QR tại chỗ): nhân đôi luồng thanh toán — loại.
+- **A. Một nút → /mua-goi (thiết kế cũ)** — chọn theo chủ dự án; shell nhẹ.
+- B. Hộp thoại bảng gói bật lên — đã làm thử, bỏ (chủ dự án muốn dùng thiết kế cũ; shell 249.8/250 KB).
 
-## Design
-- `checkout/checkout-model.ts`: chuyển `priceOf`, `planName` (thuần) sang đây — dùng chung trang mua + hộp thoại.
-- `checkout/plans-source.ts`: `usePlans` (chuyển từ checkout-page).
-- `checkout/quick-plans.tsx`: `QuickPlans({ onClose })` — showModal, Esc/nền đóng, thẻ gói gọn, nút "Xem chi tiết" → `/mua-goi`.
-- `shared/quick-plans-button.tsx`: `QuickPlansButton` — ẩn khi chưa mở bán hoặc đã có gói; `React.lazy` hộp thoại.
-- `learn/learn-bits.tsx` `BuyButton` → `QuickPlansButton`; `site/site-header.tsx` thêm nút.
-- Chuẩn: UX-01 (một hành động), WCAG (dialog có nhãn, Esc), MOB (thẻ 1 cột ≤ 480 px, nút ≥ 48 px), ngân sách shell ≤ 250 KB.
+## Files
+`shared/buy-plan-button.tsx` (mới), `learn/learn-bits.tsx` (BuyButton dùng nút chung), `site/site-header.tsx` + `site/site.css` (nút đầu trang, ẩn ≤ 720 px), `i18n/{vi,en}.json` (`site.buy`), test `buy-plan-button.dom.test.ts`.
 
 ## Out of scope
-Giữ cấp vĩnh viễn (thay đổi `add-kept-levels` riêng).
+Giữ cấp đã học xong sau khi gói hết hạn → `add-kept-levels`.

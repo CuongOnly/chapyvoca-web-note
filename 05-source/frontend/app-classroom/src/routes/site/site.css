@@ -389,3 +389,13 @@
 .lg-gate__spin { inline-size: 28px; block-size: 28px; border-radius: 50%; border: 3px solid color-mix(in srgb, #3E8E3A 22%, transparent); border-block-start-color: #3E8E3A; animation: lg-spin .9s linear infinite; }
 @keyframes lg-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .lg-gate__spin { animation-duration: 3s; } }
+
+/* Nút "Mở full 100%" trên thanh đầu trang (add-quick-plans): chỉ hiện khi đang bán gói và chưa có gói; màn hẹp ẩn (mỗi chỗ khoá đã có nút riêng) */
+.sh-buy {
+  flex: none; min-block-size: 44px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 800 .9rem/1 var(--font-display); color: #fff;
+  background: linear-gradient(90deg, var(--sun-orange), var(--sun-coral));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--sun-coral) 35%, transparent);
+}
+.sh-buy:focus-visible { outline: 3px solid var(--sun-sky); outline-offset: 2px; }
+@media (max-width: 720px) { .sh-buy { display: none; } }
