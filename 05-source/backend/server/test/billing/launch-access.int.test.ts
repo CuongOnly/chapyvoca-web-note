@@ -1,6 +1,6 @@
 /**
  * @file 05-source/backend/server/test/billing/launch-access.int.test.ts
- * @purpose Spec add-launch-access qua HTTP: chưa mở bán (mặc định hẹn ngày) → khách + học viên nhận ĐỦ gói HSK 3+, mở khoá = true, không tạo đơn được; quản trị bật "mở bán ngay" → khách quay về bản xem trước. Tặng Chapy bó cỏ: khách tạo lượt tặng (QR không kèm số tiền), webhook nhận số tiền bất kỳ → "đã nhận" đúng số tiền; đánh giá 5 sao (khách + học viên), quản trị xem cả hai; học viên nhắn thẳng đội ChapyVoca → cuộc "cần người" trong hộp thư quản trị
+ * @purpose Spec add-launch-access qua HTTP: chưa mở bán (quản trị đặt "free"; mặc định nay là mở bán ngay) → khách + học viên nhận ĐỦ gói HSK 3+, mở khoá = true, không tạo đơn được; quản trị bật "mở bán ngay" → khách quay về bản xem trước. Tặng Chapy bó cỏ: khách tạo lượt tặng (QR không kèm số tiền), webhook nhận số tiền bất kỳ → "đã nhận" đúng số tiền; đánh giá 5 sao (khách + học viên), quản trị xem cả hai; học viên nhắn thẳng đội ChapyVoca → cuộc "cần người" trong hộp thư quản trị
  * @exports -
  * @reuses core/app/build-app, core/billing/sale-state, shared/testing/db
  * @standards CC-13, TS-03 (dữ liệu giả), SEC-04, ADR-0019
@@ -50,6 +50,7 @@ type Pack = { readonly preview: boolean; readonly rows: readonly unknown[] };
 
 describe("launch access", () => {
   it("before sales open signed-in learners get full HSK 3+ packs, guests only the preview, and no order can be made", async () => {
+    expect((await app.inject({ method: "POST", url: "/api/admin/settings/billing.saleMode", headers: admin, payload: { value: "free" } })).statusCode).toBeLessThan(300); // mặc định nay là "open" (2026-11-28) → đặt rõ giai đoạn chưa bán
     const full = (await app.inject({ method: "GET", url: "/api/learn/packs/grammar-3.json", headers: learner })).json<Pack>();
     expect(full).toMatchObject({ preview: false });
     expect(full.rows).toHaveLength(GRAMMAR_ROWS);

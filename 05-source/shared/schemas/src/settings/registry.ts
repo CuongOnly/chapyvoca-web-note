@@ -77,7 +77,7 @@ export const SETTINGS: readonly SettingDef[] = [
   def("content.practiceSessionSize", "content", z.number().int().min(5).max(30), 10),
   def("content.practiceMaxChars", "content", z.number().int().min(10).max(80), 60), // câu dài hơn không đưa vào luyện tập
   // Bán gói (add-launch-access, owner 2026-11-19): hẹn ngày mở bán (mặc định 30 ngày sau phát hành) / miễn phí không bán / mở bán ngay; chưa bán → mọi người học HSK 3+ miễn phí
-  def("billing.saleMode", "billing", z.enum(["scheduled", "free", "open"]), "scheduled"),
+  def("billing.saleMode", "billing", z.enum(["scheduled", "free", "open"]), "open"), // chủ dự án 2026-11-28: mở bán gói ngay (nút Mở full 100% hiện ở mọi chỗ khoá); quản trị vẫn đổi được
   def("billing.saleOpensAt", "billing", z.string().regex(/^\d{4}-\d{2}-\d{2}$/u), "2026-12-19"),
   def("billing.donate", "billing", z.boolean(), true), // nút "Tặng Chapy bó cỏ" ở chân trang khi chưa bán gói
   // Học tập: chế độ mở khóa (mặc định: học hết % bài/cấp trước HOẶC mua gói mở full 100%), % hoàn thành cấp/chủ đề trước (0 = tắt), bắt buộc chọn trình độ khi đăng ký, hộp đánh giá 5 sao
