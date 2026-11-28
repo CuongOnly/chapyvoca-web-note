@@ -19,7 +19,7 @@ Trình duyệt ──► chapyvoca.io.vn (Vercel: web + /admin)
 | Thành phần | Ở đâu | Tên |
 |---|---|---|
 | Web (app học + `/admin`) | Vercel | project `chapy-voca-7tos` (team `cuongonlys-projects`), deploy khi push nhánh `main` |
-| API | Render | web service `chapyvoca` (Native Node 24), deploy khi push `main` hoặc bấm *Manual Deploy* |
+| API | Render | web service `chapyvoca` / **`chapyvoca-0`** (`srv-dbov26m7bikc73ac2v7g`, `https://chapyvoca.onrender.com`, Native Node 24) — **CHỈ deploy trên `chapyvoca-0`, tuyệt đối KHÔNG dùng `chapyvoca-1`** |
 | Database | Neon | project `chapyvoca-0`, database `neondb`, endpoint `ep-ancient-mode-azl6gljf` (vùng `ap-southeast-1`) |
 | Đăng nhập Google | Google Cloud → Google Auth Platform | OAuth client "Web Chapyvoca" (Client ID đuôi `…190.apps.googleusercontent.com`) |
 | Tên miền | nhà đăng ký `.io.vn` | DNS trỏ về Vercel |
