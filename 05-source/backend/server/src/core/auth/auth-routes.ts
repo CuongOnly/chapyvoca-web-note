@@ -29,6 +29,8 @@ const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
 const OK = 200;
 const NOT_FOUND = 404;
+const METHOD_NOT_ALLOWED = 405;
+const HEAD_OK = "/ok"; // chỉ máy theo dõi uptime được HEAD (giữ hạn mức gọi của các đường khác như cũ)
 
 type Body = Record<string, unknown>;
 const bodyOf = (req: FastifyRequest): Body => (typeof req.body === "object" && req.body !== null ? { ...req.body } : {});
@@ -49,7 +51,8 @@ function outgoingHeaders(req: FastifyRequest): Headers {
 
 /** Gọi Better Auth. */
 async function call(o: AuthRouteOptions, req: FastifyRequest, path: string, body: Body): Promise<Response> {
-  const init: RequestInit = { method: req.method, headers: outgoingHeaders(req), ...(req.method === "GET" ? {} : { body: outgoingBody(path, body) }) };
+  const method = req.method === "HEAD" ? "GET" : req.method; // HEAD (máy theo dõi uptime): Better Auth chỉ có GET; Fastify tự bỏ thân khi trả HEAD — trước đây gắn thân vào HEAD → Request ném lỗi → 500
+  const init: RequestInit = { method, headers: outgoingHeaders(req), ...(method === "GET" ? {} : { body: outgoingBody(path, body) }) };
   return o.auth.handler(new Request(new URL(req.url, o.baseURL), init));
 }
 
@@ -93,6 +96,7 @@ async function other(o: AuthRouteOptions, req: FastifyRequest, reply: FastifyRep
   const raw = req.url.split("?")[0] ?? "";
   if (new URL(req.url, o.baseURL).pathname !== raw) return reply.code(NOT_FOUND).send(errorBody("error.notFound", req.id)); // chặn ../ và %2e: đường dẫn phải đã chuẩn hoá
   const path = raw.slice(PREFIX.length);
+  if (req.method === "HEAD" && path !== HEAD_OK) return reply.code(METHOD_NOT_ALLOWED).send();
   const body = bodyOf(req);
   const gate = await mfaGate(o, req, path, body);
   if (gate.deny !== null) return reply.code(gate.deny).send(errorBody("error.auth.required", req.id));

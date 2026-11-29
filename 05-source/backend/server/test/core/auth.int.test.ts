@@ -164,3 +164,14 @@ describe("accounts (Better Auth)", () => {
     await expect(createPlatformAdmin(auth, { name: "Khác", email: "qt2@example.test", password: PW }, Date.now())).rejects.toThrow(/already exists/);
   });
 });
+
+describe("uptime monitor on /api/auth/ok", () => {
+  it("answers HEAD as well as GET (UptimeRobot sends HEAD; a body on HEAD used to crash with 500)", async () => {
+    const get = await app.inject({ method: "GET", url: "/api/auth/ok" });
+    expect(get.statusCode, get.body).toBe(200);
+    const head = await app.inject({ method: "HEAD", url: "/api/auth/ok" });
+    expect(head.statusCode, head.body).toBe(200);
+    expect(head.body).toBe("");
+    expect((await app.inject({ method: "HEAD", url: "/api/auth/get-session" })).statusCode).toBe(405); // HEAD chỉ cho /ok
+  });
+});
