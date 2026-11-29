@@ -90,7 +90,15 @@ Mật khẩu nên tạo bằng `node -e "console.log(require('crypto').randomByt
 3. Kiểm tra trực tiếp trên URL mới: `https://<server mới>/api/health` phải trả `{"status":"ok"}` và `https://<server mới>/api/auth/ok` phải trả `{"ok":true}`.
 4. Sửa `vercel.json` → `rewrites` `/api/:path*` sang URL server mới, push `main`.
 5. Thử đăng nhập Google và mở trang Mua gói trên domain thật rồi mới tắt server cũ.
-6. Gói miễn phí của Render "ngủ" sau 15 phút không dùng; lần mở đầu chậm 30–60 giây (web đã hiện "máy chủ đang thức dậy" và tự thử lại). Muốn hết chậm thì dùng gói trả phí.
+6. Gói miễn phí của Render "ngủ" sau 15 phút không dùng; lần mở đầu chậm 30–60 giây (web đã hiện "máy chủ đang thức dậy" và tự thử lại). Muốn hết chậm thì dùng gói trả phí, hoặc giữ server thức bằng lịch gọi miễn phí (mục 5a).
+
+### 5a. Giữ server Render thức (UptimeRobot, chủ dự án chọn 2026-11-29)
+
+1. Đăng ký miễn phí tại uptimerobot.com → *New monitor*.
+2. Monitor type **HTTP(s)**; URL **`https://chapyvoca.onrender.com/api/auth/ok`** (gọi thẳng Render, không qua Vercel; không đụng database nên Neon vẫn được ngủ); interval **5 minutes**; tên "ChapyVoca API".
+3. (Tuỳ chọn) Bật báo email khi down — đây cũng là cảnh báo server chết.
+4. Gói miễn phí Render có **750 giờ/tháng cho cả tài khoản**: một service chạy suốt ≈ 744 giờ. Chỉ để **một** service miễn phí chạy (`chapyvoca-0`); service khác (vd. `chapyvoca-1`) phải *Suspend*, nếu không sẽ hết giờ giữa tháng.
+5. Kiểm tra: sau 30 phút không ai dùng, mở `https://chapyvoca.io.vn` → đăng nhập Google phải nhanh (vài giây).
 
 ## 6. Dựng database mới (Neon project / branch mới)
 
