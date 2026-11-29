@@ -276,6 +276,8 @@
 - [Tasks](../openspec/changes/fix-layout-shift/tasks.md)
 - [Proposal: Sửa toàn bộ lỗi thiếu CSS ở các route & component nạp lười](../openspec/changes/fix-missing-route-css/proposal.md)
 - [Tasks: fix-missing-route-css](../openspec/changes/fix-missing-route-css/tasks.md)
+- [fix-slow-sign-in — đăng nhập Google chậm, quay lại web không nhận tài khoản cũ, trang học ](../openspec/changes/fix-slow-sign-in/proposal.md)
+- [Tasks: fix-slow-sign-in](../openspec/changes/fix-slow-sign-in/tasks.md)
 - [Proposal](../openspec/changes/fix-speech-listen/proposal.md)
 - [Spec Delta](../openspec/changes/fix-speech-listen/specs/ui-sunny-shell/spec.md)
 - [Tasks](../openspec/changes/fix-speech-listen/tasks.md)

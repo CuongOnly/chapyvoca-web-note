@@ -2,13 +2,14 @@
  * @file 05-source/frontend/app-classroom/src/app/account.ts
  * @purpose Tài khoản học viên phía trình duyệt: đọc phiên + hồ sơ (GET /api/learner/profile, một lần mỗi lần mở trang, chỉ trên trang công khai), lưu hồ sơ, đăng nhập Google (chuyển hướng), đăng xuất; cấp HSK đã chọn lưu bản sao (preferences "hskLevel") để bảng học ưu tiên ngay cả khi offline — không giữ email
  * @exports useAccount, AccountState, loadAccount, retryAccount, saveProfile, startGoogleSignIn, signOutAccount, switchGoogleAccount, usePreferredLevel, preferredLevelOf
- * @reuses @classplay/api-client (nạp lười: getLearnerProfile, saveLearnerProfile, signInWithGoogle, signOut), app/presence (nạp lười), @classplay/storage (preferences)
+ * @reuses app/account-snapshot (nhận lại học viên ngay khi mở lại trang), @classplay/api-client (nạp lười: getLearnerProfile, saveLearnerProfile, signInWithGoogle, signOut), app/presence (nạp lười), @classplay/storage (preferences)
  * @standards SEC-01 (không S1 trong bộ nhớ/lưu trữ), rule 5 (không gọi mạng ở chế độ lớp học — chỉ trang công khai gọi), CC-05, ADR-0017
- * @change openspec/changes/add-google-sign-in
+ * @change openspec/changes/add-google-sign-in, openspec/changes/fix-slow-sign-in
  */
 import type { LearnerProfile, ZhLevel } from "@classplay/schemas";
 import { createDexiePreferenceStore } from "@classplay/storage";
 import { useEffect, useSyncExternalStore } from "react";
+import { clearSnap, readSnap, writeSnap } from "./account-snapshot";
 
 /** Trạng thái tài khoản. `guest.offline` = không tới được máy chủ (đang khởi động / mất mạng) — khác với "chưa đăng nhập". */
 export type AccountState =
@@ -18,10 +19,13 @@ export type AccountState =
 
 /** Gợi ý phiên lần trước (preferences "signedIn" = "0"/"1", không có dữ liệu cá nhân): khách quay lại thấy lời mời ngay, không phải chờ máy chủ. */
 const writeHint = (v: "0" | "1"): void => { void createDexiePreferenceStore().set("signedIn", v).catch(() => undefined); };
-/** Đọc gợi ý: lần trước là khách và máy chủ chưa trả lời → hiện khách ngay (máy chủ vẫn được hỏi, kết quả thật sẽ ghi đè). */
+/** Đọc gợi ý khi máy chủ chưa trả lời (kết quả thật luôn ghi đè): lần trước là học viên + có bản tóm tắt → nhận lại tài khoản NGAY (máy chủ ngủ dậy chậm không làm treo trang); lần trước là khách → hiện khách ngay. */
 async function applyHint(): Promise<void> {
   try {
-    if ((await createDexiePreferenceStore().get("signedIn")) === "0" && state.kind === "loading") set({ kind: "guest" });
+    const hint = await createDexiePreferenceStore().get("signedIn");
+    const snap = hint === "1" ? await readSnap() : null;
+    if (state.kind !== "loading") return;
+    if (snap) { set({ kind: "learner", ...snap }); rememberLevel(preferredLevelOf(snap.profile)); } else if (hint === "0") set({ kind: "guest" });
   } catch {
     // không có IndexedDB
   }
@@ -88,9 +92,9 @@ async function cachedLevel(): Promise<void> {
 /** Máy chủ trả lời "chưa đăng nhập" (khác với không tới được máy chủ). */
 const isSignedOut = (status: number): boolean => status === HTTP_UNAUTHORIZED || status === HTTP_FORBIDDEN;
 
-/** Không tới được máy chủ: khách tạm thời (giữ gợi ý cũ) + hẹn thử lại nền. */
+/** Không tới được máy chủ: đang hiện học viên từ bản tóm tắt → giữ nguyên (không đá ra); còn lại → khách tạm thời; hẹn thử lại nền. */
 function scheduleRetry(): void {
-  set({ kind: "guest", offline: true });
+  if (state.kind !== "learner") set({ kind: "guest", offline: true });
   if (retries >= RETRY_MAX || retryTimer !== undefined) return;
   const wait = Math.min(RETRY_CAP_MS, RETRY_BASE_MS * 2 ** retries);
   retries += 1;
@@ -101,6 +105,7 @@ function scheduleRetry(): void {
 function signedOutOrRetry(status: number): void {
   if (!isSignedOut(status)) { scheduleRetry(); return; }
   writeHint("0");
+  void clearSnap(); // phiên đã hết / đã đăng xuất nơi khác
   set({ kind: "guest" });
 }
 
@@ -119,7 +124,9 @@ export async function loadAccount(force = false): Promise<void> {
 function signedIn(v: { readonly googleName: string; readonly googleImage?: string | null | undefined; readonly googleLinked?: boolean | undefined; readonly profile: LearnerProfile | null }): void {
   retries = 0;
   writeHint("1");
-  set({ kind: "learner", googleName: v.googleName, googleImage: v.googleImage ?? null, googleLinked: v.googleLinked ?? true, profile: v.profile });
+  const snap = { googleName: v.googleName, googleImage: v.googleImage ?? null, googleLinked: v.googleLinked ?? true, profile: v.profile };
+  writeSnap(snap);
+  set({ kind: "learner", ...snap });
   rememberLevel(preferredLevelOf(v.profile));
   startPresence();
   if (v.profile) startSync(); // XP trên máy → tài khoản (cần hồ sơ để lên bảng thi đua)
@@ -129,7 +136,7 @@ function signedIn(v: { readonly googleName: string; readonly googleImage?: strin
 export function retryAccount(): void {
   if (retryTimer !== undefined) { clearTimeout(retryTimer); retryTimer = undefined; }
   retries = 0;
-  set({ kind: "loading" });
+  if (state.kind !== "learner") set({ kind: "loading" });
   void loadAccount(true);
 }
 
@@ -137,25 +144,37 @@ export function retryAccount(): void {
 export async function saveProfile(p: LearnerProfile): Promise<boolean> {
   const r = await api().then((m) => m.saveLearnerProfile({ body: p })).catch(() => null);
   if (!r?.ok) return false;
-  if (state.kind === "learner") set({ ...state, profile: p });
+  if (state.kind === "learner") { set({ ...state, profile: p }); writeSnap({ ...state, profile: p }); }
   rememberLevel(preferredLevelOf(p));
   startSync();
   return true;
 }
 
-/** Bắt đầu đăng nhập Google (chuyển trang); false khi server chưa bật Google / lỗi mạng. */
+/** Lỗi của máy chủ đang thức dậy / proxy chờ quá lâu / chớp mạng → thử lại (lỗi khác như Google chưa bật thì báo ngay). */
+const WAKING: ReadonlySet<number> = new Set([0, 502, 503, 504]);
+const SIGN_IN_TRIES = 3;
+const SIGN_IN_GAP_MS = 3000;
+
+/** Bắt đầu đăng nhập Google (chuyển trang); máy chủ đang ngủ dậy → tự thử lại tối đa 3 lần; false khi server chưa bật Google / vẫn không tới được. */
 export async function startGoogleSignIn(back = "/ca-nhan"): Promise<boolean> {
-  const r = await api().then((m) => m.signInWithGoogle(back, "/ca-nhan?loi=google")).catch(() => null);
-  if (!r?.ok) return false;
-  writeHint("1"); // quay về từ Google: chờ kiểm phiên, không nháy lời mời đăng nhập (đăng nhập hỏng → 401 ghi lại "0")
-  location.assign(r.value);
-  return true;
+  for (let i = 0; i < SIGN_IN_TRIES; i += 1) {
+    const r = await api().then((m) => m.signInWithGoogle(back, "/ca-nhan?loi=google")).catch(() => null);
+    if (r?.ok) {
+      writeHint("1"); // quay về từ Google: chờ kiểm phiên, không nháy lời mời đăng nhập (đăng nhập hỏng → 401 ghi lại "0")
+      location.assign(r.value);
+      return true;
+    }
+    if (r && !WAKING.has(r.error.status)) return false;
+    await new Promise((done) => { setTimeout(done, SIGN_IN_GAP_MS); });
+  }
+  return false;
 }
 
 /** Đăng xuất học viên. */
 export async function signOutAccount(): Promise<void> {
   await api().then((m) => m.signOut()).catch(() => null);
   writeHint("0");
+  await clearSnap(); // máy dùng chung: xoá xong mới coi là đã đăng xuất
   set({ kind: "guest" });
 }
 
