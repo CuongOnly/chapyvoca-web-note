@@ -34,6 +34,7 @@ export { adminSetHelpArticle } from "./admin-set-help-article.api";
 export { adminDeleteHelpArticle } from "./admin-delete-help-article.api";
 export { getAssistantSettings } from "./get-assistant-settings.api";
 export { adminSetAssistantSettings } from "./admin-set-assistant-settings.api";
+export { adminSetPlanDiscount } from "./admin-set-plan-discount.api";
 export { getAdminActivityStats } from "./get-admin-activity-stats.api";
 export { getAdminUsers } from "./get-admin-users.api";
 export { getAdminSessions } from "./get-admin-sessions.api";

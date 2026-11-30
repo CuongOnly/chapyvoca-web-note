@@ -197,3 +197,14 @@
 /* Trình sửa nội dung HSK: ô dài chiếm cả hàng + ghi chú định dạng */
 .ad-field--wide { grid-column: 1 / -1; }
 .ad-hint { display: block; margin-block-start: 4px; color: var(--color-muted); font-size: .85rem; line-height: 1.4; }
+
+/* Giá các gói (admin-configure-plan-discounts) */
+.ad-plans { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ad-plan { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--color-muted) 35%, transparent); border-radius: 12px; }
+.ad-plan__name { font-weight: 800; min-inline-size: 7rem; }
+.ad-plan__list, .ad-plan__new { color: var(--color-muted); }
+.ad-plan__pct { display: inline-flex; gap: 6px; align-items: center; }
+.ad-plan__pct input { inline-size: 5rem; min-block-size: 48px; }
+.ad-plan .cp-button { min-block-size: 48px; }
+.ad-plan__ok { color: var(--color-accent); }
+.ad-plan__err { color: var(--color-danger); }

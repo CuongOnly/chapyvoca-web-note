@@ -2,14 +2,15 @@
  * @file 05-source/frontend/app-admin/src/settings/settings-page.tsx
  * @purpose Trang cài đặt: tải giá trị đã đặt, hiện mọi cài đặt của registry theo 4 nhóm; lưu/đặt lại từng cài đặt (server kiểm lại)
  * @exports SettingsPage
- * @reuses api-client (getAdminSettings, setSiteSetting, resetSiteSetting, toUserMessageKey), @classplay/schemas (SETTINGS, SETTING_GROUPS), settings/setting-field
+ * @reuses settings/plan-discounts (giá các gói), api-client (getAdminSettings, setSiteSetting, resetSiteSetting, toUserMessageKey), @classplay/schemas (SETTINGS, SETTING_GROUPS), settings/setting-field
  * @standards ADR-0013, rule 7, CC-01
- * @change openspec/changes/add-admin-console
+ * @change openspec/changes/add-admin-console, openspec/changes/admin-configure-plan-discounts
  */
 import { getAdminSettings, resetSiteSetting, setSiteSetting, toUserMessageKey } from "@classplay/api-client";
 import { SETTING_GROUPS, SETTINGS } from "@classplay/schemas";
 import { useEffect, useState } from "react";
 import { t } from "../i18n/t";
+import { PlanDiscounts } from "./plan-discounts";
 import { SettingField } from "./setting-field";
 
 type Stored = ReadonlyMap<string, { readonly value: unknown; readonly by: string; readonly at: string }>;
@@ -48,6 +49,7 @@ export function SettingsPage() {
           })}
         </section>
       ))}
+      <PlanDiscounts />
     </div>
   );
 }

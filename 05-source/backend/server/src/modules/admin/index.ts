@@ -50,6 +50,7 @@ import { route as adminSetHelpArticle } from "./admin-set-help-article/route";
 import { route as adminDeleteHelpArticle } from "./admin-delete-help-article/route";
 import { route as getAssistantSettings } from "./get-assistant-settings/route";
 import { route as adminSetAssistantSettings } from "./admin-set-assistant-settings/route";
+import { route as adminSetPlanDiscount } from "./admin-set-plan-discount/route";
 
 import { route as getAdminActivityStats } from "./get-admin-activity-stats/route";
 import { route as getAdminUsers } from "./get-admin-users/route";
@@ -58,4 +59,4 @@ import { route as getAdminSessions } from "./get-admin-sessions/route";
 import { route as getSupportRatings } from "./get-support-ratings/route";
 import { route as setFreeAccess } from "./set-free-access/route";
 
-export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, exportWords, importWordsPreview, importWordsApply, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings, setFreeAccess, getAdminCareers, getAdminCareer, exportCareer, importCareerPreview, importCareerApply, adminResetCareer, getAdminFeedback, getAdminPackItems, adminSetPackItem, adminResetPackItem, exportPackItems, importPackPreview, importPackApply];
+export const adminModule: readonly RouteDef[] = [adminCreateSchool, adminCreateTeacher, adminReissueEnrollment, exportMessages, getAdminAudit, getAdminSchools, getAdminSettings, getMessages, importMessagesApply, importMessagesPreview, resetSiteSetting, setMessageEn, setSiteSetting, adminSetWord, adminDeleteWord, exportWords, importWordsPreview, importWordsApply, getSupportInbox, getAdminSupportThread, adminSupportReply, adminSupportStatus, adminSupportDelete, getHelpArticles, adminSetHelpArticle, adminDeleteHelpArticle, getAssistantSettings, adminSetAssistantSettings, adminSetPlanDiscount, getAdminActivityStats, getAdminUsers, getAdminSessions, getSupportRatings, setFreeAccess, getAdminCareers, getAdminCareer, exportCareer, importCareerPreview, importCareerApply, adminResetCareer, getAdminFeedback, getAdminPackItems, adminSetPackItem, adminResetPackItem, exportPackItems, importPackPreview, importPackApply];

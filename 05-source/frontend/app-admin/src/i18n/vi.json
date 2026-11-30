@@ -407,5 +407,13 @@
   "admin.enrol.guide.s5": "Gõ 6 số đang hiện vào ô “Mã 6 số trong ứng dụng xác thực” ngay bên dưới rồi bấm Xác nhận.",
   "admin.enrol.guide.phone": "Đang mở trang này ngay trên điện thoại đã cài ứng dụng?",
   "admin.enrol.guide.wrong": "Báo sai mã? Chờ ứng dụng đổi sang số mới rồi gõ lại nhanh, và để giờ điện thoại ở chế độ “Tự động”.",
-  "admin.enrol.guide.private": "🔒 Khoá này như chìa khoá nhà: không chụp màn hình gửi người khác, không dán lên mạng hay vào khung chat."
+  "admin.enrol.guide.private": "🔒 Khoá này như chìa khoá nhà: không chụp màn hình gửi người khác, không dán lên mạng hay vào khung chat.",
+  "admin.plans.title": "Giá các gói",
+  "admin.plans.note": "Đặt % giảm cho từng gói; giá bán = giá niêm yết × (100 − %). Áp dụng ngay cho đơn mới, đơn đã tạo giữ giá cũ. Mỗi lần lưu được ghi vào nhật ký.",
+  "admin.plans.months": "Gói {n} tháng",
+  "admin.plans.list": "Niêm yết {price}",
+  "admin.plans.percent": "% giảm",
+  "admin.plans.preview": "Giá mới: {price}",
+  "admin.plans.invalid": "Nhập số nguyên 0–99",
+  "admin.plans.saved": "Đã lưu — giá bán {price}"
 }

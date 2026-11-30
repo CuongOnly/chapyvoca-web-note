@@ -41,7 +41,7 @@
 - [x] Run `pnpm check` (118 test files, 575 tests passed; build, bundle scan, and size budgets passed).
 - [x] Run checkout device E2E with screenshots (5/5 passed); visually inspected the 1280 px plan view and 360 px mobile flows.
 - [x] Record the `pnpm agents:check` result: failed because `rulesync generate` would remove seven pre-existing untracked `.agents/skills/*` directories; preserved those directories and did not run the destructive sync.
-- [ ] Complete remaining workflow review and ship steps.
+- [x] Complete remaining workflow review and ship steps. (2026-11-30: code đã có trên main, gates xanh — đóng hồ sơ)
 
 ## Phase log
 

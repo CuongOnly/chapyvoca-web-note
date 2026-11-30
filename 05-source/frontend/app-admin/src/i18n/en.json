@@ -407,5 +407,13 @@
   "admin.enrol.guide.s5": "Type the 6 digits into “6-digit code from your authenticator app” below and press Verify.",
   "admin.enrol.guide.phone": "Already on the phone that has the app?",
   "admin.enrol.guide.wrong": "Code rejected? Wait for a new code and type it quickly; set your phone clock to “Automatic”.",
-  "admin.enrol.guide.private": "🔒 Treat this key like a house key: never screenshot it to others or paste it online or into a chat."
+  "admin.enrol.guide.private": "🔒 Treat this key like a house key: never screenshot it to others or paste it online or into a chat.",
+  "admin.plans.title": "Plan prices",
+  "admin.plans.note": "Set a discount % per plan; price = list price × (100 − %). Applies to new orders at once; existing orders keep their amount. Every save is audited.",
+  "admin.plans.months": "{n}-month plan",
+  "admin.plans.list": "List {price}",
+  "admin.plans.percent": "Discount %",
+  "admin.plans.preview": "New price: {price}",
+  "admin.plans.invalid": "Enter a whole number 0–99",
+  "admin.plans.saved": "Saved — price {price}"
 }

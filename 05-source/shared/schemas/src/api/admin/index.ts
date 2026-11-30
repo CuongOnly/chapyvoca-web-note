@@ -35,6 +35,7 @@ export { adminSetHelpArticleContract } from "./admin-set-help-article.contract";
 export { adminDeleteHelpArticleContract } from "./admin-delete-help-article.contract";
 export { getAssistantSettingsContract } from "./get-assistant-settings.contract";
 export { adminSetAssistantSettingsContract } from "./admin-set-assistant-settings.contract";
+export { adminSetPlanDiscountContract } from "./admin-set-plan-discount.contract";
 export { getAdminActivityStatsContract } from "./get-admin-activity-stats.contract";
 export { getAdminUsersContract } from "./get-admin-users.contract";
 export { getAdminSessionsContract } from "./get-admin-sessions.contract";
