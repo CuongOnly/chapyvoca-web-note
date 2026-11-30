@@ -95,7 +95,10 @@ function offline() {
 export default defineConfig({
   plugins: [react(), cspMeta(), moveSourceMaps(), dropLockedPacks(), offline()],
   envPrefix: "VITE_PUBLIC_",
-  define: { "import.meta.env.VITE_PUBLIC_DRIVE_CLIENT_ID": JSON.stringify(driveClientId()) }, // ADR-0020 §5: chỉ mã OAuth client hợp lệ vào bản build
+  define: {
+    "import.meta.env.VITE_PUBLIC_DRIVE_CLIENT_ID": JSON.stringify(driveClientId()), // ADR-0020 §5: chỉ mã OAuth client hợp lệ vào bản build
+    __APP_BUILD__: JSON.stringify(process.env["VERCEL_GIT_COMMIT_SHA"] ?? new Date().toISOString()), // fix-app-update: bản build đổi → dọn bộ đệm trên máy người dùng
+  },
   ssr: { noExternal: true }, // build-time prerender bundles React as ESM (react-dom/static is CJS in Node)
   build: {
     sourcemap: "hidden", target: "es2022", assetsInlineLimit: 0,
