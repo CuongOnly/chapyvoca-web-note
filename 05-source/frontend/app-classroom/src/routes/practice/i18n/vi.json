@@ -76,5 +76,7 @@
   "practice.range": "Câu {from}–{to} / {total} của cấp · từ dễ tới khó nè",
   "practice.levelDone": "Bạn đã luyện hết {n} câu của cấp này!",
   "practice.nextLevel": "Lên HSK {level} →",
-  "practice.restart": "Luyện lại từ đầu"
+  "practice.restart": "Luyện lại từ đầu",
+  "practice.hint": "Gợi ý",
+  "practice.hintWrong": "Chữ này gõ sai"
 }

@@ -98,3 +98,14 @@
 
 /* Đổi cấp ở Luyện dịch: chỗ giữ khi tải bằng chiều cao thẻ dịch (≈ 380 px) — không phải cả màn như danh sách dài (fix-layout-shift) */
 .pr-stage .ln-msg--hold { min-block-size: 380px; }
+
+/* Gợi ý khi gõ chậm (upgrade-translate-hints): chữ sai đỏ + gạch sóng + ✗ (rule 8), cụm kế tiếp mờ có pinyin dòng dưới */
+.pr-hint { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--sun-orange) 55%, transparent); background: color-mix(in srgb, var(--sun-soft) 60%, var(--color-surface-raised)); }
+.pr-hint__label { font-size: .85rem; font-weight: 800; color: var(--color-muted); }
+.pr-hint__typed { margin: 0; font-size: 1.4rem; letter-spacing: .04em; }
+.pr-hint__bad { color: color-mix(in srgb, var(--sun-coral) 80%, var(--color-on-surface)); text-decoration: underline wavy color-mix(in srgb, var(--sun-coral) 80%, transparent); text-underline-offset: 6px; }
+.pr-hint__x { font-size: .7em; vertical-align: super; margin-inline-start: 1px; }
+.pr-hint__next { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 0; }
+.pr-hint__word { display: inline-grid; justify-items: center; opacity: .5; }
+.pr-hint__zh { font-size: 1.5rem; line-height: 1.2; }
+.pr-hint__py { font-size: .85rem; color: var(--color-muted); }

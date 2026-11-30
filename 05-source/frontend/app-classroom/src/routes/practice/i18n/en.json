@@ -76,5 +76,7 @@
   "practice.range": "Sentences {from}–{to} of {total} in this level · easy to hard",
   "practice.levelDone": "You have practised all {n} sentences of this level!",
   "practice.nextLevel": "Go to HSK {level} →",
-  "practice.restart": "Start the level again"
+  "practice.restart": "Start the level again",
+  "practice.hint": "Hint",
+  "practice.hintWrong": "This character is wrong"
 }

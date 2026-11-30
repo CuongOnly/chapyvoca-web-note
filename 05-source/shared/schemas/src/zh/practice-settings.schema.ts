@@ -9,15 +9,15 @@
 import { z } from "zod";
 import { ZH_LEVELS } from "./zh-pack.schema";
 
-/** Giới hạn thời gian mỗi câu (giây; 0 = tắt). */
-export const PRACTICE_TIME_LIMITS = [0, 10, 15, 20, 30, 45, 60] as const;
+/** Giới hạn thời gian mỗi câu (giây; 0 = tắt) — chủ dự án 2026-11-30: bỏ 10–30 s, bắt đầu từ 45 s (đã có gợi ý từ khi chậm). */
+export const PRACTICE_TIME_LIMITS = [0, 45, 60, 90] as const;
 
 /** Cài đặt Luyện dịch (TAB 4 + số lần lặp lại + lựa chọn trên trang). */
 export const practiceSettingsSchema = z.object({
   mode: z.enum(["type", "tiles", "speak"]).catch("type"),
   source: z.enum(["sentences", "examples"]).catch("sentences"),
   level: z.enum(ZH_LEVELS).catch("1"),
-  timeLimit: z.union([z.literal(0), z.literal(10), z.literal(15), z.literal(20), z.literal(30), z.literal(45), z.literal(60)]).catch(20),
+  timeLimit: z.union([z.literal(0), z.literal(45), z.literal(60), z.literal(90)]).catch(45), // cài đặt cũ 10/15/20/30 s → 45 s
   onTimeout: z.enum(["requeue", "warn"]).catch("requeue"),
   speakTiles: z.boolean().catch(true),
   keyboard: z.enum(["device", "web"]).catch("device"),
