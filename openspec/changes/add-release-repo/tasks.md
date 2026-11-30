@@ -7,7 +7,7 @@
 ## Files
 - `00-bootstrap/30-tools/release/make-release.mjs`
 - `06-testing/60-repo-gates/release-allowlist.test.ts`
-- `07-deployment/DEPLOY-RUNBOOK.md` (mục 10)
+- `07-deployment/DEPLOY-RUNBOOK.md` (mục 11)
 
 ## Checklist
 - [x] bản thử cài + build như Vercel/Render (2026-11-30: install --frozen-lockfile, pnpm build, build:site OK — 257 tệp classroom + 4 admin; server dist/main.js)

@@ -180,25 +180,24 @@ Rồi kiểm tra trên trình duyệt:
 - Không commit `.env`, `.vercel/`, file `.xlsx` hay ảnh nháp.
 - Search Console + Bing Webmaster: xác minh domain, gửi sitemap, *Request indexing* trang chủ.
 
-## 10. Repo bản chạy web (chủ dự án chọn 2026-11-30)
+## 11. Hai repo GitHub (chủ dự án chọn 2026-11-30)
 
-Repo phát triển (`CuongOnly/ChapyVoca`) giữ đủ test, kế hoạch, tài liệu, cấu hình AI. Web triển khai từ một **repo riêng chỉ chứa file cần để build và chạy**, sinh tự động — không sửa tay trong repo đó.
+| Repo | Chứa gì | Ai dùng |
+|---|---|---|
+| `CuongOnly/ChapyVoca` | **chỉ** file cần để build + chạy web (không test, kế hoạch, tài liệu, cấu hình AI) | Vercel + Render `chapyvoca-0` triển khai từ đây — dashboard không đổi gì |
+| `CuongOnly/chapyvoca-web-note` | bản phát triển đầy đủ + lịch sử (test, openspec, tài liệu, .claude/.agents) | nơi push code hằng ngày (`origin` trong `D:\Source\myapp\chapySync`) |
 
-**Lần đầu**
-1. Trên GitHub tạo repo **trống, riêng tư** (vd. `chapyvoca-web`), không thêm README.
-2. Trên máy:
+`ChapyVoca` được sinh tự động — **không sửa tay**, không push `main` phát triển vào đó (trong `chapySync` nó là remote `web`). Bản làm việc: `D:\Source\myapp\chapyvoca-release`.
+
+**Mỗi lần phát hành**
+1. Push bản phát triển: `git push origin main` (CI chạy test trên `chapyvoca-web-note`).
+2. Có migration mới → áp cơ sở dữ liệu **trước** (mục 6, `pnpm db:apply`).
+3. Sinh, kiểm, đẩy bản chạy web:
    ```bat
-   cd D:\Source\myapp
-   git clone https://github.com/<tài khoản>/chapyvoca-web.git
-   cd chapySync
-   node 00-bootstrap/30-tools/release/make-release.mjs ..\chapyvoca-web --commit "chore(release): first release"
+   cd D:\Source\myapp\chapySync
+   node 00-bootstrap/30-tools/release/make-release.mjs ..\chapyvoca-release
+   cd ..\chapyvoca-release
+   pnpm install --frozen-lockfile && pnpm build && pnpm build:site
+   git add -A && git commit -m "chore(release): <nội dung>" && git push
    ```
-3. **Vercel** → project → *Settings → Git*: *Disconnect* repo cũ, *Connect* `chapyvoca-web` (nhánh `main`). Build command / output giữ nguyên (đọc từ `vercel.json`).
-4. **Render** `chapyvoca-0` → *Settings → Build & Deploy → Repository*: đổi sang `chapyvoca-web` (nhánh `main`), Root Directory để trống. Biến môi trường giữ nguyên.
-5. Kiểm tra theo mục 9.
-
-**Mỗi lần cập nhật**: push repo phát triển như thường (CI chạy test), rồi
-```bat
-node 00-bootstrap/30-tools/release/make-release.mjs ..\chapyvoca-web --commit "chore(release): <nội dung>"
-```
-Vercel/Render tự triển khai khi repo bản chạy web có commit mới. Cơ sở dữ liệu vẫn áp từ repo phát triển (mục 6, `pnpm db:apply`) **trước** khi đồng bộ bản có migration mới.
+4. Vercel/Render tự triển khai; kiểm tra theo mục 9.

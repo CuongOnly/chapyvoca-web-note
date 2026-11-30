@@ -7,6 +7,9 @@
 - [ClassPlay — bản đồ dự án](../README.md)
 - [pnpm auth:check](../begin.md)
 
+## ..chapyvoca-release
+- [ChapyVoca — bản chạy web](../..chapyvoca-release/README.md)
+
 ## 00-bootstrap
 - [SETUP — Máy mới chạy được trong 10 phút](../00-bootstrap/10-setup/SETUP.md)
 - [AI WORKFLOW — Phối hợp Claude Code, Codex, Antigravity, DeepSeek](../00-bootstrap/20-workflow/AI-WORKFLOW.md)
