@@ -8,10 +8,9 @@
  */
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-// @ts-expect-error -- script .mjs của công cụ, không có khai báo kiểu
 import { inRelease } from "../../00-bootstrap/30-tools/release/make-release.mjs";
 
-const keep = (p: string): boolean => Boolean(inRelease(p));
+const keep = (p: string): boolean => inRelease(p);
 
 describe("release allowlist", () => {
   it("keeps what Vercel and Render need to install, build and run", () => {

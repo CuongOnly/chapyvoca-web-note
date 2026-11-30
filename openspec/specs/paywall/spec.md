@@ -48,3 +48,32 @@ When a learner cannot view HSK 6 content because the level is locked, the system
 #### Scenario: HSK 6 content fails for a learner with access
 - **WHEN** an entitled learner's HSK 6 content request fails
 - **THEN** the page SHALL show the neutral load failure without an unlock purchase prompt
+
+### Requirement: Configured plan discounts determine checkout and new order prices
+The system SHALL calculate each plan's sale price from its list price and configured discount, use that price in public plan listings and newly created orders, and preserve amounts already captured by existing orders.
+
+#### Scenario: New order uses the configured discount
+- **WHEN** a learner creates an order for a plan with a configured discount
+- **THEN** the public listing and new order use the same calculated VND price
+
+#### Scenario: Discount is changed while an order is pending
+- **WHEN** an admin changes a plan discount after an order was created
+- **THEN** the existing order retains its captured amount and later new orders use the updated price
+
+### Requirement: One-month plan applies the advertised 30% discount to every new order
+The system SHALL display the one-month plan at 62,300 VND against its 89,000 VND list price and SHALL charge 62,300 VND for every newly created one-month order, regardless of purchase history.
+
+#### Scenario: First-time learner buys the one-month plan
+- **WHEN** a learner with no paid order creates a new one-month order
+- **THEN** the plan shows 62,300 VND, 30% off 89,000 VND, and the order amount is 62,300 VND
+
+#### Scenario: Returning learner buys the one-month plan
+- **WHEN** a learner with a previous paid order creates a new one-month order
+- **THEN** the plan shows 62,300 VND, 30% off 89,000 VND, and the order amount is 62,300 VND
+
+### Requirement: Pending payment uses concise processing status
+The checkout SHALL label a pending bank transfer “Đang xử lý” in Vietnamese and “Processing” in English.
+
+#### Scenario: Bank transfer is still pending
+- **WHEN** checkout receives a pending order status
+- **THEN** the learner sees “Đang xử lý” in Vietnamese or “Processing” in English
