@@ -40,7 +40,7 @@ export const SEO_PAGES: readonly SeoPage[] = [
 export const SEO_OVERRIDABLE: readonly string[] = ["home", "learn", "vocab", "arcade", "translate", "league", "checkout"];
 
 /** Trang cá nhân (không lập chỉ mục). */
-const PRIVATE = ["/on-tap", "/lich-hoc", "/ca-nhan", "/hoi-dap", "/lop-hoc", "/remote", "/dieu-khien"];
+const PRIVATE = ["/on-tap", "/lich-hoc", "/ca-nhan", "/hoi-dap"];
 
 /** Thẻ SEO đã tính cho một đường dẫn. */
 export interface SeoMeta {

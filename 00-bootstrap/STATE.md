@@ -33,6 +33,8 @@
 - Excel parser: read-excel-file chosen by owner (2026-11-05); zip sizes are declared, Worker timeout bounds abuse.
 
 ## Log (newest first; <= 3 lines each)
+- 2026-11-30: retire-classroom — lớp học (giáo viên), điều khiển điện thoại, Google Drive đóng; /lop-hoc, /remote… → /tro-choi; site chỉ còn học + trò chơi cho người học. Shell 249.6 → 171.8 KB. Máy chủ/DB/gói trò chơi lớp học còn nguyên (chưa xoá tận gốc).
+- 2026-11-30: two GitHub repos — dev `chapyvoca-web-note` (origin), deploy `ChapyVoca` runtime-only via make-release.mjs. Shipped: unlock gate fix, kept levels, sign-in snapshot, PWA auto-update, translate hints, plan discounts admin, m1 62.300 ₫ (V0011–V0013 applied on Neon).
 - 2026-11-21: configure-level-progression-gate shipped — admin settings `learning.progressGateEnabled` + `learning.requireLevelOnSignup` + `learning.unlockPercent`; onboarding forces current HSK level; choosing HSK 3 unlocks HSK 1–4 (HSK 5+ gated by 70% HSK 4); paywall hidden while locked by progress. Shell 249.1/250; security PASS.
 - 2026-11-15: add-practice-progression shipped — Luyện dịch now goes easy → hard per level (cleaned practice packs: 6 478 sentences, 19 302 examples; short → long, then fewer unlearned chars), continues where the learner stopped, level done → next level; admin settings: order, session size, max chars. `pnpm content:zh-practice`. Shell 249.6/250.
 - 2026-11-15: harden-billing shipped — DB role classplay_billing is the only one that can record payments; every SePay webhook is re-read from the SePay API and recorded from SePay's data (leaked key cannot forge/swap); optional SePay IP list; security PASS. Owner: db:apply --roles, db:setup-env --billing, BILLING_DATABASE_URL + SEPAY_API_TOKEN on Render.

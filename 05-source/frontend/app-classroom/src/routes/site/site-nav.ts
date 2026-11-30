@@ -16,7 +16,6 @@ export interface NavItem { readonly href: string; readonly key: string; readonly
 /** Trò chơi (menu "Khu trò chơi"). */
 export const NAV_GAMES: readonly NavItem[] = [
   { href: "/tro-choi", key: "site.nav.wordGames", icon: "game" },
-  { href: "/lop-hoc", key: "site.nav.classGames", icon: "class" },
 ];
 
 /** Các góc học (sơ đồ trang + bản đồ). */
@@ -47,7 +46,7 @@ export const NAV_MAIN: readonly NavItem[] = [
 export const NAV_MOBILE: { readonly left: readonly NavItem[]; readonly center: NavItem; readonly right: readonly NavItem[] } = {
   left: [{ href: "/", key: "site.nav.home", icon: "home" }, { href: "/hoc", key: "site.nav.learnShort", icon: "book" }],
   center: { href: "/on-tap", key: "site.nav.review", icon: "review" },
-  right: [{ href: "/tro-choi", key: "site.nav.gamesShort", icon: "game" }, { href: "/lop-hoc", key: "site.nav.classShort", icon: "class" }],
+  right: [{ href: "/tro-choi", key: "site.nav.gamesShort", icon: "game" }, { href: "/thi-dua", key: "site.nav.league", icon: "trophy" }] // lớp học đã đóng (retire-classroom),
 };
 
 /** Cột của sơ đồ trang (chân trang + /so-do-trang). */

@@ -7,9 +7,6 @@
 - [ClassPlay — bản đồ dự án](../README.md)
 - [pnpm auth:check](../begin.md)
 
-## ..chapyvoca-release
-- [ChapyVoca — bản chạy web](../..chapyvoca-release/README.md)
-
 ## 00-bootstrap
 - [SETUP — Máy mới chạy được trong 10 phút](../00-bootstrap/10-setup/SETUP.md)
 - [AI WORKFLOW — Phối hợp Claude Code, Codex, Antigravity, DeepSeek](../00-bootstrap/20-workflow/AI-WORKFLOW.md)
@@ -277,6 +274,8 @@
 - [Tasks](../openspec/changes/fix-vite-port-fallback/tasks.md)
 - [Proposal: Chế độ mở khóa tuần tự 100% hoặc Mua gói mở full + Che mờ sau 2 hàng đầu](../openspec/changes/progressive-or-paid-unlock-curtain/proposal.md)
 - [Tasks: progressive-or-paid-unlock-curtain](../openspec/changes/progressive-or-paid-unlock-curtain/tasks.md)
+- [retire-classroom — đóng lớp học (giáo viên), bỏ Google Drive; ChapyVoca chỉ còn học + trò ](../openspec/changes/retire-classroom/proposal.md)
+- [Tasks: retire-classroom](../openspec/changes/retire-classroom/tasks.md)
 - [Design](../openspec/changes/update-home-chapy-art/design.md)
 - [Proposal](../openspec/changes/update-home-chapy-art/proposal.md)
 - [Spec Delta](../openspec/changes/update-home-chapy-art/specs/ui-sunny-shell/spec.md)

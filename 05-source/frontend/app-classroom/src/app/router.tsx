@@ -1,34 +1,37 @@
 /**
  * @file 05-source/frontend/app-classroom/src/app/router.tsx
- * @purpose Tiny History-API router: / (trang chủ), /lop-hoc (lớp học một trang), /remote, /so-do-trang; /app, /console, /stage are old aliases; navigate() cho mọi đường dẫn nội bộ
- * @exports RouteId, CLASSROOM_PATH, routeOf, isAlias, navigate, useRoute, usePath, setServerPath
+ * @purpose Tiny History-API router: / (trang chủ), các trang học + trò chơi, /so-do-trang; navigate() cho mọi đường dẫn nội bộ. Lớp học đã đóng (retire-classroom, chủ dự án 2026-11-30): /lop-hoc, /remote, /dieu-khien, /app, /console, /stage → /tro-choi
+ * @exports RouteId, GAMES_PATH, RETIRED_PATHS, routeOf, isRetired, navigate, useRoute, usePath, setServerPath
  * @reuses -
  * @standards CC-12, MOB-*, rule 11 (no router library), ADR-0014
- * @change openspec/changes/single-page-classroom
+ * @change openspec/changes/single-page-classroom, openspec/changes/retire-classroom
  */
 import { useSyncExternalStore } from "react";
 
 /** Screens of the web app. */
-export type RouteId = "home" | "classroom" | "remote" | "sitemap" | "learn" | "roadmap" | "review" | "schedule" | "arcade" | "account" | "league" | "careers" | "support" | "translate" | "checkout" | "gift";
+export type RouteId = "home" | "sitemap" | "learn" | "roadmap" | "review" | "schedule" | "arcade" | "account" | "league" | "careers" | "support" | "translate" | "checkout" | "gift";
 
-/** Canonical path of the classroom app. */
-export const CLASSROOM_PATH = "/lop-hoc";
+/** Trang trò chơi — nơi các đường dẫn lớp học cũ chuyển tới. */
+export const GAMES_PATH = "/tro-choi";
+/** Đường dẫn của lớp học đã đóng (giữ để liên kết / dấu trang cũ không lạc về trang chủ). */
+export const RETIRED_PATHS: ReadonlySet<string> = new Set(["/lop-hoc", "/remote", "/dieu-khien", "/app", "/console", "/stage"]);
 
 const ROUTES: ReadonlyMap<string, RouteId> = new Map([
-  ["/", "home"], [CLASSROOM_PATH, "classroom"], ["/remote", "remote"], ["/dieu-khien", "remote"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/lo-trinh", "roadmap"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/tro-choi", "arcade"], ["/ca-nhan", "account"], ["/thi-dua", "league"], ["/nghe-nghiep", "careers"], ["/hoi-dap", "support"], ["/luyen-dich", "translate"], ["/mua-goi", "checkout"], ["/tang-co", "gift"], ["/app", "classroom"], ["/console", "classroom"], ["/stage", "classroom"],
+  ["/", "home"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/lo-trinh", "roadmap"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/tro-choi", "arcade"], ["/ca-nhan", "account"], ["/thi-dua", "league"], ["/nghe-nghiep", "careers"], ["/hoi-dap", "support"], ["/luyen-dich", "translate"], ["/mua-goi", "checkout"], ["/tang-co", "gift"],
 ]);
 
 const normalise = (pathname: string): string => pathname.toLowerCase().replace(/(.)\/$/, "$1");
 
-/** Exact, case-insensitive match after dropping one trailing slash; anything else → home. */
+/** Exact, case-insensitive match after dropping one trailing slash; lớp học cũ → trò chơi; anything else → home. */
 export function routeOf(pathname: string): RouteId {
   const p = normalise(pathname);
+  if (RETIRED_PATHS.has(p)) return "arcade";
   return ROUTES.get(p) ?? (p.startsWith("/hoc/") ? "learn" : p.startsWith("/nghe-nghiep/") ? "careers" : "home");
 }
 
-/** True when the path is an old or alternate spelling that should be replaced by the canonical one. */
-export function isAlias(pathname: string): boolean {
-  return routeOf(pathname) === "classroom" && normalise(pathname) !== CLASSROOM_PATH;
+/** Đường dẫn của lớp học đã đóng → thay địa chỉ bằng trang trò chơi. */
+export function isRetired(pathname: string): boolean {
+  return RETIRED_PATHS.has(normalise(pathname));
 }
 
 const NAV_EVENT = "classplay:navigate";

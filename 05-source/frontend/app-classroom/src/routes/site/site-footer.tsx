@@ -106,7 +106,6 @@ export function SiteFooter(): ReactNode {
                 <h3 className="sf-col__h">{t("site.footer.more")}</h3>
                 <ul className="sf-list">
                   <li><SiteLink href="/so-do-trang" className="sf-link"><Icon name="map" size={18} />{t("site.nav.sitemap")}</SiteLink></li>
-                  <li><SiteLink href="/lop-hoc" className="sf-link"><Icon name="class" size={18} />{t("site.footer.teachers")}</SiteLink></li>
                 </ul>
               </section>
             </div>

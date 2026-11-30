@@ -1,4 +1,4 @@
-// @purpose Spec public-landing: real HTML without JS, CTA to /lop-hoc, no overflow 320–1440 px, reduced motion shows content.
+// @purpose Spec public-landing: real HTML without JS (links to learning + games; classroom retired), no overflow 320–1440 px, reduced motion shows content.
 // @standards MOB-01..05, SEO (ADR-0014), CC-13
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -22,8 +22,8 @@ describe("Landing explains the product without JavaScript", () => {
   it("Crawler without JavaScript", () => {
     const html = readFileSync(resolve(import.meta.dirname, "../../05-source/frontend/app-classroom/dist/index.html"), "utf8");
     expect(html).toMatch(/<h1[^>]*>[^<]*Chapy|<h1[^>]*>[^<]{10,}/);
-    expect((html.match(/data-step=/g) ?? []).length).toBe(3);
-    expect(html).toContain('href="/lop-hoc"');
+    expect(html).toContain('href="/tro-choi"');
+    expect(html).not.toContain('href="/lop-hoc"'); // lớp học đã đóng (retire-classroom)
     expect(html).toContain('<html lang="vi"');
   });
 
@@ -52,14 +52,6 @@ describe("Landing is fast and accessible everywhere", () => {
     await page.close();
   });
 
-  it("CTA opens the classroom app", async () => {
-    const page = await browser.newPage();
-    await page.goto(`${server.url}/`);
-    await page.getByTestId("cta-start").click();
-    await page.getByTestId("classroom-ready").waitFor();
-    expect(new URL(page.url()).pathname).toBe("/lop-hoc");
-    await page.close();
-  });
 });
 
 describe("Sunny home (ADR-0015)", () => {

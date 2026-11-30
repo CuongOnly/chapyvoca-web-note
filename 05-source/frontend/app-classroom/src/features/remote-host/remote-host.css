@@ -1,3 +1,0 @@
-/* @file 05-source/frontend/app-classroom/src/features/remote-host/remote-host.css · @purpose Thẻ điều khiển bằng điện thoại trên trang lớp: mã 6 số + 3 số xác nhận dễ đọc từ xa · @change phone-remote */
-.rh-code strong { font-family: var(--font-mono); font-size: 1.8rem; letter-spacing: .2em; }
-.rh-confirm { font-family: var(--font-mono); font-size: 1.4rem; letter-spacing: .15em; color: var(--color-primary); }
