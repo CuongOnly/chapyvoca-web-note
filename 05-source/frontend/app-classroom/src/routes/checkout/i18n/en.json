@@ -31,7 +31,7 @@
   "checkout.copied": "Copied",
   "checkout.copyLabel": "Copy {what}",
   "checkout.contentWarn": "Paying by hand? Use exactly the message {code} and the exact amount to unlock automatically.",
-  "checkout.waiting": "Waiting for the bank to confirm…",
+  "checkout.waiting": "Processing",
   "checkout.payBy": "Code valid for {time}",
   "checkout.otherPlan": "Choose another plan",
   "checkout.expired": "This payment code has expired. If you already paid, message support with the order code.",

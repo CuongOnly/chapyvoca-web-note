@@ -91,12 +91,12 @@ describe("content gate", () => {
     expect((await pack("grammar-3.json", learner)).json<Pack>()).toMatchObject({ preview: true });
   });
 
-  it("shows and charges the 49k first price for one month", async () => {
+  it("shows and charges 62,300 for one month to everyone (30% off, no first price)", async () => {
     const plans = (await app.inject({ method: "GET", url: "/api/billing/plans" })).json<{ plans: { code: string; firstPriceVnd: number | null }[] }>().plans;
-    expect(plans.find((p) => p.code === "m1")?.firstPriceVnd).toBe(49000);
+    expect(plans.find((p) => p.code === "m1")?.firstPriceVnd).toBeNull();
     expect(plans.find((p) => p.code === "m3")?.firstPriceVnd).toBeNull();
     const order = (await app.inject({ method: "POST", url: "/api/billing/orders", headers: learner, payload: { plan: "m1" } })).json<{ amountVnd: number; qrUrl: string }>();
-    expect(order.amountVnd).toBe(49000);
-    expect(new URL(order.qrUrl).searchParams.get("amount")).toBe("49000");
+    expect(order.amountVnd).toBe(62300);
+    expect(new URL(order.qrUrl).searchParams.get("amount")).toBe("62300");
   });
 });

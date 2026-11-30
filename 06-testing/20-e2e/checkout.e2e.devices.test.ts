@@ -21,7 +21,7 @@ afterAll(async () => {
 });
 
 const PLANS = [
-  { code: "m1", months: 1, priceVnd: 89000, listPriceVnd: 89000, perMonthVnd: 89000, firstPriceVnd: 49000 },
+  { code: "m1", months: 1, priceVnd: 62300, listPriceVnd: 89000, perMonthVnd: 62300, firstPriceVnd: null },
   { code: "m3", months: 3, priceVnd: 160000, listPriceVnd: 267000, perMonthVnd: 53333, firstPriceVnd: null },
   { code: "m6", months: 6, priceVnd: 267000, listPriceVnd: 534000, perMonthVnd: 44500, firstPriceVnd: null },
   { code: "y1", months: 12, priceVnd: 427000, listPriceVnd: 1068000, perMonthVnd: 35583, firstPriceVnd: null },
@@ -73,7 +73,7 @@ describe("Mua gói", () => {
 
     const monthlyPlan = page.getByTestId("plan-m1");
     await monthlyPlan.waitFor({ state: "visible", timeout: 15_000 });
-    expect(await monthlyPlan.textContent()).toContain("89.000");
+    expect(await monthlyPlan.textContent()).toContain("62.300");
     await page.close();
   }, 30_000);
 
@@ -109,7 +109,7 @@ describe("Mua gói", () => {
     await page.getByTestId("plan-y3").waitFor({ timeout: 15_000 });
     await expect(page.getByTestId("plan-m3").textContent()).resolves.toMatch(/Giảm 40%[\s\S]*160\.000 ₫[\s\S]*267\.000 ₫[\s\S]*53\.333 ₫/);
     await expect(page.getByTestId("plan-y1").textContent()).resolves.toContain("1 năm");
-    await expect(page.getByTestId("plan-m1").textContent()).resolves.toMatch(/Lần đầu[\s\S]*49\.000 ₫[\s\S]*89\.000 ₫/); // giá lần mua đầu gạch giá thường
+    await expect(page.getByTestId("plan-m1").textContent()).resolves.toMatch(/Giảm 30%[\s\S]*62\.300 ₫[\s\S]*89\.000 ₫/); // gói 1 tháng giảm 30% (V0013), không còn giá lần đầu
     await shot(page, "guest-1280");
     let signIn = false;
     await page.route("**/api/auth/sign-in/social", (r) => { signIn = true; return r.fulfill({ json: { url: "/ca-nhan", redirect: true } }); });

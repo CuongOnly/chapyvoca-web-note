@@ -31,7 +31,7 @@
   "checkout.copied": "Đã chép",
   "checkout.copyLabel": "Sao chép {what}",
   "checkout.contentWarn": "Chuyển khoản tay hả? Ghi đúng nội dung {code} và đúng số tiền để Chapy mở khoá tự động nha.",
-  "checkout.waiting": "Đang chờ ngân hàng báo tiền về…",
+  "checkout.waiting": "Đang xử lý",
   "checkout.payBy": "Mã còn hiệu lực {time}",
   "checkout.otherPlan": "Chọn gói khác",
   "checkout.expired": "Mã thanh toán hết hạn rồi nè. Nếu bạn lỡ chuyển tiền rồi thì nhắn đội ChapyVoca kèm mã đơn nha.",

@@ -1,10 +1,10 @@
 {
   "lock.badge": "Locked",
   "lock.preview": "Previewing the first {n} lessons of HSK {level}",
-  "lock.note": "HSK 1–2 are free. Unlock HSK 3 → 7-9 for every lesson — the first month is only 49,000 ₫.",
+  "lock.note": "HSK 1–2 are free. Unlock HSK 3 → 7-9 for every lesson — plans are on offer now.",
   "lock.cta": "Unlock",
   "lock.required": "HSK {level} needs to be unlocked — get ready for harder words!",
-  "lock.requiredHint": "Unlock to study every word, grammar point and sentence of this level. HSK 1–2 are always free; the first month is only 49,000 ₫.",
+  "lock.requiredHint": "Unlock to study every word, grammar point and sentence of this level. HSK 1–2 are always free; plans are on offer now.",
   "lock.go": "Unlock now",
   "lock.progressBadge": "Not yet — finish the previous level first",
   "lock.progress": "HSK {level} is still closed~ Finish {need}% of HSK {prev} and Chapy opens it right away! 🐾",

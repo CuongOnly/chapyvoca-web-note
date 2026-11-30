@@ -48,7 +48,7 @@ describe("checkout", () => {
   it("lists the five plans with exact prices", async () => {
     const r = await app.inject({ method: "GET", url: "/api/billing/plans" });
     expect(r.json<{ plans: { code: string; priceVnd: number; perMonthVnd: number }[] }>().plans.map((p) => [p.code, p.priceVnd, p.perMonthVnd]))
-      .toEqual([["m1", 89000, 89000], ["m3", 160000, 53333], ["m6", 267000, 44500], ["y1", 427000, 35583], ["y3", 961000, 26694]]);
+      .toEqual([["m1", 62300, 62300], ["m3", 160000, 53333], ["m6", 267000, 44500], ["y1", 427000, 35583], ["y3", 961000, 26694]]);
   });
 
   it("creates an order, gets paid by the webhook and opens access to the exact last day", async () => {
@@ -57,14 +57,14 @@ describe("checkout", () => {
     expect(created.statusCode).toBe(200);
     const o = created.json<{ code: string; amountVnd: number; qrUrl: string; bank: typeof BANK }>();
     expect(o.code).toMatch(/^CV[0-9A-HJKMNP-TV-Z]{8}$/);
-    expect(o.amountVnd).toBe(49000); // lần mua đầu gói 1 tháng: giá ưu đãi
+    expect(o.amountVnd).toBe(62300); // gói 1 tháng: 62.300 ₫ (giảm 30% từ 89.000 ₫, V0013) cho mọi học viên
     expect(o.bank).toEqual(BANK);
     expect(new URL(o.qrUrl).searchParams.get("des")).toBe(o.code);
-    expect(new URL(o.qrUrl).searchParams.get("amount")).toBe("49000");
+    expect(new URL(o.qrUrl).searchParams.get("amount")).toBe("62300");
     expect((await app.inject({ method: "GET", url: `/api/billing/orders/${o.code}`, headers: as("lrn-c1") })).json()).toMatchObject({ status: "pending" });
     expect((await app.inject({ method: "GET", url: `/api/billing/orders/${o.code}`, headers: as("lrn-c2") })).statusCode).toBe(404);
     const paid = await app.inject({ method: "POST", url: "/api/billing/sepay-webhook", headers: { authorization: "Apikey " + KEY },
-      payload: { id: 555001, gateway: "MBBank", transactionDate: "2026-11-15 10:00:00", accountNumber: BANK.account, code: o.code, content: o.code + " chuyen tien", transferType: "in", transferAmount: 49000, referenceCode: "FT1", description: "TEST" } });
+      payload: { id: 555001, gateway: "MBBank", transactionDate: "2026-11-15 10:00:00", accountNumber: BANK.account, code: o.code, content: o.code + " chuyen tien", transferType: "in", transferAmount: 62300, referenceCode: "FT1", description: "TEST" } });
     expect(paid.statusCode).toBe(200);
     expect((await app.inject({ method: "GET", url: `/api/billing/orders/${o.code}`, headers: as("lrn-c1") })).json()).toMatchObject({ status: "paid" });
     const access = (await app.inject({ method: "GET", url: "/api/billing/access", headers: as("lrn-c1") })).json<{ active: boolean; lastDay: string; daysLeft: number }>();
