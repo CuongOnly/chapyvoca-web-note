@@ -218,6 +218,8 @@
 - [- [x] V0006 table + RLS, api.learner_save_progress, report.my_progress, SQL tests](../openspec/changes/add-progress-sync/tasks.md)
 - [add-quick-plans — một nút "Mở full 100%" dùng lại trang Mua gói cũ (1/2 của add-kept-level](../openspec/changes/add-quick-plans/proposal.md)
 - [Tasks: add-quick-plans](../openspec/changes/add-quick-plans/tasks.md)
+- [add-release-repo — GitHub bản chạy web chỉ chứa file cần để build + chạy](../openspec/changes/add-release-repo/proposal.md)
+- [Tasks: add-release-repo](../openspec/changes/add-release-repo/tasks.md)
 - [add-seo-admin — SEO từng trang + cấu hình SEO trong admin (size M)](../openspec/changes/add-seo-admin/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-seo-admin/specs/seo/spec.md)
 - [Phase log](../openspec/changes/add-seo-admin/tasks.md)

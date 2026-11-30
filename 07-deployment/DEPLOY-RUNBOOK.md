@@ -179,3 +179,26 @@ Rồi kiểm tra trên trình duyệt:
 - Mật khẩu nào từng bị dán vào chat thì đổi ngay (Neon → Roles → Reset password, hoặc `ALTER ROLE`).
 - Không commit `.env`, `.vercel/`, file `.xlsx` hay ảnh nháp.
 - Search Console + Bing Webmaster: xác minh domain, gửi sitemap, *Request indexing* trang chủ.
+
+## 10. Repo bản chạy web (chủ dự án chọn 2026-11-30)
+
+Repo phát triển (`CuongOnly/ChapyVoca`) giữ đủ test, kế hoạch, tài liệu, cấu hình AI. Web triển khai từ một **repo riêng chỉ chứa file cần để build và chạy**, sinh tự động — không sửa tay trong repo đó.
+
+**Lần đầu**
+1. Trên GitHub tạo repo **trống, riêng tư** (vd. `chapyvoca-web`), không thêm README.
+2. Trên máy:
+   ```bat
+   cd D:\Source\myapp
+   git clone https://github.com/<tài khoản>/chapyvoca-web.git
+   cd chapySync
+   node 00-bootstrap/30-tools/release/make-release.mjs ..\chapyvoca-web --commit "chore(release): first release"
+   ```
+3. **Vercel** → project → *Settings → Git*: *Disconnect* repo cũ, *Connect* `chapyvoca-web` (nhánh `main`). Build command / output giữ nguyên (đọc từ `vercel.json`).
+4. **Render** `chapyvoca-0` → *Settings → Build & Deploy → Repository*: đổi sang `chapyvoca-web` (nhánh `main`), Root Directory để trống. Biến môi trường giữ nguyên.
+5. Kiểm tra theo mục 9.
+
+**Mỗi lần cập nhật**: push repo phát triển như thường (CI chạy test), rồi
+```bat
+node 00-bootstrap/30-tools/release/make-release.mjs ..\chapyvoca-web --commit "chore(release): <nội dung>"
+```
+Vercel/Render tự triển khai khi repo bản chạy web có commit mới. Cơ sở dữ liệu vẫn áp từ repo phát triển (mục 6, `pnpm db:apply`) **trước** khi đồng bộ bản có migration mới.
