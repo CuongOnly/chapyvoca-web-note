@@ -52,7 +52,7 @@ function Meadow(): ReactNode {
 const GiftQuick = lazy(() => import("../checkout/gift-quick").then((m) => ({ default: m.GiftQuick })));
 const NEAR_MARGIN = "400px";
 
-/** Chỗ đặt thẻ "Tặng Chapy bó cỏ" (chỉ khi chưa bán gói): chân trang sắp cuộn tới mới nạp thẻ + tạo/dùng lại mã QR (chunk zone-checkout; chiều cao giữ sẵn → không xô). */
+/** Chỗ đặt thẻ "Tặng Chapy bó cỏ": chân trang sắp cuộn tới mới nạp thẻ + tạo/dùng lại mã QR (chunk zone-checkout; chiều cao giữ sẵn → không xô). */
 function FooterGift(): ReactNode {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -87,11 +87,11 @@ const LONG_LIST = 6;
 /** Chân trang công khai (gọn): Trang chủ · Góc học tập (2 cột) · Khu trò chơi + Liên kết gộp một cột · thẻ tặng cỏ bên phải; bản quyền + đổi ngôn ngữ chung một dòng. */
 export function SiteFooter(): ReactNode {
   const t = useT();
-  const sale = useSaleOpen(); // chưa bán gói → không hiện "Mua gói", hiện Chapy xin bó cỏ (add-launch-access)
+  const sale = useSaleOpen(); // chưa bán gói → không hiện mục "Mua gói"
   const site = useSiteSettings();
   const [home, games, learn] = NAV_SITEMAP;
   const path = usePath(); // gọi hook mỗi lần vẽ (không đặt sau &&)
-  const gift = !sale && site["billing.donate"] !== false && path !== "/tang-co"; // trang tặng cỏ đã có QR to — không lặp lại ở chân trang
+  const gift = site["billing.donate"] !== false && path !== "/tang-co"; // hiện thẻ tặng cỏ bất kể đã mở bán gói hay chưa; trang /tang-co đã có QR to nên không lặp lại
   return (
     <footer className="sf">
       <Meadow />

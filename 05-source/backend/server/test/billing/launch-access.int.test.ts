@@ -72,8 +72,9 @@ describe("launch access", () => {
     const gift = created.json<{ code: string; qrUrl: string }>();
     expect(gift.code).toMatch(/^CG[0-9A-Z]{8}$/);
     expect(new URL(gift.qrUrl).searchParams.has("amount")).toBe(false);
+    expect(new URL(gift.qrUrl).searchParams.get("des")).toBe(`SEVQR ${gift.code}`);
     const paid = await app.inject({ method: "POST", url: "/api/billing/sepay-webhook", headers: { authorization: "Apikey " + KEY },
-      payload: { id: 777001, gateway: "MBBank", transactionDate: "2026-11-19 10:00:00", accountNumber: BANK.account, content: `${gift.code} tang co`, transferType: "in", transferAmount: 12345, referenceCode: "FT9", description: "TEST" } });
+      payload: { id: 777001, gateway: "VietinBank", transactionDate: "2026-11-19 10:00:00", accountNumber: BANK.account, content: `SEVQR ${gift.code}`, transferType: "in", transferAmount: 12345, referenceCode: "FT9", description: "TEST" } });
     expect(paid.statusCode).toBe(200);
     expect((await app.inject({ method: "GET", url: `/api/public/gifts/${gift.code}`, headers: guest })).json()).toEqual({ status: "paid", amountVnd: 12345 });
     expect((await app.inject({ method: "POST", url: "/api/public/ratings", headers: guest, payload: { stars: 5, comment: "Chapy dễ thương", context: "gift" } })).statusCode).toBe(200);

@@ -256,6 +256,7 @@
 - [Proposal](../openspec/changes/fix-classroom-questions/proposal.md)
 - [Spec Delta](../openspec/changes/fix-classroom-questions/specs/ui-sunny-shell/spec.md)
 - [Tasks](../openspec/changes/fix-classroom-questions/tasks.md)
+- [fix-footer-donate (S)](../openspec/changes/fix-footer-donate/tasks.md)
 - [Proposal](../openspec/changes/fix-layout-shift/proposal.md)
 - [Spec Delta](../openspec/changes/fix-layout-shift/specs/ui-sunny-shell/spec.md)
 - [Tasks](../openspec/changes/fix-layout-shift/tasks.md)

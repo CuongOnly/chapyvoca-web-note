@@ -19,9 +19,9 @@ const UNAVAILABLE = 503;
 const FORBIDDEN = 403;
 const QR_BASE = "https://vietqr.app/img";
 
-/** Ảnh VietQR cho một lần chuyển khoản. */
+/** Ảnh VietQR cho một lần chuyển khoản (tiền tố SEVQR bắt buộc cho VietinBank trên SePay). */
 export function qrUrl(bank: { readonly account: string; readonly bankCode: string }, amount: number, code: string): string {
-  const q = new URLSearchParams({ acc: bank.account, bank: bank.bankCode, amount: String(amount), des: code, template: "compact" });
+  const q = new URLSearchParams({ acc: bank.account, bank: bank.bankCode, amount: String(amount), des: `SEVQR ${code}`, template: "compact" });
   return QR_BASE + "?" + q.toString();
 }
 

@@ -25,7 +25,7 @@ function QrBox({ load, retry }: { readonly load: Exclude<GiftLoad, { readonly ki
   return (
     <figure className="gf-quick__qr" data-testid="footer-gift-qr">
       <img src={load.gift.qrUrl} width={QR_FOOT} height={QR_FOOT} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" />
-      <figcaption><b className="gf-quick__code">{load.gift.code}</b></figcaption>
+      <figcaption><b className="gf-quick__code">{`SEVQR ${load.gift.code}`}</b></figcaption>
     </figure>
   );
 }

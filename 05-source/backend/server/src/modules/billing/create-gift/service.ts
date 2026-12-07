@@ -18,9 +18,9 @@ import type { RouteInput } from "../../../core/http/route-from-contract";
 const UNAVAILABLE = 503;
 const QR_BASE = "https://vietqr.app/img";
 
-/** Ảnh VietQR không kèm số tiền (nội dung = mã tặng để webhook khớp). */
+/** Ảnh VietQR không kèm số tiền (nội dung = SEVQR + mã tặng để VietinBank/SePay đẩy webhook). */
 export function giftQrUrl(bank: { readonly account: string; readonly bankCode: string }, code: string): string {
-  const q = new URLSearchParams({ acc: bank.account, bank: bank.bankCode, des: code, template: "qronly" }); // QR thuần (không logo/chữ thương hiệu) — to, rõ, mọi app ngân hàng quét được
+  const q = new URLSearchParams({ acc: bank.account, bank: bank.bankCode, des: `SEVQR ${code}`, template: "qronly" }); // QR thuần (không logo/chữ thương hiệu) — to, rõ, mọi app ngân hàng quét được
   return QR_BASE + "?" + q.toString();
 }
 

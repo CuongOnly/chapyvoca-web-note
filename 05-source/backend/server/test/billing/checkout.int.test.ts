@@ -59,12 +59,12 @@ describe("checkout", () => {
     expect(o.code).toMatch(/^CV[0-9A-HJKMNP-TV-Z]{8}$/);
     expect(o.amountVnd).toBe(62300); // gói 1 tháng: 62.300 ₫ (giảm 30% từ 89.000 ₫, V0013) cho mọi học viên
     expect(o.bank).toEqual(BANK);
-    expect(new URL(o.qrUrl).searchParams.get("des")).toBe(o.code);
+    expect(new URL(o.qrUrl).searchParams.get("des")).toBe(`SEVQR ${o.code}`);
     expect(new URL(o.qrUrl).searchParams.get("amount")).toBe("62300");
     expect((await app.inject({ method: "GET", url: `/api/billing/orders/${o.code}`, headers: as("lrn-c1") })).json()).toMatchObject({ status: "pending" });
     expect((await app.inject({ method: "GET", url: `/api/billing/orders/${o.code}`, headers: as("lrn-c2") })).statusCode).toBe(404);
     const paid = await app.inject({ method: "POST", url: "/api/billing/sepay-webhook", headers: { authorization: "Apikey " + KEY },
-      payload: { id: 555001, gateway: "MBBank", transactionDate: "2026-11-15 10:00:00", accountNumber: BANK.account, code: o.code, content: o.code + " chuyen tien", transferType: "in", transferAmount: 62300, referenceCode: "FT1", description: "TEST" } });
+      payload: { id: 555001, gateway: "VietinBank", transactionDate: "2026-11-15 10:00:00", accountNumber: BANK.account, code: null, content: `SEVQR ${o.code}`, transferType: "in", transferAmount: 62300, referenceCode: "FT1", description: "TEST" } });
     expect(paid.statusCode).toBe(200);
     expect((await app.inject({ method: "GET", url: `/api/billing/orders/${o.code}`, headers: as("lrn-c1") })).json()).toMatchObject({ status: "paid" });
     const access = (await app.inject({ method: "GET", url: "/api/billing/access", headers: as("lrn-c1") })).json<{ active: boolean; lastDay: string; daysLeft: number }>();

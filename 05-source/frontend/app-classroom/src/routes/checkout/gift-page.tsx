@@ -22,6 +22,7 @@ const QR_SIZE = 240;
 /** Khung quét mã đầy đủ (trang /tang-co). */
 function GiftQr({ gift }: { readonly gift: Gift }): ReactNode {
   const t = useT();
+  const note = `SEVQR ${gift.code}`;
   return (
     <section className="ln-panel gf-pay" aria-labelledby="gf-pay-h" data-testid="gift-pay">
       <p id="gf-pay-h" className="gf-say gf-say--big">{t("gift.payTitle")}</p>
@@ -29,7 +30,7 @@ function GiftQr({ gift }: { readonly gift: Gift }): ReactNode {
         <figure className="co-qr gf-qr"><img src={gift.qrUrl} width={QR_SIZE} height={QR_SIZE} alt={t("gift.qrAlt")} referrerPolicy="no-referrer" /><figcaption>{t("gift.qrHint")}</figcaption><SaveQr url={gift.qrUrl} testId="gift-save-qr" /></figure>
         <div className="gf-side">
           <dl className="co-info">
-            <CopyRow id="code" label={t("checkout.content")} value={gift.code} />
+            <CopyRow id="code" label={t("checkout.content")} value={note} />
             <CopyRow id="account" label={t("checkout.account")} value={gift.bank.account} />
             <div className="co-row"><dt>{t("checkout.bank")}</dt><dd><span className="co-row__val">{gift.bank.bankCode}</span></dd></div>
             <div className="co-row"><dt>{t("checkout.accountName")}</dt><dd><span className="co-row__val">{gift.bank.accountName}</span></dd></div>
@@ -37,7 +38,7 @@ function GiftQr({ gift }: { readonly gift: Gift }): ReactNode {
           <button type="button" className="cp-button gf-rate" onClick={() => { askRating("gift", true); }} data-testid="gift-rate">⭐ {t("gift.rate")}</button>
         </div>
       </div>
-      <p className="co-warn">💬 {t("gift.contentWarn", { code: gift.code })}</p>
+      <p className="co-warn">💬 {t("gift.contentWarn", { code: note })}</p>
       <p className="co-wait" role="status"><span className="co-dot" aria-hidden="true" />{t("gift.waiting")}</p>
     </section>
   );

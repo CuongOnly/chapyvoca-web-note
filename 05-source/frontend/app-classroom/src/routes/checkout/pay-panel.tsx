@@ -88,6 +88,7 @@ export function PayPanel({ order, onPaid, onBack }: { readonly order: BillingOrd
   if (left === 0) {
     return <section className="ln-panel co-pay" data-testid="pay-expired"><p className="ln-msg" role="alert">{t("checkout.expired")}</p><button type="button" className="hm-play" onClick={onBack}>{t("checkout.again")}</button></section>;
   }
+  const note = `SEVQR ${order.code}`;
   return (
     <section className="ln-panel co-pay" data-testid="pay-panel" aria-labelledby="co-pay-title">
       <h2 id="co-pay-title" className="hm-title">{t("checkout.payTitle")}</h2>
@@ -96,13 +97,13 @@ export function PayPanel({ order, onPaid, onBack }: { readonly order: BillingOrd
           <SaveQr url={order.qrUrl} testId="pay-save-qr" /></figure>
         <dl className="co-info">
           <CopyRow id="amount" label={t("checkout.amount")} value={String(order.amountVnd)} shown={formatVnd(order.amountVnd)} />
-          <CopyRow id="code" label={t("checkout.content")} value={order.code} />
+          <CopyRow id="code" label={t("checkout.content")} value={note} />
           <CopyRow id="account" label={t("checkout.account")} value={order.bank.account} />
           <div className="co-row"><dt>{t("checkout.bank")}</dt><dd><span className="co-row__val">{order.bank.bankCode}</span></dd></div>
           <div className="co-row"><dt>{t("checkout.accountName")}</dt><dd><span className="co-row__val">{order.bank.accountName}</span></dd></div>
         </dl>
       </div>
-      <p className="co-warn">⚠️ {t("checkout.contentWarn", { code: order.code })}</p>
+      <p className="co-warn">⚠️ {t("checkout.contentWarn", { code: note })}</p>
       <p className="co-wait" role="status" data-testid="pay-waiting"><span className="co-dot" aria-hidden="true" />{t("checkout.waiting")}</p>
       <p className="co-timer">{t("checkout.payBy", { time: formatCountdown(left) })}</p>
       <button type="button" className="ln-chip" onClick={onBack}>{t("checkout.otherPlan")}</button>

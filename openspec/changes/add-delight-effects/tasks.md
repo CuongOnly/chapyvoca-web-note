@@ -12,4 +12,4 @@
 - [x] verify · 2026-11-15 · check 542/542, devices 117/117 (before perf fixes) + delight 8/8 after
 - [x] review · 2026-11-15 · security PASS; perf: 2 High (infinite SVG animations on sleep/cry, low tier not stilled) + Med (games pulled delight chunk, many IndexedDB connections) + Low (attribute writes per move) → all fixed, re-check pending
 - [x] fix · 2026-11-17 · arcade keeps the learner's own pick over the remembered next game; Chapy remounts on vi/en switch; celebrate timeout simplified
-- [ ] ship · blocked: commit hook agents-drift fails while 7 skills sit in .agents/skills outside .rulesync (owner action)
+- [ ] ship · unblocked (2026-11-30: `pnpm agents:check` green, 0 skills outside `.rulesync/skills`); ready to archive after re-check
