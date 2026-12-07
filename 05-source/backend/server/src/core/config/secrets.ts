@@ -83,10 +83,10 @@ function allowedIps(raw: string): readonly string[] {
   return Object.freeze(ips);
 }
 
-/** Khoá SePay: SEPAY_WEBHOOK_KEY (≥ 32 ký tự) + BILLING_DATABASE_URL bắt buộc; SEPAY_API_TOKEN bắt buộc (đối chiếu giao dịch) trừ SEPAY_VERIFY=off; cả hai khoá trống → thanh toán tắt. */
+/** Khoá SePay: SEPAY_WEBHOOK_KEY (≥ 32 ký tự) + BILLING_DATABASE_URL bắt buộc; SEPAY_API_TOKEN (hoặc SEPAY_API_ACCESS) bắt buộc để đối chiếu/đồng bộ giao dịch trừ SEPAY_VERIFY=off; cả hai khoá trống → thanh toán tắt. */
 function billingSecrets(env: Readonly<Record<string, string | undefined>>): Secrets["billing"] {
   const webhookKey = trimmed(env["SEPAY_WEBHOOK_KEY"]);
-  const apiToken = trimmed(env["SEPAY_API_TOKEN"]);
+  const apiToken = trimmed(env["SEPAY_API_TOKEN"]) || trimmed(env["SEPAY_API_ACCESS"]);
   if (webhookKey === "" && apiToken === "") return null;
   if (env["SEPAY_VERIFY"] === "off" && env["NODE_ENV"] === "production") throw new Error("SEPAY_VERIFY=off is not allowed in production");
   checkSepayKeys(webhookKey, apiToken, env["SEPAY_VERIFY"] !== "off");

@@ -216,6 +216,7 @@
 - [add-seo-admin — SEO từng trang + cấu hình SEO trong admin (size M)](../openspec/changes/add-seo-admin/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-seo-admin/specs/seo/spec.md)
 - [Phase log](../openspec/changes/add-seo-admin/tasks.md)
+- [add-sepay-api-sync (M)](../openspec/changes/add-sepay-api-sync/tasks.md)
 - [Proposal](../openspec/changes/add-workbook-examples/proposal.md)
 - [Spec Delta](../openspec/changes/add-workbook-examples/specs/zh-content/spec.md)
 - [Tasks](../openspec/changes/add-workbook-examples/tasks.md)

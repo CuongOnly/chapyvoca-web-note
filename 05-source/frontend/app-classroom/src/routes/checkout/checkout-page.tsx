@@ -54,13 +54,14 @@ function planName(months: number, t: (k: string, p?: Record<string, string | num
   return months % MONTHS_PER_YEAR === 0 ? t("checkout.years", { n: months / MONTHS_PER_YEAR }) : t("checkout.months", { n: months });
 }
 
-/** Đã thanh toán: ngày cuối (khi đã tải lại quyền dùng). */
+/** Đã thanh toán: thông báo thành công, ngày hết hạn và nút vào học ngay. */
 function PaidCard({ lastDay }: { readonly lastDay: string | null }): ReactNode {
   const t = useT();
   return (
     <section className="ln-panel co-paid" role="status" data-testid="pay-done">
       <h2 className="hm-title">🎉 {t("checkout.paidTitle")}</h2>
       <p>{lastDay ? t("checkout.paidUntil", { day: formatDay(lastDay) }) : t("checkout.paidSoon")}</p>
+      <button type="button" className="hm-play" data-testid="pay-done-learn" onClick={() => { navigate("/hoc"); }}>{t("checkout.freeNowLearn")}</button>
     </section>
   );
 }
@@ -101,21 +102,23 @@ function usePick(learner: boolean, setStep: (s: Step) => void): (code: string) =
   }, [learner, setStep]);
 }
 
-/** Học viên mở trang: đơn còn chờ → khung QR (đã trả → báo xong); vừa đăng nhập với `?goi=` → tự tạo đơn gói đó (một lần, xoá tham số khỏi địa chỉ). */
-function useResume(learner: boolean, plans: Plans, setStep: (s: Step) => void, pick: (code: string) => void): void {
+/** Học viên mở trang: đơn còn chờ → khung QR (đã trả → báo xong + làm mới quyền mở khoá); vừa đăng nhập với `?goi=` → tự tạo đơn gói đó (một lần, xoá tham số khỏi địa chỉ). */
+function useResume({ learner, plans, setStep, pick, onPaid }: {
+  readonly learner: boolean; readonly plans: Plans; readonly setStep: (s: Step) => void; readonly pick: (code: string) => void; readonly onPaid: () => void;
+}): void {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!learner || done || plans.state !== "ready") return;
     setDone(true);
     void restorePendingOrder().then((r) => {
       if (r.kind === "pay") { setStep({ kind: "pay", order: r.order }); return; }
-      if (r.kind === "paid") { setStep({ kind: "paid" }); return; }
+      if (r.kind === "paid") { onPaid(); return; }
       const want = pendingPlan();
       if (!want) return;
       history.replaceState(history.state, "", location.pathname);
       if (plans.plans.some((p) => p.code === want)) pick(want);
     });
-  }, [learner, done, plans, setStep, pick]);
+  }, [learner, done, plans, setStep, pick, onPaid]);
 }
 
 /** Bảng chọn gói. */
@@ -168,8 +171,8 @@ function SaleCheckout(): ReactNode {
   const access = useMyAccess(learner, version);
   const { plans, retry } = usePlans();
   const pick = usePick(learner, setStep);
-  useResume(learner, plans, setStep, pick);
   const onPaid = useCallback(() => { clearPendingOrder(); setStep({ kind: "paid" }); setVersion((v) => v + 1); void refreshUnlock(); }, []); // mở khoá HSK 3+ ngay (tải lại gói đầy đủ)
+  useResume({ learner, plans, setStep, pick, onPaid });
   const first = access?.firstPurchase ?? true; // khách: hiện giá lần đầu (máy chủ vẫn kiểm khi tạo đơn)
   const back = useCallback(() => { clearPendingOrder(); setStep({ kind: "pick", error: null, busy: false }); }, []);
   const body = step.kind === "pick" ? <PlanList plans={plans} step={account.kind === "loading" ? { ...step, busy: true } : step} first={first} onPick={pick} onRetry={retry} />
