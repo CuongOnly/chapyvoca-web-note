@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Screens of the web app. */
-export type RouteId = "home" | "sitemap" | "learn" | "roadmap" | "review" | "schedule" | "arcade" | "account" | "league" | "careers" | "support" | "translate" | "checkout" | "gift";
+export type RouteId = "home" | "sitemap" | "learn" | "roadmap" | "review" | "schedule" | "arcade" | "account" | "league" | "careers" | "support" | "translate" | "checkout" | "gift" | "privacy" | "terms";
 
 /** Trang trò chơi — nơi các đường dẫn lớp học cũ chuyển tới. */
 export const GAMES_PATH = "/tro-choi";
@@ -18,6 +18,7 @@ export const RETIRED_PATHS: ReadonlySet<string> = new Set(["/lop-hoc", "/remote"
 
 const ROUTES: ReadonlyMap<string, RouteId> = new Map([
   ["/", "home"], ["/so-do-trang", "sitemap"], ["/hoc", "learn"], ["/lo-trinh", "roadmap"], ["/on-tap", "review"], ["/lich-hoc", "schedule"], ["/tro-choi", "arcade"], ["/ca-nhan", "account"], ["/thi-dua", "league"], ["/nghe-nghiep", "careers"], ["/hoi-dap", "support"], ["/luyen-dich", "translate"], ["/mua-goi", "checkout"], ["/tang-co", "gift"],
+  ["/chinh-sach-bao-mat", "privacy"], ["/dieu-khoan", "terms"], ["/dieu-khoan-su-dung", "terms"],
 ]);
 
 const normalise = (pathname: string): string => pathname.toLowerCase().replace(/(.)\/$/, "$1");

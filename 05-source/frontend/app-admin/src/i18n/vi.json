@@ -415,5 +415,12 @@
   "admin.plans.percent": "% giảm",
   "admin.plans.preview": "Giá mới: {price}",
   "admin.plans.invalid": "Nhập số nguyên 0–99",
-  "admin.plans.saved": "Đã lưu — giá bán {price}"
+  "admin.plans.saved": "Đã lưu — giá bán {price}",
+  "admin.group.legal": "Pháp lý & TMĐT (chân trang)",
+  "admin.setting.legal.ownerName": "Tên chủ sở hữu / Hộ kinh doanh / Doanh nghiệp",
+  "admin.setting.legal.taxId": "Mã số thuế / Số ĐKKD",
+  "admin.setting.legal.address": "Địa chỉ trụ sở / liên hệ",
+  "admin.setting.legal.phone": "Số điện thoại hỗ trợ",
+  "admin.setting.legal.email": "Email liên hệ & đầu mối BVDLCN",
+  "admin.setting.legal.ecBadgeUrl": "Đường dẫn xác nhận Thông báo TMĐT (https://…)"
 }

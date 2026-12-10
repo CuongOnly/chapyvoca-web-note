@@ -11,9 +11,11 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { startGoogleSignIn, useAccount } from "../../app/account";
 import { navigate } from "../../app/router";
 import { useSaleOpen } from "../../app/sale-open";
+import { useSiteSettings } from "../../app/site-settings-context";
 import { useCheckoutT as useT } from "./checkout-t";
 import { refreshUnlock } from "../shared/pack-unlock";
 import { SiteLayout } from "../site/site-layout";
+import { SiteLink } from "../site/site-link";
 import { AccessBadge, useMyAccess } from "./access-badge";
 import { discountPercent, formatDay, formatVnd } from "./checkout-model";
 import { PayPanel } from "./pay-panel";
@@ -130,7 +132,7 @@ function PlanList({ plans, step, first, onPick, onRetry }: { readonly plans: Pla
     <section className="ln-panel" aria-label={t("checkout.plans")}>
       {step.error && <p className="ac-error co-error" role="alert">{t(step.error)}</p>}
       <ul className="co-plans">{plans.plans.map((p) => <PlanCard key={p.code} plan={p} busy={step.busy} first={first} onPick={onPick} />)}</ul>
-      <p className="hm-note">{t("checkout.note")}</p>
+      <p className="hm-note">{t("checkout.note")} · <SiteLink href="/chinh-sach-bao-mat">Chính sách bảo mật</SiteLink> · <SiteLink href="/dieu-khoan">Điều khoản</SiteLink></p>
     </section>
   );
 }
@@ -138,6 +140,7 @@ function PlanList({ plans, step, first, onPick, onRetry }: { readonly plans: Pla
 /** Chưa mở bán gói (add-launch-access): Chapy rủ học miễn phí + mời tặng bó cỏ (không có bảng giá, không tạo đơn). */
 function FreeForNow(): ReactNode {
   const t = useT();
+  const donate = useSiteSettings()["billing.donate"] === true;
   return (
     <SiteLayout testId="checkout-ready">
       <section className="gf-hero" aria-labelledby="co-free-h" data-testid="checkout-free">
@@ -145,12 +148,13 @@ function FreeForNow(): ReactNode {
         <div className="gf-bubbles">
           <h1 id="co-free-h" className="gf-say gf-say--big">{t("checkout.freeNowTitle")}</h1>
           <p className="gf-say">{t("checkout.freeNow1")}</p>
-          <p className="gf-say">{t("checkout.freeNow2")}</p>
+          {donate && <p className="gf-say">{t("checkout.freeNow2")}</p>}
         </div>
       </section>
       <div className="co-free-tools">
         <button type="button" className="hm-play" onClick={() => { navigate("/hoc"); }}>{t("checkout.freeNowLearn")}</button>
-        <button type="button" className="cp-button" onClick={() => { navigate("/tang-co"); }} data-testid="checkout-gift">🌿 {t("checkout.freeNowGo")}</button>
+        <button type="button" className="cp-button" onClick={() => { navigate("/hoi-dap"); }} data-testid="checkout-support">💬 Liên hệ hỗ trợ</button>
+        {donate && <button type="button" className="cp-button" onClick={() => { navigate("/tang-co"); }} data-testid="checkout-gift">🌿 {t("checkout.freeNowGo")}</button>}
       </div>
     </SiteLayout>
   );

@@ -9,6 +9,7 @@
 import type { Gift } from "@classplay/schemas";
 import type { ReactNode } from "react";
 import { askRating } from "../../app/rating-ask";
+import { useSiteSettings } from "../../app/site-settings-context";
 import { SiteLayout } from "../site/site-layout";
 import { useCheckoutT as useT } from "./checkout-t";
 import { useGift, useReceived } from "./gift-model";
@@ -44,8 +45,8 @@ function GiftQr({ gift }: { readonly gift: Gift }): ReactNode {
   );
 }
 
-/** Trang tặng Chapy bó cỏ. */
-export function GiftPage(): ReactNode {
+/** Trang tặng Chapy bó cỏ (ẩn QR hoàn toàn khi tắt billing.donate). */
+function ActiveGiftPage(): ReactNode {
   const t = useT();
   const [load, retry] = useGift();
   const received = useReceived(load.kind === "ready" ? load.gift.code : null);
@@ -66,5 +67,14 @@ export function GiftPage(): ReactNode {
         : <p className="ln-msg ln-msg--hold" role="status">{t("gift.loading")}</p>}
     </SiteLayout>
   );
+}
+
+/** Trang tặng Chapy bó cỏ: tắt billing.donate → không tạo mã QR, báo miễn phí. */
+export function GiftPage(): ReactNode {
+  const t = useT();
+  if (useSiteSettings()["billing.donate"] !== true) {
+    return <SiteLayout testId="gift-ready"><section className="ln-panel gf-pay" role="status" data-testid="gift-off"><p className="gf-say">{t("gift.off")}</p></section></SiteLayout>;
+  }
+  return <ActiveGiftPage />;
 }
 

@@ -83,6 +83,46 @@ function LinkCol({ col, sale }: { readonly col: Col; readonly sale: boolean }): 
   );
 }
 const LONG_LIST = 6;
+const safeText = (map: ReadonlyMap<string, unknown>, key: string): string => {
+  const v = map.get(key);
+  return typeof v === "string" ? v.trim() : "";
+};
+
+/** Dòng thông tin liên hệ / pháp lý ở chân trang (cấu hình từ /admin nhóm legal). */
+function FooterLegal({ site }: { readonly site: Readonly<Record<string, unknown>> }): ReactNode {
+  const t = useT();
+  const map = new Map<string, unknown>(Object.entries(site));
+  const owner = safeText(map, "legal.ownerName");
+  const tax = safeText(map, "legal.taxId");
+  const addr = safeText(map, "legal.address");
+  const phone = safeText(map, "legal.phone");
+  const email = safeText(map, "legal.email");
+  const badge = safeText(map, "legal.ecBadgeUrl");
+  const parts = [owner, tax ? `${t("site.legal.tax")}: ${tax}` : "", addr, phone, email].filter(Boolean);
+  const validBadge = /^https:\/\/[^\s<>]+$/u.test(badge);
+  if (parts.length === 0 && !validBadge) return null;
+  return (
+    <div className="sf-legal" data-testid="footer-legal">
+      {parts.length > 0 && <p className="sf-legal__info">{parts.join(" · ")}</p>}
+      {validBadge && <a className="sf-legal__badge" href={badge} target="_blank" rel="noopener noreferrer">✓ {t("site.legal.badge")}</a>}
+    </div>
+  );
+}
+
+/** Cột liên kết bổ sung (sơ đồ trang + 2 trang pháp lý). */
+function FooterMore(): ReactNode {
+  const t = useT();
+  return (
+    <section className="sf-col" aria-label={t("site.footer.more")}>
+      <h3 className="sf-col__h">{t("site.footer.more")}</h3>
+      <ul className="sf-list">
+        <li><SiteLink href="/so-do-trang" className="sf-link"><Icon name="map" size={18} />{t("site.nav.sitemap")}</SiteLink></li>
+        <li><SiteLink href="/chinh-sach-bao-mat" className="sf-link"><Icon name="book" size={18} />{t("site.nav.privacy")}</SiteLink></li>
+        <li><SiteLink href="/dieu-khoan" className="sf-link"><Icon name="book" size={18} />{t("site.nav.terms")}</SiteLink></li>
+      </ul>
+    </section>
+  );
+}
 
 /** Chân trang công khai (gọn): Trang chủ · Góc học tập (2 cột) · Khu trò chơi + Liên kết gộp một cột · thẻ tặng cỏ bên phải; bản quyền + đổi ngôn ngữ chung một dòng. */
 export function SiteFooter(): ReactNode {
@@ -102,17 +142,15 @@ export function SiteFooter(): ReactNode {
             {learn && <LinkCol col={learn} sale={sale} />}
             <div className="sf-col sf-col--stack">
               {games && <LinkCol col={games} sale={sale} />}
-              <section className="sf-col" aria-label={t("site.footer.more")}>
-                <h3 className="sf-col__h">{t("site.footer.more")}</h3>
-                <ul className="sf-list">
-                  <li><SiteLink href="/so-do-trang" className="sf-link"><Icon name="map" size={18} />{t("site.nav.sitemap")}</SiteLink></li>
-                </ul>
-              </section>
+              <FooterMore />
             </div>
           </nav>
           {gift && <aside className="sf-gift-col" aria-label={t("gift.footer.cta")}><FooterGift /></aside>}
           <div className="sf-bottom">
-            <p className="sf-copy">{t("site.footer.copy", { year: 2026 })}</p>
+            <div className="sf-bottom__meta">
+              <p className="sf-copy">{t("site.footer.copy", { year: 2026 })}</p>
+              <FooterLegal site={site} />
+            </div>
             <div className="sf-lang"><LocaleSwitch /></div>
           </div>
         </div>

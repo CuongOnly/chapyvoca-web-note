@@ -102,6 +102,7 @@ export default defineConfig({
       { name: "zone-delight", test: /src.features.delight./ }, // con trỏ sinh động, Chapy chạy quanh trang, pháo chúc mừng — nạp lười sau khi trang rảnh (add-delight-effects)
       { name: "zone-seo", test: /src.(app.seo.ts|routes.home.i18n.vi.json)/ }, // dữ liệu SEO từng trang (add-seo-admin): nạp lười, không cộng vào shell
       { name: "zone-checkout", test: /src.routes.checkout./ }, // Mua gói + thẻ quyền dùng (add-paywall): chunk riêng, không cộng vào shell
+      { name: "zone-legal", test: /src.routes.legal./ }, // 3 trang pháp lý (add-legal-pages): chunk nạp lười riêng, không cộng vào shell
       { name: "zone-practice", test: /src.routes.practice.|schemas.src.zh.practice-settings/ }, // Luyện dịch: chunk riêng — trang chủ (tải tĩnh zone-learn vì daily-deck) không tải kèm
       // Hợp đồng + lời gọi API CHỈ các khu dùng (mua gói, tặng cỏ, đánh giá, Học theo nghề, thi đua, hỏi đáp) — nằm cạnh khu, không cộng vào shell (add-launch-access)
       { name: "zone-api", test: /(api-client.src.endpoints|schemas.src.api).(billing.|learner.(get-my-league|keep-level|get-support-thread|ask-chapy|request-human|rate-support-message|send-support-message)|public.(get-league|get-careers?|submit-rating|get-zh-pack-edits))|schemas.src.zh.(career-pack|support|league|zh-pack-edit)\.schema/ },

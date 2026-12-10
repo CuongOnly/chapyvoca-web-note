@@ -109,6 +109,15 @@ describe("redesign-2026-bento-ui", () => {
     const chipText = (chip0?.textContent ?? "").trim();
     expect(chipText.length).toBeGreaterThan(0);
 
+    const consent = container.querySelector<HTMLInputElement>('[data-testid="support-consent-box"]');
+    expect(consent?.checked).toBe(false);
+    expect(chip0?.disabled).toBe(true);
+
+    await act(async () => {
+      consent?.click();
+      await Promise.resolve();
+    });
+
     await act(async () => {
       chip0?.click();
       await Promise.resolve();

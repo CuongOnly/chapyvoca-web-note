@@ -18,6 +18,7 @@ import { SiteLayout } from "../site/site-layout";
 import { AccessBadge, useMyAccess } from "../checkout/access-badge";
 import { useSaleOpen } from "../../app/sale-open";
 import { LearnedSummary } from "../learn/learned-summary";
+import { ConsentCheck } from "../shared/consent-check";
 import { ProfileForm } from "./profile-form";
 import "../home/home.css";
 import "../learn/learn.css";
@@ -38,15 +39,17 @@ function googleFailure(): { readonly privileged: boolean; readonly code: string 
 function SignInCard(): ReactNode {
   const t = useT();
   const [failed, setFailed] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const failure = googleFailure();
-  const go = async (): Promise<void> => { setFailed(!(await startGoogleSignIn())); };
+  const go = async (): Promise<void> => { if (!agreed) return; setFailed(!(await startGoogleSignIn())); };
   return (
     <section className="ln-panel ac-card ac-guest" data-testid="account-guest">
       <div className="ac-guest__hero">
         <div className="ac-chapy-halo"><img src="/brand/chapy-256.webp" width="112" height="112" alt={t("stage.mascotAlt")} className="ac-chapy" /></div>
         <h2 className="hm-title ac-guest__title">{t("account.guestTitle")}</h2>
         <div className="ac-auth-box">
-          <button type="button" className="ac-google" onClick={() => { void go(); }} data-testid="google-sign-in"><GoogleMark size={22} /><span>{t("account.google")}</span></button>
+          <ConsentCheck id="account-consent" checked={agreed} onChange={setAgreed} />
+          <button type="button" className="ac-google" disabled={!agreed} onClick={() => { void go(); }} data-testid="google-sign-in"><GoogleMark size={22} /><span>{t("account.google")}</span></button>
           {failed && <p className="ac-error" role="alert">{t("account.googleOff")}</p>}
           {failure && <p className="ac-error" role="alert" data-testid="google-error">{t(failure.privileged ? "account.blocked" : "account.googleFailed", { code: failure.code })}</p>}
           <p className="hm-note ac-privacy">{t("account.privacy")}</p>
@@ -81,6 +84,17 @@ function AccountAvatar({ name, googleImage }: { readonly name: string; readonly 
   );
 }
 
+/** Xuất hồ sơ & thống kê học tập hiện tại ra tệp JSON (0 giây chờ — Luật 91/2025/QH15). */
+function downloadMyData(p: LearnerProfile, totals: { readonly xp: number; readonly streak: number; readonly memorized: number } | null): void {
+  const payload = { exportedAt: new Date().toISOString(), site: "chapyvoca.io.vn", profile: p, stats: totals };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "chapyvoca-du-lieu-ca-nhan.json";
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+}
+
 /** Bảng Bento hồ sơ học viên đã đăng nhập. */
 function ProfileCard(props: { readonly p: LearnerProfile; readonly googleImage: string | null; readonly googleLinked: boolean; readonly onEdit: () => void }): ReactNode {
   const { p, googleImage, googleLinked, onEdit } = props;
@@ -113,6 +127,7 @@ function ProfileCard(props: { readonly p: LearnerProfile; readonly googleImage: 
       </div>
       <dl className="ac-stats">{stats.map(([k, n, ic]) => <div key={k} className={`ac-stat ac-stat--${k}`}><dt className="ac-stat__label"><Icon name={ic} size={18} />{t(`account.stat.${k}`)}</dt><dd className="ac-stat__val">{n}</dd></div>)}</dl>
       <div className="ac-google-bar">
+        <button type="button" className="cp-button" onClick={() => { downloadMyData(p, totals); }} data-testid="account-export-json">{t("account.exportJson")}</button>
         <button type="button" className="ac-google ac-google--switch" onClick={() => { void switchGoogleAccount("/ca-nhan"); }} data-testid="account-switch-google"><GoogleMark size={18} /><span>{t("account.switchGoogle")}</span></button>
         <button type="button" className="cp-button ac-signout" onClick={() => { void signOutAccount(); }} data-testid="account-sign-out">{t("account.signOut")}</button>
       </div>

@@ -10,7 +10,7 @@ import { z } from "zod";
 import { err, ok, type Result } from "../result";
 
 /** Nhóm cài đặt (owner chọn). */
-export const SETTING_GROUPS = ["look", "mascot", "seo", "games", "content", "billing", "learning", "limits"] as const;
+export const SETTING_GROUPS = ["look", "mascot", "seo", "games", "content", "billing", "learning", "legal", "limits"] as const;
 /** Một nhóm. */
 export type SettingGroup = (typeof SETTING_GROUPS)[number];
 
@@ -76,15 +76,21 @@ export const SETTINGS: readonly SettingDef[] = [
   def("content.practiceOrder", "content", z.enum(["progressive", "random"]), "progressive"), // Luyện dịch: dễ → khó theo tiến độ, hoặc ngẫu nhiên
   def("content.practiceSessionSize", "content", z.number().int().min(5).max(30), 10),
   def("content.practiceMaxChars", "content", z.number().int().min(10).max(80), 60), // câu dài hơn không đưa vào luyện tập
-  // Bán gói (add-launch-access, owner 2026-11-19): hẹn ngày mở bán (mặc định 30 ngày sau phát hành) / miễn phí không bán / mở bán ngay; chưa bán → mọi người học HSK 3+ miễn phí
-  def("billing.saleMode", "billing", z.enum(["scheduled", "free", "open"]), "open"), // chủ dự án 2026-11-28: mở bán gói ngay (nút Mở full 100% hiện ở mọi chỗ khoá); quản trị vẫn đổi được
+  // Chế độ miễn phí không thu tiền (owner 2026-12-10, giống sotaygiaothong.io.vn): mặc định không bán gói, không hiện QR ủng hộ, mở học tự do
+  def("billing.saleMode", "billing", z.enum(["scheduled", "free", "open"]), "free"),
   def("billing.saleOpensAt", "billing", z.string().regex(/^\d{4}-\d{2}-\d{2}$/u), "2026-12-19"),
-  def("billing.donate", "billing", z.boolean(), true), // nút "Tặng Chapy bó cỏ" ở chân trang khi chưa bán gói
-  // Học tập: chế độ mở khóa (mặc định: học hết % bài/cấp trước HOẶC mua gói mở full 100%), % hoàn thành cấp/chủ đề trước (0 = tắt), bắt buộc chọn trình độ khi đăng ký, hộp đánh giá 5 sao
-  def("learning.unlockMode", "learning", z.enum(["progressive_or_paid", "level_percent", "free"]), "progressive_or_paid"),
+  def("billing.donate", "billing", z.boolean(), false),
+  def("learning.unlockMode", "learning", z.enum(["progressive_or_paid", "level_percent", "free"]), "free"),
   def("learning.unlockPercent", "learning", z.number().int().min(0).max(100), 100),
   def("learning.requireLevelOnSignup", "learning", z.boolean(), true),
   def("learning.ratingPrompt", "learning", z.boolean(), true),
+  // Pháp lý & TMĐT (add-legal-pages — Luật TMĐT 2025 / NĐ 248/2026 & Luật BVDLCN 91/2025): thông tin chủ sở hữu hiển thị ở chân trang và 3 trang chính sách
+  def("legal.ownerName", "legal", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("legal.taxId", "legal", z.string().trim().max(60).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("legal.address", "legal", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("legal.phone", "legal", z.string().trim().max(40).refine((v) => !/[<>]/u.test(v), "no_markup"), ""),
+  def("legal.email", "legal", z.string().trim().max(120).refine((v) => !/[<>]/u.test(v), "no_markup"), "gaoden1411@gmail.com"),
+  def("legal.ecBadgeUrl", "legal", z.string().trim().max(HARD_LIMITS.textMax).refine((v) => v === "" || /^https:\/\/[^\s<>]+$/u.test(v), "invalid_url"), ""),
   def("limits.importMaxRows", "limits", z.number().int().min(1).max(HARD_LIMITS.importMaxRows), HARD_LIMITS.importMaxRows),
   def("limits.importMaxBytes", "limits", z.number().int().min(1024).max(HARD_LIMITS.importMaxBytes), HARD_LIMITS.importMaxBytes),
 ];

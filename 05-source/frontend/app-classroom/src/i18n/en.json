@@ -563,5 +563,13 @@
   "drive.error.denied": "Drive access was not granted — try again and choose Allow.",
   "drive.error.network": "Could not reach Google Drive — check the network and try again.",
   "drive.error.script": "Could not load Google sign-in — check the network or your ad blocker.",
-  "site.buy": "Unlock 100%"
+  "site.buy": "Unlock 100%",
+  "site.nav.privacy": "Privacy policy",
+  "site.nav.terms": "Terms of use",
+  "site.legal.tax": "Tax ID",
+  "site.legal.badge": "E-commerce notified",
+  "account.exportJson": "Download my data (JSON)",
+  "consent.agreePrefix": "I agree to the",
+  "consent.and": "and",
+  "consent.agreeSuffix": " of ChapyVoca."
 }

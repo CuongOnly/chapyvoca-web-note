@@ -415,5 +415,12 @@
   "admin.plans.percent": "Discount %",
   "admin.plans.preview": "New price: {price}",
   "admin.plans.invalid": "Enter a whole number 0–99",
-  "admin.plans.saved": "Saved — price {price}"
+  "admin.plans.saved": "Saved — price {price}",
+  "admin.group.legal": "Legal & e-commerce (footer)",
+  "admin.setting.legal.ownerName": "Owner / Business legal name",
+  "admin.setting.legal.taxId": "Tax ID / Business registration no.",
+  "admin.setting.legal.address": "Registered address",
+  "admin.setting.legal.phone": "Support phone number",
+  "admin.setting.legal.email": "Contact & data protection email",
+  "admin.setting.legal.ecBadgeUrl": "E-commerce notification verification URL (https://…)"
 }

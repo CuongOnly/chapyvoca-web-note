@@ -197,6 +197,7 @@
 - [Phase log](../openspec/changes/add-learned-progress/tasks.md)
 - [add-learning-roadmap — Lộ trình học tối ưu (người mới → giỏi)](../openspec/changes/add-learning-roadmap/proposal.md)
 - [Tasks: add-learning-roadmap](../openspec/changes/add-learning-roadmap/tasks.md)
+- [add-legal-pages (M — Hướng miễn phí không thu tiền giống sotaygiaothong.io.vn)](../openspec/changes/add-legal-pages/tasks.md)
 - [add-lesson-pick-first — quay chọn người → hiện câu hỏi, bấm đáp án, pháo hoa khi đúng (siz](../openspec/changes/add-lesson-pick-first/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-lesson-pick-first/specs/lesson-run/spec.md)
 - [Files](../openspec/changes/add-lesson-pick-first/tasks.md)

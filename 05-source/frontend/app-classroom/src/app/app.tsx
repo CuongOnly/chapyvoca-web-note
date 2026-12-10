@@ -31,9 +31,11 @@ const TranslatePage = lazy(() => import("../routes/practice/translate-page").the
 const SchedulePage = lazy(() => import("../routes/schedule/schedule-page").then((m) => ({ default: m.SchedulePage })));
 const CheckoutPage = lazy(() => import("../routes/checkout/checkout-page").then((m) => ({ default: m.CheckoutPage })));
 const GiftPage = lazy(() => import("../routes/checkout/gift-page").then((m) => ({ default: m.GiftPage })));
+const PrivacyPage = lazy(() => import("../routes/legal/legal-page").then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import("../routes/legal/legal-page").then((m) => ({ default: m.TermsPage })));
 
 /** Trang theo route (mỗi trang một chunk nạp lười). */
-const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["roadmap", RoadmapPage], ["review", ReviewPage], ["schedule", SchedulePage], ["arcade", ArcadePage], ["account", AccountPage], ["league", LeaguePage], ["careers", CareersPage], ["support", SupportPage], ["translate", TranslatePage], ["checkout", CheckoutPage], ["gift", GiftPage]]);
+const PAGES: ReadonlyMap<RouteId, typeof HomePage> = new Map([["home", HomePage], ["sitemap", SitemapPage], ["learn", LearnPage], ["roadmap", RoadmapPage], ["review", ReviewPage], ["schedule", SchedulePage], ["arcade", ArcadePage], ["account", AccountPage], ["league", LeaguePage], ["careers", CareersPage], ["support", SupportPage], ["translate", TranslatePage], ["checkout", CheckoutPage], ["gift", GiftPage], ["privacy", PrivacyPage], ["terms", TermsPage]]);
 
 /** Root of the web app. `restore` (optional) applies saved preferences after hydration of a prerendered page. */
 export function App(props: { readonly prefs: PreferenceStore; readonly initial: ShellState; readonly restore?: () => Promise<ShellState>; readonly site?: CachedSettings; readonly i18n?: CachedI18n }): ReactNode {

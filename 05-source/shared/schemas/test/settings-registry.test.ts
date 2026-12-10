@@ -11,11 +11,11 @@ import { parseSettingValue, resolveSettings, settingDef } from "../src/settings/
 
 describe("learning progression & signup settings", () => {
   it("registers unlockMode and requireLevelOnSignup with safe defaults", () => {
-    expect(settingDef("learning.unlockMode")?.defaultValue).toBe("progressive_or_paid");
+    expect(settingDef("learning.unlockMode")?.defaultValue).toBe("free");
     expect(settingDef("learning.requireLevelOnSignup")?.defaultValue).toBe(true);
     expect(settingDef("learning.unlockPercent")?.defaultValue).toBe(100);
     const resolved = resolveSettings({});
-    expect(resolved["learning.unlockMode"]).toBe("progressive_or_paid");
+    expect(resolved["learning.unlockMode"]).toBe("free");
     expect(resolved["learning.requireLevelOnSignup"]).toBe(true);
     expect(resolved["learning.unlockPercent"]).toBe(100);
   });

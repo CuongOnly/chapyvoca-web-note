@@ -34,6 +34,8 @@ export const SEO_PAGES: readonly SeoPage[] = [
   { id: "checkout", path: "/mua-goi", priority: 0.6, title: "Mở khoá HSK 3–9: gói học tiếng Trung giá ưu đãi", description: "Mở khoá toàn bộ từ vựng, ngữ pháp, mẫu câu HSK 3 đến 7–9. Thanh toán bằng chuyển khoản QR, mở khoá tự động; giá ưu đãi cho người mới." },
   { id: "gift", path: "/tang-co", priority: 0.3, title: "Tặng Chapy bó cỏ tươi 🌿", description: "Thương Chapy thì tặng Chapy một bó cỏ — bao nhiêu cũng được, Chapy sẽ soạn thêm thật nhiều bài học tiếng Trung cho bạn." },
   { id: "sitemap", path: "/so-do-trang", priority: 0.3, title: "Sơ đồ trang", description: "Mọi trang học tiếng Trung trên ChapyVoca." },
+  { id: "privacy", path: "/chinh-sach-bao-mat", priority: 0.2, title: "Chính sách bảo vệ dữ liệu cá nhân", description: "Chính sách thu thập tối thiểu, đồng ý tự nguyện và bảo vệ dữ liệu cá nhân của ChapyVoca theo Luật 91/2025/QH15." },
+  { id: "terms", path: "/dieu-khoan", priority: 0.2, title: "Điều khoản sử dụng & Phạm vi cung cấp", description: "Điều khoản sử dụng cổng học tiếng Trung miễn phí ChapyVoca — không đặt hàng, không thanh toán trực tuyến." },
 ];
 
 /** Trang quản trị đặt riêng được tiêu đề + mô tả. */

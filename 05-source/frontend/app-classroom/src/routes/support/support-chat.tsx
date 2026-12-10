@@ -11,6 +11,7 @@ import type { SupportMessage, SupportThread } from "@classplay/schemas";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useSupportT as useT } from "./support-t";
 import { SiteLink } from "../site/site-link";
+import { ConsentCheck } from "../shared/consent-check";
 import { RateBar } from "./support-rating";
 
 /** Cuộc đang mở. */
@@ -163,12 +164,31 @@ function useComposer(a: { readonly busy: boolean; readonly send: (m: string) => 
   return { text, setText, send, onKey };
 }
 
+/** Khung nhập tin + ô đồng ý tự nguyện (Luật BVDLCN 91/2025/QH15). */
+function ChatComposer({ agreed, setAgreed, busy, hint, composer }: {
+  readonly agreed: boolean; readonly setAgreed: (v: boolean) => void; readonly busy: boolean; readonly hint: string;
+  readonly composer: ReturnType<typeof useComposer>;
+}): ReactNode {
+  const t = useT();
+  const submit = (e?: FormEvent): void => { if (agreed) void composer.send(e); else e?.preventDefault(); };
+  return (
+    <>
+      <ConsentCheck id="support-consent" checked={agreed} onChange={setAgreed} />
+      <form className="sp-form" onSubmit={submit}>
+        <textarea className="sp-input" rows={2} maxLength={MAX_LEN} value={composer.text} placeholder={hint} aria-label={hint} onChange={(e) => { composer.setText(e.target.value); }} onKeyDown={(e) => { if (agreed) composer.onKey(e); }} data-testid="support-input" />
+        <button type="submit" className="hm-play" disabled={!agreed || busy || !composer.text.trim()} data-testid="support-send">{t("support.send")}</button>
+      </form>
+    </>
+  );
+}
+
 /** Khung trò chuyện; `onChanged(threadId, tin mới)` sau mỗi lần gửi để trang tải lại. */
 export function SupportChat({ chat, onChanged }: { readonly chat: ChatState; readonly onChanged: OnChanged }): ReactNode {
   const t = useT();
   const [mode, setMode] = useState<ChatMode>(chat.thread?.status === "needs_human" ? "team" : "chapy");
+  const [agreed, setAgreed] = useState(false);
   const a = useAsk(chat, onChanged, mode);
-  const { text, setText, send, onKey } = useComposer(a);
+  const composer = useComposer(a);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [chat.messages.length, a.busy]);
   const human = (): void => { setMode("team"); askHuman(chat.thread, onChanged); };
@@ -177,16 +197,13 @@ export function SupportChat({ chat, onChanged }: { readonly chat: ChatState; rea
     <section className="sp-chat" aria-label={chat.thread?.title ?? t("support.newChat")}>
       <ModePicker mode={mode} onMode={setMode} />
       <ol className="sp-log" role="log" aria-live="polite" data-testid="support-log">
-        {chat.messages.length === 0 && <Hello mode={mode} busy={a.busy} onPick={(q) => { void a.send(q); }} />}
+        {chat.messages.length === 0 && <Hello mode={mode} busy={a.busy || !agreed} onPick={(q) => { if (agreed) void a.send(q); }} />}
         {chat.messages.map((m, i) => <Bubble key={`${String(m.id)}-${String(i)}`} m={m} />)}
         {a.busy && mode === "chapy" && <Typing />}
       </ol>
       <div ref={end} />
       <AiNote ai={a.ai} />
-      <form className="sp-form" onSubmit={(e) => { void send(e); }}>
-        <textarea className="sp-input" rows={2} maxLength={MAX_LEN} value={text} placeholder={hint} aria-label={hint} onChange={(e) => { setText(e.target.value); }} onKeyDown={onKey} data-testid="support-input" />
-        <button type="submit" className="hm-play" disabled={a.busy || !text.trim()} data-testid="support-send">{t("support.send")}</button>
-      </form>
+      <ChatComposer agreed={agreed} setAgreed={setAgreed} busy={a.busy} hint={hint} composer={composer} />
       <ChatFoot thread={chat.thread} left={a.left} onHuman={human} />
     </section>
   );

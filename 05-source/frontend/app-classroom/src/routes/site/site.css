@@ -285,7 +285,11 @@
 .sf-lang .cp-button { color: #FFF8EC; border-color: rgb(255 248 236 / .45); background: rgb(255 255 255 / .08); }
 .sf-lang .cp-button[aria-pressed="true"] { background: #FFD95E; color: #23421F; border-color: #FFD95E; }
 .sf-bottom { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block-start: 12px; border-block-start: 1px solid rgb(255 248 236 / .22); }
+.sf-bottom__meta { display: grid; gap: 6px; }
 .sf-copy { margin: 0; color: #E6F5D8; font-size: .9rem; }
+.sf-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.sf-legal__info { margin: 0; color: #D8EFC7; font-size: .82rem; line-height: 1.45; }
+.site a.sf-legal__badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; text-decoration: none; background: #FFD95E; color: #23421F; }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="full"]:not([data-tier="low"]) .mdw-tuft { animation: mdw-sway 3.6s ease-in-out infinite alternate; }
   [data-motion="full"]:not([data-tier="low"]) .mdw-tuft:nth-child(odd) { animation-duration: 4.4s; animation-delay: -1.2s; }
@@ -398,4 +402,8 @@
   box-shadow: 0 4px 12px color-mix(in srgb, var(--sun-coral) 35%, transparent);
 }
 .sh-buy:focus-visible { outline: 3px solid var(--sun-sky); outline-offset: 2px; }
+/* Ô đồng ý tự nguyện (không tick sẵn — Luật BVDLCN 91/2025/QH15) */
+.lg-consent { display: flex; align-items: flex-start; gap: 10px; max-inline-size: 38ch; text-align: start; font-size: .9rem; line-height: 1.5; cursor: pointer; padding: 6px 4px; }
+.lg-consent input[type="checkbox"] { inline-size: 20px; block-size: 20px; flex: none; margin-block-start: 2px; accent-color: #2D7A31; cursor: pointer; }
+.lg-consent a { font-weight: 700; text-decoration: underline; }
 @media (max-width: 720px) { .sh-buy { display: none; } }

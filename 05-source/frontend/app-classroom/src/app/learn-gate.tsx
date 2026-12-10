@@ -12,6 +12,7 @@ import type { RouteId } from "./router";
 import { useT } from "./shell-context";
 import { useSiteSettings } from "./site-settings-context";
 import { SiteLayout } from "../routes/site/site-layout";
+import { ConsentCheck } from "../routes/shared/consent-check";
 
 /** Trang cần đăng nhập. */
 export const GATED_ROUTES: ReadonlySet<RouteId> = new Set<RouteId>(["learn", "review", "schedule", "translate", "careers", "arcade"]);
@@ -20,7 +21,9 @@ export const GATED_ROUTES: ReadonlySet<RouteId> = new Set<RouteId>(["learn", "re
 function SignInInvite(): ReactNode {
   const t = useT();
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const [agreed, setAgreed] = useState(false);
   const go = (): void => {
+    if (!agreed) return;
     setState("busy");
     void startGoogleSignIn(location.pathname + location.search).then((ok) => { if (!ok) setState("error"); });
   };
@@ -30,7 +33,8 @@ function SignInInvite(): ReactNode {
         <img className="lg-gate__chapy" src="/mascot/chapy/pose-wave.svg" alt="" width={150} height={144} />
         <h1 id="lg-gate-h" className="lg-gate__say">{t("gate.title")}</h1>
         <p className="lg-gate__say lg-gate__say--soft">{t("gate.why")}</p>
-        <button type="button" className="hm-play lg-gate__go" disabled={state === "busy"} aria-busy={state === "busy"} onClick={go} data-testid="gate-google">{t(state === "busy" ? "gate.opening" : "account.google")}</button>
+        <ConsentCheck id="gate-consent" checked={agreed} onChange={setAgreed} />
+        <button type="button" className="hm-play lg-gate__go" disabled={!agreed || state === "busy"} aria-busy={state === "busy"} onClick={go} data-testid="gate-google">{t(state === "busy" ? "gate.opening" : "account.google")}</button>
         {state === "error" && <p className="lg-gate__err" role="alert">{t("gate.error")}</p>}
       </section>
     </SiteLayout>
