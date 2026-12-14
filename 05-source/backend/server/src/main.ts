@@ -28,7 +28,7 @@ const billingPool = secrets.billing ? createPool({ connectionString: secrets.bil
 const app = await buildApp(config, {
   pool, ping: () => ping(pool),
   auth: auth ? sessionResolver(auth) : denyAll, // chưa cấu hình đăng nhập = không ai đăng nhập (đóng mặc định)
-  ...(auth ? { authApi: { auth, baseURL: config.publicUrl } } : {}),
+  ...(auth && authPool ? { authApi: { auth, baseURL: config.publicUrl }, deleteLearnerAuth: async (userId: string) => { await authPool.query('delete from auth."user" where id = $1 and role = $2', [userId, "learner"]); } } : {}),
   assistant: { apiKey: secrets.geminiApiKey, packsDir: config.zhPacksDir },
   zhPacksDir: config.zhPacksDir,
   bank: config.bank,

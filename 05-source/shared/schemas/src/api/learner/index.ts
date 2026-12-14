@@ -21,3 +21,5 @@ export { requestHumanContract } from "./request-human.contract";
 export { sessionHeartbeatContract } from "./session-heartbeat.contract";
 export { rateSupportMessageContract } from "./rate-support-message.contract";
 export { sendSupportMessageContract } from "./send-support-message.contract";
+export { CONSENT_PURPOSES, recordConsentContract } from "./record-consent.contract";
+export { deleteAccountContract } from "./delete-account.contract";

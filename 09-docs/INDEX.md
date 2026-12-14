@@ -195,6 +195,7 @@
 - [add-learned-progress — "đã học" ở bất kỳ đâu, thanh tiến độ %, lọc chưa học (size M)](../openspec/changes/add-learned-progress/proposal.md)
 - [ADDED Requirements](../openspec/changes/add-learned-progress/specs/learning/spec.md)
 - [Phase log](../openspec/changes/add-learned-progress/tasks.md)
+- [add-learner-privacy-rights (M — Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP)](../openspec/changes/add-learner-privacy-rights/tasks.md)
 - [add-learning-roadmap — Lộ trình học tối ưu (người mới → giỏi)](../openspec/changes/add-learning-roadmap/proposal.md)
 - [Tasks: add-learning-roadmap](../openspec/changes/add-learning-roadmap/tasks.md)
 - [add-legal-pages (M — Hướng miễn phí không thu tiền giống sotaygiaothong.io.vn)](../openspec/changes/add-legal-pages/tasks.md)

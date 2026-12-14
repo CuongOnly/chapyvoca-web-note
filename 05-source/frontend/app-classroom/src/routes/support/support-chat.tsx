@@ -170,7 +170,11 @@ function ChatComposer({ agreed, setAgreed, busy, hint, composer }: {
   readonly composer: ReturnType<typeof useComposer>;
 }): ReactNode {
   const t = useT();
-  const submit = (e?: FormEvent): void => { if (agreed) void composer.send(e); else e?.preventDefault(); };
+  const submit = (e?: FormEvent): void => {
+    if (!agreed) { e?.preventDefault(); return; }
+    void import("../../app/api-zone").then((m) => m.recordConsent({ body: { purpose: "support", policyVersion: "2026-12" } })).catch(() => undefined);
+    void composer.send(e);
+  };
   return (
     <>
       <ConsentCheck id="support-consent" checked={agreed} onChange={setAgreed} />

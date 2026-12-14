@@ -26,5 +26,7 @@ import { route as sendSupportMessage } from "./send-support-message/route";
 import { route as sessionHeartbeat } from "./session-heartbeat/route";
 
 import { route as rateSupportMessage } from "./rate-support-message/route";
+import { route as recordConsent } from "./record-consent/route";
+import { route as deleteAccount } from "./delete-account/route";
 
-export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, keepLevel, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat, rateSupportMessage, syncLearnerProgress, getLearnerProgress, sendSupportMessage];
+export const learnerModule: readonly RouteDef[] = [getLearnerProfile, saveLearnerProfile, syncLearnerXp, completeSection, keepLevel, getMyLeague, getSupportThreads, getSupportThread, askChapy, requestHuman, sessionHeartbeat, rateSupportMessage, syncLearnerProgress, getLearnerProgress, sendSupportMessage, recordConsent, deleteAccount];

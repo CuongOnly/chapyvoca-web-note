@@ -95,6 +95,32 @@ function downloadMyData(p: LearnerProfile, totals: { readonly xp: number; readon
   setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
 }
 
+/** Nút xoá vĩnh viễn tài khoản & toàn bộ dữ liệu cá nhân ngay lập tức (0 giây chờ — Luật BVDLCN 91/2025/QH15). */
+function DeleteAccountBox(): ReactNode {
+  const t = useT();
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const run = async (): Promise<void> => {
+    setBusy(true);
+    setErr(false);
+    const r = await import("../../app/api-zone").then((m) => m.deleteAccount()).catch(() => null);
+    if (!r?.ok) { setBusy(false); setErr(true); return; }
+    await signOutAccount();
+  };
+  if (!ask) return <button type="button" className="cp-button ac-signout" onClick={() => { setAsk(true); }} data-testid="account-delete">{t("account.deleteBtn")}</button>;
+  return (
+    <div className="ac-del-confirm" role="alertdialog" aria-label={t("account.deleteBtn")} data-testid="account-delete-confirm">
+      <p className="ac-error">{t("account.deleteConfirm")}</p>
+      {err && <p className="ac-error" role="alert">{t("account.deleteError")}</p>}
+      <div className="ac-google-bar">
+        <button type="button" className="cp-button ac-signout" disabled={busy} onClick={() => { void run(); }} data-testid="account-delete-yes">{t("account.deleteYes")}</button>
+        <button type="button" className="cp-button" disabled={busy} onClick={() => { setAsk(false); setErr(false); }} data-testid="account-delete-no">{t("account.deleteNo")}</button>
+      </div>
+    </div>
+  );
+}
+
 /** Bảng Bento hồ sơ học viên đã đăng nhập. */
 function ProfileCard(props: { readonly p: LearnerProfile; readonly googleImage: string | null; readonly googleLinked: boolean; readonly onEdit: () => void }): ReactNode {
   const { p, googleImage, googleLinked, onEdit } = props;
@@ -131,6 +157,7 @@ function ProfileCard(props: { readonly p: LearnerProfile; readonly googleImage: 
         <button type="button" className="ac-google ac-google--switch" onClick={() => { void switchGoogleAccount("/ca-nhan"); }} data-testid="account-switch-google"><GoogleMark size={18} /><span>{t("account.switchGoogle")}</span></button>
         <button type="button" className="cp-button ac-signout" onClick={() => { void signOutAccount(); }} data-testid="account-sign-out">{t("account.signOut")}</button>
       </div>
+      <DeleteAccountBox />
     </section>
   );
 }

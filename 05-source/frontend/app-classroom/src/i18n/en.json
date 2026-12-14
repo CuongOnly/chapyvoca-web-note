@@ -569,6 +569,11 @@
   "site.legal.tax": "Tax ID",
   "site.legal.badge": "E-commerce notified",
   "account.exportJson": "Download my data (JSON)",
+  "account.deleteBtn": "Delete account & data",
+  "account.deleteConfirm": "Permanently delete your account, profile and all learning progress? This cannot be undone.",
+  "account.deleteYes": "Confirm permanent delete",
+  "account.deleteNo": "Cancel",
+  "account.deleteError": "Could not delete account — check your connection and try again.",
   "consent.agreePrefix": "I agree to the",
   "consent.and": "and",
   "consent.agreeSuffix": " of ChapyVoca."

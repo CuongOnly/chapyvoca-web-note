@@ -29,6 +29,8 @@ export interface AppDeps {
   readonly ping: () => Promise<boolean>;
   /** Better Auth gắn ở /api/auth/* (không có = chưa bật đăng nhập). */
   readonly authApi?: { readonly auth: ChapyAuth; readonly baseURL: string };
+  /** Xoá bản ghi auth."user" (chỉ role = 'learner') khi học viên tự xoá tài khoản (Luật BVDLCN 91/2025/QH15). */
+  readonly deleteLearnerAuth?: (userId: string) => Promise<void>;
   /** Phòng ghép điện thoại ↔ máy chiếu (buildApp tạo nếu thiếu). */
   readonly remote?: RoomStore;
   /** Trợ lý Chapy: khoá Gemini (null = tắt) + thư mục gói làm kho tri thức + fetch (test thay). */

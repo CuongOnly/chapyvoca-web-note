@@ -569,6 +569,11 @@
   "site.legal.tax": "MST/ĐKKD",
   "site.legal.badge": "Đã thông báo TMĐT",
   "account.exportJson": "Tải dữ liệu cá nhân (JSON)",
+  "account.deleteBtn": "Xoá tài khoản & dữ liệu",
+  "account.deleteConfirm": "Xoá vĩnh viễn tài khoản, hồ sơ và toàn bộ tiến độ học? Thao tác không thể hoàn tác.",
+  "account.deleteYes": "Xác nhận xoá vĩnh viễn",
+  "account.deleteNo": "Huỷ",
+  "account.deleteError": "Chưa xoá được tài khoản — kiểm tra mạng rồi thử lại nha.",
   "consent.agreePrefix": "Tôi đồng ý với",
   "consent.and": "và",
   "consent.agreeSuffix": " của ChapyVoca."
