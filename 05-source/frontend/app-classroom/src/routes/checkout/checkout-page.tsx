@@ -137,10 +137,43 @@ function PlanList({ plans, step, first, onPick, onRetry }: { readonly plans: Pla
   );
 }
 
-/** Chưa mở bán gói (add-launch-access): Chapy rủ học miễn phí + mời tặng bó cỏ (không có bảng giá, không tạo đơn). */
+/** Bảng gói tham khảo (chế độ không bán trực tuyến, giống sotaygiaothong.io.vn): chỉ xem mức tham khảo và bấm nhắn tin trực tiếp với quản trị, không tạo đơn hàng / không sinh QR. */
+function ReferencePlans({ plans, email }: { readonly plans: Plans; readonly email: string }): ReactNode {
+  const t = useT();
+  if (plans.state !== "ready") return null;
+  const ask = (p: BillingPlan): void => {
+    const label = `${planName(p.months, t)} (${formatVnd(p.priceVnd)})`;
+    navigate(`/hoi-dap?goi=${encodeURIComponent(label)}`);
+  };
+  return (
+    <section className="ln-panel" aria-label={t("checkout.plans")} data-testid="checkout-inquiry-plans">
+      <ul className="co-plans">
+        {plans.plans.map((p) => {
+          const { price, list, off } = priceOf(p, false);
+          return (
+            <li key={p.code} className="co-plan" data-testid={`plan-ref-${p.code}`}>
+              {off > 0 && <span className="co-plan__off">{t("checkout.off", { n: off })}</span>}
+              <h3 className="co-plan__name">{planName(p.months, t)}</h3>
+              <p className="co-plan__price">{formatVnd(price)}</p>
+              {off > 0 && <p className="co-plan__list"><s aria-label={t("checkout.listPrice", { price: formatVnd(list) })}>{formatVnd(list)}</s></p>}
+              <p className="co-plan__per">{t("checkout.perMonth", { price: formatVnd(p.perMonthVnd) })}</p>
+              <button type="button" className="hm-play co-plan__go" onClick={() => { ask(p); }} data-testid={`plan-ask-${p.code}`}>💬 Liên hệ tư vấn</button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="hm-note">Website không tạo đơn hàng hay thanh toán trực tuyến — bấm “Liên hệ tư vấn” để nhắn trực tiếp đội ChapyVoca hoặc gửi email {email}. · <SiteLink href="/chinh-sach-bao-mat">Chính sách bảo mật</SiteLink> · <SiteLink href="/dieu-khoan">Điều khoản</SiteLink></p>
+    </section>
+  );
+}
+
+/** Chưa mở bán trực tuyến: Chapy rủ học miễn phí + bảng gói tham khảo chỉ liên hệ nhắn tin trực tiếp với admin (không đặt hàng, không sinh QR). */
 function FreeForNow(): ReactNode {
   const t = useT();
-  const donate = useSiteSettings()["billing.donate"] === true;
+  const site = useSiteSettings();
+  const donate = site["billing.donate"] === true;
+  const email = typeof site["legal.email"] === "string" && site["legal.email"].trim() ? site["legal.email"].trim() : "gaoden1411@gmail.com";
+  const { plans } = usePlans();
   return (
     <SiteLayout testId="checkout-ready">
       <section className="gf-hero" aria-labelledby="co-free-h" data-testid="checkout-free">
@@ -156,6 +189,7 @@ function FreeForNow(): ReactNode {
         <button type="button" className="cp-button" onClick={() => { navigate("/hoi-dap"); }} data-testid="checkout-support">💬 Liên hệ hỗ trợ</button>
         {donate && <button type="button" className="cp-button" onClick={() => { navigate("/tang-co"); }} data-testid="checkout-gift">🌿 {t("checkout.freeNowGo")}</button>}
       </div>
+      <ReferencePlans plans={plans} email={email} />
     </SiteLayout>
   );
 }

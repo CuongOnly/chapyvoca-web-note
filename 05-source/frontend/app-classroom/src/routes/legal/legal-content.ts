@@ -82,7 +82,7 @@ export const LEGAL_DOCS: Readonly<Record<LegalDoc["kind"], LegalDoc>> = {
         heading: "1. Tính chất website (miễn phí, không thu tiền)",
         paragraphs: [
           "Website chapyvoca.io.vn là cổng thông tin và tự học tiếng Trung miễn phí gồm từ vựng HSK, ngữ pháp, mẫu câu giao tiếp, luyện dịch, luyện nói và trò chơi ôn tập.",
-          "Hiện tại website KHÔNG thực hiện chức năng đặt hàng, bán gói hay thanh toán trực tuyến trên trang web.",
+          "Hiện tại website KHÔNG thực hiện chức năng đặt hàng hay thanh toán trực tuyến trên trang web. Mọi nhu cầu tư vấn mở rộng lộ trình học tập được tiếp nhận và hướng dẫn trực tiếp qua kênh Hỏi đáp (/hoi-dap) hoặc email quản trị.",
         ],
       },
       {

@@ -150,9 +150,16 @@ function AiNote({ ai }: { readonly ai: Ai | null }): ReactNode {
   return ai && ai !== "ok" ? <p className="sp-note" role="status" data-testid="support-ai-state">{t(`support.ai.${ai}`)}</p> : null;
 }
 
+/** Đọc gói tư vấn từ `?goi=` (chỉ chữ thường an toàn, ≤ 60 ký tự) khi chuyển từ bảng gói tham khảo sang. */
+function inquiryFromUrl(): string {
+  if (typeof location === "undefined") return "";
+  const raw = new URLSearchParams(location.search).get("goi") ?? "";
+  return raw.replace(/[<>]/gu, "").trim().slice(0, 60);
+}
+
 /** Ô soạn tin: Enter gửi, Shift+Enter xuống dòng; gửi lỗi → trả lại chữ đã gõ. */
-function useComposer(a: { readonly busy: boolean; readonly send: (m: string) => Promise<boolean> }) {
-  const [text, setText] = useState("");
+function useComposer(a: { readonly busy: boolean; readonly send: (m: string) => Promise<boolean> }, initial = "") {
+  const [text, setText] = useState(initial);
   const send = async (e?: FormEvent): Promise<void> => {
     e?.preventDefault();
     const message = text.trim();
@@ -186,13 +193,21 @@ function ChatComposer({ agreed, setAgreed, busy, hint, composer }: {
   );
 }
 
+/** Chế độ và tin nhắn mặc định khi mở khung chat (ưu tiên ?goi= từ bảng gói tham khảo). */
+function initialChat(thread: SupportThread | null): { readonly mode: ChatMode; readonly text: string } {
+  const goi = inquiryFromUrl();
+  if (goi) return { mode: "team", text: `Mình muốn tư vấn mở rộng lộ trình: ${goi}` };
+  return { mode: thread?.status === "needs_human" ? "team" : "chapy", text: "" };
+}
+
 /** Khung trò chuyện; `onChanged(threadId, tin mới)` sau mỗi lần gửi để trang tải lại. */
 export function SupportChat({ chat, onChanged }: { readonly chat: ChatState; readonly onChanged: OnChanged }): ReactNode {
   const t = useT();
-  const [mode, setMode] = useState<ChatMode>(chat.thread?.status === "needs_human" ? "team" : "chapy");
+  const [init] = useState(() => initialChat(chat.thread));
+  const [mode, setMode] = useState<ChatMode>(init.mode);
   const [agreed, setAgreed] = useState(false);
   const a = useAsk(chat, onChanged, mode);
-  const composer = useComposer(a);
+  const composer = useComposer(a, init.text);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [chat.messages.length, a.busy]);
   const human = (): void => { setMode("team"); askHuman(chat.thread, onChanged); };

@@ -60,6 +60,7 @@ describe("Free non-commercial mode and legal compliance (sotaygiaothong pattern)
 
     const t = await renderNode(createElement(TermsPage));
     expect(t.textContent).toContain("KHÔNG thực hiện chức năng đặt hàng");
+    expect(t.textContent).toContain("Hỏi đáp (/hoi-dap)");
   });
 
   it("renders privacy and terms links in SiteFooter and keeps ConsentCheck unticked by default", async () => {
